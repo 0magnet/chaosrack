@@ -57,13 +57,14 @@ return fetch(url, {credentials: "omit", referrerPolicy: "no-referrer", cache: "n
 });`)
 
 // addressOtherWay is where to read address from now that the browser could not,
-// "" for nowhere, and then why. relayed is that it was the relay's.
-func addressOtherWay(address string, relayed bool) (by string, why mediaaddress.Trouble) {
+// "" for nowhere, and then why, and the media type its server says. relayed is that
+// it was the relay's.
+func addressOtherWay(address string, relayed bool) (by, kind string, why mediaaddress.Trouble) {
 	switch {
 	case !js.Global().Get("navigator").Get("onLine").Bool() && !addressRelays():
-		return "", mediaaddress.Trouble{Short: "no network"}
+		return "", "", mediaaddress.Trouble{Short: "no network"}
 	case relayed:
-		return "", mediaaddress.TroubleKind
+		return "", kind, mediaaddress.TroubleKind
 	}
 	at := address
 	if addressRelays() {
@@ -72,21 +73,22 @@ func addressOtherWay(address string, relayed bool) (by string, why mediaaddress.
 	said, err := scene.Await(addressHead(at, mediaaddress.RelayRefusal))
 	if err != nil {
 		if addressRelays() {
-			return "", mediaaddress.TroubleSilent
+			return "", kind, mediaaddress.TroubleSilent
 		}
-		return "", mediaaddress.TroubleShut
+		return "", kind, mediaaddress.TroubleShut
 	}
 	head := strings.SplitN(said.String(), "\t", 3)
-	status, kind, refusal := head[0], mediaaddress.TypeOf(head[1]), head[2]
+	kind = mediaaddress.TypeOf(head[1])
+	status, refusal := head[0], head[2]
 	switch {
 	case addressRelays() && refusal != "":
-		return "", mediaaddress.Refused(refusal)
+		return "", kind, mediaaddress.Refused(refusal)
 	case !strings.HasPrefix(status, "2"):
-		return "", mediaaddress.Answered(status)
+		return "", kind, mediaaddress.Answered(status)
 	case addressRelays():
-		return at, why
+		return at, kind, why
 	case mediaaddress.PageType(kind):
-		return "", mediaaddress.TroublePage
+		return "", kind, mediaaddress.TroublePage
 	}
-	return "", mediaaddress.TroubleKind
+	return "", kind, mediaaddress.TroubleKind
 }

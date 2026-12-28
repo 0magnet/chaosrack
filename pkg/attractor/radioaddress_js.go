@@ -138,7 +138,7 @@ func (r *radioTuner) addressHeard(event string, media js.Value) {
 // through this page's server, or the status line says why not.
 func (r *radioTuner) addressFallsBack() {
 	a, opened := &r.address, r.address.opened
-	by, why := addressOtherWay(r.onAir.URL, a.relayed)
+	by, _, why := addressOtherWay(r.onAir.URL, a.relayed)
 	switch {
 	case opened != a.opened || !r.addressOn():
 	case by != "":

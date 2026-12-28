@@ -161,7 +161,7 @@ func (a Address) Type() string {
 }
 
 // Name is what the displays call it: the file's name, or the host's where that
-// names no sound or video.
+// names no sound, video or picture.
 func (a Address) Name() string {
 	if a.Type() != "" || a.Listing() {
 		return songdeck.Title(path.Base(a.at.Path))

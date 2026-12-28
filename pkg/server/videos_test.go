@@ -21,7 +21,7 @@ func TestTheVideosFolderHasTheMusicsGuards(t *testing.T) {
 	const held = "0123456789"
 	top := t.TempDir()
 	dir := filepath.Join(top, "clips")
-	for _, name := range []string{"clips/a b.mp4", "clips/sub/ü.webm", "clips/notes.txt", "clips/song.mp3", "clips/.hidden.mp4", "secret.mp4"} {
+	for _, name := range []string{"clips/a b.mp4", "clips/sub/ü.webm", "clips/notes.txt", "clips/song.mp3", "clips/.hidden.mp4", "clips/photo.JPG", "clips/drawing.svg", "secret.mp4"} {
 		file := filepath.Join(top, name)
 		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
 			t.Fatal(err)
@@ -55,15 +55,18 @@ func TestTheVideosFolderHasTheMusicsGuards(t *testing.T) {
 	}
 	rec := musicAsk(r, videodeck.ServedPath, nil)
 	var got videodeck.Listing
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || !slices.Equal(got.Videos, []string{"a b.mp4", "sub/ü.webm"}) || strings.Contains(rec.Body.String(), top) {
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || !slices.Equal(got.Videos, []string{"a b.mp4", "photo.JPG", "sub/ü.webm"}) || strings.Contains(rec.Body.String(), top) {
 		t.Errorf("listed %s, %v", rec.Body, err)
 	}
 	rec = musicAsk(r, "/videos/a%20b.mp4", func(q *http.Request) { q.Header.Set("Range", "bytes=3-5") })
 	if rec.Code != http.StatusPartialContent || rec.Body.String() != "345" || rec.Header().Get("Content-Type") != "video/mp4" {
 		t.Errorf("a part of it: %d %q %v", rec.Code, rec.Body, rec.Header())
 	}
+	if rec := musicAsk(r, "/videos/photo.JPG", nil); rec.Body.String() != held || rec.Header().Get("Content-Type") != "image/jpeg" || rec.Header().Get("X-Content-Type-Options") != "nosniff" {
+		t.Errorf("a picture: %d %v", rec.Code, rec.Header())
+	}
 	for _, target := range []string{
-		"/videos/notes.txt", "/videos/song.mp3", "/videos/.hidden.mp4", "/videos/sub", "/videos/out.mp4", "/videos/up/secret.mp4", "/videos/../secret.mp4",
+		"/videos/notes.txt", "/videos/drawing.svg", "/videos/song.mp3", "/videos/.hidden.mp4", "/videos/sub", "/videos/out.mp4", "/videos/up/secret.mp4", "/videos/../secret.mp4",
 		"/videos/%2e%2e/secret.mp4", "/videos/..%2fsecret.mp4", "/videos/sub/%2e%2e/%2e%2e/secret.mp4", "/videos//etc/passwd", "/videos/..%5csecret.mp4", "/videos/a%20b.mp4%00",
 	} {
 		if rec := musicAsk(r, target, nil); rec.Code != http.StatusNotFound || strings.Contains(rec.Body.String(), held) {

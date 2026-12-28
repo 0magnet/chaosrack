@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"slices"
 	"strings"
 	"syscall/js"
 
@@ -39,10 +40,11 @@ type webcam struct {
 	fileURL string   // a dropped or linked file's URL, while it is the source
 	still   bool     // media is a picture, not a video
 	given   bool     // media is the Video bay's (video_js.go), to stop and let go of there
-	pattern bool     // media is one of its test patterns, a canvas (videotest_js.go)
+	pattern bool     // media is a canvas of its: a test pattern, or a still picture
 
 	tex   js.Value
-	texAt float64 // the frame the texture was last filled in
+	texOf webcamShown // what it was last filled with
+	texAt float64     // the frame the texture was last filled in
 
 	read     js.Value // a 2D canvas the pixels are read from
 	readCtx  js.Value
@@ -85,7 +87,7 @@ func camBoot() {
 	dom.Doc.Call("addEventListener", "drop", js.FuncOf(func(_ js.Value, a []js.Value) any {
 		if dt := a[0].Get("dataTransfer"); dt.Truthy() && len(droppedFolders(dt)) == 0 {
 			clips := videosAmong(dt.Get("files"), false)
-			if len(clips) > 0 && len(songsAmong(dt.Get("files"), false)) > 0 {
+			if slices.ContainsFunc(clips, func(c videoClip) bool { return !c.picture }) && len(songsAmong(dt.Get("files"), false)) > 0 {
 				setSwitch(videoSound, false) // the songs are what is heard
 			}
 			if video.load(clips) {
@@ -98,6 +100,10 @@ func camBoot() {
 			return nil
 		}
 		a[0].Call("preventDefault")
+		if f.Get("type").String() == "image/svg+xml" { // it can hold script and name other files
+			video.say("no SVG pictures here", "fail")
+			return nil
+		}
 		cam.fileSet(js.Global().Get("URL").Call("createObjectURL", f).String(), true)
 		return nil
 	}))
@@ -119,7 +125,7 @@ func camBoot() {
 // camStillName reports whether a URL names a picture rather than a video.
 func camStillName(u string) bool {
 	u = strings.ToLower(u)
-	for _, ext := range []string{".png", ".jpg", ".jpeg", ".gif", ".webp"} {
+	for _, ext := range []string{".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif"} {
 		if strings.HasSuffix(u, ext) {
 			return true
 		}
@@ -288,6 +294,12 @@ func (c *webcam) givePattern(canvas js.Value) {
 	c.pattern = true
 }
 
+// giveStill is give for a still picture's canvas, which never changes.
+func (c *webcam) giveStill(canvas js.Value) {
+	c.givePattern(canvas)
+	c.still = true
+}
+
 // take is the Video bay taking back what it gave, and CAM off.
 func (c *webcam) take() {
 	if !c.given {
@@ -374,10 +386,15 @@ func (c *webcam) texture() (js.Value, bool) {
 		if !picture.Truthy() {
 			return js.Undefined(), false
 		}
+		filled := c.tex.Truthy()
 		canvasTextureBind(&c.tex)
-		if !webcamUpload(glctx.GL, picture, !picture.Equal(c.media)).Bool() {
-			c.barred()
-			return js.Undefined(), false
+		shown := c.shown()
+		if !filled || !c.pattern || !shown.same(&c.texOf) { // else it holds that already
+			if !webcamUpload(glctx.GL, picture, !picture.Equal(c.media)).Bool() {
+				c.barred()
+				return js.Undefined(), false
+			}
+			c.texOf = shown
 		}
 		c.texAt = frameNowMs
 	}
@@ -389,5 +406,5 @@ func (c *webcam) offSay(what string) {
 	if c.on || c.failed {
 		return
 	}
-	aud.showAudioStatus(what + " shows the Video bay's picture: put a video or a station on there, or turn CAM on (Console, Video).")
+	aud.showAudioStatus(what + " shows the Video bay's picture: put a video, a picture or a station on there, or turn CAM on (Console, Video).")
 }

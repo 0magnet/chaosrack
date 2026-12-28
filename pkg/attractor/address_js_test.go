@@ -65,7 +65,7 @@ func TestAnAddressTheBrowserCannotReadGoesThroughTheServerOrSaysWhy(t *testing.T
 	} {
 		addressPage(t, "http:", c.relays)
 		asked := addressAnswers(t, c.answer)
-		if by, why := addressOtherWay(at, c.relayed); by != c.by || why != c.why || asked() != c.asked {
+		if by, _, why := addressOtherWay(at, c.relayed); by != c.by || why != c.why || asked() != c.asked {
 			t.Errorf("%s: by %q, %+v, asked %q", c.name, by, why, asked())
 		}
 	}

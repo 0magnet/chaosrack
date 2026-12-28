@@ -35,6 +35,7 @@ type videoBay struct {
 	way     int // which way along the list the hand went last
 
 	seek     songdeck.SeekHand
+	still    struct{ wide, high int } // the size of the picture that is on
 	position js.Value
 	clock    js.Value
 	clocked  string
@@ -45,12 +46,14 @@ type videoBay struct {
 	noteTip    string // and over the second
 }
 
-// videoClip is something to play: a file picked or dropped, one of the server's
-// or a station's stream.
+// videoClip is something to play: a file picked or dropped, one of the server's,
+// an address or a station's stream.
 type videoClip struct {
 	name string
 	file js.Value
 	url  string
+	// picture is that it is a still one (videostill_js.go).
+	picture bool
 	// address is that FIND was given url (videoaddress_js.go).
 	address bool
 	// about is what the list says of a station.
@@ -91,7 +94,7 @@ func (b *videoBay) wireVideoModule() {
 	}
 	toFile := func() { b.bandChoose(videodeck.BandFile) }
 	radioKnob(byID("video-band-hold"), b.bandSel, chosen(b.bandSel),
-		radioStepTrio(b.bandSel, "the next band", "FILE, videos of your own", "the band before", toFile), toFile)
+		radioStepTrio(b.bandSel, "the next band", "FILE, videos and pictures of your own", "the band before", toFile), toFile)
 	toUS := func() { radioSelect(b.country, videoCountryFirst) }
 	radioKnob(byID("video-country-hold"), b.country, chosen(b.country),
 		radioStepTrio(b.country, "the next country", "the United States", "the country before", toUS), toUS)
@@ -145,7 +148,7 @@ func (b *videoBay) wireVideoModule() {
 		return nil
 	})
 	dom.On(byID(videoAll), "change", func(js.Value, []js.Value) any { b.allSet(checkedOn(videoAll)); return nil })
-	dom.On(byID(videoSound), "change", func(js.Value, []js.Value) any { b.soundSync(); return nil })
+	dom.On(byID(videoSound), "change", func(js.Value, []js.Value) any { b.soundTurned(); return nil })
 	dom.On(byID(videoLoop), "change", func(js.Value, []js.Value) any { b.loopSync(); return nil })
 	b.wireMonitor()
 	b.wireFiles()
@@ -251,7 +254,7 @@ func (b *videoBay) idle() string {
 		}
 	case videodeck.BandFile:
 		if len(b.loaded) == 0 {
-			return "press LOAD, or drop videos"
+			return "LOAD or drop videos or pictures"
 		}
 	}
 	return "off"

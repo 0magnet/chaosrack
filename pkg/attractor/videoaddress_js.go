@@ -4,14 +4,16 @@ package attractor
 
 import (
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/mediaaddress"
+	"github.com/0magnet/chaosrack/pkg/scene"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
 
-// An address given to the Video bay's FIND is a video of the FILE band, after
-// those loaded: a file, or a stream as the TV band's are.
+// An address given to the Video bay's FIND is a video or a picture of the FILE band,
+// after those loaded: a file, or a stream as the TV band's are.
 
 // videoAddressWait is how long one may go without a first picture: a long file
 // may have its index at its end.
@@ -29,7 +31,7 @@ func (b *videoBay) findAddress() bool {
 		return true
 	}
 	b.loaded = append(slices.DeleteFunc(slices.Clone(b.loaded), func(c videoClip) bool { return c.address }),
-		videoClip{name: a.Name(), url: a.String(), address: true})
+		videoClip{name: a.Name(), url: a.String(), address: true, picture: videodeck.PictureType(a.Type())})
 	b.bandChoose(videodeck.BandFile)
 	b.way = 1
 	b.playing.from = 0
@@ -52,17 +54,32 @@ func (b *videoBay) addressFallsBack() {
 		b.troubleSay(why)
 	}
 	if p.bare {
-		fail(mediaaddress.TroubleShut)
+		if !b.playing.clip.picture && b.addressPictured(address) && opened == p.opened {
+			p.opened++
+			p.bare = false
+			p.load(b, address)
+			p.wait(b, videoAddressWait)
+			return
+		}
+		if opened == p.opened {
+			fail(mediaaddress.TroubleShut)
+		}
 		return
 	}
-	by, why := addressOtherWay(address, p.relayed)
+	by, kind, why := addressOtherWay(address, p.relayed)
 	if opened != p.opened {
 		return
+	}
+	if !b.playing.clip.picture && videodeck.PictureType(kind) && (by != "" || why == mediaaddress.TroubleKind) {
+		b.addressIsPicture()
+		if by == "" {
+			by = address // the page may read it from there
+		}
 	}
 	p.opened++
 	switch {
 	case by != "":
-		p.relayed = true
+		p.relayed = by != address
 		p.load(b, by)
 		p.wait(b, videoAddressWait)
 	case why == mediaaddress.TroubleShut, why == mediaaddress.Refused(mediaaddress.RefusalEncrypted),
@@ -73,4 +90,28 @@ func (b *videoBay) addressFallsBack() {
 	default:
 		fail(why)
 	}
+}
+
+// addressIsPicture marks the address on as a still picture, which its name did not say.
+func (b *videoBay) addressIsPicture() {
+	b.playing.clip.picture = true
+	if at := b.playing.at; at < len(b.loaded) && b.loaded[at].url == b.playing.clip.url {
+		b.loaded[at].picture = true
+	}
+}
+
+// addressPictured asks address itself whether it is a picture, for one that the relay
+// does not fetch, and marks it as one.
+func (b *videoBay) addressPictured(address string) bool {
+	opened := b.player.opened
+	said, err := scene.Await(addressHead(address, mediaaddress.RelayRefusal))
+	if err != nil || opened != b.player.opened {
+		return false
+	}
+	head := strings.SplitN(said.String(), "\t", 3)
+	if !strings.HasPrefix(head[0], "2") || !videodeck.PictureType(mediaaddress.TypeOf(head[1])) {
+		return false
+	}
+	b.addressIsPicture()
+	return true
 }

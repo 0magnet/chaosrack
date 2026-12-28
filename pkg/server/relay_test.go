@@ -140,13 +140,16 @@ func relayRefused(t *testing.T, r *gin.Engine, address string) string {
 	return rec.Header().Get(mediaaddress.RelayRefusal)
 }
 
-func TestTheRelayAnswersOnlySoundsAndVideos(t *testing.T) {
+func TestTheRelayAnswersOnlySoundsVideosAndPictures(t *testing.T) {
 	kind, body := "", "<script>alert(1)</script>"
 	site, r := relaySite(t, func(w http.ResponseWriter, q *http.Request) { relaySays(kind, body)(w, q) })
 	for _, c := range []struct{ kind, file, want string }{
 		{"text/html; charset=utf-8", "/a.mp3", mediaaddress.RefusalPage},
 		{"application/xhtml+xml", "/a", mediaaddress.RefusalPage},
 		{"image/svg+xml", "/a.mp3", mediaaddress.RefusalKind},
+		{"image/svg+xml", "/a.png", mediaaddress.RefusalKind},
+		{"image/x-icon", "/a.png", mediaaddress.RefusalKind},
+		{"text/plain", "/a.svg", mediaaddress.RefusalKind},
 		{"text/javascript", "/a.mp3", mediaaddress.RefusalKind},
 		{"application/json", "/a.mp4", mediaaddress.RefusalKind},
 		{"application/octet-stream", "/a", mediaaddress.RefusalKind},
@@ -165,6 +168,7 @@ func TestTheRelayAnswersOnlySoundsAndVideos(t *testing.T) {
 	for _, c := range []struct{ kind, file, want string }{
 		{"Audio/AAC; x=1", "/live", "audio/aac"}, {"video/mp2t", "/1", "video/mp2t"}, {"application/ogg", "/a", "audio/ogg"},
 		{"application/octet-stream", "/a.MP3", "audio/mpeg"}, {"text/plain", "/1.ts", "video/mp2t"}, {"", "/1.m4s", "video/mp4"},
+		{"image/jpg", "/a", "image/jpeg"}, {"Image/PNG; x=1", "/a.svg", "image/png"}, {"image/avif", "/a", "image/avif"}, {"application/octet-stream", "/a.webp", "image/webp"},
 	} {
 		kind = c.kind
 		rec := musicAsk(r, mediaaddress.Relayed(site.URL+c.file), nil)

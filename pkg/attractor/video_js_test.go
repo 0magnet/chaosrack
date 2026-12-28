@@ -82,14 +82,14 @@ func TestNoLinkAndNoSceneTurnsTheVideoBay(t *testing.T) {
 	}
 }
 
-func TestVideosAmongFilesLeaveTheSongs(t *testing.T) {
-	files := []any{radioFile("cover.jpg", "A", "image/jpeg"), radioFile("1.mp3", "A", "audio/mpeg"), radioFile("clip.mp4", "A", "video/mp4"),
+func TestVideosAndPicturesAmongFilesLeaveTheSongs(t *testing.T) {
+	files := []any{radioFile("cover.jpg", "A", "image/jpeg"), radioFile("x.svg", "A", "image/svg+xml"), radioFile("1.mp3", "A", "audio/mpeg"), radioFile("clip.mp4", "A", "video/mp4"),
 		radioFile("2.ogg", "", "video/ogg"), radioFile("b.mkv", "", "")}
 	var names []string
 	for _, c := range videosAmong(js.ValueOf(files), false) {
-		names = append(names, c.name)
+		names = append(names, c.name+map[bool]string{true: " still"}[c.picture])
 	}
-	if want := []string{"A/clip.mp4", "b.mkv"}; !slices.Equal(names, want) {
+	if want := []string{"A/cover.jpg still", "A/clip.mp4", "b.mkv"}; !slices.Equal(names, want) {
 		t.Errorf("%q, want %q", names, want)
 	}
 }

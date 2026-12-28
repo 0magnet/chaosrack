@@ -119,7 +119,7 @@ func (m *shaderModel) boot() {
 				if name = shaderDropPick(files); name == "" {
 					all := foldersFiles(folders, files, loose)
 					if !radio.foldersDropped(all) && !video.foldersDropped(all) {
-						m.fail(fmt.Errorf("%s: no shader, songs or videos in it", folders[0].Get("name").String()))
+						m.fail(fmt.Errorf("%s: no shader, songs, videos or pictures in it", folders[0].Get("name").String()))
 					}
 					return
 				}

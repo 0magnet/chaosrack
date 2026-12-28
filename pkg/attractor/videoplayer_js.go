@@ -14,13 +14,16 @@ import (
 )
 
 // videoPlayer is the element the Video bay plays in. Each clip has one of its
-// own, and the one before stays on, still, until the next has a picture.
+// own, and the one before stays on, still, until the next has a picture. That of a
+// still picture is a canvas (videostill_js.go).
 type videoPlayer struct {
 	el, next js.Value // on the monitor, and still without a picture
 	object   string   // the address the browser reads a picked file from
 	opened   int      // counts clips opened, to tell a later one is on
 	bare     bool     // next is asked for as a picture the page may not read
 	relayed  bool     // it comes through this page's server (videoaddress_js.go)
+	still    bool     // el is a still picture
+	reading  bool     // a still picture is being read to be next
 	readable bool
 	missed   int // files that would not play since one did
 
@@ -52,7 +55,7 @@ try { var g = c.getContext("2d"); g.drawImage(media, 0, 0, 1, 1); g.getImageData
 func (p *videoPlayer) open(b *videoBay, c videoClip) {
 	p.opened++
 	p.nextDrop()
-	if p.el.Truthy() {
+	if p.el.Truthy() && !p.still {
 		p.el.Call("pause")
 	}
 	p.streamStop()
@@ -82,15 +85,22 @@ func (p *videoPlayer) wait(b *videoBay, long time.Duration) {
 	opened := p.opened
 	go func() {
 		time.Sleep(long)
-		if opened == p.opened && p.next.Truthy() {
+		if opened == p.opened && p.coming() {
 			b.failed("no picture in time")
 		}
 	}()
 }
 
+// coming reports whether something asked for has no picture yet.
+func (p *videoPlayer) coming() bool { return p.reading || p.next.Truthy() }
+
 // load has a new element read addr.
 func (p *videoPlayer) load(b *videoBay, addr string) {
 	p.nextDrop()
+	if b.playing.clip.picture {
+		p.stillLoad(b, addr)
+		return
+	}
 	v := p.element(b)
 	if !p.bare {
 		v.Set("crossOrigin", "anonymous")
@@ -125,14 +135,19 @@ var videoPlay = videoJS("v", `var p = v.play(); if (p && p.catch) p.catch(functi
 
 // nextDrop lets go of a clip that has no picture yet.
 func (p *videoPlayer) nextDrop() {
+	p.reading = false
 	if p.next.Truthy() {
 		videoDrop(p.next)
 	}
 	p.next = js.Undefined()
 }
 
-// videoDrop stops v and has the browser let go of what it reads.
+// videoDrop stops v and has the browser let go of what it reads, or of what it shows.
 func videoDrop(v js.Value) {
+	if v.Get("pause").IsUndefined() { // a still picture: its canvas holds megabytes
+		v.Set("width", 0)
+		return
+	}
 	v.Call("pause")
 	v.Set("srcObject", js.Null())
 	v.Call("removeAttribute", "src")
@@ -153,7 +168,7 @@ func (p *videoPlayer) shut(b *videoBay) {
 		b.faceShow(js.Undefined())
 		videoDrop(p.el)
 	}
-	p.el, p.node = js.Undefined(), js.Undefined()
+	p.el, p.node, p.still = js.Undefined(), js.Undefined(), false
 	p.streamStop()
 	if p.object != "" {
 		js.Global().Get("URL").Call("revokeObjectURL", p.object)
@@ -191,7 +206,7 @@ func (b *videoBay) heard(event string, v js.Value) {
 		}
 		return
 	}
-	if !p.el.Truthy() || !v.Equal(p.el) || p.next.Truthy() {
+	if !p.el.Truthy() || !v.Equal(p.el) || p.coming() {
 		return
 	}
 	switch event {
@@ -206,7 +221,9 @@ func (b *videoBay) heard(event string, v js.Value) {
 		}
 		b.follows()
 	case "timeupdate":
-		b.timeShow()
+		if !v.Get("paused").Bool() { // one comes late from what was on before
+			b.timeShow()
+		}
 	}
 }
 
@@ -216,6 +233,7 @@ func (b *videoBay) arrived() {
 	p := &b.player
 	was := p.el
 	p.el, p.next, p.node = p.next, js.Undefined(), js.Undefined()
+	p.still = b.playing.clip.picture
 	videoTests.on = false
 	b.faceShow(p.el)
 	if was.Truthy() {
@@ -224,7 +242,7 @@ func (b *videoBay) arrived() {
 	p.missed = 0
 	b.tv.dead.Fresh()
 	p.moved, p.movedAt = -1, perfNowMS()
-	if from := b.playing.from; from > 0 {
+	if from := b.playing.from; from > 0 && !p.still {
 		if length := p.el.Get("duration").Float(); length > 0 {
 			p.el.Set("currentTime", from/100*length)
 		}
@@ -232,12 +250,20 @@ func (b *videoBay) arrived() {
 	}
 	// Brave 156 lets the picture of an HLS stream like that be read, but gives no sound.
 	p.readable = !(p.bare && b.playing.clip.address) && videoReadable(p.el).Bool()
-	if p.readable {
+	switch {
+	case p.readable && p.still:
+		cam.giveStill(p.el)
+	case p.readable:
 		cam.give(p.el)
-	} else {
+	default:
 		cam.bar()
 	}
-	b.onSay()
+	if p.still {
+		b.positionStart()
+		b.stillSay()
+	} else {
+		b.onSay()
+	}
 	b.soundSync()
 }
 
@@ -290,6 +316,12 @@ func (b *videoBay) failed(why string) {
 	p.nextDrop()
 	p.opened++
 	tried, band, at, way := p.opened, b.playing.band, b.playing.at, b.way
+	next := at + way
+	if !station && !b.playing.clip.picture {
+		if video, ok := b.videoFollows(b.clipsOf(band), way); ok {
+			next = video
+		}
+	}
 	go func() {
 		if !station {
 			time.Sleep(videoSkipAfter)
@@ -297,7 +329,7 @@ func (b *videoBay) failed(why string) {
 		if tried != p.opened {
 			return
 		}
-		if another && b.band == band && b.stepOn(at+way, way) {
+		if another && b.band == band && b.stepOn(next, way) {
 			return
 		}
 		b.stop()
@@ -308,12 +340,17 @@ func (b *videoBay) failed(why string) {
 	}()
 }
 
+// videoFollows is the next video of clips after the one on, going by way.
+func (b *videoBay) videoFollows(clips []videoClip, way int) (next int, ok bool) {
+	return videodeck.VideoNext(b.playing.at, way, len(clips), func(i int) bool { return clips[i].picture })
+}
+
 // follows is a video at its end: the next one starts, and after the last the
-// first.
+// first. Pictures are passed by, as one would stay for good.
 func (b *videoBay) follows() {
 	clips := b.clipsOf(b.playing.band)
-	next := videodeck.Following(b.playing.at, len(clips))
-	if len(clips) == 0 || next == b.playing.at {
+	next, ok := b.videoFollows(clips, 1)
+	if !ok {
 		videoPlay(b.player.el)
 		return
 	}
@@ -337,7 +374,9 @@ func (b *videoBay) clipsOf(band string) []videoClip {
 // loopSync has the browser play the one on again by itself where nothing else
 // would follow it, which leaves no gap.
 func (b *videoBay) loopSync() {
-	loop := checkedOn(videoLoop) || len(b.clipsOf(b.playing.band)) == 1
+	clips := b.clipsOf(b.playing.band)
+	_, follows := b.videoFollows(clips, 1)
+	loop := checkedOn(videoLoop) || len(clips) > 0 && !follows
 	for _, v := range []js.Value{b.player.el, b.player.next} {
 		if v.Truthy() {
 			v.Set("loop", loop && b.playing.clip.about == "")
@@ -357,7 +396,7 @@ func (b *videoBay) soundSync() {
 		p.soundLeave()
 		b.barredSay()
 		return
-	case p.silent:
+	case p.silent, p.still:
 		p.soundLeave()
 		return
 	case !checkedOn(videoSound):
@@ -417,6 +456,14 @@ func (p *videoPlayer) soundQuiet() {
 	}
 }
 
+// soundTurned is SOUND turned by hand.
+func (b *videoBay) soundTurned() {
+	b.soundSync()
+	if b.player.still && b.player.readable {
+		b.noteSay(map[bool]string{true: "a picture has no sound"}[checkedOn(videoSound)])
+	}
+}
+
 // soundTaken is the Radio going on air: the video goes on, and its switch says
 // that it is not heard.
 func (b *videoBay) soundTaken() {
@@ -428,7 +475,7 @@ func (b *videoBay) soundTaken() {
 // watch looks after what is on, once a second.
 func (b *videoBay) watch() {
 	p := &b.player
-	if !p.el.Truthy() || p.next.Truthy() || b.playing.clip.about == "" && !(b.playing.clip.address && b.lasting() == 0) {
+	if !p.el.Truthy() || p.still || p.coming() || b.playing.clip.about == "" && !(b.playing.clip.address && b.lasting() == 0) {
 		return
 	}
 	now := perfNowMS()
@@ -464,7 +511,7 @@ func (b *videoBay) wirePosition() {
 
 // lasting is the length of the file on, 0 for a station and for nothing.
 func (b *videoBay) lasting() float64 {
-	if !b.player.el.Truthy() || b.playing.clip.about != "" || b.playing.band == videodeck.BandScreen {
+	if !b.player.el.Truthy() || b.player.still || b.playing.clip.about != "" || b.playing.band == videodeck.BandScreen {
 		return 0
 	}
 	if length := b.player.el.Get("duration").Float(); length > 0 && length < 1e9 {
@@ -489,6 +536,10 @@ func (b *videoBay) seekTo(share float64) {
 		}
 		if length := b.lasting(); length > 0 {
 			b.player.el.Set("currentTime", share/100*length)
+			return
+		}
+		if b.player.still {
+			b.positionStart() // there is nowhere else in it
 			return
 		}
 		b.playing.from = share

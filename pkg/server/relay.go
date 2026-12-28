@@ -188,8 +188,14 @@ func relayHeadersPass(c *gin.Context, resp *http.Response, names ...string) {
 }
 
 // relayTypes are the media types answered that do not begin with audio/ or video/,
-// and what each is answered as.
+// and what each is answered as. Of the pictures SVG is left out, as it can hold script.
 var relayTypes = map[string]string{
+	"image/avif":                    "image/avif",
+	"image/gif":                     "image/gif",
+	"image/jpeg":                    "image/jpeg",
+	"image/jpg":                     "image/jpeg",
+	"image/png":                     "image/png",
+	"image/webp":                    "image/webp",
 	"application/ogg":               "audio/ogg",
 	"application/mp4":               "video/mp4",
 	"application/vnd.apple.mpegurl": mediaaddress.TypeHLS,

@@ -16,8 +16,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
 
-// The Video bay's FILE and HOST bands: videos from LOAD or dropped on the page,
-// and those in the folder of chaosrack serve --videos.
+// The Video bay's FILE and HOST bands: videos and pictures from LOAD or dropped on the
+// page, and those in the folder of chaosrack serve --videos.
 
 // wireFiles wires LOAD and asks for the server's folder. The drop is camBoot's.
 func (b *videoBay) wireFiles() {
@@ -32,7 +32,7 @@ func (b *videoBay) wireFiles() {
 			pick.Set("value", "") // so that picking the same again is a change
 			go func() {
 				if picked.Length() > 0 && !b.load(videosAmong(picked, true)) {
-					b.say("no videos in what was picked", "fail")
+					b.say("no videos or pictures in it", "fail")
 				}
 			}()
 			return nil
@@ -43,7 +43,7 @@ func (b *videoBay) wireFiles() {
 	}
 }
 
-// videosAmong are the videos among files, a list of them, letting the page draw
+// videosAmong are the videos and pictures among files, a list, letting the page draw
 // as it goes through thousands if it may pause.
 func videosAmong(files js.Value, pause bool) (clips []videoClip) {
 	for from, n := 0, files.Length(); from < n; from += radioFilesAtOnce {
@@ -52,12 +52,20 @@ func videosAmong(files js.Value, pause bool) (clips []videoClip) {
 		}
 		read := strings.Split(radioFilesRead().Invoke(files, from, from+radioFilesAtOnce).String(), "\x00")
 		for i := 0; i+1 < len(read) && len(clips) < songdeck.SongsMost; i += 2 {
-			if videodeck.Video(read[i], read[i+1]) {
-				clips = append(clips, videoClip{name: read[i], file: files.Index(from + i/2)})
+			if clip, ok := videoClipOf(read[i], read[i+1]); ok {
+				clip.file = files.Index(from + i/2)
+				clips = append(clips, clip)
 			}
 		}
 	}
 	return clips
+}
+
+// videoClipOf is file name of mediaType as a clip, not ok for neither a video nor a
+// picture.
+func videoClipOf(name, mediaType string) (c videoClip, ok bool) {
+	picture := videodeck.Picture(name, mediaType)
+	return videoClip{name: name, picture: picture}, picture || videodeck.Video(name, mediaType)
 }
 
 // load puts clips on the FILE band in place of those loaded before, and the first
@@ -75,19 +83,20 @@ func (b *videoBay) load(clips []videoClip) bool {
 	return true
 }
 
-// foldersDropped loads the videos among files, by path, of folders dropped on the
-// page. It answers whether there were any.
+// foldersDropped loads the videos and pictures among files, by path, of folders dropped
+// on the page. It answers whether there were any.
 func (b *videoBay) foldersDropped(files map[string]js.Value) bool {
 	var clips []videoClip
 	for name, f := range files {
-		if len(clips) < songdeck.SongsMost && videodeck.Video(name, f.Get("type").String()) {
-			clips = append(clips, videoClip{name: name, file: f})
+		if clip, ok := videoClipOf(name, f.Get("type").String()); ok && len(clips) < songdeck.SongsMost {
+			clip.file = f
+			clips = append(clips, clip)
 		}
 	}
 	return b.load(clips)
 }
 
-// askServer asks the page's server for the videos of its folder.
+// askServer asks the page's server for the videos and pictures of its folder.
 func (b *videoBay) askServer() {
 	resp, err := scene.Await(js.Global().Call("fetch", videodeck.ServedPath))
 	if err != nil || !resp.Get("ok").Bool() {
@@ -107,7 +116,7 @@ func (b *videoBay) askServer() {
 		for i, p := range parts {
 			parts[i] = url.PathEscape(p)
 		}
-		b.served = append(b.served, videoClip{name: name, url: videodeck.ServedPath + strings.Join(parts, "/")})
+		b.served = append(b.served, videoClip{name: name, url: videodeck.ServedPath + strings.Join(parts, "/"), picture: videodeck.Picture(name, "")})
 	}
 	if b.band == videodeck.BandHost {
 		b.show()
