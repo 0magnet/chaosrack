@@ -60,8 +60,38 @@ jobs:
       - run: |
           exec="$(go env GOROOT)/lib/wasm/go_js_wasm_exec"
           test -x "$exec"
-          CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -timeout 30m -exec="$exec" ./...
+          CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -timeout 30m -exec="$exec" $(GOOS=js GOARCH=wasm go list ./... | grep -v '/pkg/rackhost$')
           CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -tags gio -exec="$exec" ./gio/...
+
+  # The rack's tests take as long as all the others together, so they go side
+  # by side: every fourth test in the order of the source, from each part.
+  test-wasm-rack:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    env:
+      GODEBUG: memprofilerate=0
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+      - run: |
+          set -o pipefail
+          exec="$(go env GOROOT)/lib/wasm/go_js_wasm_exec"
+          test -x "$exec"
+          CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -c -o "$RUNNER_TEMP/rackhost.test" ./pkg/rackhost
+          cd pkg/rackhost
+          GOOS=js GOARCH=wasm "$exec" "$RUNNER_TEMP/rackhost.test" -test.list . | grep -E '^(Test|Example|Fuzz)' > "$RUNNER_TEMP/names"
+          names=$(awk 'NR % 4 == ${{ matrix.part }}' "$RUNNER_TEMP/names" | paste -sd'|')
+          test -n "$names"
+          echo "$(wc -l < "$RUNNER_TEMP/names") tests in all"
+          GOOS=js GOARCH=wasm "$exec" "$RUNNER_TEMP/rackhost.test" -test.timeout 30m -test.run "^($names)\$"
 
   lint:
     runs-on: ubuntu-latest
