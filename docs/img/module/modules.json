@@ -1037,23 +1037,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "003.5283.3",
+        "label": "003.5283.4",
         "title": "3.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "283.3283.3",
+        "label": "266.6300.1",
         "title": "3.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.0259.15",
+        "label": "000.0261.00",
         "title": "3.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "21.1000.20",
+        "label": "21.2500.30",
         "title": "3.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "02.85 TBC",
+        "label": "00.80 TBC",
         "title": "3.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
@@ -3629,7 +3629,7 @@
     "controls": [
       {
         "label": "str",
-        "title": "10.2.1 · String level — how much of the string is in the sound.\nAt 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.",
+        "title": "10.2.1 · String level — the outer knob: how much of the string is in the sound. BODY, the knob inside it, says what the string is.\nAt 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.",
         "positions": [
           {
             "label": "0",
@@ -3671,7 +3671,7 @@
       },
       {
         "label": "inhm",
-        "title": "10.3.1 · Inharmonicity — how much the string clangs: 0 is as smooth as an organ pipe, 2.5 a piano, 20 a bell.\nThe string's stiffness, ×10⁻⁴, which sharpens each partial by B·n².\nNeeds STR up and several partials; it moves the high ones most.",
+        "title": "10.3.1 · Inharmonicity — how much the string clangs: 0 is as smooth as an organ pipe, 2.5 a piano, 20 a bell.\nThe string's stiffness, ×10⁻⁴, which sharpens each partial by B·n². Only a string has it.\nNeeds STR up and several partials; it moves the high ones most.",
         "positions": [
           {
             "label": "0",
@@ -3685,7 +3685,7 @@
       },
       {
         "label": "strk",
-        "title": "10.3.2 · Strike point — where along the string the hammer hits: near the end is thin and bright, near the middle hollow.\nAs a fraction of the string: the partials with a node there are thinned.\nA piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off.\nNeeds STR up and several partials.",
+        "title": "10.3.2 · Strike point — where along the string the hammer hits: near the end is thin and bright, near the middle hollow.\nAs a fraction of the string: the partials with a node there are thinned.\nWith another BODY it is where that is struck, from its end or its rim to its middle.\nA piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off.\nNeeds STR up and several partials.",
         "positions": [
           {
             "label": "0",
@@ -3792,7 +3792,7 @@
           },
           {
             "label": "outl",
-            "title": "10.5.1 · outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, or the frozen one. Turn the model to change the tone. Silent while there is neither"
+            "title": "10.5.1 · outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, the loop that HOLD has a flow on, or the frozen one. Turn the model to change the tone. Silent while there is neither"
           },
           {
             "label": "frzn",
@@ -3802,7 +3802,7 @@
       },
       {
         "label": "Freeze",
-        "title": "10.5.1 · Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off.\nOn Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept.\nPress again to let go. On those three, a press while a chord sounds takes the new figure instead.\nGrey while the model has no closed curve; this tooltip then says why.\nWith SHP at frozen it takes the sound at RACK L and R instead: about half a second, played by the Keys at any pitch. Press again to let go. It is not in links or saved presets.\n\nNow: its path never closes"
+        "title": "10.5.1 · Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off.\nOn Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept.\nPress again to let go. On those three, a press while a chord sounds takes the new figure instead.\nGrey while the model has no closed curve; this tooltip then says why.\nWith SHP at frozen it takes the sound at RACK L and R instead: about half a second, played by the Keys at any pitch. Press again to let go. It is not in links or saved presets.\n\nNow: its path never closes. Turn HOLD up, and the loop it is held on is played"
       },
       {
         "label": "wave",
@@ -4065,6 +4065,22 @@
           {
             "label": "mean",
             "title": "10.10.3 · quarter-comma meantone — pure major thirds from slightly narrow fifths, so a fifth still drifts at TUNE 1"
+          },
+          {
+            "label": "harm",
+            "title": "10.10.3 · harmonic series — the overtones 16 to 32 of one low note: every chord melts into a single sound, over a root that stays"
+          },
+          {
+            "label": "supr",
+            "title": "10.10.3 · Carlos super just — the 7-limit thirds and fifths with the overtones 11, 13 and 17 for the notes between, so rich chords stand still too"
+          },
+          {
+            "label": "lmy",
+            "title": "10.10.3 · Well-Tuned Piano — nothing but pure fifths and sevenths, 3:2 and 7:4, and no thirds: for long, slow drones. Two of its keys sound lower than the ones to their left"
+          },
+          {
+            "label": "wrk3",
+            "title": "10.10.3 · Werckmeister III — an old organ tuning in which every key can be played and each has a color of its own. Set ROOT to C"
           }
         ]
       }
