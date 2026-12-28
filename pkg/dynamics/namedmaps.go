@@ -153,7 +153,7 @@ var NamedMaps = []*NamedMap{
 		}),
 	lineMap("cubicmap", "Cubic Map", "cube", 0.1,
 		[]FlowConstant{{"a", "a", 2.6, 0, 3, 0.001}, {"span", "span", 0.4, 0, 1.5, 0.001}}, "(a + span*x)*y*(1 - y^2)",
-		"T. D. Rogers and D. C. Whitley, Math. Modelling 4 (1983), 9-25; as in Sprott's Chaos Data Generator and Meier",
+		"T. D. Rogers and D. C. Whitley, Math. Modelling 4 (1983), 9-25; as in Sprott's Chaos Data Generator and Meier", //nolint:misspell // the journal
 		func(_ []float32, a, y float64) float64 { return a * y * (1 - y*y) }),
 	lineMap("pinchersmap", "Pinchers Map", "pinc", 0.1,
 		[]FlowConstant{{"s", "s", 2, 0.5, 5, 0.001}, {"span", "span", 1, 0, 2, 0.001}, {"c", "c", 0.5, 0, 1, 0.001}}, "abs(tanh((s + span*x)*(y - c)))",

@@ -324,7 +324,7 @@ var rackPortraits = map[string]rackPortrait{
 		},
 	},
 	"fractalcurve":  {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractalcurve-bend", 1, 0)},
-	"roughwave":     {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("roughwave-rough", 0.7, 0.2)},
+	"roughwave":     {link: "z=20&lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("roughwave-rough", 0.7, 0.2)},
 	"fractaltree":   {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractaltree-angle", 45, 20)},
 	"circlepacking": {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("circlepacking-size", 0.5, 0.25)},
 	"pointfractal":  {link: "gc=4&rot=0,0,0", seconds: 12, still: 0, loopPx: 360, move: swingKnob("pointfractal-turn", 0, 30)},

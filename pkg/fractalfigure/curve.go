@@ -76,8 +76,7 @@ type Curve struct {
 	Kind, Order int
 	Bend        float64 // from 0, where each side stays straight, to 1
 
-	made  curveMade
-	drawn []complex128
+	made curveMade
 }
 
 type curveMade struct {
