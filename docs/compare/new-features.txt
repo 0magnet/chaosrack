@@ -246,3 +246,13 @@ Color Cloud and Waveform 3-D
 link | https://chaosrack.magnetosphere.net/#colorcloud&z=-60&rot=18,30,0
 what | The two video scopes with a depth: every color of a moving picture at its own place in space, and its brightness line by line
 like | [Autodesk Flame](https://help.autodesk.com/cloudhelp/2017/ENU/Flame/files/GUID-5ABE825B-326F-4267-A3DA-74EB5802F57A.htm) has a 3D vectorscope that shows the colors of a clip as cubes in space, for color correction.
+
+Remainder Circle
+link | https://chaosrack.magnetosphere.net/#remainder&lw=2&p.remainder-seq=5&p.remainder-mod=200
+what | Remainders of the Fibonacci numbers, or of a times table, joined up round a circle
+like | [Pisano](https://github.com/jonaskruckenberg/pisano) draws a sheet of such circles for Fibonacci remainders. [Multiplication on a circle](https://www.redblobgames.com/x/1847-mathologer-modulo-circle/) has the times tables, on a web page. Both are silent.
+
+Curlicues
+link | https://chaosrack.magnetosphere.net/#curlicue&lw=2&p.curlicue-steps=5000
+what | A path whose turns grow by the same angle at every step, which winds into spirals within spirals
+like | [Curlicue](https://people.math.harvard.edu/~knill/teaching/math154_2026/exhibits/curlicue/index.html): a web page that draws one at random each time it is opened. It has no settings.

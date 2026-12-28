@@ -154,7 +154,7 @@ Delay embedding of sound:
 - [Bird-song attractors](https://sites.google.com/view/bird-song-attractors/home)
   — embedding dimension and lag explored in 3D
 
-Number sequences drawn as paths and circles (Turtle Path walks the remainders today; the rest is planned for chaosrack):
+Number sequences drawn as paths and circles:
 
 - [0magnet/pisano](https://github.com/0magnet/pisano)
   ([gallery](https://pisano.magnetosphere.net/gallery/)) — Fibonacci remainders
