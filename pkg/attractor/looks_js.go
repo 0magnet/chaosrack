@@ -34,7 +34,9 @@ type looksRack struct {
 	since float64
 	// waiting is the pad made ready behind the picture before, PadNone once it is on.
 	waiting   int
-	loading   float64 // seconds the last look took to be made ready
+	loading   float64 // seconds the last look took to be made ready, its first frames too
+	asked     float64 // when the last look began to be made ready, in ms
+	frames    int     // drawn since
 	elsewhere bool    // the model was changed by hand since a look came
 
 	pads     js.Value
@@ -55,6 +57,10 @@ type looksPadsShown struct {
 var looks = looksRack{
 	numbers: map[string]float64{}, choices: map[string]string{}, waiting: lookdeck.PadNone, loading: 0.1,
 }
+
+// lookFrames is how many frames after a look is made ready the page has caught up: the
+// browser lays the panel out in the first, and the tooltips are read in the second.
+const lookFrames = 3
 
 // looksStore is the browser's storage.
 type looksStore struct{}
@@ -201,9 +207,13 @@ func (l *looksRack) still() *image.RGBA {
 func (l *looksRack) frame() {
 	seconds := (frameNowMs - l.last) / 1000
 	l.last = frameNowMs
+	l.frames++
+	if l.frames == lookFrames {
+		l.loading = (perfNowMS() - l.asked) / 1000
+	}
 	set := l.settings()
 	clock := l.clock()
-	m := l.deck.Step(clock, set.Settings, min(seconds, 1), min(max(1.5*l.loading, 0.06)+0.03, 1))
+	m := l.deck.Step(clock, set.Settings, min(seconds, 1), min(max(1.5*l.loading, 0.06)+0.03, 2))
 	if m.Prepare != lookdeck.PadNone {
 		l.prepare(m.Prepare, set)
 	}
@@ -226,14 +236,13 @@ func (l *looksRack) prepare(pad int, set LooksSettings) {
 		l.out.say("no model " + gone + " here")
 		return
 	}
-	began := perfNowMS()
+	l.asked, l.frames = perfNowMS(), 0
 	l.waiting = pad
 	l.step = transition.Step{Kind: scenekit.TransitionCut}
 	l.fade.begin(l.step, 0, true)
 	l.fade.over = false
 	l.elsewhere = false
 	lookPictureBring(l.book.Pad(pad).State)
-	l.loading = (perfNowMS() - began) / 1000
 }
 
 // land has pad's look be on: its sound at once, its picture by the crossfade.
@@ -275,8 +284,11 @@ func (l *looksRack) overlay() {
 	if !l.fade.held {
 		return
 	}
+	if l.frames < lookFrames {
+		l.since = frameNowMs // the page is still at work on the panel
+	}
 	at := 0.0
-	if l.waiting == lookdeck.PadNone {
+	if l.waiting == lookdeck.PadNone && l.frames >= lookFrames {
 		at = (frameNowMs - l.since) / 1000 / l.step.Seconds
 	}
 	step := l.step
@@ -330,13 +342,16 @@ func lookPictureBring(look string) {
 	if !colored {
 		colorFollow.Forget()
 	}
-	if model := LookModel(look); run.stopped || model != run.selectedMode {
-		if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {
-			sel.Set("value", model)
-			dom.Fire(sel, "change")
-		}
-	}
+	// The model and its settings as one layout: each by itself builds the panel and
+	// measures the rack.
+	owed.modelChange = true
 	owed.withDeferredLayout("", func() {
+		if model := LookModel(look); run.stopped || model != run.selectedMode {
+			if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {
+				sel.Set("value", model)
+				dom.Fire(sel, "change")
+			}
+		}
 		for range lookPasses {
 			link, gone, settled := LookChange(perma.serializeState(), look, LookPartPicture)
 			if settled {
