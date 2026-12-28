@@ -41,5 +41,6 @@ func gioOpen(opt glterm.Options) error {
 	micPermissionAskSet()
 	rackcanvas.ChromeOpenerSet(scenelayer.ChromeOpener(giochrome.Open))
 	server.SceneLayerNew = func() scenelayer.Layer { return scenegl.New() }
+	outputWindowSet()
 	return gioterm.Run(opt)
 }

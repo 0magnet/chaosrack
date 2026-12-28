@@ -49,6 +49,7 @@ func TabRack(ctx context.Context) (bool, error) {
 	defer sp.Close()
 
 	r.SetSpeaker(speakerFor(r, sp))
+	r.OutputWindowSet(OutputWindowOpen)
 	// The page draws its model on black; the terminal panel's near-black
 	// is for a terminal's cells.
 	rackhost.SceneBackgroundSet(color.RGBA{A: 255})
@@ -71,3 +72,6 @@ func TabRack(ctx context.Context) (bool, error) {
 // SceneLayerNew makes, when set, a GPU layer for the window to draw the model
 // on in place of the CPU picture. The Gio window (chaosrack gio) sets it.
 var SceneLayerNew func() scenelayer.Layer
+
+// OutputWindowOpen opens, when set, a second window for the picture a projector gets.
+var OutputWindowOpen func(rackhost.OutputPicture) (closed func(), err error)

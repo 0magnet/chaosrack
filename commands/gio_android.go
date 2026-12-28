@@ -15,3 +15,6 @@ func micPermissionAskSet() {
 		_ = app.PermissionRequest("android.permission.RECORD_AUDIO", done) //nolint:errcheck // answered false on an error
 	})
 }
+
+// outputWindowSet leaves the rack without a second window, which an app has not.
+func outputWindowSet() {}
