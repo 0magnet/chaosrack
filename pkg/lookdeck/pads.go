@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"math"
 
-	"golang.org/x/image/draw"
+	"image/draw"
 
 	"github.com/0magnet/chaosrack/pkg/dotmatrix"
 )
@@ -107,7 +107,7 @@ func stillDraw(m *image.RGBA, box image.Rectangle, s *image.RGBA) {
 		h = max(1, w*box.Dy()/box.Dx())
 	}
 	from := image.Rect(0, 0, w, h).Add(image.Pt((s.Rect.Dx()-w)/2, (s.Rect.Dy()-h)/2))
-	draw.ApproxBiLinear.Scale(m, box, s, from, draw.Src, nil)
+	Scale(m, box, s, from.Add(s.Rect.Min))
 }
 
 // PadEmpty is what the display of a pad without a look says.

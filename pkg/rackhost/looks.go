@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"golang.org/x/image/draw"
+	"image/draw"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
@@ -534,12 +534,12 @@ func (r *Rack) looksPictureDraw(m *image.RGBA, box image.Rectangle, shape string
 		w, h := whole.Rect.Dx(), whole.Rect.Dy()
 		fw, fh := lookdeck.Fit(float64(box.Dx()), float64(box.Dy()), float64(w), float64(h))
 		at := whole.Rect.Min.Add(image.Pt((w-fw)/2, (h-fh)/2))
-		draw.ApproxBiLinear.Scale(m, box, whole, image.Rectangle{Min: at, Max: at.Add(image.Pt(fw, fh))}, draw.Src, nil)
+		lookdeck.Scale(m, box, whole, image.Rectangle{Min: at, Max: at.Add(image.Pt(fw, fh))})
 		return
 	}
 	fw, fh := lookdeck.Fit(float64(cut.Rect.Dx()), float64(cut.Rect.Dy()), float64(box.Dx()), float64(box.Dy()))
 	at := box.Min.Add(image.Pt((box.Dx()-fw)/2, (box.Dy()-fh)/2))
-	draw.ApproxBiLinear.Scale(m, image.Rectangle{Min: at, Max: at.Add(image.Pt(fw, fh))}, cut, cut.Rect, draw.Src, nil)
+	lookdeck.Scale(m, image.Rectangle{Min: at, Max: at.Add(image.Pt(fw, fh))}, cut, cut.Rect)
 }
 
 // looksDim darkens m by dim of a hundred.

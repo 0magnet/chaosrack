@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"golang.org/x/image/draw"
+	"image/draw"
 
 	"github.com/0magnet/chaosrack/pkg/preset"
 )
@@ -175,7 +175,12 @@ func stillOf(m image.Image) *image.RGBA {
 		h = w * StillHigh / StillWide
 	}
 	from := image.Rect(0, 0, max(w, 1), max(h, 1)).Add(image.Pt(b.Min.X+(b.Dx()-w)/2, b.Min.Y+(b.Dy()-h)/2))
-	draw.BiLinear.Scale(out, out.Rect, m, from, draw.Src, nil)
+	plain, ok := m.(*image.RGBA)
+	if !ok {
+		plain = image.NewRGBA(b)
+		draw.Draw(plain, b, m, b.Min, draw.Src)
+	}
+	Scale(out, out.Rect, plain, from)
 	return out
 }
 
