@@ -93,7 +93,7 @@ var stateWords = []struct{ id, takes string }{
 	{"syn-wyt", swayTakes},
 	{"syn-wzt", swayTakes},
 	{"syn-att", " " + PressVibrato + swayTakes},
-	{"syn-scal", " " + TuningJust5 + " " + TuningPythagorean + " " + TuningJust7 + " " + TuningMeantone + " "},
+	{"syn-scal", " " + strings.Join(TuningScales, " ") + " "},
 	{"syn-root", " " + TuningChord + " c cs d ds e f fs g gs a as b "},
 }
 

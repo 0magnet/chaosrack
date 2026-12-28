@@ -384,6 +384,10 @@ ROOT is the knob inside it, with its setting on the display.
 - <!-- key: syn-scal=pyth --> Pythagorean — every note from pure fifths, 3:2, and thirds a little wide, 81:64
 - <!-- key: syn-scal=7lim --> 7-limit — the same thirds and fifths, and a seventh of 7:4, so a seventh chord is 4:5:6:7
 - <!-- key: syn-scal=mean --> quarter-comma meantone — pure major thirds from slightly narrow fifths, so a fifth still drifts at TUNE 1
+- <!-- key: syn-scal=harm --> harmonic series — the overtones 16 to 32 of one low note: every chord melts into a single sound, over a root that stays
+- <!-- key: syn-scal=supr --> Carlos super just — the 7-limit thirds and fifths with the overtones 11, 13 and 17 for the notes between, so rich chords stand still too
+- <!-- key: syn-scal=lmy --> Well-Tuned Piano — nothing but pure fifths and sevenths, 3:2 and 7:4, and no thirds: for long, slow drones. Two of its keys sound lower than the ones to their left
+- <!-- key: syn-scal=wrk3 --> Werckmeister III — an old organ tuning in which every key can be played and each has a color of its own. Set ROOT to C
 
 ### Root
 
@@ -420,7 +424,9 @@ Some sounds drift whatever TUNE says, because their own parts are not in exact r
 
 The Pythagorean figure stands still too, but its thirds are not simple ratios, so it is a much denser one.
 
-The scales are published ones. 5-limit is Ellis's Duodene, from his translation of Helmholtz's On the Sensations of Tone. Pythagorean is Henri Arnaut de Zwolle's. Both, and the 7-limit "First 12-note Highschool scale", are in the [Scala scale archive](https://www.huygens-fokker.org/scala/downloads.html). Meantone is Pietro Aaron's of 1523, also there, with its minor sixth moved to a pure 8:5.
+The scales are published ones. 5-limit is Ellis's Duodene, from his translation of Helmholtz's On the Sensations of Tone. Pythagorean is Henri Arnaut de Zwolle's. Both, and the 7-limit "First 12-note Highschool scale", are in the [Scala scale archive](https://www.huygens-fokker.org/scala/downloads.html). Meantone is Pietro Aaron's of 1523, also there, with its minor sixth moved to a pure 8:5. The harmonic series and Super Just are two of Wendy Carlos's, and Werckmeister III is the best known of the organ builder Andreas Werckmeister's, of 1681: these too are in the archive. The Well-Tuned Piano is the tuning of La Monte Young's piece of that name, which [Kyle Gann worked out by ear](https://www.kylegann.com/wtp.html). There the root is E flat, so set ROOT to d♯.
+
+The harmonic series has some notes far from where you expect them. Counted from C, the eleventh harmonic lies halfway between F and F sharp, and there is no pure fourth, because no harmonic is one.
 
 ## Stereo
 

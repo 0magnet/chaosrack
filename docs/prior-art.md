@@ -212,7 +212,8 @@ Synthesizers, free to play in the browser or to download:
 - [Ableton Learning Synths](https://learningsynths.ableton.com/) (browser) — a guided
   synth tour, with a playground at its end
 - [WebSynths Microtonal](https://www.websynths.com/microtonal/) (browser) — a large
-  synth whose keys can each be tuned; TUNE on chaosrack's Synth bay has four scales
+  synth whose keys can each be tuned; TUNE on chaosrack's Synth bay has eight
+  scales, from the harmonic series to the tuning of The Well-Tuned Piano
 - [Chisper](https://chisper.qvantor.org/) ([source](https://github.com/qvantor/chisper),
   browser, PolyForm Noncommercial) — two wavetable oscillators whose waves change
   shape as a note sounds, with a patch in a link

@@ -19,6 +19,9 @@ func TestTuningRatios(t *testing.T) {
 		{TuningPythagorean, 4, 81. / 64}, {TuningPythagorean, 8, 128. / 81}, {TuningPythagorean, 7, 3. / 2},
 		{TuningJust7, 6, 7. / 5}, {TuningJust7, 10, 7. / 4}, {TuningJust7, 4, 5. / 4},
 		{TuningMeantone, 4, 5. / 4}, {TuningMeantone, 8, 8. / 5}, {TuningMeantone, 7, fifth}, {TuningMeantone, 2, fifth * fifth / 2},
+		{TuningHarmonics, 1, 17. / 16}, {TuningHarmonics, 6, 11. / 8}, {TuningHarmonics, 8, 13. / 8}, {TuningHarmonics, 23, 15. / 4},
+		{TuningSuperJust, 5, 4. / 3}, {TuningSuperJust, 6, 11. / 8}, {TuningSuperJust, 9, 5. / 3},
+		{TuningWellTuned, 1, 567. / 512}, {TuningWellTuned, 5, 1323. / 1024}, {TuningWellTuned, 10, 441. / 256},
 	} {
 		n := tuned(c.scale, TuningChord)
 		if got := n.Hz(48+c.step, 48) / n.Hz(48, 48); math.Abs(got/c.want-1) > 1e-12 {
@@ -27,19 +30,37 @@ func TestTuningRatios(t *testing.T) {
 	}
 }
 
-// Every scale is in order and within 32 cents of equal temperament, which a
-// ratio typed wrong would not be.
+// Every scale is in order and near equal temperament, which a ratio typed wrong
+// would not be. In the Well-Tuned Piano two keys sound lower than the ones
+// before them, by 27 cents.
 func TestTuningScalesAreScales(t *testing.T) {
 	for _, s := range TuningScales {
+		near, back := 32.0, 1.0
+		switch s {
+		case TuningHarmonics, TuningSuperJust:
+			near = 60
+		case TuningWellTuned:
+			near, back = 78, 64./63
+		}
 		last := 0.0
 		for i, r := range tuningRatios[s] {
-			if r <= last || r >= 2 {
+			if r*back*(1+1e-9) <= last || r >= 2 {
 				t.Errorf("%s: note %d is %g after %g", s, i, r, last)
 			}
 			last = r
-			if c := tuned(s, TuningChord).Cents(60+i, 60); math.Abs(c) > 32 {
+			if c := tuned(s, TuningChord).Cents(60+i, 60); math.Abs(c) > near {
 				t.Errorf("%s: note %d is %.1f cents off", s, i, c)
 			}
+		}
+	}
+}
+
+// Werckmeister III in the cents of werck3.scl, which has them to a hundredth.
+func TestTuningWerckmeisterIsItsFile(t *testing.T) {
+	n := tuned(TuningWerckmeister, TuningChord)
+	for step, want := range map[int]float64{2: 192.18, 4: 390.225, 7: 696.09, 9: 888.27, 11: 1092.18} {
+		if got := n.Cents(60+step, 60) + float64(100*step); math.Abs(got-want) > 0.006 {
+			t.Errorf("note %d is at %.3f cents, want %.3f", step, got, want)
 		}
 	}
 }

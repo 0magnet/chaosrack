@@ -43,7 +43,7 @@ like | [SooperLooper](https://github.com/essej/sooperlooper): a live looper with
 
 Pure tuning
 link | 
-what | Notes tuned to exact ratios, so a chord's figure stands still
+what | Notes tuned to exact ratios in eight scales, so a chord's figure stands still
 like | [Tuning Lattice](https://lattice-3np.pages.dev/): build a tuning from exact ratios and play it on a web page.
 
 Synth

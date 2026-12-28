@@ -25,18 +25,24 @@ var TuningRoots = []string{TuningChord, "c", "cs", "d", "ds", "e", "f", "fs", "g
 
 // The scales.
 const (
-	TuningJust5       = "5lim"
-	TuningPythagorean = "pyth"
-	TuningJust7       = "7lim"
-	TuningMeantone    = "mean"
+	TuningJust5        = "5lim"
+	TuningPythagorean  = "pyth"
+	TuningJust7        = "7lim"
+	TuningMeantone     = "mean"
+	TuningHarmonics    = "harm"
+	TuningSuperJust    = "supr"
+	TuningWellTuned    = "lmy"
+	TuningWerckmeister = "wrk3"
 )
 
-// TuningScales are the scale selector's positions, in order.
-var TuningScales = []string{TuningJust5, TuningPythagorean, TuningJust7, TuningMeantone}
+// TuningScales are the scale selector's positions, in order. New ones go at
+// the end, where they leave the numbers of the others alone.
+var TuningScales = []string{TuningJust5, TuningPythagorean, TuningJust7, TuningMeantone,
+	TuningHarmonics, TuningSuperJust, TuningWellTuned, TuningWerckmeister}
 
-// tuningRatios are the scales, the twelve notes up from the root. The first
-// three are files of the Scala scale archive of the Huygens-Fokker
-// Foundation (https://www.huygens-fokker.org/docs/scales.zip).
+// tuningRatios are the scales, the twelve notes up from the root. The .scl
+// files are of the Scala scale archive of the Huygens-Fokker Foundation
+// (https://www.huygens-fokker.org/docs/scales.zip).
 var tuningRatios = map[string][12]float64{
 	// duodene.scl: Ellis's Duodene, in his translation of Helmholtz, On the
 	// Sensations of Tone.
@@ -49,6 +55,18 @@ var tuningRatios = map[string][12]float64{
 	// Here the chain runs from five fifths under the root to six over it, so
 	// that the minor sixth is a pure 8/5.
 	TuningMeantone: tuningChain(math.Pow(5, 0.25), -5, 6),
+	// carlos_harm.scl: Wendy Carlos's harmonic scale, twelve of the harmonics
+	// 16 to 32.
+	TuningHarmonics: {1, 17. / 16, 18. / 16, 19. / 16, 20. / 16, 21. / 16, 22. / 16, 24. / 16, 26. / 16, 27. / 16, 28. / 16, 30. / 16},
+	// carlos_super.scl: Carlos Super Just.
+	TuningSuperJust: {1, 17. / 16, 9. / 8, 6. / 5, 5. / 4, 4. / 3, 11. / 8, 3. / 2, 13. / 8, 5. / 3, 7. / 4, 15. / 8},
+	// young-lm_piano.scl, and Kyle Gann (https://www.kylegann.com/wtp.html), who
+	// says why two keys sound lower than the one before.
+	TuningWellTuned: {1, 567. / 512, 9. / 8, 147. / 128, 21. / 16, 1323. / 1024, 189. / 128, 3. / 2, 49. / 32, 7. / 4, 441. / 256, 63. / 32},
+	// werck3.scl, with its cents as the roots they stand for: the fifths C-G,
+	// G-D, D-A and B-F sharp are a quarter of the Pythagorean comma narrow.
+	TuningWerckmeister: {1, 256. / 243, 64 * math.Sqrt2 / 81, 32. / 27, 256 * math.Pow(2, 0.25) / 243, 4. / 3, 1024. / 729,
+		8 * math.Pow(2, 0.75) / 9, 128. / 81, 1024 * math.Pow(2, 0.25) / 729, 16. / 9, 128 * math.Pow(2, 0.25) / 81},
 }
 
 // tuningChain is the scale of a chain of fifths, from fifth number lo to hi
