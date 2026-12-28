@@ -195,7 +195,7 @@ var looksFactory = []lookdeck.Look{
 	{Name: "tigan", State: "tigan&lw=2&gs=3&gc=4"},
 	{Name: "kisses", State: "kisses&lw=2&gs=3&gc=4"},
 	{Name: "circle", State: "remainder&lw=2&p.remainder-seq=5&p.remainder-mod=200"},
-	{Name: "diamonds", State: "videomusic&lw=4&gs=3&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.2&p.contr=0.2" + looksSilentLow},
+	{Name: "diamonds", State: "videomusic&lw=4&gs=3&gc=4&ar=0&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.2&p.contr=0.2" + looksSilentLow},
 	{Name: "tube", State: "soundtube&lw=2&gs=3&gc=4&p.look=0" + looksSilent},
 	{Name: "cube", State: "polyhedron&lw=3&gc=4&p.p=4&p.q=3"},
 	{Name: "qi", State: "hyperqi&lw=2"},
