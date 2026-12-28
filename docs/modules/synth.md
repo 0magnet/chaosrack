@@ -39,11 +39,11 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <details><summary>Controls</summary>
 
-- **str** — String level — how much of the string is in the sound. At 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.
+- **str** — String level — the outer knob: how much of the string is in the sound. BODY, the knob inside it, says what the string is. At 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.
 - **part** — Partials — how rich the string sounds: 1 is a pure, flute-like tone, 16 the fullest. It is how many of the string's overtones sound. Needs STR up. A high TILT makes the upper ones too quiet to tell.
 - **tilt** — Tilt — how mellow the string is: low is bright, high is soft and dull. It is how fast the partials fall away up the series. Needs STR up and PART above 1.
-- **inhm** — Inharmonicity — how much the string clangs: 0 is as smooth as an organ pipe, 2.5 a piano, 20 a bell. The string's stiffness, ×10⁻⁴, which sharpens each partial by B·n². Needs STR up and several partials; it moves the high ones most.
-- **strk** — Strike point — where along the string the hammer hits: near the end is thin and bright, near the middle hollow. As a fraction of the string: the partials with a node there are thinned. A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off. Needs STR up and several partials.
+- **inhm** — Inharmonicity — how much the string clangs: 0 is as smooth as an organ pipe, 2.5 a piano, 20 a bell. The string's stiffness, ×10⁻⁴, which sharpens each partial by B·n². Only a string has it. Needs STR up and several partials; it moves the high ones most.
+- **strk** — Strike point — where along the string the hammer hits: near the end is thin and bright, near the middle hollow. As a fraction of the string: the partials with a node there are thinned. With another BODY it is where that is struck, from its end or its rim to its middle. A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off. Needs STR up and several partials.
 - **uni** — Unison — makes the string shimmer slowly, as a piano's paired strings do; 0 is steady. The detune between the two strings of each of the three lowest partials, in cents. Listen for a slow beating on a held note, which is a piano's shimmer. Needs STR up.
 - **damp** — Damping — how quickly the string loses its brightness as it rings. It is how much faster each higher partial dies than the one below it. Needs STR up and a long DEC to hear it; at SUS 1 the partials hold and it does little.
 - **chor** — Chorus — the outer knob: how much the Keys are thickened and widened, by a copy of them a hundredth of a second late that slowly drifts. At 0 it is off and RATE, the knob inside it, does nothing. Hear it on headphones or two speakers. PRST leaves it as it is, except a preset you saved.
@@ -68,9 +68,9 @@ The number in front is the module's place on the panel: bay, column. Open
   - `saw` — saw — every harmonic, the brightest
   - `org` — organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′
   - `nse` — noise — a 15-bit shift register, tuned to the key
-  - `outl` — outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, or the frozen one. Turn the model to change the tone. Silent while there is neither
+  - `outl` — outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, the loop that HOLD has a flow on, or the frozen one. Turn the model to change the tone. Silent while there is neither
   - `frzn` — frozen — a moment of any sound, gone round and round at the pitch of the key. FREEZE takes it. Silent until then
-- **Freeze** — Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off. On Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept. Press again to let go. On those three, a press while a chord sounds takes the new figure instead. Grey while the model has no closed curve; this tooltip then says why. With SHP at frozen it takes the sound at RACK L and R instead: about half a second, played by the Keys at any pitch. Press again to let go. It is not in links or saved presets.  Now: its path never closes
+- **Freeze** — Freeze — keeps the closed curve on the screen as the outline the Keys play, whatever model comes after. It turns SHP to outline, or PRST if both waves are off. On Quad Embedding, Takens and Sound Tube, hold a chord first: its figure is closed and kept. Press again to let go. On those three, a press while a chord sounds takes the new figure instead. Grey while the model has no closed curve; this tooltip then says why. With SHP at frozen it takes the sound at RACK L and R instead: about half a second, played by the Keys at any pitch. Press again to let go. It is not in links or saved presets.  Now: its path never closes. Turn HOLD up, and the loop it is held on is played
 - **wave** — Wave level — how much of the first oscillator is in the sound. SHP is its shape.
 - **Second wave level** — how much of the second oscillator is in the sound: the shape SHP says, DET2 cents from the key. It needs no WAVE to sound, but the two together are what beats and thickens.
 - **Second wave detune** — how far the second wave is from the key you press: a little makes the sound thick, 1200 is an octave up. In cents: 700 is a fifth. Silent while WAV2 is 0. With WAVE up too, a few cents make a slow beating that is faster on higher keys.
@@ -118,6 +118,10 @@ The number in front is the module's place on the panel: bay, column. Open
   - `pyth` — Pythagorean — every note from pure fifths, 3:2, and thirds a little wide, 81:64
   - `7lim` — 7-limit — the same thirds and fifths, and a seventh of 7:4, so a seventh chord is 4:5:6:7
   - `mean` — quarter-comma meantone — pure major thirds from slightly narrow fifths, so a fifth still drifts at TUNE 1
+  - `harm` — harmonic series — the overtones 16 to 32 of one low note: every chord melts into a single sound, over a root that stays
+  - `supr` — Carlos super just — the 7-limit thirds and fifths with the overtones 11, 13 and 17 for the notes between, so rich chords stand still too
+  - `lmy` — Well-Tuned Piano — nothing but pure fifths and sevenths, 3:2 and 7:4, and no thirds: for long, slow drones. Two of its keys sound lower than the ones to their left
+  - `wrk3` — Werckmeister III — an old organ tuning in which every key can be played and each has a color of its own. Set ROOT to C
 
 </details>
 
