@@ -25,10 +25,6 @@ import (
 // video on it, which yt-dlp finds. It is played and not kept.
 var pageLinks bool
 
-func init() {
-	runCmd.Flags().BoolVar(&pageLinks, "page-links", false, "let FIND of the Radio and of the Video play the page of a track or a video, as SoundCloud, Bandcamp and YouTube have them, found by yt-dlp, which has to be installed; for a page on this machine alone (docs/audio.md)")
-}
-
 // pageLinksOffered reports whether the page asked for by r may use them.
 func pageLinksOffered(r *http.Request) bool { return pageLinks && ownFolderOffered(r) }
 

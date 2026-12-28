@@ -64,6 +64,7 @@ func init() {
 	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json) or Synesthesia scene (its folder or a .zip), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
 	runCmd.Flags().StringArrayVar(&musicDirs, "music", nil, "put the songs in this folder on the Radio's FILE band on every visit from this machine; nothing else in it can be read, and links in it are not followed; repeat it for more folders. One that is not there, as on a drive not plugged in, is looked for each time the page is loaded (docs/audio.md)")
+	runCmd.Flags().BoolVar(&pageLinks, "page-links", false, "let FIND of the Radio and of the Video play the page of a track or a video, as SoundCloud, Bandcamp and YouTube have them, found by yt-dlp, which has to be installed; for a page on this machine alone (docs/audio.md)")
 	runCmd.Flags().StringVar(&videosDir, "videos", "", "put the videos and pictures in this folder on the Video bay's HOST band on every visit from this machine; nothing else in it can be read, and links in it are not followed (docs/camera.md)")
 }
 
