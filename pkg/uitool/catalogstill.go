@@ -3,11 +3,13 @@
 package uitool
 
 import (
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/0magnet/chaosrack/manual"
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
@@ -49,12 +51,41 @@ func catalogStill(cat *rackcatalog.Catalog) {
 		cat.Banks[model] = &c
 	}
 	cat.Controls = slices.Clone(cat.Controls)
+	sweepStill(cat)
 	for i, c := range cat.Controls {
 		if v, ok := rests[c.ID]; ok {
 			cat.Controls[i].Value = v
 		}
 	}
 }
+
+// sweepStill makes Bifurcation's SWEEP that of no flow: on the page it is of the
+// last one chosen before it, which here is only the recording's way there.
+func sweepStill(cat *rackcatalog.Catalog) {
+	for i, c := range cat.Controls {
+		if c.ID == sweepID {
+			cat.Controls[i].Options, cat.Controls[i].Labels = nil, nil
+		}
+	}
+	for _, b := range cat.Banks {
+		bays := maps.Clone(b.Manual)
+		for bay, pages := range bays {
+			pages = slices.Clone(pages)
+			for i := range pages {
+				pages[i].Cells = slices.Clone(pages[i].Cells)
+				for j, cell := range pages[i].Cells {
+					if slices.Contains(cell.Keys, sweepID) {
+						pages[i].Cells[j].Tip = manual.Text(sweepID + "-cell")
+					}
+				}
+			}
+			bays[bay] = pages
+		}
+		b.Manual = bays
+	}
+}
+
+const sweepID = "bif-sweep"
 
 // turnPointer is the index of the pointer of the angle knob in box, which is the
 // widest there, or -1.

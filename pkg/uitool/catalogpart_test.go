@@ -375,3 +375,22 @@ func TestCatalogStillIsStill(t *testing.T) {
 		t.Error("a catalog at rest is not at rest")
 	}
 }
+
+// SWEEP's positions and tooltip are of the flow chosen before Bifurcation, so a
+// new flow at the end of the list changed them, and a part was refused.
+func TestCatalogStillForgetsTheFlowSwept(t *testing.T) {
+	after := func(flow string, constants ...string) string {
+		cat := &rackcatalog.Catalog{
+			Picture:  &rackpic.Picture{},
+			Controls: []racktui.Control{{ControlInfo: controlspec.ControlInfo{ID: sweepID, IsSelect: true}, Options: constants, Labels: constants}},
+			Banks: map[string]*rackcatalog.Bank{"bifurcation": {Manual: map[int][]manual.Module{
+				1: {{Name: "Model", Cells: []manual.Cell{{Loc: "1.3.2", Tip: "SWEEP " + flow, Keys: []string{sweepID + "-cell", sweepID}}}}},
+			}}},
+		}
+		catalogStill(cat)
+		return catalogText(t, cat)
+	}
+	if a, b := after("Custom equation"), after("Lorenz", "dt", "σ", "ρ", "β"); a != b {
+		t.Errorf("the flow before Bifurcation is still told:\n%s\n%s", a, b)
+	}
+}
