@@ -124,10 +124,12 @@ For a model drawn as lines, such as the Minimal Surfaces (implicitsurface.go):
 4. Say in `Picture` which knob its loop on the model pages swings. A picture that
    needs a sound, a link's settings or more than one knob goes in uitool's
    portraittable.go instead.
-5. Run `make catalog`, which captures the panel for the native rack,
-   `chaosrack uitool portraits` for the pictures, and `chaosrack uitool readme`,
-   which writes its entry on its group's page in `docs/models` and its picture
-   in the index there. Raise the count of the models in README.md by one.
+5. Run `make catalog MODELS=KEY`, which captures the model's bank for the native
+   rack on top of the last capture (it refuses, and says why, when more of the
+   panel has changed: run `make catalog` then), `chaosrack uitool portraits` for
+   the pictures, and `chaosrack uitool readme`, which writes its entry on its
+   group's page in `docs/models` and its picture in the index there. Raise the
+   count of the models in README.md by one.
 
 A flow or a map needs no `Lines`. Its equations and constants go in
 pkg/dynamics, and a one line `Model` with them as text goes in modelflows.go.

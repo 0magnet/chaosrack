@@ -408,14 +408,14 @@ CATALOG_PAGE ?= http://127.0.0.2:8080
 control-check: ## Turn every control of the native rack and want something to change (about 13 minutes of CPU; go test takes one control in five)
 	CONTROL_ALL=1 go test ./pkg/rackhost -count=1 -timeout 40m -run TestControlsAreFelt
 
-catalog: ## Capture pkg/rackcatalog from a page: chaosrack serve, open $(CATALOG_PAGE)/?panelgl=off fresh, then run this
+catalog: ## Capture pkg/rackcatalog from a page: chaosrack serve, open $(CATALOG_PAGE)/?panelgl=off fresh, then run this. MODELS=a,b records again only what those models change
 	@# A fresh page, in an origin that has never run chaosrack (127.0.0.2 beside
 	@# the usual 127.0.0.1): what it opens with is every control's default in
 	@# the native rack, and an origin keeps its last session's settings.
 	@# ?panelgl=off, because with the panel drawn in WebGL the page's own knobs
 	@# are transparent and the capture finds no knob bodies.
 	@# The window is 1920x1080: a narrower one makes every control smaller.
-	go run . uitool catalog --catalog-server $(CATALOG_PAGE)
+	go run . uitool catalog --catalog-server $(CATALOG_PAGE) $(if $(MODELS),--catalog-models $(MODELS))
 
 pages: ## Regenerate the deployed index.html / go/index.html / tinygo/index.html
 	@# These FETCH the wasm from assets/, which is where it already is in this
