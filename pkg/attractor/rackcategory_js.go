@@ -161,6 +161,8 @@ func buildCategoryRow(label string, claimed map[string]bool) []js.Value {
 			switch {
 			case bankHidden(p.ID):
 				hidden = append(hidden, buildCategoryParamCell(mode, p))
+			case strings.HasSuffix(p.ID, "-dt") && len(steps) > 0:
+				steps[mode] = bankStepPlaceholder(mode, p)
 			case strings.HasSuffix(p.ID, "-dt"):
 				steps[mode] = buildCategoryStepCell(mode, p)
 			case shared[p.ID] > 1:

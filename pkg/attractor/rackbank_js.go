@@ -88,10 +88,10 @@ func buildBankRow(label string, own []string, cells map[string][]js.Value, steps
 	var free []string
 	for _, mode := range own {
 		if s, ok := steps[mode]; ok {
-			programLegends(s, bankChars)
-			makeTurning(s)
-			s.Get("classList").Call("add", "pu") // a P-unit with no buttons: a step has none
-			some = s
+			if !bankIsPlaceholder(s) {
+				stepCellPU(s)
+				some = s
+			}
 		} else {
 			free = append(free, mode)
 		}
