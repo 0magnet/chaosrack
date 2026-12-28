@@ -123,16 +123,16 @@ func (c *webcam) testTexture() js.Value {
 		return c.testTex
 	}
 	c.testTexAt = frameNowMs
-	if !c.testCanvas.Truthy() {
-		c.testCanvas = dom.Doc.Call("createElement", "canvas")
-		c.testCanvas.Set("width", f.W)
-		c.testCanvas.Set("height", f.H)
-		c.testCtx = c.testCanvas.Call("getContext", "2d")
+	if !c.testPix.Truthy() {
+		c.testPix = js.Global().Get("Uint8Array").New(len(f.Pix))
 	}
-	px := js.Global().Get("Uint8ClampedArray").New(len(f.Pix))
-	js.CopyBytesToJS(px, f.Pix)
-	c.testCtx.Call("putImageData", js.Global().Get("ImageData").New(px, f.W, f.H), 0, 0)
-	uploadCanvasTexture(&c.testTex, c.testCanvas)
+	js.CopyBytesToJS(c.testPix, f.Pix)
+	// From the pixels: a 2D canvas in between is read back from the card each frame.
+	canvasTextureBind(&c.testTex)
+	gl := glctx.GL
+	gl.Call("pixelStorei", glctx.Types.UnpackFlipYWebGL, true)
+	gl.Call("texImage2D", glctx.Types.Texture2D, 0, glctx.Types.RGBA, f.W, f.H, 0, glctx.Types.RGBA, glctx.Types.UnsignedByte, c.testPix)
+	gl.Call("pixelStorei", glctx.Types.UnpackFlipYWebGL, false)
 	return c.testTex
 }
 
