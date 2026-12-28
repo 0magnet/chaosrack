@@ -60,8 +60,9 @@ type webcam struct {
 	test   *videoin.Frame // the test picture, with no camera
 	testAt float64
 
-	testTex, testCanvas, testCtx js.Value // it as a texture, and what that is uploaded from
-	testTexAt                    float64
+	testTex, testPix js.Value           // it as a texture, and its pixels on the way there
+	offAsked         map[string]float64 // what asked for a picture while there was none, and when
+	testTexAt        float64
 
 	bg webcamBackdrop
 }
@@ -401,10 +402,22 @@ func (c *webcam) texture() (js.Value, bool) {
 	return c.tex, true
 }
 
-// offSay tells what wants the camera, while there is none, how to get it.
+// offSay tells what wants the camera, while there is none, how to get it. Each frame
+// may ask, for more than one, so each is told once, until it has not asked for a while.
 func (c *webcam) offSay(what string) {
 	if c.on || c.failed {
 		return
 	}
+	asked, before := c.offAsked[what]
+	if c.offAsked == nil {
+		c.offAsked = map[string]float64{}
+	}
+	c.offAsked[what] = frameNowMs
+	if before && frameNowMs-asked < offAskedLong {
+		return
+	}
 	aud.showAudioStatus(what + " shows the Video bay's picture: put a video, a picture or a station on there, or turn CAM on (Console, Video).")
 }
+
+// offAskedLong is how long, in milliseconds, one must not ask to be told again.
+const offAskedLong = 1000
