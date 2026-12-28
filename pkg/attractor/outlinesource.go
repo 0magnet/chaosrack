@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/outline"
 )
@@ -44,6 +45,9 @@ type OutlineScene struct {
 	Model string
 	Knob  func(id string) float64 // the model's knobs
 	Words string                  // what Fourier Text writes
+	// Held is the loop that a flow is held on, or nil for HeldOutlineOf with
+	// the constants as pkg/dynamics has them.
+	Held func() HeldOutline
 	// Frozen is the frozen outline's text, empty to follow the model, and
 	// Playing whether the Keys are set to play an outline.
 	Frozen  string
@@ -62,7 +66,11 @@ func (o *OutlineSource) Look(s OutlineScene, nowMs float64) (changed bool, hold 
 		o.Cycle, o.Err = outline.Decode(s.Frozen)
 		return true, ""
 	}
-	at := outlineSceneKey(s)
+	held := s.held()
+	if held.seeking() && o.Cycle != nil && o.frozen == "" {
+		return false, "" // the constants just moved: the last outline until there is another
+	}
+	at := outlineSceneKey(s, held)
 	if at != o.next {
 		o.next, o.nextAt = at, nowMs
 	}
@@ -76,15 +84,34 @@ func (o *OutlineSource) Look(s OutlineScene, nowMs float64) (changed bool, hold 
 	}
 	was, followed := o.Cycle, o.frozen == "" && o.at != "" && !strings.HasPrefix(o.at, s.Model+" ")
 	o.frozen, o.at, o.lookedAt = "", at, nowMs
-	o.Cycle, o.Err = ModelOutline(s.Model, s.Knob, s.Words)
+	o.Cycle, o.Err = s.outline(held)
 	if o.Cycle == nil && was != nil && followed && s.Playing {
 		return true, was.Encode()
 	}
 	return true, ""
 }
 
+// held is the loop the scene's flow is held on, if it is one.
+func (s *OutlineScene) held() HeldOutline {
+	switch {
+	case !dynamics.HoldKnown(s.Model):
+		return HeldOutline{}
+	case s.Held != nil:
+		return s.Held()
+	}
+	return HeldOutlineOf(s.Model)
+}
+
+// outline is the scene's own, a flow being held as held.
+func (s *OutlineScene) outline(held HeldOutline) (*outline.Cycle, error) {
+	if dynamics.HoldKnown(s.Model) {
+		return outlineOfFlow(s.Model, held)
+	}
+	return ModelOutline(s.Model, s.Knob, s.Words)
+}
+
 // outlineSceneKey says which outline s would give.
-func outlineSceneKey(s OutlineScene) string {
+func outlineSceneKey(s OutlineScene, held HeldOutline) string {
 	b := []byte(s.Model + " ")
 	for _, k := range ModelOf(s.Model).Knobs {
 		b = append(strconv.AppendFloat(b, s.Knob(k.ID), 'g', 6, 64), ' ')
@@ -92,7 +119,7 @@ func outlineSceneKey(s OutlineScene) string {
 	if s.Model == "scopetext" {
 		b = append(b, s.Words...)
 	}
-	return string(b)
+	return string(b) + held.key()
 }
 
 // Forget drops what was followed, so that the outline of a scene now gone is
@@ -116,7 +143,7 @@ func (o *OutlineSource) Press(s OutlineScene, sounding func() (*outline.Cycle, e
 	if OutlineFreezes(s.Model) {
 		c, err = sounding()
 	} else if s.Frozen == "" {
-		c, err = ModelOutline(s.Model, s.Knob, s.Words)
+		c, err = s.outline(s.held())
 	}
 	if s.Frozen != "" && (c == nil || errors.Is(err, outline.ErrHeardSilent)) {
 		return OutlinePress{Set: [][2]string{{OutlineFrozenID, ""}}}

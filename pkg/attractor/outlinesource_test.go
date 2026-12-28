@@ -77,7 +77,7 @@ func TestAPressOfFreeze(t *testing.T) {
 		{"no chord", outlineSceneOf("quad", "", false), silence, false, "", "", outline.ErrHeardSilent},
 		{"another chord", outlineSceneOf("quad", "1.x", true), chord, false, code, OutlineShapeID, nil},
 		{"let go in silence", outlineSceneOf("quad", code, true), silence, false, "", "", nil},
-		{"none to have", outlineSceneOf("lorenz", "", false), silence, false, "", "", errOutlineFlow},
+		{"none to have", outlineSceneOf("lorenz", "", false), silence, false, "", "", errOutlineFree},
 	} {
 		p := o.Press(k.s, k.sounding, k.silent)
 		if !errors.Is(p.Err, k.err) || k.err != nil && len(p.Set) > 0 {

@@ -24,7 +24,7 @@ RSTK, PHAS, the arpeggiator, the stereo, the echo and the reverb stay as they ar
 - <!-- key: syn-preset=sqr --> square — the generators' square, held
 - <!-- key: syn-preset=saw --> saw — the generators' saw, held
 - <!-- key: syn-preset=noise --> noise — the shift-register noise, tuned to the key, held
-- <!-- key: syn-preset=outline --> outline — a closed curve of the model on the screen, or the frozen one, gone round once for every turn of the note, held
+- <!-- key: syn-preset=outline --> outline — a closed curve of the model on the screen, or the loop HOLD has a flow on, or the frozen one, gone round once for every turn of the note, held
 - <!-- key: syn-preset=frozen --> frozen — the sound FREEZE took, at the pitch of the key, held
 
 <!-- key: syn-preset-user -->
@@ -178,7 +178,7 @@ The filter shapes it: with DARK and BRGT low the bright ones lose their edge.
 - <!-- key: syn-shape=sawtooth --> saw — every harmonic, the brightest
 - <!-- key: syn-shape=organ --> organ — drawbars 16′ 8′ 5⅓′ 4′ and a little 2⅔′
 - <!-- key: syn-shape=noise --> noise — a 15-bit shift register, tuned to the key
-- <!-- key: syn-shape=outline --> outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, or the frozen one. Turn the model to change the tone. Silent while there is neither
+- <!-- key: syn-shape=outline --> outline — a closed curve gone round: where it is across is the left, and up the right. The model's own, the loop that HOLD has a flow on, or the frozen one. Turn the model to change the tone. Silent while there is neither
 - <!-- key: syn-shape=frozen --> frozen — a moment of any sound, gone round and round at the pitch of the key. FREEZE takes it. Silent until then
 
 ### Outline
@@ -463,7 +463,7 @@ To try it on another model:
 2. Choose a model with a closed curve: Polyhedron, Chestahedron, Sacred Geometry, Torus, Lissajous, Graphic Artist, or Fourier Text with one single letter.
 3. Play a key, and turn the model.
 
-If nothing sounds, point at FREEZE. Its tooltip says why: a strange attractor, for one, never comes back to where it was, so there is no curve to go round.
+If nothing sounds, point at FREEZE. Its tooltip says why. A strange attractor, for one, needs HOLD turned up first: see "Hear a held loop" below.
 
 What you hear:
 
@@ -474,6 +474,18 @@ What you hear:
 - A Lissajous figure is played standing still, though the one on the screen may drift.
 - Fourier Text writes a letter in one go, so the way back from its end to its start is heard with it.
 - A solid is walked along all its lines without lifting the pen, going over some of them twice where it must.
+
+### Hear a held loop
+
+A strange attractor never comes back to where it was, so there is no curve to go round. HOLD changes that: it keeps the flow on one of the closed loops hidden in it, and the Keys play that loop.
+
+[The Lorenz held on a loop](https://chaosrack.magnetosphere.net/#lorenz&ar=1&p.hold=0.5&yz=outline&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAADgCQMEaBlgCAMAAA_y8A) is ready to play. Press Play on the Player.
+
+- Once along the whole loop is one turn of the note, however many times the loop winds round before it closes. So every loop is in tune with the key you play.
+- LOOP 1 is nearly always the plainest sound. A loop that goes round five times is usually strongest at five times the pitch of the key, so the higher ones sound higher and sharper, with the note itself as a hum below.
+- The flow's own constants bend the loop, and the tone goes along with them. While a new loop is being looked for, the last one goes on. Where none is found the Keys are silent, and the tooltip of FREEZE says so.
+- The whole loop is played from the first moment, also while the flow on the screen is still being caught.
+- FREEZE keeps a loop as it keeps any outline, as its 24 strongest harmonics. That is as good as the loop itself for LOOP 1 to 4 of most flows. From 5 up the finest windings come out rounder, and on flows with sharp spikes, such as Hindmarsh-Rose, already at 1.
 
 ### Freeze a chord
 

@@ -2453,6 +2453,7 @@ HOLD watches how far the flow is from one loop and nudges it back, a little at a
 
 - The link draws a short, slow trail (TRAIL −, with SPEED turned down) so that the catch and the escape can be followed. The usual trail is drawn whole every frame and changes at once. With POINTS S a whole swarm gathers on the loop.
 - To hear it, set MODEL X on the Mixer to a speaker, and turn SPD in Model Out up to about 0. A wild flow is a rough noise, and a held one is a steady note.
+- To play it on a keyboard, turn PRST in the Synth bay to outline. See "Hear a held loop" in the Synth chapter.
 - Try LOOP 2 and up. The ring winds round more times, and the note gets lower.
 - Turn one of the flow's own constants while it is held, and the loop moves with it. If the loop is gone at the new setting, the flow is let go and the display says no loop.
 - A few flows cannot be held. Their HOLD is dark, and its tooltip says why.

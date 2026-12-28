@@ -44,9 +44,16 @@ func (v *keyVoice) linesNext(o *waveOsc, n, j int) (mid, side float64) {
 // outlineScene is what the outline is taken from. Called with r.mu held, as
 // the rest here are.
 func (r *Rack) outlineScene() attractor.OutlineScene {
-	words := r.value("stext-in")
+	model, words := r.model(), r.value("stext-in")
 	return attractor.OutlineScene{
-		Model: r.model(), Knob: r.number, Words: words,
+		Model: model, Knob: r.number, Words: words,
+		Held: func() (h attractor.HeldOutline) {
+			// With this rack's constants, which another's may not be, and
+			// with those just turned, which the picture may not have yet.
+			r.params.ValuesSet(r.flowValues())
+			r.params.Use(func() { h = attractor.HeldOutlineOf(model) })
+			return h
+		},
 		Frozen:  r.value(attractor.OutlineFrozenID),
 		Playing: r.value(attractor.OutlineShapeID) == keysynth.ShapeOutline,
 	}

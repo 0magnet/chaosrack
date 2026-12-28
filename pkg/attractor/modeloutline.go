@@ -48,7 +48,7 @@ func ModelOutline(key string, knob func(id string) float64, words string) (*outl
 	case m.Lines != nil || m.Figure != nil:
 		return wireframeOutline(key, knob)
 	case dynamics.HasFlow(key):
-		return nil, errOutlineFlow
+		return outlineOfFlow(key, HeldOutlineOf(key))
 	}
 	if _, ok := dynamics.MapFor(key); ok {
 		return nil, errOutlineDots
