@@ -7,8 +7,8 @@ never turned on by itself, as MIC is not.
 ## Where the picture comes from
 
 - **On the page**, CAM asks the browser for the camera (`getUserMedia`,
-  640 by 480 at 30 frames a second if the camera offers it). A picture
-  dropped on the page, or a video or picture named in the address as
+  640 by 480 at 30 frames a second if the camera offers it). A video or picture
+  named in the address as
   `?camera=URL`, is shown in its place, a video looping and silent.
   `window.rackcamera("")` lets go of it.
 - **The Video bay**, below: whatever it has on is the camera, and CAM is on
@@ -19,7 +19,8 @@ never turned on by itself, as MIC is not.
     YUYV, or MJPEG if the camera has no YUYV, at 640 by 480 and 30 frames a
     second;
   - a `.y4m` file, read in Go, looping;
-  - a picture (PNG, JPEG, GIF);
+  - a picture (PNG, JPEG, WebP, GIF), upright as its EXIF says. AVIF, and WebP
+    that moves, need `ffmpeg`;
   - any other video file, through `ffmpeg` if it is installed, looping.
   - `omt:HOST:PORT` or `omt:MACHINE (Name)`, an Open Media Transport
     source on the network ([omt.md](omt.md)).
@@ -48,23 +49,45 @@ where the picture comes from.
   name with FIND. The page asks for the list when the band is first chosen, and
   plays each station from where it is. A station that gives no picture within
   8 seconds is passed over, and left out until the page is opened again.
-- **FILE** has videos of your own: press LOAD, or drop videos or a folder on
+- **FILE** has videos and pictures of your own: press LOAD, or drop files or a folder on
   the page. They stay on this device, and no link names one. Which files play
   is up to the browser.
-  FIND also takes the address of a video or of an HLS stream (`.m3u8`), which
+  FIND also takes the address of a video, of a picture or of an HLS stream (`.m3u8`), which
   plays here, after the videos loaded
   ([audio.md](audio.md#an-address-in-find)).
 - **SCREEN** shows a screen, a window or a tab, once SHARE is pressed and the
   browser has asked which.
 - **CAM** is the camera, as CAM on the Console turns it on.
-- **HOST** has the videos in a folder of the server's:
+- **HOST** has the videos and pictures in a folder of the server's:
 
       chaosrack serve --videos ~/Videos
 
   Only a page of this server, in a browser on this machine, can read them:
   nothing else in the folder is listed or served, and links in it are not
   followed. `chaosrack gio start --videos ~/Videos`, the X11 window and
-  `chaosrack tui` play them on the native rack, through `ffmpeg`.
+  `chaosrack tui` play them on the native rack, the videos through `ffmpeg`.
+
+**Still pictures.** A picture on FILE or HOST stands in for a video in everything
+under "What reads it", in the effects and on the Video scopes. It stays until TUNE
+turns, so a folder of photos can be gone through with the knob. One is read when
+TUNE comes to it, never the folder at once.
+
+- PNG, JPEG, WebP and GIF, and AVIF in a browser that decodes it, which the current
+  ones do. Of one that moves the first picture is shown. SVG is not taken: it can
+  hold script and name other files. HEIC is not either, as most browsers cannot
+  read it.
+- A photo is turned upright as its EXIF says.
+- One longer than 2048 pixels is scaled down to that as it comes in. Every graphics
+  card with WebGL 2 takes a texture of that size, and it is more than a stage of
+  1920 by 1080 shows. A photo of 24 megapixels then takes 11 MB in place of 96. A
+  native rack scales it to 640 by 480, as it does the camera.
+- What is transparent is black.
+- It has no movement: the source mv is 0, and cx and cy are 0.5. It has no length and
+  no sound: POS goes back to 0, and the Radio plays on.
+- FEEDBACK and TRAILS go on by the clock, until they have come to rest. That takes 3
+  seconds as FEEDBACK opens, and at most 45, with TRAILS all the way up. From then on
+  nothing is worked out or sent to the graphics card until a knob or a route turns.
+- In a folder with both, a video that ends is followed by the next video.
 
 **What TV leaves out.** A station is on the band if the list has an entry for its
 channel. The channels the list marks as adult, by `is_nsfw` or the category `xxx`,
@@ -94,7 +117,8 @@ whatever the camera has, from any band, and everything under "What reads it" get
 what they make. The page runs them on the graphics card, at up to 1280 pixels
 across, and a native rack on the CPU at the camera's size. The two do the same
 sums (`pkg/videochain`). FEEDBACK and TRAILS go by the picture's own time, so
-they stand while it is paused. The knobs are on the Mod matrix while their effect
+they stand while it is paused. On a still picture they go by the clock until they
+have come to rest. The knobs are on the Mod matrix while their effect
 is on. A picture that no page may read goes without them.
 
 **Broadcast.** The module Broadcast sends the picture as NTSC television and receives

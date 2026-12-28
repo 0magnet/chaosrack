@@ -22,7 +22,7 @@ picture is drawn, the Console, Record, Presets, Loudness and Features.
 ## An address in FIND
 
 The Radio's FIND takes the address of a sound or of a stream as well as a
-name, and the FIND of the [Video](camera.md#the-video-bay) that of a video or an
+name, and the FIND of the [Video](camera.md#the-video-bay) that of a video, a picture or an
 HLS stream (`.m3u8`). It has to begin with `http://` or `https://`, or at least
 look like an address, as `example.com/live` does. What looks like one is never
 sent to the station directory, a half typed one included.
@@ -42,7 +42,8 @@ through its server, at `/relay`:
   and no page's address, and follows it on at most five times.
 - It never connects to this machine itself or to link-local addresses,
   whatever name or redirect leads there. Other machines on the network are allowed.
-- It answers with sound, video and HLS playlists and nothing else. The parts of a
+- It answers with sound, video, pictures (PNG, JPEG, WebP, GIF and AVIF, not SVG) and
+  HLS playlists and nothing else. The parts of a
   playlist come through it too. An encrypted stream does not.
 - It does not use a proxy set in the environment.
 

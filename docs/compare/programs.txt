@@ -20,12 +20,12 @@ browser y: Two more pages draw the panel on canvas: one with the whole rack, and
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
 patch p: A fixed rack of modules with mixer pins and routing, not free cable patching.
 presets p: Presets and permalinks, but no shared community library.
-skin y: The SKIN control puts the camera, a video or a TV station on the globe, the nested cube, the torus, the one-sided surfaces, soap films, knots, 4-D solids, vibrating shapes and typed shapes. The spectrogram, a shader or a terminal can go there too.
+skin y: The SKIN control puts the camera, a video, a photo or a TV station on the globe, the nested cube, the torus, the one-sided surfaces, soap films, knots, 4-D solids, vibrating shapes and typed shapes. The spectrogram, a shader or a terminal can go there too.
 camera y: On the page, on Linux and natively from files. The Android app does not read a camera yet.
 video3d y: The Rutt-Etra, which can draw the sound the same way. The Color Cloud and Waveform 3-D also draw a video in space, by its colors and its brightness.
 radio y: On the page only.
 songs y: From files, a folder or a web address. A native rack plays WAV by itself and needs ffmpeg for other kinds. It plays no addresses.
-clip y: Your own videos, a whole folder of them, or one at a web address. It plays one at a time, without the decks and layers of a VJ program. A native rack needs ffmpeg.
+clip y: Your own videos and still pictures, a whole folder of them, or one at a web address. It plays one at a time, without the decks and layers of a VJ program. A native rack needs ffmpeg for videos.
 stream y: On the page only: public TV stations and HLS addresses. Some stations show on the monitor but not on the models. Firefox does not play them.
 videofx y: Six: mirror, a color cut out, color shift, edges, feedback and trails. A VJ program has far more.
 videoscope y: With an RGB parade and test patterns.
@@ -66,7 +66,7 @@ e bands sgram | docs/features.md | the audio analyzers
 e xy | manual/scopes.md | the four scopes
 e patch | manual/routing.md | "A pin where they cross puts the source there"
 e shader isf | docs/shaders.md | drop a .fs, .frag, .glsl or .isf file, or a Shadertoy .json export
-e camera clip | docs/camera.md | "The rack can read a camera"; a video or a picture "is shown in its place, a video looping and silent"
+e camera clip | docs/camera.md | "The rack can read a camera"; "A picture on FILE or HOST stands in for a video"
 e clip stream | manual/video.md | the Video bay, its bands and its monitor; "TV, FILE and SCREEN are for the page in a browser"
 e videofx | manual/video.md | the Picture module and the effects after it
 e videoscope | manual/video.md | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it

@@ -30,7 +30,7 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | XY oscilloscope ✓ | [manual/scopes.md](../../manual/scopes.md) | the four scopes |
 | Modular patching ◐ | [manual/routing.md](../../manual/routing.md) | "A pin where they cross puts the source there" |
 | GPU shader engine ✓<br>Reads ISF / Shadertoy ✓ | [docs/shaders.md](../shaders.md) | drop a .fs, .frag, .glsl or .isf file, or a Shadertoy .json export |
-| Camera input ✓<br>Video clip playback ✓ | [docs/camera.md](../camera.md) | "The rack can read a camera"; a video or a picture "is shown in its place, a video looping and silent" |
+| Camera input ✓<br>Video clip playback ✓ | [docs/camera.md](../camera.md) | "The rack can read a camera"; "A picture on FILE or HOST stands in for a video" |
 | Video clip playback ✓<br>Live TV or video streams ✓ | [manual/video.md](../../manual/video.md) | the Video bay, its bands and its monitor; "TV, FILE and SCREEN are for the page in a browser" |
 | Live effects on the video ✓ | [manual/video.md](../../manual/video.md) | the Picture module and the effects after it |
 | Video scopes (waveform, vectorscope) ✓ | [manual/video.md](../../manual/video.md) | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it |
