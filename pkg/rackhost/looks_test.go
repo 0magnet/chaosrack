@@ -37,7 +37,7 @@ func looksPadPress(t *testing.T, r *Rack, pad string) {
 // A pressed pad brings its model and its knobs, over a crossfade that ends on just the
 // picture the rack draws without one.
 func TestALookComesOverACrossfade(t *testing.T) {
-	r, frame := looksRack(t, nil)
+	r, frame := looksRack(t, mapStore{})
 	frame(0)
 	frame(0.1)
 	looksPadPress(t, r, "11")
@@ -67,7 +67,7 @@ func TestALookComesOverACrossfade(t *testing.T) {
 func TestALookStoredComesBackOnTheNextRack(t *testing.T) {
 	store := mapStore{}
 	r, frame := looksRack(t, store)
-	set(t, r, "MODEL", "torus", "camera-zoom", "12", "line-width", "3", "gen-x-freq", "300", "looks-store", "store")
+	set(t, r, "mode-select", "torus", "camera-zoom", "12", "line-width", "3", "gen-x-freq", "60", "looks-store", "store")
 	frame(0.1)
 	looksPadPress(t, r, "16")
 	frame(0.1)
@@ -83,6 +83,7 @@ func TestALookStoredComesBackOnTheNextRack(t *testing.T) {
 	if _, _, _, err := next.LinkLoad("#lorenz&lw=2", false); err != nil {
 		t.Fatal(err)
 	}
+	set(t, next, "looks-start", "now")
 	looksPadPress(t, next, "16")
 	frame(0.1)
 	frame(3)
@@ -100,13 +101,13 @@ func TestALookStoredComesBackOnTheNextRack(t *testing.T) {
 func TestCarryBringsHalfALook(t *testing.T) {
 	store := mapStore{}
 	r, frame := looksRack(t, store)
-	set(t, r, "MODEL", "torus", "gen-x-freq", "300", "looks-store", "store")
+	set(t, r, "mode-select", "torus", "gen-x-freq", "60", "looks-store", "store")
 	looksPadPress(t, r, "16")
 	frame(0.1)
 	for _, c := range []struct{ carry, model, freq string }{
-		{attractor.LookSound, "lorenz", "300"}, {attractor.LookPicture, "torus", "200"}, {"all", "torus", "300"},
+		{attractor.LookSound, "lorenz", "60"}, {attractor.LookPicture, "torus", "45"}, {"all", "torus", "60"},
 	} {
-		set(t, r, "MODEL", "lorenz", "gen-x-freq", "200", "looks-carry", c.carry)
+		set(t, r, "mode-select", "lorenz", "gen-x-freq", "45", "looks-carry", c.carry)
 		frame(0.1)
 		looksPadPress(t, r, "16")
 		frame(0.1)
@@ -151,7 +152,7 @@ func TestLooksLeaveTheVideoAndLinksLeaveThePads(t *testing.T) {
 // OUTPUT without a second window says so on the monitor and goes back to off, and with
 // one follows it: shut by hand, the knob goes back too.
 func TestOutputFollowsItsWindow(t *testing.T) {
-	r, frame := looksRack(t, nil)
+	r, frame := looksRack(t, mapStore{})
 	set(t, r, "looks-output", "window")
 	frame(0.1)
 	if r.value("looks-output") != "off" || r.looks.out.trouble == "" {
