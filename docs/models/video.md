@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Video](#video) · [Rutt-Etra](#rutt-etra) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d)
+[Video](#video) · [Rutt-Etra](#rutt-etra) · [Atari Video Music](#atari-video-music) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d)
 
 ## Video
 
@@ -50,6 +50,31 @@ In silence the lines lie flat.
 docs/camera.md has more on the picture.
 
 `#ruttetra` · geometry
+
+## Atari Video Music
+
+| Atari Video Music | moving |
+| --- | --- |
+| [![Atari Video Music](../img/model/videomusic.jpg)](https://chaosrack.magnetosphere.net/#videomusic&lw=2&gs=3&gc=4&rot=0,0,0&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) | [![Atari Video Music, moving](https://chaosrack.magnetosphere.net/docs/img/model/videomusic.gif)](https://chaosrack.magnetosphere.net/#videomusic&lw=2&gs=3&gc=4&rot=0,0,0&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) |
+
+The pictures are of a test sound. The page shows whatever it hears.
+
+Atari Video Music — the left and the right channel as colored diamonds, as Atari's box of 1977 (C-240) put them on a television. Play the Keys, a song or the radio and it answers at once. In silence the screen is dark, as the box leaves it.
+Each channel is a diamond as large as the channel is loud. The one that is louder is outside, and the other is drawn over it. The box hears the middle of the sound best, from about 100 to 1100 Hz.
+gainL and gainR are the sizes. contL and contR are how long a channel's loudness is held: low, the edge follows the wave itself and is rough, and high it is smooth.
+SHAPE is solid, hole (what one channel has and the other has not), ring (outlines that are always as wide) or auto. HORIZ and VERT put up to 5 pictures across and 8 down. The screen cuts the first and the last of 8 in half.
+With SHAPE on auto the box chooses the numbers across and down by itself, about every RATE seconds. SCAN keeps it to one shape, or has it choose that too, which is its AUTO ALL. It draws its luck from the sound, so in silence it stands still.
+With the same sound left and right, as the Keys have it, the two gains have to differ, or hole and ring have nothing to draw.
+
+A channel's color goes by its pitch, counted as how often the wave crosses zero: 16 steps, narrow at the low end and wider higher up, and round again above 3840 Hz.
+The box has one more knob, COLOR. Here that is the Colors module: SHIFT moves every color along, and PERIOD has them spread more or less. MAP comes up on the hue sweep, which has the box's own colors.
+DEPTH is ours and not the box's. It brings a diamond out of the screen where it is loudest. At 0 the picture is flat, as Atari's.
+
+Where it comes from: the diamonds, shapes, numbers across and down, color steps and auto are as in Robert Brown's patent, US 4,081,829. The filter, the detector and how long CONTOUR holds are worked out from the parts in Atari's schematic CA010270. RATE's order is the owner's manual's, where 1 is the fastest. The patent has it the other way round.
+What neither says is measured in a film of a real box from 2021: the colors themselves, how they change from the middle of a diamond to its edge, and where on the screen the pictures stand.
+Our own guesses are how strong a signal GAIN expects, and which part of the sound auto draws its luck from first. A real box also shows gray stripes in places. We do not know what makes them, and they are not drawn here.
+
+`#videomusic` · parametric
 
 ## Color Cloud
 
