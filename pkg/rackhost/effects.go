@@ -185,8 +185,8 @@ func (r *Rack) effectsSet(id string) (more [][2]string) {
 
 // effectsTake has the sound as control id is, as a route has it.
 func (r *Rack) effectsTake(id string) {
-	if strings.HasPrefix(id, attractor.PictureEffectControls) || strings.HasPrefix(id, attractor.BroadcastControls) {
-		return // read as each picture is made (pictureeffects.go)
+	if strings.HasPrefix(id, attractor.PictureEffectControls) || strings.HasPrefix(id, attractor.BroadcastControls) || attractor.DrawnSoundControl(id) {
+		return // read as each picture is made or read (pictureeffects.go, drawnsound.go)
 	}
 	v := r.value(id)
 	if attractor.EffectsKnob(id) {

@@ -348,6 +348,8 @@ var trialRules = []trialRule{
 	{"ccloud- wave3d-", trial{video: true, mute: true, size: 20}},
 	// The Broadcast, on the test bars.
 	{"slow-", trial{model: "slowscan", mute: true, sets: []string{"slow-send", "robot8", "mix-rl-fx", "1", "mix-rr-fx", "1"}, size: 40}},
+	{"drawn-time", trial{model: "spectrogram", video: true, mute: true, sets: []string{"drawn-play", "scan", "mix-rl-fx", "1", "mix-rr-fx", "1"}, size: 40}},
+	{"drawn-", trial{model: "spectrogram", video: true, mute: true, sets: []string{"drawn-play", "hold", "drawn-pos", "30", "mix-rl-fx", "1", "mix-rr-fx", "1"}, size: 40}},
 	{"air-delay", trial{video: true, mute: true, model: "globe", sets: []string{"skin-visual", "camera", "air-ghost", "0.6"}, size: 20}},
 	{"air-", trial{video: true, mute: true, model: "globe", sets: []string{"skin-visual", "camera"}, size: 20}},
 	// The Video bay's live effects.

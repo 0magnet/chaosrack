@@ -52,10 +52,11 @@ type videoScopeShown struct {
 	picture  webcamShown
 	settings VideoScopeSettings
 	sizes    [3][2]int
+	mark     int // 1 and the column of the picture screen that is played, 0 for none
 }
 
 func (s *videoScopeShown) same(as *videoScopeShown) bool {
-	return s.lit == as.lit && (!s.lit || s.picture.same(&as.picture)) && s.settings == as.settings && s.sizes == as.sizes
+	return s.lit == as.lit && (!s.lit || s.picture.same(&as.picture)) && s.settings == as.settings && s.sizes == as.sizes && s.mark == as.mark
 }
 
 var videoScopes = videoScopeRack{
@@ -131,19 +132,29 @@ func (v *videoScopeRack) frame() {
 		w, h = cam.size()
 		now.settings = now.settings.Of(h)
 	}
-	if now.same(&v.shown) && (!now.lit || now.picture.stands(&v.shown.picture, v.readAt)) {
-		return
+	if at, on := drawnSounds.place(); on {
+		now.mark = 1 + int(at*float64(now.sizes[2][0]))
 	}
-	if now.lit {
-		media := pictures.of(&cam)
-		if now.lit = media.Truthy() && v.read(media, w, h, now.settings); now.lit {
-			v.made++
-			v.screens[2].paint(now.sizes[2], func(s *videoScopeScreen) { s.picture(media, w, h, now.settings.Line) })
+	stands := !now.lit || now.picture.stands(&v.shown.picture, v.readAt)
+	if marked := now; stands && now.mark != v.shown.mark {
+		// The place played has moved over a picture that stands: that screen alone.
+		if marked.mark = v.shown.mark; marked.same(&v.shown) {
+			v.shown.mark = now.mark
+			v.picturePaint(&now, pictures.of(&cam), w, h)
+			return
 		}
 	}
-	if !now.lit {
-		v.screens[2].paint(now.sizes[2], func(*videoScopeScreen) {})
+	if now.same(&v.shown) && stands {
+		return
 	}
+	media := js.Undefined()
+	if now.lit {
+		media = pictures.of(&cam)
+		if now.lit = media.Truthy() && v.read(media, w, h, now.settings); now.lit {
+			v.made++
+		}
+	}
+	v.picturePaint(&now, media, w, h)
 	set := &now.settings
 	for i := range 2 {
 		v.screens[i].paint(now.sizes[i], func(s *videoScopeScreen) {
@@ -155,6 +166,21 @@ func (v *videoScopeRack) frame() {
 		})
 	}
 	v.shown, v.readAt = now, frameNowMs
+}
+
+// picturePaint paints the picture's screen, with the place in it that is played.
+func (v *videoScopeRack) picturePaint(now *videoScopeShown, media js.Value, w, h int) {
+	v.screens[2].paint(now.sizes[2], func(s *videoScopeScreen) {
+		x, y, dw, dh := 0., 0., float64(s.wide), float64(s.high)
+		if now.lit {
+			s.picture(media, w, h, now.settings.Line)
+			x, y, dw, dh = VideoScopeFit(w, h, dw, dh)
+		}
+		if now.mark > 0 {
+			s.pen.Set("fillStyle", videoScopeCSS(VideoScopeMark))
+			s.pen.Call("fillRect", x+float64(now.mark-1)/float64(s.wide)*dw, y, 1, dh)
+		}
+	})
 }
 
 // start finds the screens and makes the script's function, the first time, and reports

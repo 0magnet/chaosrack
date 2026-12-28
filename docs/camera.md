@@ -167,6 +167,28 @@ RECEIVE is at auto and the model is not on. A page in a tab that is not looked a
 draws nothing, so it misses what is sent meanwhile. One that stands still for about
 half a second loses some of the sound too, and lines of the picture tear.
 
+## Drawn sound
+
+The module Drawn sound plays the picture as a spectrogram, as Evgeny Murzin's ANS plays
+its glass plate (`pkg/drawnsound`): left to right is time, low to high is pitch, and
+bright is loud. PLAY is off as the rack opens. It plays whatever the Video bay has on,
+with the effects on it, and a video as it moves; the line on the PICTURE screen of the
+Video scopes is the place it plays. The sound is on the Mixer's SOUNDS column.
+
+- **PLAY** has the place go from left to right, back, there and back, in time with the
+  rack's clock, or stay. At `hold` one column sounds on as a chord, and POSITION moves
+  through the picture by hand or by a route of the Mod matrix, as the ANS's plate is
+  moved.
+- **ROWS** at `notes` gives each octave the same height, with the ANS's 72 tones to
+  the octave. At `hertz` the rows are as the Spectrogram's, which then draws the
+  picture again from the sound.
+- **INK** at `dark` plays a drawing on white paper, and **FLOOR** keeps a gray
+  background silent.
+
+Every tone is a pure one and glides from one column to the next in about ten
+milliseconds. They are all made together by an inverse Fourier transform, up to 792 of them,
+and not one by one. A second of sound takes a processor of 2012 about 12 to 16 ms.
+
 ## What reads it
 
 The panel calls the picture "video", whichever band it comes from. In links and

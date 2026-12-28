@@ -98,6 +98,10 @@ What the rack can do, how it does it, and where the methods come from.
 - **Slow scan**: the picture sent as sound, as radio amateurs send one, and drawn again
   from the sound alone, line by line. Effects on the sound are faults of the picture,
   and real transmissions are drawn too ([how](camera.md#slow-scan)).
+- **Drawn sound**: the picture played as a spectrogram, after the ANS synthesizer: left
+  to right is time, low to high is pitch, bright is loud. It plays a drawing, a photo, a
+  video or the camera, and the Spectrogram shows the picture again
+  ([how](camera.md#drawn-sound)).
 - **Atari Video Music**: the box of 1977 that showed a stereo's two channels as
   colored diamonds on a television, as a model drawn after its patent, its
   schematic and a recording of a real one ([how](models/video.md#atari-video-music)).

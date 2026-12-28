@@ -131,6 +131,9 @@ func (e *effectsRack) knobValue(id string) *float32 {
 	if k := chainKnob(id); k >= 0 {
 		return &e.chainKnobs[k]
 	}
+	if k := drawnSounds.numbers[id]; k != nil {
+		return k
+	}
 	if k := broadcasts.numbers[id]; k != nil {
 		return k
 	}
@@ -170,6 +173,9 @@ func (r EffectRoutes) routed(yield func(id string, v float32) bool) {
 func (r EffectRoutes) up() bool {
 	if k := pictureKnob(r.Switch); k >= 0 {
 		return pictures.knobs[k] > 0.5
+	}
+	if r.Switch == DrawnSoundPlay {
+		return drawnSounds.on()
 	}
 	if r.Rests != nil {
 		return broadcasts.on

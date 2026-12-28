@@ -251,7 +251,8 @@ The CPU per draw rose from 0.8 to 1.1 ms to 1.2 to 1.5 ms.
   them, which Rutt-Etra and the Video scopes read. A frame of the Broadcast is a few
   tenths of a second's work here, done between the rack's own frames, so a picture
   that rolls does it in steps, and the rack's frames come about every 50 ms.
-  The Slow scan is there whole, and sends and receives as the page does.
+  The Slow scan is there whole, and sends and receives as the page does, and the Drawn
+  sound plays the pictures that are there.
 - The model's shader passes: the Shader model, which says so in its place,
   BEHIND's shader, SKIN and the XY beam's halo. A model that is a picture (the spectrogram, the
   recurrence plot, Terminal Animation) is drawn on the CPU and shown as that

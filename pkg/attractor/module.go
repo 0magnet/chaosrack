@@ -206,6 +206,7 @@ var rackModules = []RackModule{
 	moduleCrush,
 	moduleBlend,
 	moduleFreeze,
+	moduleDrawnSound,
 
 	// The receiver, the two halves of one bay, then what is done to its picture and
 	// what measures it.

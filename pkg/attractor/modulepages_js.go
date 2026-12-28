@@ -28,6 +28,7 @@ func modulePages() map[string]modulePage {
 		moduleFreeze.ID:     effects.chainPage(&moduleFreeze),
 		moduleBroadcast.ID:  broadcasts.page(),
 		moduleSlowScan.ID:   slowScan.page(),
+		moduleDrawnSound.ID: drawnSounds.page(),
 		modulePicture.ID:    pictures.page(),
 		moduleVideoScope.ID: videoScopes.page(),
 		moduleLooks.ID:      looks.page(),

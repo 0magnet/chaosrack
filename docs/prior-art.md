@@ -187,7 +187,7 @@ Television as a signal (the Broadcast module) and as sound (the Slow scan module
   decoders; [Open-SSTV](https://github.com/bucknova/Open-SSTV) sends as well
 
 Sound as a picture, and a picture as sound (the Atari Video Music model draws its
-diamonds; playing a picture is planned for chaosrack):
+diamonds, and the Drawn sound module plays a picture):
 
 - Atari Video Music (model C240, 1976–77) — a box between the stereo and the
   television that drew the two channels as colored diamonds:
@@ -204,6 +204,8 @@ diamonds; playing a picture is planned for chaosrack):
   into a coated glass plate
 - [Virtual ANS](https://warmplace.ru/soft/ans/) — a program after it, which also
   turns any sound into such a picture
+- [UPIC](https://en.wikipedia.org/wiki/UPIC) — Iannis Xenakis' tablet of 1977, which
+  plays what is drawn on it: time across and pitch up
 
 Delay embedding of sound:
 

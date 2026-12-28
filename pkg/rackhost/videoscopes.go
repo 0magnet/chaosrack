@@ -31,6 +31,7 @@ type videoScopeBank struct {
 type videoScopeScreen struct {
 	m, graticule *image.RGBA
 	picture      int
+	mark         int // where the place played is, as attractor has it
 	parade, hd   bool
 }
 
@@ -60,13 +61,17 @@ func (r *Rack) videoScopeScreen(i, w, h int, draw func(b *videoScopeBank, s *vid
 	b, f := &r.videoScopes, r.videoScopesRead()
 	s := &b.screens[i]
 	sized := s.m != nil && s.m.Rect.Dx() == w && s.m.Rect.Dy() == h
-	if sized && s.picture == b.pictures {
+	mark := 0
+	if at, on := r.drawnSoundAt(); on && i == 2 {
+		mark = 1 + int(at*float64(w))
+	}
+	if sized && s.picture == b.pictures && s.mark == mark {
 		return s.m
 	}
 	if !sized {
 		s.m, s.graticule = image.NewRGBA(image.Rect(0, 0, w, h)), nil
 	}
-	s.picture = b.pictures
+	s.picture, s.mark = b.pictures, mark
 	fillRGBA(s.m, attractor.VideoScopeGlass, 1)
 	draw(b, s, f)
 	return s.m
@@ -100,28 +105,40 @@ func (r *Rack) videoVectorFrame(w, h int) *image.RGBA {
 	})
 }
 
-// videoLineFrame is the picture, with the line that is read marked.
+// videoLineFrame is the picture, with the line that is read marked and the place that is
+// played.
 func (r *Rack) videoLineFrame(w, h int) *image.RGBA {
 	return r.videoScopeScreen(2, w, h, func(b *videoScopeBank, s *videoScopeScreen, f *videoin.Frame) {
-		if f == nil {
-			return
+		at := s.m.Rect
+		if f != nil {
+			x, y, dw, dh := attractor.VideoScopeFit(f.W, f.H, float64(w), float64(h))
+			at = image.Rect(int(x), int(y), int(x+dw), int(y+dh))
 		}
-		x, y, dw, dh := attractor.VideoScopeFit(f.W, f.H, float64(w), float64(h))
-		at := image.Rect(int(x), int(y), int(x+dw), int(y+dh))
 		if at.Empty() {
 			return
 		}
-		draw.Draw(s.m, at, videoin.Cover(f, at.Dx(), at.Dy()), image.Point{}, draw.Over)
-		if b.as.Line == 0 {
-			return
+		if f != nil {
+			videoLinePaint(s.m, at, f, b.as.Line)
 		}
-		line := at.Min.Y + int(attractor.VideoScopeLineY(b.as.Line, f.H)*float64(at.Dy()))
-		mark := image.Rect(at.Min.X, line, at.Max.X, line+1)
-		for _, shade := range []image.Rectangle{image.Rect(at.Min.X, at.Min.Y, at.Max.X, line-1), image.Rect(at.Min.X, line+2, at.Max.X, at.Max.Y)} {
-			draw.Draw(s.m, shade.Intersect(at), image.NewUniform(attractor.VideoScopeShade), image.Point{}, draw.Over)
+		if s.mark > 0 {
+			x := at.Min.X + (s.mark-1)*at.Dx()/w
+			draw.Draw(s.m, image.Rect(x, at.Min.Y, x+1, at.Max.Y).Intersect(at), image.NewUniform(attractor.VideoScopeMark), image.Point{}, draw.Over)
 		}
-		draw.Draw(s.m, mark, image.NewUniform(attractor.VideoScopeMark), image.Point{}, draw.Over)
 	})
+}
+
+// videoLinePaint puts f in at, and if line is one, what is not that line darker.
+func videoLinePaint(m *image.RGBA, at image.Rectangle, f *videoin.Frame, of int) {
+	draw.Draw(m, at, videoin.Cover(f, at.Dx(), at.Dy()), image.Point{}, draw.Over)
+	if of == 0 {
+		return
+	}
+	line := at.Min.Y + int(attractor.VideoScopeLineY(of, f.H)*float64(at.Dy()))
+	mark := image.Rect(at.Min.X, line, at.Max.X, line+1)
+	for _, shade := range []image.Rectangle{image.Rect(at.Min.X, at.Min.Y, at.Max.X, line-1), image.Rect(at.Min.X, line+2, at.Max.X, at.Max.Y)} {
+		draw.Draw(m, shade.Intersect(at), image.NewUniform(attractor.VideoScopeShade), image.Point{}, draw.Over)
+	}
+	draw.Draw(m, mark, image.NewUniform(attractor.VideoScopeMark), image.Point{}, draw.Over)
 }
 
 // videoScopeTrace adds a painted scope, wide by high, to the glass in at.

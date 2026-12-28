@@ -265,6 +265,73 @@ At any mode it takes all it hears for a picture in that mode, so music, a voice 
 <!-- key: slow-tune -->
 Tune — how much higher the receiver takes the sound to be than it is, in Hz, as when a radio is not quite on the station. Away from 0 the picture gets too bright or too dark and its colors go wrong, and far away it is lost
 
+## Drawn sound
+
+<!-- key: drawn-sound -->
+Drawn sound — plays the picture. Left to right is time, low to high is pitch, and bright is loud, so a line that rises is a tone that rises, and a spot is a short note. It is off as the rack opens.
+This is how the ANS works, the synthesizer that Evgeny Murzin finished in Moscow in the 1950s: its score is scratched in a coated glass plate, and light through the scratches lets its 720 pure tones through, 72 to the octave. Its composers played it by moving the plate by hand, as POSITION does here.
+The picture is what the Video bay has on, with the bay's effects: a picture or a video of your own, a station, the camera or the test bars. A video is played as it moves. With nothing on it plays the test picture. The place that is played is a line on the PICTURE screen of the Video scopes.
+It is the Spectrogram the other way round. Play a picture with ROWS at hertz and the model Spectrogram draws the picture again from the sound.
+The sound is on the Mixer's SOUNDS column. The Mod matrix has rows for TIME, POSITION, LOW, HIGH, FLOOR and LEVEL while it plays.
+
+### Play
+
+<!-- key: drawn-play -->
+Play — how the place that is played goes across the picture
+
+- <!-- key: drawn-play=off --> off — nothing is played
+- <!-- key: drawn-play=scan --> scan — from left to right, and again from the left
+- <!-- key: drawn-play=back --> back — from right to left
+- <!-- key: drawn-play=swing --> swing — there and back
+- <!-- key: drawn-play=beat --> beat — from left to right in time with the rack's clock: in a bar, or in two, four or more bars or a half or a quarter of one, whichever is nearest TIME. While the clock stands still it goes at the same pace
+- <!-- key: drawn-play=hold --> hold — it stays where it is, and that one column sounds on as a chord. POSITION moves it
+
+### Time
+
+<!-- key: drawn-time -->
+Time — how long one pass across the picture takes, in seconds
+
+### Position
+
+<!-- key: drawn-pos -->
+Position — how far from the left edge it plays, in percent. With PLAY at hold this moves it by hand, or by a route of the Mod matrix. In the other positions it is added to where the pass is
+
+### Low
+
+<!-- key: drawn-low -->
+Low — the pitch of the bottom of the picture, in Hz. Above HIGH, the picture is played standing on its head
+
+### High
+
+<!-- key: drawn-high -->
+High — the pitch of the top of the picture, in Hz
+
+### Rows
+
+<!-- key: drawn-rows -->
+Rows — how the pitches are spread over the picture's height
+
+- <!-- key: drawn-rows=notes --> notes — an octave is as high everywhere, as on the ANS. The tones are the ANS's too, 72 to the octave
+- <!-- key: drawn-rows=hertz --> hertz — so many Hz to each row, as the Spectrogram draws them with its AXIS at hertz: it shows the picture as it is
+
+### Ink
+
+<!-- key: drawn-ink -->
+Ink — what in the picture sounds
+
+- <!-- key: drawn-ink=light --> light — what is bright
+- <!-- key: drawn-ink=dark --> dark — what is dark, for a drawing on white paper
+
+### Floor
+
+<!-- key: drawn-floor -->
+Floor — how bright a spot has to be before it sounds, in percent. With INK at dark, how dark. Turn it up when a gray background is a wall of noise
+
+### Level
+
+<!-- key: drawn-level -->
+Level — how loud it is, in percent. The loudest place in a picture is about as loud whatever the picture, so a dark one is not lost
+
 ## Picture
 
 <!-- key: picture -->
@@ -373,7 +440,7 @@ The vectorscope — all the picture's colors round the middle. The small boxes a
 ### Picture screen
 
 <!-- key: vsc-picture -->
-The picture that is read, whole. With LINE on one line, that line is marked and the rest is darker.
+The picture that is read, whole. With LINE on one line, that line is marked and the rest is darker. While the Drawn sound plays, an upright line is the place that it plays.
 
 ### Show
 

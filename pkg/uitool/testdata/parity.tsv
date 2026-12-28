@@ -33,6 +33,15 @@ counter-gatesel	3.2
 counter-trig	3.9	
 dash-duty	3.5	
 desk-contain	11.7	switch thumb drop shadow
+drawn-floor	4.0	
+drawn-high	4.0	
+drawn-ink	4.0	
+drawn-level	4.0	
+drawn-low	4.0	
+drawn-play	4.0	
+drawn-pos	4.0	
+drawn-rows	4.0	
+drawn-time	4.0	
 drm-cym-dec	4.0	
 drm-cym-tune	3.8	
 drm-flow	3.8	
