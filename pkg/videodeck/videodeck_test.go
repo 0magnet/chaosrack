@@ -169,7 +169,4 @@ func TestVideosAreToldFromSongs(t *testing.T) {
 			t.Errorf("%s %s: %t", c.name, c.media, got)
 		}
 	}
-	if Following(0, 1) != 0 || Following(2, 3) != 0 || Following(0, 3) != 1 {
-		t.Error("the videos do not go round")
-	}
 }

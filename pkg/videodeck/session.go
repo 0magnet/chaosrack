@@ -1,7 +1,5 @@
 package videodeck
 
-import "github.com/0magnet/chaosrack/pkg/songdeck"
-
 // DeadMost is how many stations in a row may give no picture before the band
 // stops looking: then it is the network, or a country whose stations keep to it.
 const DeadMost = 8
@@ -39,13 +37,4 @@ func (d *DeadList) Next(at, way, count int, url func(int) string) (next int, ok 
 		at += way
 	}
 	return 0, false
-}
-
-// Following is the video after at of count: round the end of the list, as a
-// video dropped on the page has always played again.
-func Following(at, count int) int {
-	if next, ok := songdeck.After(at, count, 1); ok {
-		return next
-	}
-	return 0
 }

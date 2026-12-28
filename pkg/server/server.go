@@ -64,7 +64,7 @@ func init() {
 	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json) or Synesthesia scene (its folder or a .zip), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
 	runCmd.Flags().StringArrayVar(&musicDirs, "music", nil, "put the songs in this folder on the Radio's FILE band on every visit from this machine; nothing else in it can be read, and links in it are not followed; repeat it for more folders. One that is not there, as on a drive not plugged in, is looked for each time the page is loaded (docs/audio.md)")
-	runCmd.Flags().StringVar(&videosDir, "videos", "", "put the videos in this folder on the Video bay's HOST band on every visit from this machine; nothing else in it can be read, and links in it are not followed (docs/camera.md)")
+	runCmd.Flags().StringVar(&videosDir, "videos", "", "put the videos and pictures in this folder on the Video bay's HOST band on every visit from this machine; nothing else in it can be read, and links in it are not followed (docs/camera.md)")
 }
 
 var runCmd = &cobra.Command{
@@ -102,7 +102,7 @@ Optional flags give the page access to this machine:
                several play as a playlist (--each, --crossfade, --transition)
   --shader     start the Shader model on a shader file (docs/shaders.md)
   --music      put a folder's songs on the Radio's FILE band; again for more folders
-  --videos     put a folder's videos on the Video bay's HOST band
+  --videos     put a folder's videos and pictures on the Video bay's HOST band
 
 The server listens on 127.0.0.1 unless --bind says otherwise, and takes a
 page by its name: localhost, 127.0.0.0/8, ::1, or one given with --host.
@@ -360,7 +360,7 @@ panel), ctl and rack reach it.`,
 			fmt.Printf("  Music:       on the Radio's FILE band, from %s\n", dir)
 		}
 		if videosDir != "" {
-			fmt.Printf("  Videos:      on the Video bay's HOST band, from %s\n", videosDir)
+			fmt.Printf("  Videos:      and pictures, on the Video bay's HOST band, from %s\n", videosDir)
 		}
 		if shaderFile != "" {
 			fmt.Printf("  Shader:      http://%s%s\n", at, shaderURL())

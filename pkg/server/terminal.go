@@ -35,6 +35,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/shader"
 	"github.com/0magnet/chaosrack/pkg/songplay"
 	"github.com/0magnet/chaosrack/pkg/subcmds"
+	"github.com/0magnet/chaosrack/pkg/videodeck"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
@@ -116,7 +117,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.Var(&rackMIDI, "midi", "a Standard MIDI File (.mid) to load into the Player and play from the start: channel 10 on the Drums, the rest on the Keys (docs/midi.md)")
 	rackMusic = nil // a window's tab may start one rack after another
 	fs.Var(&rackMusic, "music", "a folder whose songs stand on the Radio's FILE band, again for more: WAV files play by themselves, others through ffmpeg, which must be installed (docs/audio.md)")
-	fs.Var(&rackVideos, "videos", "a folder whose videos stand on the Video bay's HOST band, picture and sound through ffmpeg, which must be installed (docs/camera.md)")
+	fs.Var(&rackVideos, "videos", "a folder whose videos and pictures stand on the Video bay's HOST band, a video through ffmpeg, which must be installed (docs/camera.md)")
 	fs.StringVar(&rackRecordings, "recordings", "", "the directory RECORD's takes and PERSIST's exports are written to (default: the working directory)")
 	fs.StringVar(&rackScenes, "scenes", "", "the directory the MCP tool scene_write keeps scenes in (default: scenes inside --recordings)")
 }
@@ -375,7 +376,7 @@ func musicStart(r *rackhost.Rack) error {
 	return nil
 }
 
-// rackVideos is --videos of a rack run here: a folder of videos for the Video bay.
+// rackVideos is --videos of a rack run here: a folder of videos and pictures for the Video bay.
 var rackVideos folderPath
 
 // videosStart puts --videos' videos on r's Video bay.
@@ -396,6 +397,9 @@ func videosStart(r *rackhost.Rack) error {
 			path, err := folder.Path(name)
 			if err != nil {
 				return nil, err
+			}
+			if videodeck.Picture(name, "") {
+				return videoin.OpenStill(path)
 			}
 			return videoin.OpenOnce(path, seconds)
 		})

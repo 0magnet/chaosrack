@@ -47,9 +47,9 @@ type videoFeed struct {
 	shown string
 }
 
-// VideosSet puts videos on the Video bay's HOST band, by their paths in order.
-// sound starts reading the sound of one, percent of the way through it, and
-// picture its picture, from seconds into it.
+// VideosSet puts videos, and still pictures by their endings, on the Video bay's HOST
+// band, by their paths in order. sound starts reading the sound of a video, percent of
+// the way through it, and picture the picture of either, from seconds into it.
 func (r *Rack) VideosSet(names []string, sound func(name string, percent float64) SongPlaying, picture func(name string, seconds float64) (videoin.Source, error)) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -71,7 +71,7 @@ func (r *Rack) videoIdle(band string, videos int) string {
 	case band == videodeck.BandTest:
 		return "NEXT or POWER puts a pattern on"
 	case band == videodeck.BandHost && videos == 0:
-		return "no videos in the folder"
+		return "no videos or pictures in the folder"
 	case band == videodeck.BandHost || band == videodeck.BandCamera:
 		return "off"
 	}
@@ -88,10 +88,10 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 		b.loop = r.value(id) == "1"
 	case id == videoSound:
 		b.mute = r.value(id) != "1"
-		if b.on && !b.mute {
+		if b.on && !b.mute && !b.pictureOn() {
 			r.sound.songs.stop()
 		}
-	case id == videoPos && len(b.names) > 0:
+	case id == videoPos && len(b.names) > 0 && !b.pictureOn():
 		share := r.number(id)
 		if b.on {
 			b.seek.Turn(share, r.sound.nowMS())
@@ -126,18 +126,18 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 
 // videoStart starts a video by start, its sound in place of a song's.
 func (r *Rack) videoStart(start func()) {
-	if !r.sound.video.mute {
-		r.sound.songs.stop()
-	}
 	r.videoIn.failed = nil
 	r.videoTestStop()
 	start()
+	if b := &r.sound.video; !b.mute && !b.pictureOn() {
+		r.sound.songs.stop()
+	}
 }
 
 // videoQuiet is a song starting: a video that is on goes on unheard, and its
 // SOUND says so.
 func (r *Rack) videoQuiet() {
-	if b := &r.sound.video; b.on && !b.mute {
+	if b := &r.sound.video; b.on && !b.mute && !b.pictureOn() {
 		b.mute = true
 		r.switchOffQuiet(videoSound)
 	}
@@ -167,7 +167,7 @@ func (r *Rack) videoPress(id string) bool {
 func (s *sound) airTake(n int) bool {
 	s.air = &s.songs
 	if s.video.on {
-		if !s.video.mute {
+		if !s.video.mute && !s.video.pictureOn() {
 			s.air = &s.video
 		} else {
 			s.video.pass(s.nowMS(), n)
@@ -283,13 +283,14 @@ func (r *Rack) showVideo() {
 		share = songdeck.Share(at, length)
 	}
 	test, pattern := v.test.on, v.test.pattern // written under r.mu alone
-	title := ""
+	title, still := "", b.pictureOn()
 	if on {
 		title = songdeck.Title(b.names[i])
 	}
 	s.mu.Unlock()
 	r.cam.mu.Lock()
 	camera, camErr := r.cam.on, r.cam.err
+	pictured := v.pictureSaid()
 	if failed == nil {
 		failed = v.failed
 	}
@@ -309,6 +310,8 @@ func (r *Rack) showVideo() {
 	switch {
 	case on && failed != nil:
 		said = failed.Error()
+	case on && still:
+		said = pictured
 	case on:
 		said = songdeck.Clock(at) + " of " + songdeck.Clock(length)
 	case test:

@@ -159,7 +159,11 @@ func (r *Rack) songsClose() {
 // start puts song i on air, percent of the way through it.
 func (b *songBank) start(i int, percent float64) {
 	b.stop()
-	b.song = b.open(b.names[i], percent)
+	if b.picture(i) {
+		percent, b.song = 0, stillPlaying{}
+	} else {
+		b.song = b.open(b.names[i], percent)
+	}
 	b.on, b.at, b.from, b.taken = true, i, percent, 0
 	b.starts++
 	b.failed, b.failing, b.tuning = nil, 0, false
@@ -292,13 +296,20 @@ func (b *songBank) next(n int) {
 		b.start(b.at, 0)
 		return
 	}
+	if b.round {
+		// Past the end only from a video that played, or a list of broken ones has no end.
+		switch i, ok := b.videoAfter(way); {
+		case err == nil && !ok:
+			b.start(b.at, 0)
+			return
+		case err == nil, ok && (i-b.at)*way > 0:
+			b.start(i, 0)
+			return
+		}
+	}
 	i, ok := b.after(way, err != nil || b.taken == 0 && b.from == 0)
 	if ok {
 		b.start(i, 0)
-		return
-	}
-	if b.round && err == nil {
-		b.start(0, 0)
 		return
 	}
 	b.stop()
