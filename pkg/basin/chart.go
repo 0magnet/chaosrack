@@ -119,6 +119,9 @@ func (v View) Spot(px, py float64) (x, y float64) {
 func (v View) Start(x, y float64) State {
 	s := SystemOf(v)
 	px, py := v.Place(x, y)
+	if s.Start == nil {
+		return s.escapeStart(px, py, s.A.At(v.A), s.B.At(v.B), s.Slice.At(v.Slice))
+	}
 	return s.Start(px, py, s.Slice.At(v.Slice))
 }
 
@@ -206,7 +209,7 @@ func (c *Chart) shadeFit() {
 // found is what a point starting at v ends in when the ends that are known say
 // nothing of it.
 func (e *Ends) found(v State, ticks float32) (uint8, float32) {
-	for e.misses < learnMisses {
+	for e.misses < learnMisses && !e.system.Escapes {
 		at := v
 		end, took := e.Settle(&at)
 		if end != EndNone {
@@ -284,6 +287,7 @@ const (
 	mapLit   = 0.72 // the brightest of the map, so that a beam over it is seen
 	goneLit  = 0.2  // what goes away
 	noneLit  = 92.0 / 255
+	stayLit  = 10   // of 255: what never goes away, of an escape map
 	shadeLit = 0.78 // how much of it all the shade takes at the most
 )
 
@@ -323,9 +327,14 @@ func (c *Chart) Painting(shade float64) *rasterview.Painting {
 	for i := from * c.Side; i < to*c.Side; i++ {
 		end := c.Ends[i]
 		lit := uint8(noneLit * 255)
+		if c.Known.system.Escapes {
+			lit = stayLit
+		}
 		if end != EndNone {
 			lit = bright[uint8(min(max((c.Ticks[i]-quick)*per, 0), 255))]
-			if end == EndGone {
+			if end == EndGone && c.Known.system.Escapes {
+				places[end] = uint8(escapeHue(float64(c.Ticks[i])) * (rasterview.PaintingGray - 1))
+			} else if end == EndGone {
 				lit = uint8(float32(lit) * goneLit / mapLit)
 			}
 		}

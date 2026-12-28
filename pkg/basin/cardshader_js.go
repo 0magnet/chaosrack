@@ -117,17 +117,9 @@ vec4 field(vec4 v) {
   return vec4(v.zw, -0.25 * v.xy - k.y * v.zw + pull(v.xy, vec2(0.57735026919, 0.0)) +
     pull(v.xy, vec2(-0.28867513459, -0.5)) + pull(v.xy, vec2(-0.28867513459, 0.5)));
 }` + cardFlow,
-	"newton": cardPlain + `
-void go(inout vec4 v) {
-  vec2 b = vec2(1.0, 0.0);
-  for (int i = 1; i < int(k.x); i++) b = vec2(b.x * v.x - b.y * v.y, b.x * v.y + b.y * v.x);
-  float s = dot(b, b);
-  if (s < 1e-30) {
-    v.x = 1e30;
-    return;
-  }
-  v.xy -= k.y / k.x * (v.xy - vec2(b.x, -b.y) / s);
-}`,
+	"newton":    cardRoots + "vec2 bend(vec2 l) { return vec2(1.0, 0.0); }" + cardRootsGo,
+	"halley":    cardRoots + "vec2 bend(vec2 l) { return over(vec2(1.0, 0.0), vec2(1.0, 0.0) - l / 2.0); }" + cardRootsGo,
+	"chebyshev": cardRoots + "vec2 bend(vec2 l) { return vec2(1.0, 0.0) + l / 2.0; }" + cardRootsGo,
 	"duffing": cardPlain + `
 vec2 field(vec2 v, float push) { return vec2(v.y, v.x - v.x * v.x * v.x - k.y * v.y + push); }
 void go(inout vec4 v) {
@@ -150,4 +142,60 @@ vec4 field(vec4 v) {
 const int steps = 5;
 const float h = 0.01;
 vec4 field(vec4 v) { return vec4(10.0 * (v.y - v.x), v.x * (k.x - v.z) - v.y, v.x * v.y - k.y * v.z, 0.0); }` + cardFlow,
+}
+
+// cardComplex is multiplying and dividing complex numbers.
+const cardComplex = `
+vec2 times(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+vec2 over(vec2 a, vec2 b) { return vec2(dot(a, b), a.y * b.x - a.x * b.y) / dot(b, b); }`
+
+const cardRoots = cardPlain + cardComplex + `
+`
+
+const cardRootsGo = `
+void go(inout vec4 v) {
+  vec2 b = vec2(1.0, 0.0);
+  for (int i = 1; i < int(k.x); i++) b = times(b, v.xy);
+  float s = dot(b, b);
+  if (s < 1e-30) {
+    v.x = 1e30;
+    return;
+  }
+  b = vec2(b.x, -b.y) / s;
+  v.xy -= k.y / k.x * times(v.xy - b, bend((k.x - 1.0) / k.x * (vec2(1.0, 0.0) - over(b, v.xy))));
+}`
+
+// cardEscapes are the Escape Map's rules, by System.Name: z, and where a rule
+// changes it c, after one step.
+var cardEscapes = map[string]string{
+	"mandelbrot": `z = times(z, z) + c;`,
+	"cubic":      `z = times(times(z, z), z) + c;`,
+	"ship":       `z = abs(z); z = times(z, z) + c;`,
+	"celtic":     `z = times(z, z); z = vec2(abs(z.x), z.y) + c;`,
+	"tricorn":    `z.y = -z.y; z = times(z, z) + c;`,
+	"spider":     `z = times(z, z) + c; c = c / 2.0 + z;`,
+	"magnet":     `z = over(times(z, z) + c - vec2(1.0, 0.0), 2.0 * z + c - vec2(2.0, 0.0)); z = times(z, z);`,
+	"lambda":     `z = times(c, times(z, vec2(1.0, 0.0) - z));`,
+	"sine":       `z = times(c, vec2(sin(z.x) * cosh(z.y), cos(z.x) * sinh(z.y)));`,
+	"rings": `if (z == vec2(0.0)) { float r = length(c); z = 2.0 * vec2(sqrt((r + c.x) / 2.0), (c.y < 0.0 ? -1.0 : 1.0) * sqrt((r - c.x) / 2.0)); }
+  else { z = times(z, z); z += over(c, z); }`,
+	"glynn":   `float r = length(z), t = 1.5 * atan(z.y, z.x); z = r * sqrt(r) * vec2(cos(t), sin(t)) + c;`,
+	"phoenix": `vec2 to = times(z, z) + vec2(k.x, 0.0) + k.y * c; c = z; z = to;`,
+}
+
+// cardLawOf is the shader's part of a system: cardLaws's, or a rule of the
+// Escape Map's.
+func cardLawOf(s *System) string {
+	if !s.Escapes {
+		return cardLaws[s.Name]
+	}
+	start := `
+uniform float from;
+vec4 start(vec2 p) { return vec4(slice * p + (1.0 - slice) * vec2(from, 0.0), (1.0 - slice) * p + slice * k); }`
+	if s.Start != nil {
+		start = `
+vec4 start(vec2 p) { return vec4(p.yx, 0.0, 0.0); }`
+	}
+	return cardComplex + start + `
+void go(inout vec4 v) { vec2 z = v.xy, c = v.zw; ` + cardEscapes[s.Name] + ` v = vec4(z, c); }`
 }

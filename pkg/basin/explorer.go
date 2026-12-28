@@ -162,7 +162,12 @@ func (e *Explorer) wayFollow() {
 	known, system := e.chart.Known, SystemOf(e.View)
 	start := e.View.Start(e.X, e.Y)
 	w := &e.way
-	end, settled := known.found(start, float32(system.Ticks))
+	at := start
+	end, took := known.Settle(&at)
+	settled := float32(took)
+	if end == EndNone {
+		end, settled = known.found(start, float32(system.Ticks))
+	}
 	now.ends = len(known.List)
 	*w = way{of: now, end: end, settled: float64(settled), states: append(w.states[:0], start), ticks: append(w.ticks[:0], 0)}
 	last := min(int(w.settled)+system.After, system.Shown)

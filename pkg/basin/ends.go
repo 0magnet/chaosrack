@@ -491,6 +491,9 @@ func (e *Ends) Order() []int {
 // long as given at a time, and reports whether it has looked from them all.
 func (e *Ends) Seed(v View, long time.Duration) bool {
 	const count = seedAcross * seedAcross
+	if e.system.Escapes {
+		return true
+	}
 	for begin := time.Now(); e.sown < count && time.Since(begin) < long; {
 		const k = 2.0 / seedAcross
 		at := e.sown * seedStride % count

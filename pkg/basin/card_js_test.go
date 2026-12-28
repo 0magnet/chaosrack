@@ -64,7 +64,8 @@ func TestCardMakesTheMap(t *testing.T) {
 
 // cardApart is how much of each map may end elsewhere in single precision: what
 // lies in the finest of its borders, or was about a strange set for long.
-var cardApart = map[string]float64{"magnets": 0.02, "newton": 0.001, "duffing": 0.3, "henon": 0.05, "leipnik": 0.1, "lorenz": 0.05}
+var cardApart = map[string]float64{"magnets": 0.02, "newton": 0.001, "duffing": 0.3, "henon": 0.05, "leipnik": 0.1, "lorenz": 0.05, "halley": 0.001, "chebyshev": 0.02,
+	"mandelbrot": 0.02, "cubic": 0.02, "ship": 0.02, "celtic": 0.02, "tricorn": 0.02, "spider": 0.02, "magnet": 0.02, "lambda": 0.02, "sine": 0.02, "rings": 0.02, "glynn": 0.02, "phoenix": 0.02}
 
 func abs(x float32) float32 { return max(x, -x) }
 

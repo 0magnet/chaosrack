@@ -62,6 +62,10 @@ type System struct {
 	// Round is that the ends are told apart by their direction from the
 	// middle, and not from left to right.
 	Round bool
+	// Escapes is that nothing is looked for that its points settle in, and From
+	// the z its Mandelbrot set starts at (escape.go).
+	Escapes bool
+	From    float64
 	// Steps is that it goes in jumps, and is no motion in between.
 	Steps bool
 
@@ -70,7 +74,7 @@ type System struct {
 }
 
 // Systems are the ones to choose from. The manual has the sources.
-var Systems = []System{
+var Systems = append([]System{
 	{
 		// Motter, Gruiz, Károlyi and Tél, Phys. Rev. Lett. 111, 194101 (2013),
 		// equations 2 and 3. The slice is a push around the middle.
@@ -86,7 +90,7 @@ var Systems = []System{
 		Name: "newton",
 		A:    Constant{Name: "power", Low: 2, Mid: 3, High: 8, Whole: true}, B: Constant{Name: "step", Low: 0.3, Mid: 1, High: 1.9},
 		Half: 2, Size: State{1, 1}, TickTime: 1, Ticks: 400, Shown: 60, After: 3, Pace: 2640, Far: 1e30, Round: true, Steps: true,
-		Law:   func(a, b, _ float64) Law { return newton{int(a), b} },
+		Law:   func(a, b, _ float64) Law { return newton{int(a), b, nil} },
 		Start: func(x, y, _ float64) State { return State{x, y} },
 	},
 	{
@@ -127,7 +131,9 @@ var Systems = []System{
 		Law:   func(a, b, _ float64) Law { return lorenz{a, b} },
 		Start: func(x, y, z float64) State { return State{x, y, z} },
 	},
-}
+	rootsBy("halley", func(l complex128) complex128 { return 1 / (1 - l/2) }),
+	rootsBy("chebyshev", func(l complex128) complex128 { return 1 + l/2 }),
+}, escapeSystems()...)
 
 // magnets is a pendulum over three magnets, one apart from another: x, y and
 // their speeds.
@@ -183,10 +189,12 @@ func (m *magnets) Trace(v *State, visit func(State)) {
 }
 
 // newton looks for the roots of z^power = 1, step times as far at a time as
-// Newton has it.
+// Newton has it, or with bend by Halley's method or Chebyshev's, which make use
+// of the second derivative too.
 type newton struct {
 	power int
 	step  float64
+	bend  rootBend
 }
 
 func (n newton) Tick(v *State) {
@@ -203,7 +211,12 @@ func (n newton) Tick(v *State) {
 		return
 	}
 	// z - step (z - 1/z^(power-1)) / power.
-	z -= complex(n.step/k, 0) * (z - complex(r/size, -i/size))
+	back := complex(r/size, -i/size)
+	by := (z - back) / complex(k, 0)
+	if n.bend != nil {
+		by *= n.bend(complex((k-1)/k, 0) * (1 - back/z))
+	}
+	z -= complex(n.step, 0) * by
 	v[0], v[1] = real(z), imag(z)
 }
 
@@ -335,5 +348,20 @@ func (l lorenz) Trace(v *State, visit func(State)) {
 	for range 5 {
 		l.step(v)
 		visit(*v)
+	}
+}
+
+// rootBend is what a method makes of Newton's step for p(z) = 0, given
+// p p" / p'².
+type rootBend func(l complex128) complex128
+
+// rootsBy is the system of Newton's method with its step bent.
+func rootsBy(name string, bend rootBend) System {
+	return System{
+		Name: name,
+		A:    Constant{Name: "power", Low: 2, Mid: 3, High: 8, Whole: true}, B: Constant{Name: "step", Low: 0.3, Mid: 1, High: 1.6},
+		Half: 2, Size: State{1, 1}, TickTime: 1, Ticks: 400, Shown: 60, After: 3, Pace: 2640, Far: 1e30, Round: true, Steps: true,
+		Law:   func(a, b, _ float64) Law { return newton{int(a), b, bend} },
+		Start: func(x, y, _ float64) State { return State{x, y} },
 	}
 }

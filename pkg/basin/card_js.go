@@ -179,7 +179,7 @@ func (d *Card) law(c *Chart) *cardLaw {
 	if law == nil {
 		law = &cardLaw{program: gl.Call("createProgram"), points: cardFirst * cardFirst}
 		d.laws[name] = law
-		for _, part := range [2][2]string{{"VERTEX_SHADER", cardVertex}, {"FRAGMENT_SHADER", cardHead + cardLaws[name] + cardMain}} {
+		for _, part := range [2][2]string{{"VERTEX_SHADER", cardVertex}, {"FRAGMENT_SHADER", cardHead + cardLawOf(SystemOf(c.View)) + cardMain}} {
 			shader := gl.Call("createShader", gl.Get(part[0]))
 			gl.Call("shaderSource", shader, part[1])
 			gl.Call("compileShader", shader)
@@ -203,7 +203,7 @@ func (d *Card) law(c *Chart) *cardLaw {
 		return nil
 	}
 	law.where = map[string]js.Value{}
-	for _, u := range []string{"grid", "view", "slice", "k", "ticks", "unit", "far", "places", "place", "near", "sets", "low", "per", "setEnd", "boxes", "drive"} {
+	for _, u := range []string{"grid", "view", "slice", "from", "k", "ticks", "unit", "far", "places", "place", "near", "sets", "low", "per", "setEnd", "boxes", "drive"} {
 		law.where[u] = gl.Call("getUniformLocation", law.program, u)
 	}
 	return law
@@ -240,6 +240,7 @@ func (d *Card) give(c *Chart, law *cardLaw, s Span) {
 	midX, midY := c.View.Place(0, 0)
 	set("view", "uniform3fv", midX, midY, system.Half*math.Pow(2, -c.View.Zoom))
 	set("slice", "uniform1fv", slice)
+	set("from", "uniform1fv", system.From)
 	set("k", "uniform2fv", a, b)
 	gl.Call("uniform1i", law.where["ticks"], system.Ticks)
 	set("unit", "uniform4fv", known.unit[:]...)
