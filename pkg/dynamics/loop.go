@@ -338,8 +338,12 @@ func (q *loopSearch) close(at state4, t float64) *Loop {
 	var spread [4][4]float64
 	from := t
 	for range loopNewtonMost {
+		// Before the flow is run for it: a poor step can ask for a million turns.
+		if !(t >= from/2 && t <= from*2) {
+			return nil
+		}
 		end := q.flow(at, t)
-		if stateFar(end) || t < from/2 || t > from*2 {
+		if stateFar(end) {
 			return nil
 		}
 		gap := q.gap(end, at)
