@@ -6,7 +6,7 @@ import "math"
 // dial says.
 var (
 	WaveKinds = []string{"Weierstrass function", "Takagi's blancmange", "random walk", "Cantor's staircase"}
-	WaveRing  = []string{"weier", "takagi", "walk", "stair"}
+	WaveRing  = []string{"weier", "blanc", "walk", "stair"}
 )
 
 // The ends of a Wave's knobs.

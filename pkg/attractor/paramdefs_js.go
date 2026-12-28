@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/racklayout"
 	"github.com/0magnet/chaosrack/pkg/shader"
 )
 
@@ -129,6 +130,16 @@ var (
 	linkSkippedParams = map[string]bool{}
 )
 
+// ringNamed keeps the short names of a dial's positions: round the dial where they
+// fit, else for its display.
+func ringNamed(id string, ring []string) {
+	if racklayout.RingLabelsFit(ring) {
+		paramRingLabels[id] = ring
+	} else {
+		settingNames[id] = ring
+	}
+}
+
 func init() {
 	for mode, m := range modelsByKey {
 		var rows []paramDef
@@ -146,7 +157,7 @@ func init() {
 				paramLabels[k.ID] = k.Names
 			}
 			if k.Ring != nil {
-				paramRingLabels[k.ID] = k.Ring
+				ringNamed(k.ID, k.Ring)
 			}
 			if k.Quiet {
 				quietParams[k.ID] = true
@@ -158,7 +169,8 @@ func init() {
 		for _, p := range dynamics.Params(mode) {
 			rows = append(rows, paramDef{p.ID, p.Label, p.Value, p.Def, p.Min, p.Max, p.Step})
 			if names, ring := dynamics.ParamNames(p.ID); names != nil {
-				paramLabels[p.ID], paramRingLabels[p.ID] = names, ring
+				paramLabels[p.ID] = names
+				ringNamed(p.ID, ring)
 			}
 			if _, ok := dynamics.SteerParam(p.ID); ok {
 				quietParams[p.ID] = true // the run goes on, into being held or let go

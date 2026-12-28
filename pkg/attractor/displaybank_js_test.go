@@ -33,13 +33,16 @@ func TestTrioProgramsLabelWhatTheyDo(t *testing.T) {
 func TestSettingNamesMatchTheirSelectors(t *testing.T) {
 	for id, names := range settingNames {
 		re := regexp.MustCompile(`(?s)<select id="` + regexp.QuoteMeta(id) + `"[^>]*>(.*?)</select>`)
+		options := len(paramLabels[id])
 		m := re.FindStringSubmatch(controlsBody)
-		if m == nil {
+		if m != nil {
+			options = strings.Count(m[1], "<option")
+		} else if options == 0 {
 			t.Errorf("%s: no such select in the panel", id)
 			continue
 		}
-		if n := strings.Count(m[1], "<option"); n != len(names) {
-			t.Errorf("%s: %d names for %d options", id, len(names), n)
+		if options != len(names) {
+			t.Errorf("%s: %d names for %d options", id, len(names), options)
 		}
 		for _, s := range names {
 			if len([]rune(s)) > bankValChars {
