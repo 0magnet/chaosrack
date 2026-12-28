@@ -153,6 +153,12 @@ async function watch(res) {
 (async () => {
   const canvas = document.getElementById("rack");
   globalThis.chaosrackCanvas = canvas;
+  globalThis.chaosrackLink = location.hash;
+  // Until the rack is up a newer link only takes the first one's place.
+  addEventListener("hashchange", () => {
+    globalThis.chaosrackLink = location.hash;
+    globalThis.chaosrackLinkLoad?.(location.hash);
+  });
   canvas.addEventListener("pointerdown", soundStart);
   canvas.addEventListener("keydown", soundStart);
   loadingShow("asking for the canvas-only rack\n(the first time, chaosrack serve may have to download it)");

@@ -101,6 +101,9 @@ what a port supplies.
   capture (`rackhost.CaptureStartSet`), so the Mixer's CAP pins send them to
   the audio models. Until something is handed in, the capture is what the
   rack itself plays.
+- `Rack.LinkLoad(string)`: a permalink of the page, set over the kept settings.
+  The page leaves its own fragment in `chaosrackLink` before the module runs,
+  and calls `chaosrackLinkLoad(link)` when it changes.
 - `Rack.AudioOut([]float32)`: the rack's sound as interleaved stereo frames
   at `SampleRate()`, pulled by whatever plays it (Sound out below).
 

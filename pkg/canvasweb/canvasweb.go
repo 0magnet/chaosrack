@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"os"
 	"syscall/js"
 	"unsafe"
 
@@ -39,6 +40,11 @@ const (
 	audioOutGlobal = "chaosrackAudioOut"
 	// audioPlayingGlobal tells the page whether there is any sound to come.
 	audioPlayingGlobal = "chaosrackAudioPlaying"
+	// linkGlobal is the link the rack opens on, the page's own fragment, which the
+	// page leaves there before the module runs. linkLoadGlobal is the function
+	// it calls with another one.
+	linkGlobal     = "chaosrackLink"
+	linkLoadGlobal = "chaosrackLinkLoad"
 	// statsGlobal gives the canvas's frame statistics as JSON.
 	statsGlobal = "chaosrackFrameStats"
 )
@@ -69,6 +75,7 @@ func Run(ctx context.Context) error {
 	inputBind(canvas, r)
 	audioBind(r)
 	audioOutBind(r)
+	linkBind(r)
 	g.Set(statsGlobal, js.FuncOf(func(js.Value, []js.Value) any {
 		rep, drawMs := r.FrameStats()
 		model := r.ModelFrameStats()
@@ -357,4 +364,40 @@ func audioOutBind(r *canvasrack.Rack) {
 		js.CopyBytesToJS(view, unsafe.Slice((*byte)(unsafe.Pointer(&frames[0])), 8*n)) //nolint:gosec // frames' own bytes, little-endian as wasm is
 		return out
 	}))
+}
+
+// linkBind loads the link the page opened on, and gives the page
+// chaosrackLinkLoad for the ones that follow.
+func linkBind(r *canvasrack.Rack) {
+	g := js.Global()
+	if link := g.Get(linkGlobal); link.Type() == js.TypeString {
+		linkLoad(r, link.String())
+	}
+	links := make(chan string, 1)
+	go func() {
+		for link := range links {
+			linkLoad(r, link)
+		}
+	}()
+	g.Set(linkLoadGlobal, js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if len(args) > 0 && args[0].Type() == js.TypeString {
+			select { // the newest is the one that counts
+			case <-links:
+			default:
+			}
+			links <- args[0].String()
+		}
+		return nil
+	}))
+}
+
+// linkLoad sets the rack as link says, and says on the console what it could not.
+func linkLoad(r *canvasrack.Rack, link string) {
+	skipped, err := r.LinkLoad(link)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "chaosrack-canvas:", err)
+	}
+	for _, s := range skipped {
+		fmt.Fprintln(os.Stderr, "chaosrack-canvas: the link's", s)
+	}
 }
