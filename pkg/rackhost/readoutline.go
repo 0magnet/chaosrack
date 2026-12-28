@@ -146,14 +146,16 @@ func (r *Rack) measureTau() {
 
 // lyapProbe is the Analysis readout: the largest Lyapunov exponent of the
 // model on show, measured on demand as the page measures it — a few hundred
-// thousand integration steps, nothing once and a frame killer every frame.
+// thousand integration steps and more, beside the picture.
 type lyapProbe struct {
 	want, have string  // the model and constants to measure, and measured
 	mode       string  // the model want is of
 	due        float64 // when to measure want: after a knob has held still
 	val        string
 	verdict    string
-	cache      map[string][2]string // by model and constants
+	run        *analysis.LyapunovRun // the measurement under way
+	keeps      bool                  // whether its answer holds for the constants
+	cache      map[string][2]string  // by model and constants
 }
 
 // showLyapunov measures model key's exponent once its constants have held
@@ -182,22 +184,33 @@ func (r *Rack) showLyapunov(key string, nowMs float64, put func(label, s string)
 	}
 	if lp.have != lp.want && nowMs >= lp.due {
 		lp.have = lp.want
-		t, ok := lp.cache[lp.want]
-		if !ok {
-			var res analysis.LyapunovResult
-			r.params.Use(func() { res = analysis.LyapunovPausing(key, r.params.Yield) })
-			t[0], t[1] = attractor.LyapunovTexts(res)
-			// Not the two whose system is more than their knobs: Custom's is
-			// the equations typed into it, and the morph reprograms itself as
-			// it runs.
-			if key != "custom" && key != "sprottmorph" {
-				if lp.cache == nil {
-					lp.cache = map[string][2]string{}
-				}
-				lp.cache[lp.want] = t
-			}
+		if lp.run != nil {
+			lp.run.Stop()
+			lp.run = nil
 		}
-		lp.val, lp.verdict = t[0], t[1]
+		if t, ok := lp.cache[lp.want]; ok {
+			lp.val, lp.verdict = t[0], t[1]
+		} else {
+			lp.run = analysis.LyapunovBeside(key, r.params.Copy())
+			// Not the two whose system is more than their knobs: Custom's is the
+			// equations typed into it, and the morph reprograms itself as it runs.
+			lp.keeps = key != "custom" && key != "sprottmorph"
+		}
+	}
+	if lp.run != nil && lp.run.Over() {
+		res, _ := lp.run.Wait()
+		lp.run = nil
+		t := [2]string{}
+		t[0], t[1] = attractor.LyapunovTexts(res)
+		if lp.keeps {
+			if lp.cache == nil {
+				lp.cache = map[string][2]string{}
+			}
+			lp.cache[lp.have] = t
+		}
+		if lp.have == lp.want {
+			lp.val, lp.verdict = t[0], t[1]
+		}
 	}
 	put("lyap-led", lp.val)
 	put("lyap-verdict", lp.verdict)

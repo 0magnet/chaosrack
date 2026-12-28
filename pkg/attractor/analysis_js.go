@@ -3,11 +3,9 @@
 package attractor
 
 import (
-	"runtime"
 	"strconv"
 	"strings"
 	"syscall/js"
-	"time"
 
 	"github.com/0magnet/chaosrack/pkg/analysis"
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -27,8 +25,8 @@ import (
 // guessing from the picture whether you have found chaos, read it.
 //
 // Measured on DEMAND, not per frame. A run is a few hundred thousand
-// integration steps — some milliseconds — which is nothing once, and a frame
-// killer sixty times a second. It re-measures when the model changes or a
+// integration steps, up to seconds of them, made beside the picture and not once a frame.
+// It re-measures when the model changes or a
 // parameter is edited, both of which change the answer, and does so on a
 // short delay so dragging a knob does not queue a run per pixel.
 
@@ -39,8 +37,8 @@ type lyapunovProbe struct {
 	on       bool
 	pending  bool                               // a re-measure is scheduled
 	lastMode string                             // what the displayed number belongs to
-	runs     int                                // how many measurements have been started
-	cache    map[string]analysis.LyapunovResult // by model and parameter values (measure)
+	run      *analysis.LyapunovRun              // the measurement under way
+	cache    map[string]analysis.LyapunovResult // by model and parameter values (keyOf)
 	timer    js.Value
 }
 
@@ -67,9 +65,7 @@ func (l *lyapunovProbe) wireAnalysisModule() {
 }
 
 // scheduleLyapunov debounces the measurement. delayMs of 0 still defers to a
-// timer so the click that asked for it can finish painting first: the run
-// blocks the single wasm thread, and a button that appears to hang while it
-// works looks broken even when it is only busy.
+// timer so the click that asked for it can finish painting first.
 func (l *lyapunovProbe) scheduleLyapunov(delayMs int) {
 	if !l.on || scenePanel.unseen() {
 		return
@@ -89,32 +85,37 @@ func (l *lyapunovProbe) scheduleLyapunov(delayMs int) {
 	}), delayMs)
 }
 
-// lyapunovSlice is how long a typed system is measured for between two frames:
-// its whole run takes seconds, and held the page still for them.
-const lyapunovSlice = 8 * time.Millisecond
-
-// runLyapunov measures the current mode and paints the result. A typed system
-// is measured beside the picture, and given up once another run is asked for.
+// runLyapunov measures the current mode beside the picture and paints the result. The
+// run before is given up.
 func (l *lyapunovProbe) runLyapunov() {
 	mode := run.selectedMode
 	l.lastMode = mode
-	l.runs++
-	if sys, ok := dynamics.FlowFor4(mode); !ok || !sys.Interpreted {
-		l.paint(l.measure(mode))
+	if l.run != nil {
+		l.run.Stop()
+	}
+	key := l.keyOf(mode)
+	if r, ok := l.cache[key]; ok {
+		l.run = nil
+		l.paint(r)
 		return
 	}
-	mine, since := l.runs, time.Now()
+	mine := analysis.LyapunovBeside(mode, dynamics.NewParamSet())
+	l.run = mine
 	go func() {
-		l.paint(analysis.LyapunovPausing(mode, func() {
-			if time.Since(since) < lyapunovSlice {
-				return
+		r, ok := mine.Wait()
+		if !ok || l.run != mine {
+			return
+		}
+		l.run = nil
+		if key != "" {
+			if l.cache == nil {
+				l.cache = map[string]analysis.LyapunovResult{}
 			}
-			time.Sleep(time.Millisecond)
-			if mine != l.runs || l.pending {
-				runtime.Goexit()
-			}
-			since = time.Now()
-		}))
+			l.cache[key] = r
+		}
+		if !l.pending {
+			l.paint(r)
+		}
 	}()
 }
 
@@ -161,15 +162,12 @@ func (l *lyapunovProbe) invalidate() {
 	}
 }
 
-// measure is the exponent of mode at its parameters' present values. The
-// answer depends on nothing else, so it is kept: going back to a model whose
-// knobs have not moved costs no integration at all, where it was a run of a
-// few hundred thousand steps on every model change.
-func (l *lyapunovProbe) measure(mode string) analysis.LyapunovResult {
-	// Not the two whose system is more than their knobs: Custom's is the
-	// equations typed into it, and the morph reprograms itself as it runs.
+// keyOf is mode with its parameters' present values. The exponent depends on nothing
+// else, so it is kept by them. It is "" for the two whose system is more than their
+// knobs: Custom's is the equations typed into it, and the morph reprograms itself.
+func (l *lyapunovProbe) keyOf(mode string) string {
 	if mode == "custom" || mode == "sprottmorph" {
-		return analysis.LyapunovFor(mode)
+		return ""
 	}
 	var key strings.Builder
 	key.WriteString(mode)
@@ -179,13 +177,5 @@ func (l *lyapunovProbe) measure(mode string) analysis.LyapunovResult {
 		}
 		key.WriteString("|" + strconv.FormatFloat(float64(*p.Value), 'g', -1, 32))
 	}
-	if r, ok := l.cache[key.String()]; ok {
-		return r
-	}
-	r := analysis.LyapunovFor(mode)
-	if l.cache == nil {
-		l.cache = map[string]analysis.LyapunovResult{}
-	}
-	l.cache[key.String()] = r
-	return r
+	return key.String()
 }

@@ -140,6 +140,16 @@ func (s *ParamSet) remove() {
 	paramSetBase.load()
 }
 
+// Rest has the variables be as they are outside the set while f runs, for as long as f
+// sleeps. As with Yield, only an f that Use is running may call it.
+func (s *ParamSet) Rest(f func()) {
+	s.remove()
+	paramSetMu.Unlock()
+	f()
+	paramSetLock()
+	s.install()
+}
+
 // Yield lets another set have its turn, when one is waiting, and comes back
 // with this one's values as they are then. Only an f that Use is running may
 // call it, so that a long analysis does not hold up a speaker.

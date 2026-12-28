@@ -3,6 +3,7 @@ package rackhost
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // shows is what the model's live display labeled label shows.
@@ -76,6 +77,7 @@ func TestTheWaterfallShowsItsRT60(t *testing.T) {
 func TestTheLyapunovReadout(t *testing.T) {
 	r, c := idleRack(t, "lorenz")
 	watch(t, r, c, 0.3)
+	lyapunovWait(t, r, c)
 	val, verdict := shows(t, r, "lyap-led"), shows(t, r, "lyap-verdict")
 	if !strings.HasPrefix(val, "+0.9") || !strings.HasSuffix(val, "/t") || verdict != "chaotic" {
 		t.Errorf("Lorenz reads %q %q, want about +0.9/t, chaotic", val, verdict)
@@ -90,11 +92,13 @@ func TestTheLyapunovReadout(t *testing.T) {
 		t.Errorf("a knob just turned reads %q", got)
 	}
 	watch(t, r, c, 0.5)
+	lyapunovWait(t, r, c)
 	if got := shows(t, r, "lyap-led"); got == val || got == "measuring…" {
 		t.Errorf("ρ 20 reads %q, as ρ 28 did", got)
 	}
 	set(t, r, r.selector, "globe")
 	watch(t, r, c, 0.3)
+	lyapunovWait(t, r, c)
 	if got := shows(t, r, "lyap-verdict"); got != "n/a" {
 		t.Errorf("a globe's verdict is %q", got)
 	}
@@ -126,4 +130,17 @@ func TestASelectorOffStillHasItsDisplay(t *testing.T) {
 	if got := strings.TrimSpace(r.pic.Items[ro.item].Text); got != "spectrogram" {
 		t.Errorf("Behind's display says %q", got)
 	}
+}
+
+// lyapunovWait draws until the exponent is measured, which is done beside the picture.
+func lyapunovWait(t *testing.T, r *Rack, c *clock) {
+	t.Helper()
+	for range 2000 {
+		if shows(t, r, "lyap-led") != "measuring…" {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+		watch(t, r, c, 0.05)
+	}
+	t.Fatal("the exponent is never measured")
 }

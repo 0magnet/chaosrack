@@ -81,6 +81,7 @@ func TestTakensRemeasureButton(t *testing.T) {
 func TestTheLyapunovRemeasureButton(t *testing.T) {
 	r, c := idleRack(t, "lorenz")
 	watch(t, r, c, 0.3)
+	lyapunovWait(t, r, c)
 	val := shows(t, r, "lyap-led")
 	pressMark(t, r, "btn lyap-remeasure")
 	r.mu.Lock()
@@ -90,6 +91,7 @@ func TestTheLyapunovRemeasureButton(t *testing.T) {
 		t.Errorf("↻ left the readout at %q", again)
 	}
 	watch(t, r, c, 0.1)
+	lyapunovWait(t, r, c)
 	if got := shows(t, r, "lyap-led"); got != val {
 		t.Errorf("measured again, Lorenz reads %q, before %q", got, val)
 	}
