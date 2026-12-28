@@ -75,12 +75,12 @@ func (o *Orbits) seed(mode string, m MapSys, n int) {
 		// Run the transient off the attractor's basin. An ensemble map is
 		// area-preserving and has no attractor to settle onto, so it gets no
 		// transient: every iterate is as valid as any other.
-		if m.Seed == nil {
+		if m.Seed == nil || m.Settles {
 			for range mapTransient {
 				p := o.p[i]
 				nx, ny, nz := m.Step(p[0], p[1], p[2])
 				if !Bounded(nx, ny, nz) {
-					o.p[i] = m.IC
+					o.p[i] = m.Start(i, n)
 					break
 				}
 				o.p[i] = [3]float64{nx, ny, nz}

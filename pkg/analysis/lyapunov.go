@@ -276,6 +276,9 @@ func LyapunovPausing(mode string, pause func()) LyapunovResult {
 	}
 	switch {
 	case dynamics.IsMap(mode):
+		if m, _ := dynamics.MapFor(mode); m.Diced {
+			return LyapunovResult{Verdict: "n/a"}
+		}
 		return lyapunovMap(mode, pause)
 	case dynamics.HasFlow(mode):
 		return lyapunovFlow(mode, pause)

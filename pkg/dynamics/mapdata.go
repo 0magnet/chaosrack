@@ -44,9 +44,15 @@ type MapSys struct {
 	//
 	// Read it through Count rather than directly: unset means one.
 	Orbits int
+	// Settles has an ensemble run its transient, for a map whose orbits each
+	// have an attractor of their own.
+	Settles bool
 	// Wanders is a map whose orbit goes farther out for as long as it runs, so
 	// that no view holds its figure. A cloud is its first iterates.
 	Wanders bool
+	// Diced is that its orbit is led by dice, so that two starts a hair apart
+	// say nothing about it.
+	Diced bool
 	// gen is the revision of a TYPED system (see customGen); zero for every
 	// built-in map, which cannot be edited underneath a running orbit.
 	gen int

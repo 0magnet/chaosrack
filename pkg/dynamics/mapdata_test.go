@@ -40,7 +40,11 @@ func TestEveryMapIsBoundedAndAlive(t *testing.T) {
 			minY, maxY = math.Min(minY, p[1]), math.Max(maxY, p[1])
 		}
 		// A fixed point or a tiny cycle is not a picture.
-		if w, h := maxX-minX, maxY-minY; w < 0.05 || h < 0.05 {
+		w, h := maxX-minX, maxY-minY
+		if m.Settles { // each of its orbits is one column of the picture
+			w = h
+		}
+		if w < 0.05 || h < 0.05 {
 			t.Errorf("%s: collapsed to %.4f x %.4f — a point, not an attractor", k, w, h)
 		}
 	}
@@ -124,6 +128,12 @@ func TestDissipativeMapsAreSensitive(t *testing.T) {
 	// from one point can stay close; the Lyapunov catalog test measures its
 	// chaos over the long run instead.
 	notChaotic := map[string]bool{"standardmap": true, "mira": true, "hopalong": true}
+	for _, m := range NamedMaps {
+		if m.Regular != "" {
+			notChaotic[m.Key] = true
+		}
+	}
+	notChaotic[PointFractalKey] = true // it goes by dice
 	for _, k := range MapKeys() {
 		if notChaotic[k] {
 			continue
