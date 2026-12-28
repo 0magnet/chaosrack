@@ -53,9 +53,11 @@ docs/camera.md has more on the picture.
 
 ## Atari Video Music
 
+[![Atari Video Music parameters](../img/model/videomusic-params.jpg)](https://chaosrack.magnetosphere.net/#videomusic)
+
 | Atari Video Music | moving |
 | --- | --- |
-| [![Atari Video Music](../img/model/videomusic.jpg)](https://chaosrack.magnetosphere.net/#videomusic&lw=2&gs=3&gc=4&rot=0,0,0&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) | [![Atari Video Music, moving](https://chaosrack.magnetosphere.net/docs/img/model/videomusic.gif)](https://chaosrack.magnetosphere.net/#videomusic&lw=2&gs=3&gc=4&rot=0,0,0&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) |
+| [![Atari Video Music](../img/model/videomusic.jpg)](https://chaosrack.magnetosphere.net/#videomusic&lw=4&gs=3&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) | [![Atari Video Music, moving](https://chaosrack.magnetosphere.net/docs/img/model/videomusic.gif)](https://chaosrack.magnetosphere.net/#videomusic&lw=4&gs=3&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) |
 
 The pictures are of a test sound. The page shows whatever it hears.
 
