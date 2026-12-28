@@ -24,7 +24,7 @@ var scriptWords = strings.Fields("arguments await case catch class copy debugger
 
 // scriptMath are the functions of package math that JavaScript has too.
 var scriptMath = map[string]string{
-	"Abs": "abs", "Cos": "cos", "Exp": "exp", "Floor": "floor", "Pow": "pow", "Sin": "sin", "Sqrt": "sqrt", "Tan": "tan",
+	"Abs": "abs", "Ceil": "ceil", "Cos": "cos", "Exp": "exp", "Floor": "floor", "Log2": "log2", "Pow": "pow", "Sin": "sin", "Sqrt": "sqrt", "Tan": "tan",
 }
 
 // scriptWriter writes one package as a script.
