@@ -10,7 +10,7 @@ import (
 // Links hold states, so it never changes.
 var stateBase = Params{
 	Str: 1, Part: 12, Tilt: 1.15, Inhm: 2.5, Strk: 0.125, Uni: 0.6, Damp: 0.45,
-	Rato: 1, Indx: 2.6, Idec: 0.3, Shape: "sine", Det2: 7,
+	Body: BodyString, Rato: 1, Indx: 2.6, Idec: 0.3, Shape: "sine", Det2: 7,
 	Nse: 0.5, Tone: 4, Ndec: 0.008, Brgt: 48, Dark: 48, Fdec: 0.5, Reso: 0.7,
 	Atk: 0.002, Dec: 3.2, Ktrk: 1, Rel: 0.25, Restrike: RestrikePiano,
 	LFO:        LFO{Rate: 5, Shape: "sine", Dest: LFODestPitch},
@@ -83,6 +83,7 @@ var stateNumbers = []struct {
 
 // stateWords are its words, by their selectors, and the ones each takes.
 var stateWords = []struct{ id, takes string }{
+	{"syn-body", " " + strings.Join(Bodies, " ") + " "},
 	{"syn-shape", " sine triangle square sawtooth organ noise " + ShapeOutline + " " + ShapeFrozen + " "},
 	{"syn-rstk", " " + RestrikePiano + " " + RestrikeStack + " " + RestrikeRandom + " " + RestrikeCut + " "},
 	{"syn-lfow", " sine triangle square sawtooth "},
@@ -103,6 +104,8 @@ var swayTakes = " " + strings.Join(LFODests, " ") + " "
 // word is the setting the selector id holds, or nil.
 func (p *Params) word(id string) *string {
 	switch id {
+	case "syn-body":
+		return &p.Body
 	case "syn-shape":
 		return &p.Shape
 	case "syn-rstk":

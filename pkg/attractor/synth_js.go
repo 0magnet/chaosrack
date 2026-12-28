@@ -40,6 +40,7 @@ func synthPage() modulePage {
 		picked: map[string]func(string){
 			"syn-preset": applySynthPreset,
 			"syn-rstk":   func(v string) { synth.Restrike = v },
+			"syn-body":   func(v string) { synth.Body = v; keysynth.BodyReady(v) },
 			"syn-shape":  setSynthShape,
 			"syn-scal":   func(v string) { t := synth.Tuning; t.Scale = v; tuningSet(t) },
 			"syn-root":   func(v string) { t := synth.Tuning; t.Root = v; tuningSet(t) },
@@ -98,6 +99,7 @@ func applySynthPreset(name string) {
 		}
 		setParamSlider(c.ID, v)
 	}
+	setSelect("syn-body", keysynth.BodyString)
 	setSelect("syn-shape", p.Shape)
 }
 

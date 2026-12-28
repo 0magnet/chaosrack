@@ -14,7 +14,7 @@ func TestRoutesRestAtTheNoteAsItIs(t *testing.T) {
 			t.Errorf("%s moves the pitch %v cents at rest", dest, c)
 		}
 		for n := 1; n <= 16; n++ {
-			if f := PartialFactor(dest, n, 0.125, 0); f != 1 {
+			if f := PartialFactor(BodyString, dest, n, 0.125, 0); f != 1 {
 				t.Errorf("%s has partial %d at %v at rest", dest, n, f)
 			}
 			if c := r.PartialCents(n, 0); c != 0 {
@@ -53,7 +53,7 @@ func TestTheStrikeMovesAsStrkDoes(t *testing.T) {
 	to.Strk = at.Strk + swayStrike*0.5
 	a, b := at.Partials(60, 24000), to.Partials(60, 24000)
 	for i := range a {
-		if got := a[i].Amp * PartialFactor(LFODestStrike, a[i].N, at.Strk, 0.5); math.Abs(got-b[i].Amp) > 1e-12 {
+		if got := a[i].Amp * PartialFactor(BodyString, LFODestStrike, a[i].N, at.Strk, 0.5); math.Abs(got-b[i].Amp) > 1e-12 {
 			t.Errorf("partial %d is %v, and %v on the knob", a[i].N, got, b[i].Amp)
 		}
 	}

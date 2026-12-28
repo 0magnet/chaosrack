@@ -238,6 +238,10 @@ Synthesizers, free to play in the browser or to download:
 - [Surge XT](https://surge-synth-team.org/surge-xt/)
   ([source](https://github.com/surge-synthesizer/surge), native, GPL-3.0) — twelve kinds
   of oscillator, strings among them, drawn envelopes and any tuning from a Scala file
+- [Rings](https://pichenettes.github.io/mutable-instruments-documentation/modules/rings/)
+  ([source](https://github.com/pichenettes/eurorack/tree/master/rings), hardware, MIT) —
+  Mutable Instruments' resonator, whose modal model goes from strings to bars and
+  plates on one knob; BODY on chaosrack picks one of seven bodies
 - [Odin 2](https://thewavewarden.com/odin2)
   ([source](https://github.com/TheWaveWarden/odin2), native, GPL-3.0) — three oscillators,
   each of a kind you choose, with waves you can draw yourself

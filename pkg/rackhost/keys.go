@@ -134,6 +134,7 @@ type keyVoice struct {
 
 	waves [2]waveOsc
 	ring  keyRing
+	body  string // what its string layer is, for Wander and the LFO
 	shape string
 	plain int // a plain shape's wave, audiosrc's numbering
 
@@ -220,7 +221,7 @@ func startKey(p *keysynth.Params, midi, wait int, tables *keysynth.WaveTables) *
 	hz := keysynth.Hz(midi)
 	tau := p.Tau(midi)
 	v := &keyVoice{midi: midi, wait: wait, hz: hz, gain: 1, vel: 1, releaseAt: -1, releasedAt: -1, reso: p.Reso,
-		bend: 1, sweep: 1, dip: 1, open: 1, swayed: newKeySway(), shape: p.Shape, plain: plainWave(p.Shape)}
+		bend: 1, sweep: 1, dip: 1, open: 1, swayed: newKeySway(), body: p.Body, shape: p.Shape, plain: plainWave(p.Shape)}
 	from, to := p.Cutoffs(hz, nyq)
 	v.cutTo, v.cutD, v.cutUp = to, from-to, from-to
 	v.atkAgain = math.Max(p.Atk, 0.002) * sampleRate
@@ -825,6 +826,9 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 		k.setShape(r.value(id))
 	case attractor.OutlineFrozenID, attractor.OutlineFreezeID:
 		// The outline is looked at apart (keyoutline.go).
+	case "syn-body":
+		k.p.Body = r.value(id)
+		keysynth.BodyReady(k.p.Body)
 	case "syn-rstk":
 		k.p.Restrike = r.value(id)
 	case "syn-arp", "syn-arpr", "syn-arpo":
@@ -873,6 +877,9 @@ func (r *Rack) keysSet(id string) (more [][2]string) {
 		}
 		if r.value("syn-shape") != p.Shape {
 			more = append(more, [2]string{"syn-shape", p.Shape})
+		}
+		if v := r.value("syn-body"); v != "" && v != keysynth.BodyString {
+			more = append(more, [2]string{"syn-body", keysynth.BodyString})
 		}
 	default:
 		if r.swayDestSet(&k.p, id) {

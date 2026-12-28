@@ -5,6 +5,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/acoustics"
 	"github.com/0magnet/chaosrack/pkg/beampath"
+	"github.com/0magnet/chaosrack/pkg/bodymode"
 	"github.com/0magnet/chaosrack/pkg/geom"
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/sheet"
@@ -159,19 +160,18 @@ func (s *Shape) face() face {
 	round := func(u float64) float64 { return around(m.Lines, u, twin) }
 	switch s.body() {
 	case RoundPlate:
-		d := discOf(m)
 		return face{
 			at: func(u, v float64) (rest, out beampath.Point) {
 				sin, cos := math.Sincos(2 * math.Pi * u)
 				return beampath.Point{plateRound * v * cos, 0, plateRound * v * sin}, beampath.Point{0, 1, 0}
 			},
-			waves:  []wave{{round, func(v float64) float64 { return d.at(m.Lines, v) }}},
+			waves:  []wave{{round, func(v float64) float64 { return bodymode.PlateBentAt(bodymode.Mode(m), v) }}},
 			closed: true,
 		}
 	case Ball:
 		most := 0.0
 		for i := range 201 {
-			most = max(most, math.Abs(legendre(m.Lines, m.Circles, float64(i)/200)))
+			most = max(most, math.Abs(bodymode.Legendre(m.Lines, m.Circles, float64(i)/200)))
 		}
 		return face{
 			at: func(u, v float64) (rest, out beampath.Point) {
@@ -181,7 +181,7 @@ func (s *Shape) face() face {
 				return beampath.Point{ballRound * out[0], ballRound * out[1], ballRound * out[2]}, out
 			},
 			waves: []wave{{round, func(v float64) float64 {
-				return legendre(m.Lines, m.Circles, math.Cos(math.Pi*v)) / most
+				return bodymode.Legendre(m.Lines, m.Circles, math.Cos(math.Pi*v)) / most
 			}}},
 			closed: true,
 		}

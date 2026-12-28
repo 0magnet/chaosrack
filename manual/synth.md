@@ -85,8 +85,23 @@ CHOR and PAN are not the string's: they move all of the Keys left and right.
 ### String level
 
 <!-- key: syn-str -->
-String level — how much of the string is in the sound.
+String level — the outer knob: how much of the string is in the sound. BODY, the knob inside it, says what the string is.
 At 0 the other String knobs do nothing; every preset but piano and harpsichord puts it there.
+
+### Body
+
+<!-- key: syn-body -->
+Body — the knob inside STR: what the key strikes. string is a piano's; the others ring with the overtones of other things.
+PART, TILT, STRK, UNI, DAMP and DEC work on them all. INHM is a string's stiffness, and does nothing to the rest.
+Needs STR up. The next key you press has it. PRST goes back to string, except a preset you saved.
+
+- <!-- key: syn-body=string --> string — every overtone a multiple of the note
+- <!-- key: syn-body=bar --> bar — a bar with both ends free, as on a glockenspiel: one clear note with a few high ones far above
+- <!-- key: syn-body=tube --> tube — a tubular bell: you hear a note that is not there, an octave below the lowest that is
+- <!-- key: syn-body=bell --> bell — a church bell, with a minor third over its note and a hum an octave under it
+- <!-- key: syn-body=drum --> drum — a stretched skin: close overtones and hardly a note. A short DEC suits it
+- <!-- key: syn-body=plate --> plate — a round metal plate with a free edge, half gong and half cymbal
+- <!-- key: syn-body=ball --> ball — a drop of water held together by its skin, as Vibrating Shapes draws it: a hollow, glassy ring
 
 ### Partials
 
@@ -106,7 +121,7 @@ Needs STR up and PART above 1.
 
 <!-- key: syn-inhm -->
 Inharmonicity — how much the string clangs: 0 is as smooth as an organ pipe, 2.5 a piano, 20 a bell.
-The string's stiffness, ×10⁻⁴, which sharpens each partial by B·n².
+The string's stiffness, ×10⁻⁴, which sharpens each partial by B·n². Only a string has it.
 Needs STR up and several partials; it moves the high ones most.
 
 ### Strike point
@@ -114,6 +129,7 @@ Needs STR up and several partials; it moves the high ones most.
 <!-- key: syn-strk -->
 Strike point — where along the string the hammer hits: near the end is thin and bright, near the middle hollow.
 As a fraction of the string: the partials with a node there are thinned.
+With another BODY it is where that is struck, from its end or its rim to its middle.
 A piano's hammer is at about an eighth; at 0.5 every second partial goes and the tone is hollow; 0 is off.
 Needs STR up and several partials.
 
@@ -156,6 +172,32 @@ PRST leaves it as it is, except a preset you saved.
 <!-- key: syn-prat -->
 Pan rate — the knob inside PAN: how many times a second it swings there and back.
 0.1 takes ten seconds. Does nothing while PAN is 0.
+
+### What a string, a bell and a drum have in common
+
+Strike a thing and it shakes in several ways at once, each with a pitch of its own. A string's pitches are one, two, three, four times the lowest, and the ear melts them into a single note. A bar, a skin or a plate has them in other places, and that is why a gong does not sound like a piano.
+
+BODY has seven of them. To try them, put PRST on piano, and set DEC to about 5 and STRK to 0. Then turn BODY and play one key at a time. These are the first overtones of each, the key being 1:
+
+- string: 1, 2, 3, 4, 5, 6
+- bar: 1, 2.76, 5.40, 8.93, 13.3
+- tube: 2, 2.99, 4.17, 5.56, 7.13
+- bell: 0.5, 1, 1.18, 1.51, 2, 2.51, 2.66, 3.01, 4.17
+- drum: 1, 1.59, 2.14, 2.30, 2.65, 2.92
+- plate: 1, 1.72, 2.33, 3.90, 4.09
+- ball: 1, 1.94, 3, 4.18, 5.48
+
+STRK is where you strike. What that means depends on the body, and at 0 every overtone is there in full:
+
+- On a bar or a tube it is how far from the end. 0.5 is the middle, where every second overtone stands still.
+- On a drum or a plate it goes from the rim, just above 0, to the middle at 0.5. A drum struck in the middle keeps only the overtones that move there, and thuds.
+- On a bell it is how far round the rim from your ear, and on the ball how far round from the side you listen at.
+
+As on the string, a third of every overtone is always left, so that none goes quite silent.
+
+The figure shows the difference too. A string's overtones close it into one shape. The others never meet again, so in the Takens and Stereo models the line weaves on and on. For the plate and the ball, the Vibrating Shapes model draws how each overtone bends them.
+
+The bar, the drum, the plate and the ball are computed from the physics of an ideal one. The tube is the same bar from its fourth overtone up, [which is where a tubular bell's note comes from](https://en.wikipedia.org/wiki/Tubular_bell). The bell is [one that was measured](https://en.wikipedia.org/wiki/Strike_tone). Real ones differ a little, and a real drum has air under its skin that moves the low overtones.
 
 ## Wave · FM · Fan
 

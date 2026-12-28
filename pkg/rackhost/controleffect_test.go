@@ -282,7 +282,7 @@ var trialRules = []trialRule{
 	{"basins-hear", trial{sets: []string{"mix-sl-mx", "1", "mix-sr-my", "1", "mo-lvl", "100"}, mute: true}},
 	{"mixer-", trial{sets: append([]string{"mix-rl-ky", "1", "mix-rr-ky", "1", "mix-ma-ky", "1", "mix-mb-ky", "1"}, mixerSources...), keys: true, model: "xy", mute: true}},
 	// The Synth.
-	{"syn-part syn-tilt syn-inhm syn-strk syn-uni syn-damp", trial{sets: synthHeld("syn-str", "1"), keys: true, mute: true}},
+	{"syn-part syn-tilt syn-inhm syn-strk syn-uni syn-damp syn-body", trial{sets: synthHeld("syn-str", "1"), keys: true, mute: true}},
 	{"syn-crat", trial{sets: synthHeld("syn-chor", "1", "syn-wave", "1"), keys: true, mute: true}},
 	{"syn-prat", trial{sets: synthHeld("syn-pan", "1", "syn-wave", "1"), keys: true, mute: true}},
 	{"syn-shape syn-outl", trial{sets: synthHeld("syn-wave", "1"), keys: true, mute: true}},

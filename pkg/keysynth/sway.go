@@ -82,25 +82,34 @@ func (r SwayRoute) Factor(x float64) float64 {
 }
 
 // PartialFactor is what a route to dest multiplies partial n by when it is
-// moved by by, -1 to 1, on a string struck at strk.
-func PartialFactor(dest string, n int, strk, by float64) float64 {
+// moved by by, -1 to 1, on body struck at strk.
+func PartialFactor(body, dest string, n int, strk, by float64) float64 {
+	struck, far := func(strk float64) float64 { return strikeWeight(n, strk) }, float64(n)
+	if of, ok := bodyModes[body]; ok {
+		m := &of()[n-1]
+		struck, far = func(strk float64) float64 { return bodyStruck(m, strk) }, max(m.far, 1)
+	}
 	switch dest {
 	case LFODestStrike:
 		was := 1.0
 		if strk > 0 {
-			was = strikeWeight(n, strk)
+			was = struck(strk)
 		}
-		return strikeWeight(n, strk+swayStrike*by) / was
+		return struck(strk+swayStrike*by) / was
 	case LFODestTilt:
-		return math.Pow(float64(n), swayTilt*by)
+		return math.Pow(far, swayTilt*by)
 	}
 	return 1
 }
 
+// strikeFloor is what is left of a partial struck where it stands still, so
+// that none goes quite silent.
+const strikeFloor = 0.35
+
 // strikeWeight is how much of partial n a hammer at strk of the string's
 // length wakes.
 func strikeWeight(n int, strk float64) float64 {
-	return 0.35 + 0.65*math.Abs(math.Sin(math.Pi*float64(n)*strk))
+	return strikeFloor + (1-strikeFloor)*math.Abs(math.Sin(math.Pi*float64(n)*strk))
 }
 
 // ToPartials reports whether the route moves each partial by itself.

@@ -9,6 +9,7 @@ import "math"
 // Params is the engine's settings, one field a knob.
 type Params struct {
 	Str, Part, Tilt, Inhm, Strk, Uni, Damp float64 // STRING
+	Body                                   string  // what rings, one of Bodies, a string for ""
 	FM, Rato, Indx, Idec                   float64 // FM
 	Wave                                   float64 // WAVE level
 	Shape                                  string  // WAVE shape: an OscillatorNode type, "organ", "noise", ShapeOutline or ShapeFrozen
@@ -158,10 +159,13 @@ type Partial struct {
 // Partials is the string layer of midi note at a Nyquist of nyq: overtones
 // run sharp by B·n² (stiffer at both ends of the keyboard), weighted by where
 // the hammer strikes, the high ones falling faster, and the lowest three from
-// two strings UNI cents apart.
+// two strings UNI cents apart. Another BODY has its own (body.go).
 func (p *Params) Partials(midi int, nyq float64) []Partial {
 	if p.Str <= 0 {
 		return nil
+	}
+	if of, ok := bodyModes[p.Body]; ok {
+		return p.bodyPartials(of(), midi, nyq)
 	}
 	hz, tau := Hz(midi), p.Tau(midi)
 	d := float64(midi-60) / 30

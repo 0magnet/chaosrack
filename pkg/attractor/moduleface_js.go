@@ -336,26 +336,36 @@ func (p modulePage) knobCell(row js.Value, d *ControlDesc) {
 }
 
 // knobPairCell is the cell of two knobs on one shaft, the outer's value over it
-// and the inner's under it, with one reset.
+// and the inner's under it, with one reset. The inner may be a selector.
 func (p modulePage) knobPairCell(row js.Value, d *ControlDesc) {
 	cell, top, stack := moduleCell(row, d)
 	outer, outerLED := d.knobParts()
-	inner, innerLED := d.Inner.knobParts()
 	top.Call("appendChild", outerLED)
 	cell.Call("insertBefore", outer, top.Get("nextSibling"))
 	knob := makeKnob(outer, outerLED, false, false, true)
 	knob.Get("classList").Call("add", "syn-pair")
-	small := makeKnob(inner, innerLED, true, false, false)
+	var small, shown js.Value
+	if d.Inner.IsSelect {
+		inner, _ := d.Inner.selectorParts()
+		inner.Set("value", d.Inner.SelectDef)
+		cell.Call("appendChild", inner)
+		wrap := selectorKnobReadout(inner)
+		small, shown = wrap.Get("firstChild").Get("firstChild"), wrap.Get("lastChild")
+		small.Get("classList").Call("remove", "knob-ring")
+	} else {
+		inner, led := d.Inner.knobParts()
+		small, shown = makeKnob(inner, led, true, false, false), led
+		// The inner knob is its range's part, as Fore is Zoom's (main.go).
+		small.Call("appendChild", inner)
+		small.Call("setAttribute", "data-ctl-part", "")
+	}
 	small.Get("classList").Call("add", "knob-inner")
-	// The inner knob is its range's part, as Fore is Zoom's (main.go).
-	small.Call("appendChild", inner)
-	small.Call("setAttribute", "data-ctl-part", "")
 	knob.Call("appendChild", small)
 	stack.Call("appendChild", knob)
 	under := moduleEl("span", "syn-rate", "")
 	name := moduleEl("span", "btn-lbl", "")
 	name.Set("textContent", d.Inner.Label)
-	under.Call("append", name, innerLED)
+	under.Call("append", name, shown)
 	cell.Call("appendChild", under)
 	p.adopt(d, d.ID)
 	p.adopt(d.Inner, d.ID)

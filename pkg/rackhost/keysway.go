@@ -90,7 +90,7 @@ func (v *keyVoice) sway(p *keysynth.Params, x float64, w *[3]float64, press floa
 			case r.Dest == keysynth.LFODestInhm:
 				cents += r.PartialCents(pt.number, xs[j])
 			default:
-				f *= keysynth.PartialFactor(r.Dest, pt.number, p.Strk, xs[j]*r.Depth)
+				f *= keysynth.PartialFactor(v.body, r.Dest, pt.number, p.Strk, xs[j]*r.Depth)
 			}
 		}
 		pt.sway.aim(f, start)

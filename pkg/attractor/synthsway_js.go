@@ -38,6 +38,7 @@ type swayLane struct {
 }
 
 type swayShapes struct {
+	body  string
 	strk  float64
 	nodes map[swayShape]js.Value
 	feeds []swayWire
@@ -257,9 +258,9 @@ const swayCurvePoints = 513
 
 // shape is the curve from a signal to what it adds to a partial's level of 1.
 func (l *synthSway) shape(ctx js.Value, v *keyVoice, key swayShape) js.Value {
-	if strk := l.params().Strk; l.shapes == nil || l.shapes.strk != strk {
+	if p := l.params(); l.shapes == nil || l.shapes.strk != p.Strk || l.shapes.body != p.Body {
 		was := l.shapes
-		l.shapes = &swayShapes{strk: strk, nodes: map[swayShape]js.Value{}}
+		l.shapes = &swayShapes{body: p.Body, strk: p.Strk, nodes: map[swayShape]js.Value{}}
 		was.leave(0)
 	}
 	s := l.shapes
@@ -272,7 +273,7 @@ func (l *synthSway) shape(ctx js.Value, v *keyVoice, key swayShape) js.Value {
 		curve := make([]float32, swayCurvePoints)
 		for i := range curve {
 			by := 2*float64(i)/(swayCurvePoints-1) - 1
-			curve[i] = float32(keysynth.PartialFactor(key.dest, key.n, s.strk, by) - 1)
+			curve[i] = float32(keysynth.PartialFactor(s.body, key.dest, key.n, s.strk, by) - 1)
 		}
 		w = ctx.Call("createWaveShaper")
 		w.Set("curve", float32ArrayOf(curve))

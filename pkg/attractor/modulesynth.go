@@ -18,7 +18,8 @@ var moduleSynth = RackModule{
 var moduleString = RackModule{
 	Title: "String · Stereo", Section: secGen, Page: "synth", ID: "synth-string", Doc: "synth-string",
 	Cells: []ControlDesc{
-		{ID: "syn-str", Label: "str", Max: 1, Step: 0.01, Def: 1, PermaKey: "ys"},
+		{ID: "syn-str", Label: "str", Max: 1, Step: 0.01, Def: 1, PermaKey: "ys",
+			Inner: &ControlDesc{ID: "syn-body", Label: "body", IsSelect: true, SelectDef: keysynth.BodyString, PermaKey: "yby", Options: controlOptions(keysynth.Bodies, nil)}},
 		{ID: "syn-part", Label: "part", Min: 1, Max: 16, Step: 1, Def: 12, PermaKey: "yp"},
 		{ID: "syn-tilt", Label: "tilt", Min: 0.3, Max: 3, Step: 0.05, Def: 1.15, PermaKey: "yt"},
 		{ID: "syn-inhm", Label: "inhm", Max: 20, Step: 0.1, Def: 2.5, PermaKey: "yi"},

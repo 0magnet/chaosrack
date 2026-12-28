@@ -3,6 +3,8 @@ package vibration
 import (
 	"math"
 	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/bodymode"
 )
 
 // Leissa's table 2.5, a free round plate with Poisson's ratio 0.33: k² for so
@@ -36,18 +38,17 @@ func TestTheModesHaveTheirLinesAndCircles(t *testing.T) {
 		for circles := range CirclesMax + 1 {
 			m := Mode{lines, circles}
 			if RoundPlate.allowed(m) == m {
-				d := discOf(m)
-				if got := changes(func(r float64) float64 { return d.at(lines, r) }); got != circles {
+				if got := changes(func(r float64) float64 { return bodymode.PlateBentAt(bodymode.Mode(m), r) }); got != circles {
 					t.Errorf("the plate %v has %d circles", m, got)
 				}
 			}
-			if got := changes(func(at float64) float64 { return legendre(lines, circles, 2*at-1) }); got != circles {
+			if got := changes(func(at float64) float64 { return bodymode.Legendre(lines, circles, 2*at-1) }); got != circles {
 				t.Errorf("the ball %v has %d circles", m, got)
 			}
 		}
 	}
 	// P₂¹ is 3x√(1-x²), and here 3 less.
-	if got := legendre(1, 1, 0.6); math.Abs(got-3*0.6*0.8/1) > 1e-12 {
+	if got := bodymode.Legendre(1, 1, 0.6); math.Abs(got-3*0.6*0.8/1) > 1e-12 {
 		t.Errorf("P(1, 1) at 0.6 is %v", got)
 	}
 }
@@ -66,5 +67,14 @@ func TestTheModeIsChosenByPitch(t *testing.T) {
 	}
 	if got := RoundPlate.ModeNear(0); got != (Mode{2, 0}) {
 		t.Errorf("the round plate's lowest is %v", got)
+	}
+}
+
+func TestThePlatesLowestModesAreTheLowest(t *testing.T) {
+	modes := byPitch[RoundPlate]()
+	for i, m := range bodymode.PlateModesLowest {
+		if modes[i].Mode != Mode(m) {
+			t.Errorf("number %d is %v, want %v", i+1, modes[i].Mode, m)
+		}
 	}
 }
