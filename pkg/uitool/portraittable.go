@@ -378,7 +378,7 @@ var rackPortraits = map[string]rackPortrait{
 		move: swingKnob("remainder-times", 2, 5),
 	},
 	"curlicue": {
-		link: "lw=2&p.curlicue-steps=5000", seconds: 12, still: 0, loopPx: 360, whole: true,
+		link: "z=20&lw=2&p.curlicue-steps=5000", seconds: 12, still: 0, loopPx: 360, whole: true,
 		move: swingKnob("curlicue-fine", 0.1, 0.4),
 	},
 	"turtle":     {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
