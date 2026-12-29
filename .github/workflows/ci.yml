@@ -282,3 +282,45 @@ jobs:
         with:
           name: parity
           path: parity-out
+
+  # The same mouse, wheel and keys on the page's knobs and on Gio's window, and
+  # what the control stands at after (chaosrack uitool hands, docs/gio-port.md
+  # "The hands check"): on Xvfb in three parts, and as the build for a browser.
+  # pkg/uitool/testdata/hands.tsv has the differences meant.
+  hands:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: window-1, flags: "--hands-part 1/3" }
+          - { name: window-2, flags: "--hands-part 2/3" }
+          - { name: window-3, flags: "--hands-part 3/3" }
+          - { name: web, flags: "--hands-window web --hands-only lorenz" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      # The parity job's cache: the same builds.
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/go-build
+          key: parity-gobuild-${{ hashFiles('go.sum') }}-${{ github.run_id }}
+          restore-keys: parity-gobuild-
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev libegl-dev libgles-dev libvulkan-dev wayland-protocols xvfb libegl-mesa0 libgl1-mesa-dri fonts-noto-core fonts-liberation
+      - run: make wasm metersworker
+      - if: matrix.name == 'web'
+        run: make gio-wasm-embed
+      - run: go build -tags gio -o "$RUNNER_TEMP/chaosrack-gio" .
+      - run: '"$RUNNER_TEMP/chaosrack-gio" uitool hands --serve "$RUNNER_TEMP/chaosrack-gio" --browser google-chrome ${{ matrix.flags }} --hands-moves "$MOVES" --hands-out hands.tsv'
+        env:
+          FONTCONFIG_FILE: ${{ github.workspace }}/pkg/uitool/testdata/parity-fonts.conf
+          # A few of the movements: all of them take 20 minutes a part.
+          MOVES: round slowly,one notch up,arrow down,a click,its reset
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: hands-${{ matrix.name }}
+          path: hands.tsv
