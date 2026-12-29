@@ -7,6 +7,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
+	"github.com/0magnet/chaosrack/pkg/videochain"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
@@ -38,6 +39,7 @@ type insideFeed struct {
 	path    gridPath
 	rainbow paletteDriftClock
 	depth   attractor.InsideDepth // of shown, while the Rutt-Etra is a relief of it
+	bend    videochain.BendPlaces // of the magnet, for that
 	last    float64               // when shown was made, in seconds
 	cost    float64               // how long that took
 }

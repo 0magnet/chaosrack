@@ -6,6 +6,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
+	"github.com/0magnet/chaosrack/pkg/videochain"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
@@ -300,13 +301,18 @@ func RuttDeep(knob func(id string) float64) bool {
 	return knobInt(knob(RuttHeight)) == 2 && !RuttListens(knob)
 }
 
-// RuttRelief lifts the lines by d. At DISP 2 the relief is as deep as the model is.
-func RuttRelief(knob func(id string) float64, d *InsideDepth) func(videoin.RuttEtraPoint) (height, place float32) {
+// RuttRelief lifts the lines by d, bent as the magnet bends the picture. At DISP 2 the
+// relief is as deep as the model is.
+func RuttRelief(knob func(id string) float64, d *InsideDepth, bend *videochain.BendPlaces) func(videoin.RuttEtraPoint) (height, place float32) {
 	contrast := float32(knob(RuttContrast))
 	if contrast <= 0 {
 		contrast = 1
 	}
 	return func(p videoin.RuttEtraPoint) (height, place float32) {
-		return min(max(0.5+0.5*contrast*d.At(p.U, p.V), 0), 1), 0
+		u, v := bend.From(p.U, p.V)
+		if u < 0 || u > 1 || v < 0 || v > 1 {
+			return 0.5, 0
+		}
+		return min(max(0.5+0.5*contrast*d.At(u, v), 0), 1), 0
 	}
 }

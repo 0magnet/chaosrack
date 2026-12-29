@@ -29,6 +29,12 @@ type Screener interface {
 	Canvases(gen int, want []rackpic.CanvasWant) (map[int]*rackpic.Image, error)
 }
 
+// ScreenHolder is a rack with a screen that a hand works on: a press there, and the
+// drag after it, are the rack's while ScreenHeld says so. *rackhost.Rack is one.
+type ScreenHolder interface {
+	ScreenHeld(item int) bool
+}
+
 // Prompter is a rack that asks for a text control to be filled once.
 // *rackhost.Rack is one.
 type Prompter interface {
@@ -51,7 +57,7 @@ type part struct {
 	module int
 	box    [4]float64 // x, y, w, h in surface pixels
 	press  bool       // a click on it is the rack's (Actor)
-	key    bool       // a key of the keyboard, held while pressed
+	key    bool       // a key of the keyboard, or a screen, held while pressed
 	timing string     // a Timing display's label: the window writes it
 }
 
@@ -81,7 +87,7 @@ func (c *Canvas) partsBuild() {
 		kind, _, _ := strings.Cut(it.Mark, " ")
 		switch press, ok := markDrawn[kind]; {
 		case it.Canvas != 0:
-			p.kind = partScreen
+			p.kind, p.key = partScreen, true
 		case !ok:
 			continue
 		case kind == "led":
@@ -131,13 +137,14 @@ func (c *Canvas) partRect(p *part) image.Rectangle {
 func (c *Canvas) partAt(x, y float64) int {
 	at := image.Pt(int(x), int(y))
 	best, area := -1, 0
+	holder, holds := c.actor.(ScreenHolder)
 	for i := range c.parts {
 		p := &c.parts[i]
-		if !p.press {
+		if !p.press && !(p.kind == partScreen && holds) {
 			continue
 		}
 		r := c.partRect(p)
-		if !at.In(r) {
+		if !at.In(r) || p.kind == partScreen && !holder.ScreenHeld(p.item) {
 			continue
 		}
 		if a := r.Dx() * r.Dy(); best < 0 || a < area {

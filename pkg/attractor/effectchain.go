@@ -117,7 +117,7 @@ var effectsRoutes = func() []EffectRoutes {
 			}
 		}
 	}
-	return append(append(out, pictureRoutes()...), videoTestRouting, broadcastRouting, looksRouting, drawnSoundRouting, insideRouting)
+	return append(append(out, pictureRoutes()...), videoTestRouting, broadcastRouting, looksRouting, drawnSoundRouting, insideRouting, magnetRouting)
 }()
 
 // EffectsKnob reports whether a route can turn control id of the bay.
@@ -126,6 +126,9 @@ func EffectsKnob(id string) bool {
 		return slices.ContainsFunc(r.Knobs, func(k ModelKnob) bool { return k.ID == id })
 	})
 }
+
+// magnet reports whether r is the Magnet's.
+func (r EffectRoutes) magnet() bool { return len(r.Rests) == 1 && r.Rests[0].ID == MagnetStrength }
 
 // UpWith reports whether the effect is on with its controls at their values.
 func (r EffectRoutes) UpWith(value func(id string) string) bool {

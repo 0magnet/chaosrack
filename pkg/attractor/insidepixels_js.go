@@ -20,11 +20,7 @@ type insidePixels struct {
 	asked      bool
 	askedAt    float64
 	frame      *videoin.Frame
-
-	// next is the depth of the picture that is asked for, where nextMade, and depth
-	// that of frame, where made.
-	next, depth    *InsideDepth
-	nextMade, made bool
+	depth      insideDepths
 }
 
 // insidePixelsAsk has the card copy its corner to memory, and insidePixelsTake is false
@@ -73,19 +69,14 @@ func (p *insidePixels) ask(n *insideRack, wide, high int) {
 	cam.bg.draw(p.small, [2]float32{1, 1}, [4]float64{0, 0, 1, 1}, true)
 	insidePixelsAsk(gl, p.own, w, h)
 	p.asked, p.askedAt = true, frameNowMs
-	if p.nextMade = frameNowMs-n.reliefAt < insideWantedMS; p.nextMade {
-		if p.next == nil {
-			p.next = &InsideDepth{}
-		}
-		n.depthTo(p.next)
-	}
+	p.depth.ask(n)
 }
 
 // newest is the last picture that came, nil before the first and where the effects make
 // another of it.
 func (p *insidePixels) newest(c *webcam) *videoin.Frame {
 	if pictures.up() {
-		p.frame, p.made = nil, false
+		p.frame, p.depth.made = nil, false
 		return nil
 	}
 	if !p.asked || !insidePixelsTake(glctx.GL, p.own, p.bytes).Bool() {
@@ -106,8 +97,6 @@ func (p *insidePixels) newest(c *webcam) *videoin.Frame {
 	c.frameSeq++
 	f.Seq = c.frameSeq
 	p.frame = f
-	if p.made = p.nextMade; p.made {
-		p.depth, p.next = p.next, p.depth
-	}
+	p.depth.take()
 	return f
 }

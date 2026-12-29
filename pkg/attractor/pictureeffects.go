@@ -20,7 +20,23 @@ var pictureControls = [videochain.KnobCount]string{
 	videochain.EdgesOn: "vfx-edg-on", videochain.EdgesGain: "vfx-edg-gain", videochain.EdgesMix: "vfx-edg-mix",
 	videochain.FeedbackOn: "vfx-fbk-on", videochain.FeedbackGain: "vfx-fbk-gain", videochain.FeedbackHue: "vfx-fbk-hue",
 	videochain.FeedbackZoom: "vfx-fbk-zoom", videochain.FeedbackTurn: "vfx-fbk-turn", videochain.FeedbackSide: "vfx-fbk-side",
+	videochain.FeedbackUp: "vfx-fbk-up", videochain.FeedbackFocus: "vfx-fbk-foc", videochain.FeedbackNegative: "vfx-fbk-neg",
 	videochain.TrailsOn: "vfx-trl-on", videochain.TrailsTime: "vfx-trl-time", videochain.TrailsHue: "vfx-trl-hue",
+	videochain.MagnetStrength: MagnetStrength, videochain.MagnetX: MagnetX, videochain.MagnetY: MagnetY,
+	videochain.MagnetDistance: magnetDistance, videochain.MagnetTilt: magnetTilt, videochain.MagnetTurn: magnetTurn,
+}
+
+// pictureModules are the modules the effects' knobs are on.
+var pictureModules = []*RackModule{&modulePicture, &moduleFeedback, &moduleMagnet}
+
+// pictureControl is knob id of the effects, or nil.
+func pictureControl(id string) *ControlDesc {
+	for _, m := range pictureModules {
+		if d := m.control(id); d != nil {
+			return d
+		}
+	}
+	return nil
 }
 
 // PictureEffectsFrom are the effects as the rack has them: value is a control's
@@ -28,7 +44,7 @@ var pictureControls = [videochain.KnobCount]string{
 func PictureEffectsFrom(value func(id string) (float64, bool)) (s videochain.Settings) {
 	for k, id := range pictureControls {
 		if v, ok := value(id); ok {
-			if d := modulePicture.control(id); d != nil {
+			if d := pictureControl(id); d != nil {
 				v = max(v, d.Lowest())
 			}
 			s.Knobs[k] = v
@@ -41,18 +57,18 @@ func PictureEffectsFrom(value func(id string) (float64, bool)) (s videochain.Set
 
 // pictureDefault is where control id stands as the rack opens, 0 for a switch.
 func pictureDefault(id string) float64 {
-	if d := modulePicture.control(id); d != nil {
+	if d := pictureControl(id); d != nil {
 		return d.resting()
 	}
 	return 0
 }
 
-// pictureRoutes are the effects' knobs that a route can turn, all of them.
+// pictureRoutes are the effects' knobs that a route can turn, all but the magnet's.
 func pictureRoutes() (out []EffectRoutes) {
 	for k, id := range pictureControls {
 		if videochain.KnobSwitch(k) {
 			out = append(out, EffectRoutes{Switch: id})
-		} else if d := modulePicture.control(id); d != nil {
+		} else if d := pictureControl(id); d != nil && moduleMagnet.control(id) == nil {
 			last := &out[len(out)-1]
 			last.Knobs = append(last.Knobs, routedKnob(d))
 		}

@@ -172,6 +172,9 @@ func (r EffectRoutes) routed(yield func(id string, v float32) bool) {
 	}
 }
 
+// picture reports whether r is of the effects on the video's picture.
+func (r EffectRoutes) picture() bool { return pictureKnob(r.Switch) >= 0 || r.magnet() }
+
 // up reports whether the effect of r is on.
 func (r EffectRoutes) up() bool {
 	if k := pictureKnob(r.Switch); k >= 0 {
@@ -179,6 +182,9 @@ func (r EffectRoutes) up() bool {
 	}
 	if r.Switch == DrawnSoundPlay {
 		return drawnSounds.on()
+	}
+	if r.magnet() {
+		return pictures.knobs[pictureKnob(MagnetStrength)] != 0
 	}
 	if r.Rests != nil {
 		return broadcasts.on

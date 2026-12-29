@@ -362,6 +362,9 @@ var trialRules = []trialRule{
 	{"vfx-col-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-col-on", "1"}, size: 20}},
 	{"vfx-edg-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-edg-on", "1"}, size: 20}},
 	{"vfx-fbk-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-fbk-on", "1"}, size: 20}},
+	{"vfx-mag-str", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera"}, size: 20}},
+	{"vfx-mag-turn", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-mag-str", "60", "vfx-mag-tilt", "90"}, size: 20}},
+	{"vfx-mag-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-mag-str", "60"}, size: 20}},
 	{"vfx-trl-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-trl-on", "1"}, size: 20}},
 	// The Mod matrix.
 	{"modmx-dest", trial{sets: []string{"modmx-dest", "lorenz-r"}, tries: []string{"view-spinx"}, route: "lorenz-r=mono~1,1,1,1,1,1,1,1~0.3", then: []string{"modmx-depth", "1"}}},

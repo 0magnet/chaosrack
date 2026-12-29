@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/0magnet/chaosrack/pkg/videochain"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
@@ -93,7 +94,7 @@ func TestRuttReliefIsAsDeepAsTheModel(t *testing.T) {
 	var d InsideDepth
 	d.near[0] = 0.4
 	knob := func(string) float64 { return 1 }
-	height, _ := RuttRelief(knob, &d)(videoin.RuttEtraPoint{})
+	height, _ := RuttRelief(knob, &d, &videochain.BendPlaces{})(videoin.RuttEtraPoint{})
 	if got := (height - 0.5) * 2; math.Abs(float64(got)-0.4) > 1e-6 {
 		t.Errorf("at DISP 2 it stands out by %v, want 0.4", got)
 	}

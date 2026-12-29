@@ -69,15 +69,19 @@ func (c *webcam) pixels() *videoin.Frame {
 	if c.readAt == frameNowMs && c.frame != nil {
 		return c.frame
 	}
+	rw, rh := camReadW, camReadW*h/w
+	if rh > camReadH {
+		rw, rh = camReadH*w/h, camReadH
+	}
+	if was := c.frame; was != nil && was.W == rw && was.H == rh && pictures.media.Truthy() && pictures.up() {
+		c.frame = pictures.pixels.newest(c, was)
+		return c.frame
+	}
 	shown := c.shown()
 	if c.frame != nil && shown.stands(&c.readOf, c.readAt) {
 		return c.frame
 	}
 	c.readAt, c.readOf = frameNowMs, shown
-	rw, rh := camReadW, camReadW*h/w
-	if rh > camReadH {
-		rw, rh = camReadH*w/h, camReadH
-	}
 	if !c.read.Truthy() {
 		c.read = dom.Doc.Call("createElement", "canvas")
 		c.readCtx = c.read.Call("getContext", "2d", map[string]any{"willReadFrequently": true})

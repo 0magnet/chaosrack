@@ -1041,6 +1041,15 @@ func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 		r.sound.tell()
 		return nil
 	}
+	if sets, taken := r.magnetAct(x, y, kind); taken {
+		r.mu.Unlock()
+		for _, s := range sets {
+			if err := r.Set(s[0], s[1]); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	if kind == "click" || kind == "wheel" {
 		// A cell's resets and its step knob (step.go).
 		if m := r.handAt(x, y); m != "" {

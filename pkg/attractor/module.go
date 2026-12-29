@@ -217,10 +217,12 @@ var rackModules = []RackModule{
 	moduleSlowScan,
 	moduleVideoScope,
 
-	// What measures a room, under everything, and in the room it leaves the model that
-	// is the Video bay's picture.
+	// What measures a room, under everything, and in the room it leaves what the Video's
+	// bays have none for.
 	moduleMeasure,
 	moduleInside,
+	moduleFeedback,
+	moduleMagnet,
 }
 
 // modulePlaces are the modules' places in rackModules, by key.

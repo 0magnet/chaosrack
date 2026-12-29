@@ -403,8 +403,10 @@ Level — how loud it is, in percent. The loudest place in a picture is about as
 Picture — six effects for the video, whatever the camera has: a station, a video, a screen or the camera itself. The effects for sound are in the Effects bays.
 There are no switches. The first knob of each effect has its name and turns it on: at the end of its travel its readout says off. MIRROR, KEY, COLOR, EDGES and TRAILS have a column each, and FEEDBACK has the row at the bottom. With all of them off the picture is as it came.
 What they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders.
-The picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS.
+The picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS. The Magnet, in the last bay, bends what comes out.
+FEEDBACK has three more knobs on the Feedback module there.
 These two are made of the pictures before this one. They go by the video's own time and stand still while it does. On a still picture they go by the clock, until they have come to rest. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.
+With NEGATIVE on the Feedback module neither is so.
 While an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col, edg, fbk and trl. A route never turns on an effect that is off.
 A station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.
 
@@ -482,6 +484,69 @@ Trails — what is bright and moves leaves a trail where it was. The knob is how
 
 <!-- key: vfx-trl-hue -->
 Trail hue — how fast the colors of a trail turn as it fades, in degrees a second.
+
+## Feedback
+
+<!-- key: feedback -->
+Feedback — three more knobs for FEEDBACK of the Picture module, which has to be on for them to do anything.
+A camera at its own monitor is a thing that grows patterns: cells, stripes, mazes and spirals. James Crutchfield described them in 1984 (Space-time dynamics in video feedback). FOCUS and NEGATIVE are what they grow by.
+Put a picture on, turn FEEDBACK up and NEGATIVE to the middle. ZOOM and TURN wind the pattern into a spiral, inward with ZOOM below 0. With ZOOM, TURN and SIDE at 0 it stands.
+[A spiral](https://chaosrack.magnetosphere.net/#video&ivm=lorenz&xfo=1&xfn=0.5&xff=0.4&xfz=-0.5&xft=180) and [a maze](https://chaosrack.magnetosphere.net/#video&ivm=globe&xfo=1&xfg=0.95&xfn=0.7&xff=0.5&xfz=0&xft=0) that it grows out of a model inside.
+It feeds on the picture, and once there it goes on by itself, on a still picture too.
+The pattern moves, but the picture as a whole does not flash: what comes back is never the picture's own negative, only a gray between the two. SNOW on the Broadcast flickers under it as ever.
+
+### Feedback focus
+
+<!-- key: vfx-fbk-foc -->
+Focus — how blurred the picture before comes back. At 0 it is sharp. With NEGATIVE up it is also how large the cells and how wide the stripes are.
+
+### Feedback negative
+
+<!-- key: vfx-fbk-neg -->
+Negative — how much of a negative of the picture before, blurred twice as wide, is laid over it. A bright patch then gains on what is round it and darkens it. A little leaves a few rings round what is bright, and from about 0.4 on they fill the picture. At 0 it is off. What was black comes back gray.
+
+### Feedback up
+
+<!-- key: vfx-fbk-up -->
+Up — how fast the picture before rises, in heights of the picture a second. Below 0 it sinks. It is to the height what SIDE is to the width.
+
+## Magnet
+
+<!-- key: magnet -->
+Magnet — a bar magnet held to the picture tube, as on Nam June Paik's Magnet TV of 1965. It bends the beams, so that the picture turns and stretches about it, and has them land on the wrong dots of color.
+It works on the picture of the Video bay, after all the effects, so that all that shows the picture has it bent: the monitor, the Video model, the Rutt-Etra, BEHIND, SKIN, SRC's video and the Video scopes. On the Rutt-Etra it is the picture that is bent and not the lines.
+Drag on the bay's monitor to take the magnet along by hand, while it has any strength.
+[The globe with a magnet at it](https://chaosrack.magnetosphere.net/#video&ivm=globe&xgs=25&xgx=60&xgy=60) opens with one, to drag.
+Near the magnet the colors go round and round, as each beam is thrown over one dot after another. Where the beam does not get to the tube stays dark.
+With STRENGTH up its knobs are on the Mod matrix, by mag. It never moves by itself.
+
+### Magnet strength
+
+<!-- key: vfx-mag-str -->
+Strength — how strong the magnet is. Above 0 its north pole is at the glass, which turns the picture clockwise, and below 0 the south pole, which turns it the other way. At 0 there is no magnet.
+
+### Magnet distance
+
+<!-- key: vfx-mag-dist -->
+Distance — how far the magnet is from the inside of the glass, in percent of half the picture's height. Near, it does much to a small place. Farther off, it does less, to more of the picture.
+
+### Magnet tilt
+
+<!-- key: vfx-mag-tilt -->
+Tilt — how far the magnet is laid over, in degrees. At 0 one pole is at the glass and the other behind it. At 90 it lies along the glass with a pole at each end, and the two turn the picture opposite ways. In between is a bit of both.
+
+### Magnet place
+
+<!-- key: vfx-mag-x -->
+X — where the magnet is, from left to right: 0 is the middle and 100 the right edge of the picture. Past the edge it still reaches in.
+
+<!-- key: vfx-mag-y -->
+Y — where the magnet is, up and down: 100 is the upper edge of the picture. Paik's lay on top of the set, a little above 100.
+
+### Magnet turn
+
+<!-- key: vfx-mag-turn -->
+Turn — which way the magnet lies, in degrees counterclockwise. It matters with TILT up.
 
 ## Video scopes
 

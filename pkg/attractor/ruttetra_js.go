@@ -80,7 +80,9 @@ func (m *ruttModel) scan() videoin.RuttEtra {
 	if !m.placed {
 		if RuttDeep(m.knob) {
 			if d := insides.depthNow(); d != nil {
-				s.Rise = RuttRelief(m.knob, d)
+				set := pictures.settings()
+				insides.bend.Take(set.Bend(InsideWide, InsideHigh))
+				s.Rise = RuttRelief(m.knob, d, &insides.bend)
 			}
 		}
 		return s

@@ -11,6 +11,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/videochain"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 	"github.com/go-gl/mathgl/mgl32"
 )
@@ -31,7 +32,8 @@ type insideRack struct {
 	stage   *gridStage
 	view    InsideView // as it was drawn last, and turn too
 	turn    Turn
-	depth   *InsideDepth // of the picture depthOf, while something asks for it
+	depth   *InsideDepth          // of the picture depthOf, while something asks for it
+	bend    videochain.BendPlaces // of the magnet, for that
 	depthOf int
 	points  [][3]float64 // depthNow's, kept
 	// read is the count of the pictures when one was last read back, at readAt.
@@ -155,7 +157,7 @@ func (n *insideRack) kindsFill(b *videoBay) {
 func (n *insideRack) show(b *videoBay, model string) {
 	if !n.on {
 		b.player.shut(b)
-		n.pixels.frame, n.pixels.made = nil, false
+		n.pixels.frame, n.pixels.depth.made = nil, false
 	}
 	if !n.canvas.Truthy() {
 		n.canvas = dom.Doc.Call("createElement", "canvas")
@@ -373,8 +375,10 @@ func (n *insideRack) depthNow() *InsideDepth {
 		return nil
 	}
 	n.reliefAt = frameNowMs
-	if n.pixels.made {
-		return n.pixels.depth
+	for _, d := range []*insideDepths{&n.pixels.depth, &pictures.pixels.depth} {
+		if d.made {
+			return d.last
+		}
 	}
 	if n.depth == nil {
 		n.depth = &InsideDepth{}

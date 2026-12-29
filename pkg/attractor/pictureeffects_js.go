@@ -35,6 +35,7 @@ type pictureRack struct {
 	resting float64             // how long a still picture still runs for, in seconds
 	card    int                 // which test pattern that was (videoTest.made)
 	aired   bool                // it was broadcast
+	pixels  picturePixels
 }
 
 // pictureKnob is control id's place in the effects' settings, or -1.
@@ -48,6 +49,23 @@ var pictures = pictureRack{knobs: func() (out [videochain.KnobCount]float32) {
 }()}
 
 var pictureScript = videoJS("canvas,broadcast", videochain.Script)
+
+// knobsPage is what module m of the effects' knobs does.
+func (p *pictureRack) knobsPage(m *RackModule) modulePage {
+	out := modulePage{turned: map[string]func(float64){}}
+	for d := range m.Controls {
+		out.turned[d.ID] = func(v float64) {
+			knob := &p.knobs[pictureKnob(d.ID)]
+			was := *knob
+			*knob = float32(v)
+			if d.ID == MagnetStrength && (was == 0) != (v == 0) {
+				modMxDestsFollow()
+				video.barredSay()
+			}
+		}
+	}
+	return out
+}
 
 // page is what the Picture module does.
 func (p *pictureRack) page() modulePage {
@@ -71,7 +89,7 @@ func (p *pictureRack) settings() (s videochain.Settings) {
 		s.Knobs[k] = float64(v)
 	}
 	for _, r := range effectsRoutes {
-		if pictureKnob(r.Switch) >= 0 && r.up() {
+		if r.picture() && r.up() {
 			for id, v := range r.routed {
 				s.Knobs[pictureKnob(id)] = float64(v)
 			}
@@ -109,6 +127,7 @@ func (p *pictureRack) leave() {
 	}
 	p.media.Get("style").Set("opacity", "")
 	p.media = js.Undefined()
+	p.pixels.forget()
 	p.made++                 // what is read now is another picture
 	p.canvas.Set("width", 1) // dark, and no feedback of it is left
 	p.made++                 // what reads the camera has another picture

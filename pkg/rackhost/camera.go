@@ -47,6 +47,8 @@ type camFeed struct {
 	// picture is the effects on it (pictureeffects.go).
 	picture pictureBank
 	clouds  pictureClouds
+	// magnetHeld is that a hand has the magnet (magnet.go). The rack's lock guards it.
+	magnetHeld bool
 }
 
 // errCamAndroid is CAM's answer on Android, which this round leaves out.
@@ -227,7 +229,8 @@ func (r *Rack) ruttScan(src int) videoin.RuttEtra {
 	scan := attractor.RuttEtraOf(r.number)
 	if !attractor.RuttColored(r.number, src) {
 		if n := &r.videoIn.inside; attractor.RuttDeep(r.number) && n.on && n.shown != nil {
-			scan.Rise = attractor.RuttRelief(r.number, &n.depth)
+			n.bend.Take(r.cam.picture.as.Bend(attractor.InsideWide, attractor.InsideHigh))
+			scan.Rise = attractor.RuttRelief(r.number, &n.depth, &n.bend)
 		}
 		return scan
 	}
