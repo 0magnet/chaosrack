@@ -83,3 +83,5 @@ flame | Fractal flames
 big | Very large offline renders
 random | Random settings / mutation
 basin | Basins of attraction
+buddha | Buddhabrot
+lyapmap | Lyapunov fractal

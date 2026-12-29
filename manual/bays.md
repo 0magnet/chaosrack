@@ -68,7 +68,7 @@ The outer ring of the MODEL knob picks which kind, the inner ring which model, a
 Attractors — chaotic flows integrated in three dimensions: Lorenz, Rössler, Chua and the rest, then the nineteen simple systems of J. C. Sprott, 1994, a morph between them, and the system you type in yourself
 
 <!-- key: cat.Maps -->
-Maps — discrete iterated systems (Hénon, Ikeda, the standard map…) rather than flows, the bifurcation plot of one, and the Poincaré section that turns a flow into one
+Maps — discrete iterated systems (Hénon, Ikeda, the standard map…) rather than flows, the bifurcation plot of one, and the Poincaré section that turns a flow into one; and two pictures of all of a rule at once, the Lyapunov Map and the Buddhabrot
 
 <!-- key: cat.Scope -->
 Scope — what an oscilloscope draws: Lissajous figures, the Graphic Artist, Pong, Fourier Text, the Scope Clock, the Bouncing Ball and the X/Y scope

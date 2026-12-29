@@ -14,7 +14,7 @@
 checked | 2026-12-27
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
-y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave lufs thd decay shader isf grid midi rec flame random basin
+y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave lufs thd decay shader isf grid midi rec flame random basin buddha lyapmap
 ios n: There is no app. The page opens in Safari on an iPad, which counts under Runs in a browser.
 browser y: Two more pages draw the panel on canvas: one with the whole rack, and an experiment that keeps the rest of the page.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
@@ -84,6 +84,7 @@ e osc | docs/osc.md | "--osc serves the native rack's controls over Open Sound C
 e script modules | docs/scenes.md | "A scene is a small Go program, compiled to wasm"
 e livecode | docs/features.md | custom equations
 e flame basin | docs/models/README.md | the Fractal Flame under maps, the Basins of Attraction under math
+e buddha lyapmap | manual/models.md | the Buddhabrot and the Lyapunov Map under maps, with their equations and sources
 e random | manual/display.md | RANDOM, MUTATE and sixteen variations in the Grid
 e timeline | docs/scenes.md | interpolated keys and the page's key editor
 e pitch | docs/models/audio.md | "The notes heard in the sound say where the ribbon lies and what color it has"
@@ -930,6 +931,7 @@ shader p: It renders on the graphics card, and some of its formulas come from sh
 skin y: A picture can color the surface of a loaded model. Pictures only, no live video.
 stl p: Saves the mesh as a list of points and faces (OBJ style), not STL.
 big y: A Quilt Renderer for very large pictures, made in pieces.
+buddha y: A mode of all its fractals of the Mandelbrot kind.
 grid p: Pages of small flames to pick from.
 songs p: Only the sound file that a Dancing Flame moves to.
 video3d p: Raises a picture, or a row of pictures, by its brightness, as part of a flame. No live video.
@@ -947,3 +949,4 @@ e rec | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/swin
 e skin models3d | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/mesh | OBJ mesh with a colormap_filename setting
 e stl | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/meshgen/marchingcubes/MeshWriter.java | writes the lines v, vn and f of an OBJ file
 e term | https://github.com/thargor6/JWildfire cli | cliFlameRenderer.sh, cliRandomFlameGenerator.sh
+e buddha | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/AbstractFractWFFunc.java | the settings buddhabrot_mode and buddhabrot_min_iter; its CHANGES.txt: "buddhabrot (="ghostly") mode for all fractal variations"

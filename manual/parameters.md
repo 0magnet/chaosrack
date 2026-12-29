@@ -1472,6 +1472,106 @@ dim — the map flat, or as hills: the longer a place stays, the higher.
 <!-- key: p.escape-hand -->
 hand — what a hand on the map does: pick puts the place where you press and drag, turn turns the view as on other models. Beside the map a hand always turns.
 
+### Lyapunov Map word
+
+<!-- key: p.lyapunovmap-word -->
+word — whose turn it is to be the r of x' = r x (1 − x), A's or B's: AB, AAB, ABB, AABB, AAAB, AABAB, ABBBB, AAABBB, AABABB, AAAABBBB, ABAABBAB, or BBBBBBAAAAAA, the Zircon Zity.
+
+### Lyapunov Map x
+
+<!-- key: p.lyapunovmap-x -->
+x — where the picked place is across the map, which is its A, from the left edge, -1, to the right one, 1.
+
+### Lyapunov Map y
+
+<!-- key: p.lyapunovmap-y -->
+y — where the picked place is up the map, which is its B, from the bottom, -1, to the top, 1.
+
+### Lyapunov Map start
+
+<!-- key: p.lyapunovmap-x0 -->
+x0 — the number the rule starts with. It matters only where two rounds are possible, and there it decides which.
+
+### Lyapunov Map middle across
+
+<!-- key: p.lyapunovmap-midx -->
+mid x — the middle of the map across, in halves of the map as it opens.
+
+### Lyapunov Map middle up
+
+<!-- key: p.lyapunovmap-midy -->
+mid y — the middle of the map up, in halves of the map as it opens.
+
+### Lyapunov Map zoom
+
+<!-- key: p.lyapunovmap-zoom -->
+zoom — how far the map is magnified: each 1 doubles it, and at -1 it takes in twice as much.
+
+### Lyapunov Map shade
+
+<!-- key: p.lyapunovmap-shade -->
+shade — how much darker a place is the more firmly it holds its round, and how much dimmer chaos is the less wild it is. At 0 only the color says it.
+
+### Lyapunov Map dimensions
+
+<!-- key: p.lyapunovmap-dim -->
+dim — the map flat, or as hills: the higher, the larger the exponent, with chaos on top.
+
+### Lyapunov Map hand
+
+<!-- key: p.lyapunovmap-hand -->
+hand — what a hand on the map does: pick puts the place where you press and drag, turn turns the view as on other models. Beside the map a hand always turns.
+
+### Buddhabrot type
+
+<!-- key: p.buddhabrot-type -->
+type — whose ways are counted: Buddhabrot, those of the c that leave the Mandelbrot set; Anti-Buddhabrot, of those that stay; Nebulabrot, three limits as red, green and blue; or Burning Ship, that rule's Buddhabrot.
+
+### Buddhabrot x
+
+<!-- key: p.buddhabrot-x -->
+x — where the picked c is across the picture, from the left edge, -1, to the right one, 1. It is the imaginary part.
+
+### Buddhabrot y
+
+<!-- key: p.buddhabrot-y -->
+y — where the picked c is up the picture, from the bottom, -1, to the top, 1. The real part goes down.
+
+### Buddhabrot limit
+
+<!-- key: p.buddhabrot-limit -->
+limit — how many steps a way may have, 20 to 10000. What is not gone by then counts as staying. The higher, the finer the threads and the longer it takes to be smooth.
+
+### Buddhabrot middle across
+
+<!-- key: p.buddhabrot-midx -->
+mid x — the middle of the picture across, in halves of the picture as it opens.
+
+### Buddhabrot middle up
+
+<!-- key: p.buddhabrot-midy -->
+mid y — the middle of the picture up, in halves of the picture as it opens.
+
+### Buddhabrot zoom
+
+<!-- key: p.buddhabrot-zoom -->
+zoom — how far the picture is magnified: each 1 doubles it, up to 5, and at -1 it takes in twice as much. Far in it stays more grainy.
+
+### Buddhabrot shade
+
+<!-- key: p.buddhabrot-shade -->
+shade — the contrast: at 0 the faint places are nearly as bright as the others, at 1 only the brightest are seen.
+
+### Buddhabrot dimensions
+
+<!-- key: p.buddhabrot-dim -->
+dim — the picture flat, or as hills: the more ways come by a place, the higher.
+
+### Buddhabrot hand
+
+<!-- key: p.buddhabrot-hand -->
+hand — what a hand on the picture does: pick puts the c where you press and drag, turn turns the view as on other models. Beside the picture a hand always turns.
+
 ### Fractal Curve type
 
 <!-- key: p.fractalcurve-type -->
@@ -2536,7 +2636,7 @@ round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
 The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords, the Double Cover, the Mandelbrot Loop,
-the Basins of Attraction, the Escape Map, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing, the Remainder Circle and the Curlicues have a waveform of their own, which plays
+the Basins of Attraction, the Escape Map, the Lyapunov Map, the Buddhabrot, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing, the Remainder Circle and the Curlicues have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 

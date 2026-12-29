@@ -136,6 +136,16 @@ link | https://chaosrack.magnetosphere.net/#escape
 what | The Mandelbrot set and nineteen relatives, each with its Julia sets and everything between the two, and the way of any point to see and hear
 like | [XaoS](https://xaos-project.github.io/): zooms smoothly and far deeper into many fractals, on computers and in the browser. [Fractal Sound Explorer](https://codeparade.itch.io/fractal-sound-explorer) plays the way of a point too, for Windows.
 
+Lyapunov Map
+link | https://chaosrack.magnetosphere.net/#lyapunovmap
+what | Where two settings that take turns lead to order and where to chaos, with the round at any place to see and hear
+like | [Fractint](https://fractint.net/), the fractal program of the 1990s, has it as its type lyapunov. [G'MIC](https://gmic.eu/reference/rep_markus_lyapunov_fractal.html) makes the picture as a filter, of three settings too. Both are silent.
+
+Buddhabrot
+link | https://chaosrack.magnetosphere.net/#buddhabrot
+what | The Mandelbrot set by the ways of its numbers, which grows clearer by itself, and any of the ways to see and hear
+like | [Melinda Green's page](https://superliminal.com/fractals/bbrot/), who found it, links many programs that draw it. [JWildfire](https://jwildfire.overwhale.com) has it as a mode of its fractals. Pictures only.
+
 Hopf Rings
 link | https://chaosrack.magnetosphere.net/#hopf&lw=2&rot=30,25,0&p.hopf-ring=0
 what | Circles in space, any two of them linked

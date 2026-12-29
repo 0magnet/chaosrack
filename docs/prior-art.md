@@ -57,6 +57,12 @@ Collections of chaotic systems, which also lead to the paper of each:
 - [Fractint](https://fractint.net/) — the fractal program of the 1990s, whose documentation
   has the formulas of the Popcorn, Martin's and Pickover's 3-D map, and
   [XaoS](https://xaos-project.github.io/), which zooms into such sets without a stop
+- [Melinda Green's Buddhabrot](https://superliminal.com/fractals/bbrot/) of 1993, and
+  [Alexander Boswell's](http://www.steckles.com/buddha/) way to zoom into one, which looks for
+  the next number beside the last that came by
+- [Lyapunov fractals](https://en.wikipedia.org/wiki/Lyapunov_fractal) after
+  [Markus and Hess](https://doi.org/10.1016/0097-8493%2889%2990019-8), 1989, and
+  [Inigo Quilez's page](https://iquilezles.org/articles/lyapunovfractals/) on drawing them fast
 - [Zeraoulia and Sprott's rational map](https://doi.org/10.1142/S0218127411028325) of 2011,
   [quasiperiodically forced maps](https://arxiv.org/abs/nlin/0506047) by Jalnine, Kuznetsov
   and Osbaldestin, and [maps that are zero far out](https://arxiv.org/abs/1310.5417) by Joshi

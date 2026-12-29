@@ -323,6 +323,19 @@ var rackPortraits = map[string]rackPortrait{
 			return knobs("escape-x", 0.4+0.25*cos, "escape-y", 0.3*sin)
 		},
 	},
+	"lyapunovmap": {
+		link: "lw=2", seconds: 12, still: 3, loopPx: 360, whole: true,
+		move: func(s float64) [][2]string { // the place goes round from order into chaos and back
+			sin, cos := math.Sincos(2 * math.Pi * s)
+			return knobs("lyapunovmap-x", 0.4+0.3*cos, "lyapunovmap-y", 0.4+0.3*sin)
+		},
+	},
+	"buddhabrot": {
+		link: "lw=2", warm: 30, seconds: 12, still: 0, loopPx: 360, whole: true,
+		move: func(s float64) [][2]string { // the place goes through the edge of the set and back
+			return knobs("buddhabrot-y", -0.224+0.06*math.Sin(2*math.Pi*s))
+		},
+	},
 	"fractalcurve":  {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractalcurve-bend", 1, 0)},
 	"roughwave":     {link: "z=20&lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("roughwave-rough", 0.7, 0.2)},
 	"fractaltree":   {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractaltree-angle", 45, 20)},
