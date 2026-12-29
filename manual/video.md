@@ -403,7 +403,7 @@ Level — how loud it is, in percent. The loudest place in a picture is about as
 Picture — six effects for the video, whatever the camera has: a station, a video, a screen or the camera itself. The effects for sound are in the Effects bays.
 There are no switches. The first knob of each effect has its name and turns it on: at the end of its travel its readout says off. MIRROR, KEY, COLOR, EDGES and TRAILS have a column each, and FEEDBACK has the row at the bottom. With all of them off the picture is as it came.
 What they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders.
-The picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS. The Magnet, in the last bay, bends what comes out.
+The picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS. In the last bay, the Levels change it before all of them, and the Magnet bends what comes out.
 FEEDBACK has three more knobs on the Feedback module there.
 These two are made of the pictures before this one. They go by the video's own time and stand still while it does. On a still picture they go by the clock, until they have come to rest. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.
 With NEGATIVE on the Feedback module neither is so.
@@ -547,6 +547,45 @@ Y — where the magnet is, up and down: 100 is the upper edge of the picture. Pa
 
 <!-- key: vfx-mag-turn -->
 Turn — which way the magnet lies, in degrees counterclockwise. It matters with TILT up.
+
+## Levels
+
+<!-- key: levels -->
+Levels — how bright and how colorful the picture of the Video bay is, and its negative. With all six at rest the picture is as it came.
+They come first, before MIRROR, KEY and the rest of the Picture module. So a key finds its color in the leveled picture, and EDGES, FEEDBACK, TRAILS and the Rutt-Etra work on it. The FEEDBACK does not go through them again, as INVERT would then turn it over at every picture.
+Among themselves they go COLOR, CONTRAST, BRIGHT, GAMMA, STEPS and then INVERT. What KEY makes transparent stays transparent, in the negative as well.
+[The Rutt-Etra from a negative](https://chaosrack.magnetosphere.net/#ruttetra&ivm=mandelbulb&gc=8&lw=2&rot=-40,0,0&xli=1) opens with INVERT up, so that the dark is what stands out.
+With any of them off its rest they are on the Mod matrix, by lev. However fast a route turns them, the picture goes there and back at most three times a second, as more can bring on a seizure in photosensitive epilepsy. A turn by hand is followed as it is.
+
+### Invert
+
+<!-- key: vfx-lev-inv -->
+Invert — from the picture, at 0, to its full negative, at 1. Light is dark there, and each color its opposite. Halfway all of it is one gray.
+
+### Bright
+
+<!-- key: vfx-lev-brt -->
+Bright — how much light is added to all of the picture, and below 0 taken away. At 0 it is as it came, at 1 white and at -1 black.
+
+### Contrast
+
+<!-- key: vfx-lev-con -->
+Contrast — how far light and dark are apart. At 1 it is as it came, at 0 one gray. Above 1 they go apart, and at 2 each of red, green and blue is all or nothing.
+
+### Gamma
+
+<!-- key: vfx-lev-gam -->
+Gamma — how bright the middle is, with black and white left as they are. Above 1 it brings out what is in the dark, and below 1 it deepens it.
+
+### Steps
+
+<!-- key: vfx-lev-stp -->
+Steps — how many shades are left of each of red, green and blue. With few of them the picture lies in flat patches with an edge between them, and the lines of the Rutt-Etra go up in stairs. At the end of its travel it is off and has them all.
+
+### Color amount
+
+<!-- key: vfx-lev-col -->
+Color — how strong the colors are. At 1 they are as they came, at 0 the picture is black and white, and above 1 they are stronger than they were.
 
 ## Video scopes
 

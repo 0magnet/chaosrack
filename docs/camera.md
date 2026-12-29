@@ -144,6 +144,22 @@ beams are thrown nearly alike, but over the dots of the shadow mask, so each col
 through the others the farther it is thrown. In links they are `xgs`, `xgd`, `xgt`, `xgx`,
 `xgy` and `xgr`.
 
+**Levels.** The module Levels, in the last bay too, is the first of the effects: INVERT to
+the negative, BRIGHT, CONTRAST, GAMMA, STEPS for how many shades are left, and COLOR for
+how strong the colors are. It comes before KEY, which so finds its color in the leveled
+picture, and before FEEDBACK, which would be its own negative at every picture if it came
+through them. The holes of KEY are left alone. In links they are `xli`, `xlb`, `xlc`,
+`xlg`, `xls` and `xlo`.
+
+A route of the Mod matrix can turn INVERT and BRIGHT, and a whole picture that goes back
+and forth is flashing light. WCAG 2.3.1 has
+[at most three flashes in any second](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html).
+So the levels take at least a sixth of a second from end to end, and go back no sooner
+than 0.18 seconds after they last turned. With several routes at once, they wait where a
+gray or a strong color would get brighter and darker more than three times in a second.
+`videochain.Calm` does this on the page and in a native rack. A hand is followed as it
+turns, and a jump takes that sixth of a second.
+
 **Broadcast.** The module Broadcast sends the picture as NTSC television and receives
 it again, before the effects of Picture. Its knobs are what goes wrong on the way:
 SNOW, GHOST and its DELAY, CUTOFF, H HOLD, V HOLD, TINT and COLOR, and DECODER is how

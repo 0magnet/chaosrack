@@ -108,14 +108,16 @@ func (r *Rack) pictureSync() {
 	b.shown = &videoin.Frame{W: f.W, H: f.H, Seq: pictureSeqs + b.made, Holes: s.Keyed(), Pix: pix}
 }
 
-// pictureSettings are the effects' knobs as the Mod matrix has them. Called with r.mu held.
+// pictureSettings are the effects' knobs as the Mod matrix has them, the levels no faster
+// than is safe. Called with r.mu held.
 func (r *Rack) pictureSettings() videochain.Settings {
-	return attractor.PictureEffectsFrom(func(id string) (float64, bool) {
+	s := attractor.PictureEffectsFrom(func(id string) (float64, bool) {
 		if _, ok := r.byID[id]; !ok {
 			return 0, false
 		}
 		return r.number(id), true
 	})
+	return r.pictureCalm.Next(s, float64(r.sound.now().UnixNano())/1e9)
 }
 
 // broadcastNow is the Broadcast as the Mod matrix has it, and whether it is on. Called

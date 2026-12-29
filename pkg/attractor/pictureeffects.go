@@ -24,10 +24,12 @@ var pictureControls = [videochain.KnobCount]string{
 	videochain.TrailsOn: "vfx-trl-on", videochain.TrailsTime: "vfx-trl-time", videochain.TrailsHue: "vfx-trl-hue",
 	videochain.MagnetStrength: MagnetStrength, videochain.MagnetX: MagnetX, videochain.MagnetY: MagnetY,
 	videochain.MagnetDistance: magnetDistance, videochain.MagnetTilt: magnetTilt, videochain.MagnetTurn: magnetTurn,
+	videochain.LevelsInvert: LevelsInvert, videochain.LevelsBright: levelsBright, videochain.LevelsContrast: levelsContrast,
+	videochain.LevelsGamma: levelsGamma, videochain.LevelsSteps: levelsSteps, videochain.LevelsColor: levelsColor,
 }
 
 // pictureModules are the modules the effects' knobs are on.
-var pictureModules = []*RackModule{&modulePicture, &moduleFeedback, &moduleMagnet}
+var pictureModules = []*RackModule{&modulePicture, &moduleFeedback, &moduleMagnet, &moduleLevels}
 
 // pictureControl is knob id of the effects, or nil.
 func pictureControl(id string) *ControlDesc {
@@ -63,12 +65,12 @@ func pictureDefault(id string) float64 {
 	return 0
 }
 
-// pictureRoutes are the effects' knobs that a route can turn, all but the magnet's.
+// pictureRoutes are the knobs that a route can turn of the effects that have a switch.
 func pictureRoutes() (out []EffectRoutes) {
 	for k, id := range pictureControls {
 		if videochain.KnobSwitch(k) {
 			out = append(out, EffectRoutes{Switch: id})
-		} else if d := pictureControl(id); d != nil && moduleMagnet.control(id) == nil {
+		} else if d := pictureControl(id); d != nil && moduleMagnet.control(id) == nil && moduleLevels.control(id) == nil {
 			last := &out[len(out)-1]
 			last.Knobs = append(last.Knobs, routedKnob(d))
 		}

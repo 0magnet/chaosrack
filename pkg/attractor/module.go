@@ -223,6 +223,7 @@ var rackModules = []RackModule{
 	moduleInside,
 	moduleFeedback,
 	moduleMagnet,
+	moduleLevels,
 }
 
 // modulePlaces are the modules' places in rackModules, by key.

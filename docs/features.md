@@ -110,6 +110,9 @@ What the rack can do, how it does it, and where the methods come from.
   A focus and a negative in the feedback grow cells, stripes and spirals.
 - **Magnet**: a magnet to drag over the monitor, which bends the picture and throws its
   colors onto the wrong dots, as one on a color television did.
+- **Levels**: the video's negative, brightness, contrast, gamma, shades and strength of
+  color, before the other effects, for the Rutt-Etra as well. No route of the Mod matrix
+  can make them flash more than three times a second.
 - **Inside**: any other model drawn out of sight as the Video bay's picture, for all that
   takes a video, turned and sized by knobs of its own. The Rutt-Etra can lift its lines by
   that model's true depth, as the face on a coin is raised, or by the rack's own spectrogram

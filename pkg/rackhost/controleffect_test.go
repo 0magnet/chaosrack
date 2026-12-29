@@ -362,6 +362,7 @@ var trialRules = []trialRule{
 	{"vfx-col-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-col-on", "1"}, size: 20}},
 	{"vfx-edg-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-edg-on", "1"}, size: 20}},
 	{"vfx-fbk-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-fbk-on", "1"}, size: 20}},
+	{"vfx-lev-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera"}, size: 20}},
 	{"vfx-mag-str", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera"}, size: 20}},
 	{"vfx-mag-turn", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-mag-str", "60", "vfx-mag-tilt", "90"}, size: 20}},
 	{"vfx-mag-", trial{model: "globe", video: true, mute: true, sets: []string{"skin-visual", "camera", "vfx-mag-str", "60"}, size: 20}},

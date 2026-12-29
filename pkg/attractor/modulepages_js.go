@@ -36,6 +36,7 @@ func modulePages() map[string]modulePage {
 		moduleInside.ID:     insides.page(),
 		moduleFeedback.ID:   pictures.knobsPage(&moduleFeedback),
 		moduleMagnet.ID:     pictures.magnetPage(),
+		moduleLevels.ID:     pictures.knobsPage(&moduleLevels),
 	}
 }
 

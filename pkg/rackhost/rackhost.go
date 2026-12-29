@@ -44,6 +44,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/chaosrack/pkg/takens"
+	"github.com/0magnet/chaosrack/pkg/videochain"
 )
 
 // Rack is a rack held in this process.
@@ -212,6 +213,7 @@ type Rack struct {
 	rainbow paletteDriftClock
 	// cam is CAM's camera (camera.go).
 	cam         camFeed
+	pictureCalm videochain.Calm  // how fast its levels swing (pictureeffects.go)
 	videoIn     videoFeed        // the Video bay's picture (video.go)
 	tuner       radioTuner       // the Radio's stations (tuner.go)
 	television  television       // the Video bay's (television.go)

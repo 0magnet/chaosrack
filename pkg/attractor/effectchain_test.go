@@ -35,7 +35,7 @@ func TestEveryKnobOfTheChainIsOnAModule(t *testing.T) {
 // Turned on as the rack opens, each effect is heard, and off it is not.
 func TestEachEffectOfTheChainIsHeardAsItOpens(t *testing.T) {
 	for _, r := range EffectsRoutes()[1:] {
-		if strings.HasPrefix(r.Switch, PictureEffectControls) || r.On != "" || r.magnet() {
+		if strings.HasPrefix(r.Switch, PictureEffectControls) || r.On != "" || r.pictureRests() {
 			continue
 		}
 		b := newEffectsBay()

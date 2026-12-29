@@ -38,6 +38,7 @@ type pictureRack struct {
 	pixels  picturePixels
 	// straightAt is when its pixels were last wanted as they are before the magnet.
 	straightAt float64
+	calm       videochain.Calm
 }
 
 // pictureKnob is control id's place in the effects' settings, or -1.
@@ -60,7 +61,7 @@ func (p *pictureRack) knobsPage(m *RackModule) modulePage {
 			knob := &p.knobs[pictureKnob(d.ID)]
 			was := *knob
 			*knob = float32(v)
-			if d.ID == MagnetStrength && (was == 0) != (v == 0) {
+			if rest := float32(d.Def); EffectsRouted(d.ID) && (was == rest) != (*knob == rest) {
 				modMxDestsFollow()
 				video.barredSay()
 			}
@@ -85,7 +86,7 @@ func (p *pictureRack) page() modulePage {
 	return out
 }
 
-// settings are the knobs as the Mod matrix has them.
+// settings are the knobs as the Mod matrix has them, the levels no faster than is safe.
 func (p *pictureRack) settings() (s videochain.Settings) {
 	for k, v := range p.knobs {
 		s.Knobs[k] = float64(v)
@@ -97,7 +98,7 @@ func (p *pictureRack) settings() (s videochain.Settings) {
 			}
 		}
 	}
-	return s
+	return p.calm.Next(s, frameNowMs/1000)
 }
 
 // up reports whether an effect is on, or the broadcast.
