@@ -58,6 +58,9 @@ type Rack struct {
 
 	ctls []racktui.Control // the catalog's, with this rack's values
 	byID map[string]int
+	// families are the families' dials among the first familiesRead of ctls (familyDials).
+	families     []int
+	familiesRead int
 
 	// store is where what is saved is kept, synthPresets the synth presets
 	// saved, and synthPresetQuiet while PRST turns and moves no knob.
@@ -112,8 +115,9 @@ type Rack struct {
 	// flow is each flow constant the rack can set, by id: the value the
 	// integrator reads (dynamics.Params). refigure says one has changed
 	// since the figure was built.
-	flow     map[string]dynamics.Param
-	refigure atomic.Bool
+	flow      map[string]dynamics.Param
+	flowDials []flowDial // of flow, for flowValues
+	refigure  atomic.Bool
 	// trailAnew has the model's own trail start again.
 	trailAnew atomic.Bool
 	// mutate is RANDOM, MUTATE and the sheet of variations (mutate.go).
@@ -222,7 +226,9 @@ type Rack struct {
 	// canvasKinds is what each of the panel's screens is, and tubes the
 	// scopes' phosphors (canvases.go, scopes.go).
 	canvasKinds map[int]panelCanvas
-	tubes       [scopeCount]scopeTube
+	// monitorPictures are the monitors' to draw in, by size (monitorFrame).
+	monitorPictures map[image.Point]*image.RGBA
+	tubes           [scopeCount]scopeTube
 	// prompt is the text control the panel is to ask for (text.go).
 	prompt string
 	// viewAngle is the scene's pose as last drawn, for what turns with the view
@@ -426,12 +432,15 @@ func (r *Rack) Modules() ([]racksurface.Item, int, error) {
 }
 
 // Controls is every control with its value now.
-func (r *Rack) Controls() ([]racktui.Control, error) {
+func (r *Rack) Controls() ([]racktui.Control, error) { return r.ControlsInto(nil) }
+
+// ControlsInto is Controls in the storage of into, which is written over.
+func (r *Rack) ControlsInto(into []racktui.Control) ([]racktui.Control, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	ctls := append([]racktui.Control(nil), r.ctls...)
-	r.viewControlsShow(ctls)
-	return ctls, nil
+	into = append(into[:0], r.ctls...)
+	r.viewControlsShow(into)
+	return into, nil
 }
 
 // Set moves one control, as a hand would. A value the control cannot take is
@@ -1932,12 +1941,23 @@ func (r *Rack) familyShown(key string) string {
 
 // familyDial is the lettered dial of the family key is the first of.
 func (r *Rack) familyDial(key string) string {
-	for _, c := range r.ctls {
-		if isFamily(c.ID) && len(c.Options) > 0 && c.Options[0] == key {
+	for _, i := range r.familyDials() {
+		if c := &r.ctls[i]; len(c.Options) > 0 && c.Options[0] == key {
 			return c.ID
 		}
 	}
 	return ""
+}
+
+// familyDials are the places of the families' lettered dials in r.ctls, which only
+// grows. Called with r.mu held.
+func (r *Rack) familyDials() []int {
+	for ; r.familiesRead < len(r.ctls); r.familiesRead++ {
+		if isFamily(r.ctls[r.familiesRead].ID) {
+			r.families = append(r.families, r.familiesRead)
+		}
+	}
+	return r.families
 }
 
 // latticeSolid marks the Lattice's own solids on its SRC, as the page does.
@@ -1947,8 +1967,8 @@ const latticeSolid = "solid:"
 // member that stands for them all on the MODEL knob, or "". Called with r.mu
 // held.
 func (r *Rack) familyOf(key string) (dial, first string) {
-	for _, c := range r.ctls {
-		if isFamily(c.ID) && len(c.Options) > 0 && slices.Contains(c.Options, key) {
+	for _, i := range r.familyDials() {
+		if c := &r.ctls[i]; len(c.Options) > 0 && slices.Contains(c.Options, key) {
 			return c.ID, c.Options[0]
 		}
 	}

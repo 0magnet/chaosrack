@@ -29,16 +29,23 @@ type Rack interface {
 	PictureChanges(gen int) (*rackpic.Patch, error)
 }
 
+// controlsReader is a rack that reads its controls into storage it is given.
+type controlsReader interface {
+	ControlsInto(into []racktui.Control) ([]racktui.Control, error)
+}
+
 // Surface is the rack's controls on the laid-out surface, with their
 // values as last read.
 type Surface struct {
 	rack     Rack
 	Controls []racktui.Control
-	Layout   Layout
-	byID     map[string]int
-	items    []racksurface.Item
-	slots    int
-	gen      int
+	// controlsBefore is the storage of the reading before Controls, for the next.
+	controlsBefore []racktui.Control
+	Layout         Layout
+	byID           map[string]int
+	items          []racksurface.Item
+	slots          int
+	gen            int
 	// onShow is where each control the page shows now is on the page.
 	onShow map[string][4]float64
 	// chosen is the control a hand put on show in a cell of several, by
@@ -103,11 +110,28 @@ func (s *Surface) PictureChangesTake() (items []int, whole bool) {
 	return items, whole
 }
 
+// controlsRead reads the rack's controls, a few hundred kilobytes, without allocating
+// them again where the rack can.
+func (s *Surface) controlsRead() ([]racktui.Control, error) {
+	if r, ok := s.rack.(controlsReader); ok {
+		return r.ControlsInto(s.controlsBefore)
+	}
+	return s.rack.Controls()
+}
+
 func (s *Surface) controlsTake(ctls []racktui.Control) {
-	s.Controls = ctls
+	was := s.Controls
+	s.controlsBefore, s.Controls = was, ctls
+	same := len(was) == len(ctls)
+	for i := 0; same && i < len(ctls); i++ {
+		same = was[i].ID == ctls[i].ID
+	}
+	if same && s.byID != nil {
+		return
+	}
 	s.byID = make(map[string]int, len(ctls))
-	for i, c := range ctls {
-		s.byID[c.ID] = i
+	for i := range ctls {
+		s.byID[ctls[i].ID] = i
 	}
 }
 
@@ -180,7 +204,7 @@ func (s *Surface) Refresh() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	ctls, err := s.rack.Controls()
+	ctls, err := s.controlsRead()
 	if err != nil {
 		return false, err
 	}

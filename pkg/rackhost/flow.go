@@ -40,4 +40,29 @@ func (r *Rack) addFlowParams() {
 			})
 		}
 	}
+	r.flowDials = make([]flowDial, 0, len(r.flow))
+	for id, p := range r.flow {
+		r.flowDials = append(r.flowDials, flowDial{id: id, control: r.byID[id], constant: p.Value})
+	}
+}
+
+// flowDial is a constant's control, by its place in the rack's, with the number its
+// text was last read as.
+type flowDial struct {
+	id       string
+	control  int
+	constant *float32
+	text     string
+	number   float32
+	numeric  bool
+}
+
+// read is the number text says, parsed only when it is not what it was last.
+func (d *flowDial) read(text string) (float32, bool) {
+	if text != d.text {
+		_, err := strconv.ParseFloat(text, 32)
+		n, _ := strconv.ParseFloat(text, 64) //nolint:errcheck // err has it
+		d.text, d.number, d.numeric = text, float32(n), err == nil
+	}
+	return d.number, d.numeric
 }

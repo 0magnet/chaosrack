@@ -135,12 +135,22 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 	return out, nil
 }
 
+// monitorPicturesMost is how many sizes of monitor are kept to draw in.
+const monitorPicturesMost = 8
+
 // monitorFrame is a monitor w by h: the model as last drawn, fitted and
 // captioned, or at MODEL's OFF or with the screen's switch down, standing by
 // with the model its bay would play. tally, when set, is burned in at the
-// top right. Called with r.mu held.
+// top right. It is good until the next of its size. Called with r.mu held.
 func (r *Rack) monitorFrame(w, h int, power bool, tally string) *image.RGBA {
-	m := image.NewRGBA(image.Rect(0, 0, w, h))
+	m := r.monitorPictures[image.Pt(w, h)]
+	if m == nil {
+		m = image.NewRGBA(image.Rect(0, 0, w, h))
+		if len(r.monitorPictures) >= monitorPicturesMost || r.monitorPictures == nil {
+			r.monitorPictures = map[image.Point]*image.RGBA{}
+		}
+		r.monitorPictures[image.Pt(w, h)] = m
+	}
 	fillRGBA(m, scopeDark, 1)
 	name := r.modelName(r.model())
 	if !power || r.model() == "" {
@@ -282,19 +292,26 @@ func monitorCaption(m *image.RGBA, name string) {
 type monitorRaster struct {
 	mu  sync.Mutex
 	f   *sceneframe.Frame
-	pix map[image.Point][]byte
+	pix map[image.Point]*monitorPixels
+}
+
+// monitorPixels is a frame's lines in a monitor, whose storage the next frame's take.
+type monitorPixels struct {
+	f   *sceneframe.Frame // a frame that still looks so
+	pix []byte
 }
 
 // draw draws f's cells' lines into m, fitted and centered, over m as it is.
 func (mr *monitorRaster) draw(m *image.RGBA, f *sceneframe.Frame) {
 	mr.mu.Lock()
 	defer mr.mu.Unlock()
-	if mr.f != f {
-		mr.f, mr.pix = f, map[image.Point][]byte{}
+	if mr.f == nil || mr.f != f && !f.Still(mr.f) {
+		mr.f = f // else the one it looks like
 	}
 	w, h := m.Rect.Dx(), m.Rect.Dy()
-	if px, ok := mr.pix[image.Pt(w, h)]; ok {
-		copy(m.Pix, px)
+	kept := mr.pix[image.Pt(w, h)]
+	if kept != nil && kept.f == mr.f {
+		copy(m.Pix, kept.pix)
 		return
 	}
 	k := math.Min(float64(w)/float64(f.Size.X), float64(h)/float64(f.Size.Y))
@@ -303,5 +320,12 @@ func (mr *monitorRaster) draw(m *image.RGBA, f *sceneframe.Frame) {
 		c := &f.Cells[i]
 		c.Lines.Raster(m, k, at.Add(image.Pt(int(float64(c.At.Min.X)*k), int(float64(c.At.Min.Y)*k))))
 	}
-	mr.pix[image.Pt(w, h)] = append([]byte(nil), m.Pix...)
+	if kept == nil {
+		if mr.pix == nil || len(mr.pix) >= monitorPicturesMost {
+			mr.pix = map[image.Point]*monitorPixels{}
+		}
+		kept = &monitorPixels{}
+		mr.pix[image.Pt(w, h)] = kept
+	}
+	kept.f, kept.pix = mr.f, append(kept.pix[:0], m.Pix...)
 }

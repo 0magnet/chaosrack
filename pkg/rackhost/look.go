@@ -109,11 +109,22 @@ func (l sceneLook) dotted(f attractor.Figure, o attractor.DrawOptions, audio, ga
 // flowValues is each flow constant's value as the rack holds it, keyed by the
 // variable the integrator reads. Called with r.mu held.
 func (r *Rack) flowValues() map[*float32]float32 {
-	out := make(map[*float32]float32, len(r.flow))
-	for id, p := range r.flow {
-		if _, err := strconv.ParseFloat(r.value(id), 32); err == nil {
-			out[p.Value] = float32(r.number(id)) // a route's value, when one moves it
+	out := make(map[*float32]float32, len(r.flowDials))
+	for i := range r.flowDials {
+		d := &r.flowDials[i]
+		text := r.ctls[d.control].Value
+		if shared, ok := r.grid.hand.shared[d.id]; ok {
+			text = shared
 		}
+		n, ok := d.read(text)
+		if !ok {
+			continue
+		}
+		_, routed := r.mod.over[d.id]
+		if _, celled := r.cellOver[d.id]; routed || celled {
+			n = float32(r.number(d.id))
+		}
+		out[d.constant] = n
 	}
 	return out
 }
