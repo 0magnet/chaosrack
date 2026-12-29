@@ -32,6 +32,7 @@ func modulePages() map[string]modulePage {
 		modulePicture.ID:    pictures.page(),
 		moduleVideoScope.ID: videoScopes.page(),
 		moduleLooks.ID:      looks.page(),
+		moduleMeasure.ID:    rooms.page(),
 	}
 }
 
@@ -42,5 +43,8 @@ func buildInstruments() {
 	if matrix.Truthy() {
 		modulesBuild("matrix", "", matrix.Get("parentNode"), matrix.Get("nextSibling"))
 		modulesBuild("console", "record", matrix.Get("parentNode"), matrix.Get("nextSibling"))
+	}
+	if timing := dom.Doc.Call("getElementById", "timing-module"); timing.Truthy() {
+		modulesBuild("features", "timing", timing.Get("parentNode"), timing)
 	}
 }

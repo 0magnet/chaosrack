@@ -47,7 +47,9 @@ func init() {
 
 // generateTransfer is the mode's frame.
 func generateTransfer() {
-	xf.analyze(frameNowMs)
+	if !xf.RoomShown() {
+		xf.analyze(frameNowMs)
+	}
 	xf.drawTransfer()
 }
 

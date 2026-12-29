@@ -30,3 +30,6 @@ func hostCaptureApart(source string, write func([]float32) error, apart func(boo
 	}
 	return feed.Stop, nil
 }
+
+// roomFiles reports whether the rack can read a file by its path.
+const roomFiles = true

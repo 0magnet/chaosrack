@@ -65,6 +65,7 @@ type Rack struct {
 	synthPresets preset.List
 	// looks is the Looks bay (looks.go).
 	looks            looksDeck
+	room             roomRack
 	synthPresetQuiet bool
 
 	pic   *rackpic.Picture
@@ -271,6 +272,7 @@ func New() (*Rack, error) {
 	}
 	r.selector = r.modelControl()
 	r.looks.start(r)
+	r.analyzers.xfer.Room, r.analyzers.wfall.w.Room = &r.room.meter, &r.room.meter
 
 	p := *cat.Picture
 	p.Gen = 1
@@ -444,6 +446,8 @@ func (r *Rack) setHeld(id, value string) error {
 	switch id {
 	case stlPath:
 		return r.stlFileSet(value)
+	case roomPath:
+		return r.roomFileSet(value)
 	case controlspec.ModelOnID:
 		return r.modelOnSet(value != "0")
 	}
@@ -977,6 +981,7 @@ func (r *Rack) panelRun() {
 	// Before the picture is handed over: a hop puts up a new bank, and the
 	// full picture goes with it.
 	r.jamTick(nowMs)
+	r.roomStep()
 }
 
 // Act does what a click or a turn of the wheel at x, y of the picture does to

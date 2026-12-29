@@ -29,6 +29,7 @@ func quietNoteStep(frames float64) {
 	mode := grid.panelMode()
 	peak := float32(1)
 	needs := QuietNeeds(mode, !opening.off, len(keys.sounding()) > 0)
+	needs = rooms.meter.QuietNeeds(mode, needs, synthControlValue)
 	waiting := LoopWaits(mode, loops.loop.State())
 	if waiting {
 		needs = "▶ Play the loop, or press the key ["

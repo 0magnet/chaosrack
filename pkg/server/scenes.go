@@ -187,7 +187,7 @@ func sceneLayerSet(r rackmcp.Rack, ly scenekit.Layer, set map[string]string) {
 	}
 	for id, v := range ly.Set {
 		s, err := scene.ControlValue(v)
-		if err != nil || set[id] == s {
+		if err != nil || set[id] == s || controlspec.HandOnly(id) {
 			continue
 		}
 		if r.Set(controlspec.SceneID(id), s) == nil {

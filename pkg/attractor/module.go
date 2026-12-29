@@ -167,6 +167,7 @@ var rackModules = []RackModule{
 	{Title: "Loudness", Section: secConsole, Page: "record-and-measure", InAudioRack: true},
 	{Title: "Wow & Flutter", Section: secConsole, Page: "record-and-measure"},
 	{Title: "Features", Section: secConsole, Page: "record-and-measure", InAudioRack: true},
+	moduleMeasure,
 	{Title: "Timing", Section: secConsole, Page: "record-and-measure"},
 
 	// Everything that makes a signal: each scope beside the generator it starts

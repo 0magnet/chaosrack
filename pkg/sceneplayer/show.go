@@ -117,7 +117,7 @@ func (p *Player) layerShow(lr *layerRack, ly scenekit.Layer) {
 	}
 	for _, id := range slices.Sorted(maps.Keys(ly.Set)) {
 		v, err := scene.ControlValue(ly.Set[id])
-		if err != nil || s.set[id] == v {
+		if err != nil || s.set[id] == v || controlspec.HandOnly(id) {
 			continue
 		}
 		s.set[id] = v

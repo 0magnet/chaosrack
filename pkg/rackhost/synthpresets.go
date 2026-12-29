@@ -37,7 +37,7 @@ func (r *Rack) StoreSet(s Store) {
 	raw, _ := s.Load(keysynth.UserPresetsKey)
 	r.synthPresets = preset.Decode(raw)
 	r.synthPresetsShow()
-	r.looks.ready = false // its pads are read when they are next wanted
+	r.looks.ready, r.room.ready = false, false // what they keep is read when next wanted
 }
 
 // synthPresetsShow puts the presets saved on PRST, after the built-in ones.

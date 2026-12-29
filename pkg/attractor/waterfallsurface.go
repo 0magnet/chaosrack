@@ -84,6 +84,11 @@ var wfallFreqs = acoustics.LogFreqPoints(acoustics.RTALo, acoustics.RTAHi, wfall
 
 // Waterfall is the waterfall's surface and its knobs.
 type Waterfall struct {
+	// Room has the measurement of the Measure module, nil without one.
+	Room     *RoomMeter
+	roomOf   roomSurfaceOf
+	roomWork *roomSurfaceWork
+
 	surface []acoustics.CSDSlice
 	rt60    float64
 	rtOK    bool
@@ -106,7 +111,7 @@ type Waterfall struct {
 	topF   float32 // dBFS at the top of the scale
 	depthF float32 // how far back the surface reaches, a scale
 	swapF  float32 // which channel is the reference
-	srcF   float32 // 0 = decay from a sweep, 1 = live spectra
+	srcF   float32 // 0 = decay from a sweep, 1 = live spectra, 2 = the last measurement
 	chanF  float32 // which channel the live surface analyses
 	linesF float32 // how many slices the surface has
 	stepF  float32 // milliseconds between them
@@ -216,7 +221,10 @@ func (w *Waterfall) fftLen() int {
 func (w *Waterfall) LiveFFT() int { return w.fftLen() }
 
 // Live reports whether SRC picks the live surface rather than the decay.
-func (w *Waterfall) Live() bool { return w.srcF > 0.5 }
+func (w *Waterfall) Live() bool { return w.srcF > 0.5 && w.srcF <= 1.5 }
+
+// RoomShown reports whether SRC picks the decay of the Measure module's measurement.
+func (w *Waterfall) RoomShown() bool { return w.Room != nil && w.srcF > 1.5 }
 
 // Swapped reports whether REF makes the right channel the reference.
 func (w *Waterfall) Swapped() bool { return w.swapF > 0.5 }
@@ -277,6 +285,7 @@ func (w *Waterfall) Switched(set func(id string, p *float32, v float32)) bool {
 	w.surface = nil
 	w.haveIR = false
 	w.liveNext = 0
+	w.roomOf = roomSurfaceOf{}
 	w.surfaceSrc = w.srcF
 	if w.Live() {
 		w.useDefaults(wfallLiveDefaults, set)
@@ -408,6 +417,9 @@ func (w *Waterfall) Measure(ref, meas []float32, sr int) {
 // RT60Text is the reverberation-time readout, or dashes in the live surface,
 // which is spectra of a signal and has no impulse to decay from.
 func (w *Waterfall) RT60Text() string {
+	if w.RoomShown() {
+		return w.Room.ReverbText()
+	}
 	if rt, ok := w.RT60(); ok {
 		return led.Format(rt, 1, 2, false) + " s"
 	}

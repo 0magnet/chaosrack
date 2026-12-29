@@ -278,7 +278,7 @@ func (lr *layer) apply(ly scenekit.Layer, read func(name string) ([]byte, error)
 		if err != nil {
 			return fmt.Errorf("set %s: %w", id, err)
 		}
-		if lr.set[id] == v {
+		if lr.set[id] == v || controlspec.HandOnly(id) {
 			continue
 		}
 		if err := lr.o.Set(controlspec.SceneID(id), v); err != nil {

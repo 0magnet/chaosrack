@@ -240,6 +240,13 @@ func (p modulePage) standard(m *RackModule, mod js.Value) {
 		standardCell(cell, standardLabelChars)
 	}
 	holder := moduleHolder(mod)
+	if len(m.Presses) > 0 {
+		buttons := moduleAppend(grid, "mutate-btns")
+		buttons.Get("style").Set("gridArea", strconv.Itoa(moduleRows)+" / "+strconv.Itoa(1+len(m.Cells)))
+		for _, b := range m.Presses {
+			buttons.Call("appendChild", modulePressLabel(pressButton(holder, b.ID, "pushbtn", doc(b.ID), p.pressed[b.ID]), b.Label))
+		}
+	}
 	for _, s := range m.Switches {
 		in := moduleEl("input", "sw", doc(cmp.Or(s.Doc, s.ID)))
 		in.Set("type", "checkbox")

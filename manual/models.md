@@ -3970,6 +3970,7 @@ That is what this is for: a frequency response cannot tell a resonance from a br
 Feed it a generator's log sweep (its swp wave), with the sweep in one channel as the reference and what came back in the other.
 The impulse response is recovered by deconvolution and the surface rebuilt each time a sweep pass completes — so unlike every other audio mode the picture HOLDS STILL between passes, which is what makes it something to rotate and look at rather than something to freeze first.
 The decay surface stays black until a whole four-second log sweep has passed, and nothing on the screen says it is waiting.
+The Console's Measure module does it with one press, one microphone and no patching. SRC at last shows what it found, and holds still until the next.
 
 LINE is how many slices the surface has and STEP how far apart they are in milliseconds, so the two are how deep it reaches in TIME: sixteen at 5 ms is the 80 ms a loudspeaker's resonances live in, thirty-two at 40 ms the 1.3 seconds a bar of music takes.
 FFT is the transform each slice is taken through, and it is a genuine trade — 1k resolves time best and the bass worst, 8k the other way, and a window longer than STEP means consecutive slices see the same audio.
@@ -4122,6 +4123,10 @@ AVG sets how many windows are folded in before the result is shown, and the curv
 
 REF says which channel is the reference, BAND how finely the bands are smoothed, RNGE the magnitude scale, SHOW which curves are drawn.
 Feed it pink noise or the log sweep from a generator (its pink and swp waves).
+
+SHOW at last draws the last measurement of the Console's Measure module, which needs one press, one microphone and no patching.
+The curves that it kept are under it, each in the color of its slot. The middle of the magnitude is the newest curve's level from 500 Hz to 2 kHz, so the others stand as far over or under it as they were measured.
+The phase is without the delay, which DLY shows. The coherence is how far each band stands out of the room's noise, and COH hides what does not. Only BAND, RNGE and COH matter here.
 
 ### RTA
 

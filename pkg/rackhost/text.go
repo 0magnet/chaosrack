@@ -3,7 +3,6 @@ package rackhost
 import (
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -27,6 +26,7 @@ func (r *Rack) addTextControls() {
 	r.addControl(racktui.Control{ControlInfo: controlspec.ControlInfo{
 		ID: stlPath, Label: "file", IsText: true, Module: modelModule,
 	}})
+	r.addControl(roomPathControl)
 }
 
 // addControl adds a control the catalog does not have, if the rack does not
@@ -71,17 +71,9 @@ func (r *Rack) textSet(id, v string) {
 // model draws some twenty thousand of them.
 const stlFileMax = 256 << 20
 
-// stlFileRead reads and parses the STL file at path. Only a regular file is
-// opened: a pipe or a device can hold a read for good.
+// stlFileRead reads and parses the STL file at path.
 func stlFileRead(path string) (attractor.STLWire, error) {
-	info, err := os.Stat(path)
-	if err != nil {
-		return attractor.STLWire{}, err
-	}
-	if !info.Mode().IsRegular() {
-		return attractor.STLWire{}, fmt.Errorf("%s is not a regular file", path)
-	}
-	f, err := os.Open(path) //nolint:gosec // a file the person at the panel named
+	f, err := fileOpen(path)
 	if err != nil {
 		return attractor.STLWire{}, err
 	}
@@ -185,8 +177,8 @@ func (r *Rack) TextInUse() map[string]string {
 	return out
 }
 
-// Prompt is the text the rack is waiting for, once: the path STL File's
-// load switch asks for.
+// Prompt is the text the rack is waiting for, once: the path that STL File's
+// load switch asks for, or Measure's.
 func (r *Rack) Prompt() (id, ask string, ok bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -194,5 +186,8 @@ func (r *Rack) Prompt() (id, ask string, ok bool) {
 		return "", "", false
 	}
 	id, r.prompt = r.prompt, ""
+	if id == roomPath {
+		return id, "calibration file to load", true
+	}
 	return id, "STL file to load", true
 }

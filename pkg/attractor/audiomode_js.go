@@ -99,14 +99,6 @@ func (au *audioModes) ensureCapture() {
 		micWatch(au.source)
 		return
 	}
-	ws := audiosrc.WSOptions{
-		URL:        queryParam("wsurl"),
-		SampleRate: wsSampleRate(),
-		// Two channels, because the Stereo Embedding has nothing to show
-		// without them and will not invent them. The server must understand
-		// the request: mono would be split into left and right all the same.
-		Channels: 2,
-	}
 	if u := audioStreamURL(); u != "" {
 		// A stream plays through the shared context for the session, as the
 		// mic's capture does.
@@ -115,9 +107,38 @@ func (au *audioModes) ensureCapture() {
 		au.source = audiosrc.NewStream(u, audiosrc.MicOptions{Context: ctx, Way: effects.stationJoin})
 		return
 	}
+	switch feed := feedNew(); {
+	case feed != nil:
+		au.source = audiosrc.NewDirect(feed, pageTap)
+	case audioBackendKind() == "mic":
+		// Asked for by name (?audio=mic), as MIC asks.
+		au.source = micNew()
+	default:
+		// No feed: what the page plays, tapped off its speakers. The
+		// Mixer's lease on the context is held for the session, as the
+		// mic's is.
+		ctx := mixAcquire()
+		if !ctx.Truthy() {
+			au.source = &audiosrc.Silence{}
+			return
+		}
+		au.source = audiosrc.NewTap(ctx, mixOut.spk)
+	}
+}
+
+// feedNew is a connection to the server's sound, or nil where it offers none.
+func feedNew() audiosrc.Source {
+	ws := audiosrc.WSOptions{
+		URL:        queryParam("wsurl"),
+		SampleRate: wsSampleRate(),
+		// Two channels, because the Stereo Embedding has nothing to show
+		// without them and will not invent them. The server must understand
+		// the request: mono would be split into left and right all the same.
+		Channels: 2,
+	}
 	switch audioBackendKind() {
 	case "ws", "websocket":
-		au.source = audiosrc.NewDirect(audiosrc.NewWebSocket(ws), pageTap)
+		return audiosrc.NewWebSocket(ws)
 	case "wt", "webtransport":
 		// The same WSOptions go along as the fallback, so ?wsurl= and
 		// ?wsrate= keep working when WebTransport is declined.
@@ -137,21 +158,9 @@ func (au *audioModes) ensureCapture() {
 		if t := pairing.Current(); t != nil {
 			opts.Remote = t
 		}
-		au.source = audiosrc.NewDirect(audiosrc.NewWebTransport(opts), pageTap)
-	case "mic":
-		// Asked for by name (?audio=mic), as MIC asks.
-		au.source = micNew()
-	default:
-		// No feed: what the page plays, tapped off its speakers. The
-		// Mixer's lease on the context is held for the session, as the
-		// mic's is.
-		ctx := mixAcquire()
-		if !ctx.Truthy() {
-			au.source = &audiosrc.Silence{}
-			return
-		}
-		au.source = audiosrc.NewTap(ctx, mixOut.spk)
+		return audiosrc.NewWebTransport(opts)
 	}
+	return nil
 }
 
 // micNew is the microphone, through getUserMedia. The capture graph rides

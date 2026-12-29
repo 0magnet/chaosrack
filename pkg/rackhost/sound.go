@@ -115,6 +115,7 @@ type sound struct {
 	fx     []float32       // the games' blips, a buffer's worth
 	slow   slowScanVoice   // the Slow scan's, on the same column (slowscan.go)
 	drawn  drawnSoundVoice // the Drawn sound, there too (drawnsound.go)
+	sweep  *roomSweep      // the Measure module's, past the effects (room.go)
 	// touched is a hand having been on the rack, which lets the ball's
 	// blips be heard, as a gesture lets the page's audio start.
 	touched bool
@@ -378,7 +379,7 @@ func (s *sound) heard() bool {
 	if s.unpowered {
 		return s.held || s.told && s.power > 0
 	}
-	return s.heardPowered()
+	return s.sweep != nil || s.heardPowered()
 }
 
 // heardPowered is heard with the power on: a generator switched
@@ -535,6 +536,9 @@ func (r *Rack) Fill(left, right []float32) {
 // renderFaded is Fill's work with the power on or going.
 func (s *sound) renderFaded(left, right []float32) {
 	s.render(left, right)
+	if s.sweep != nil && !s.sweep.render(left, right) {
+		s.sweep = nil
+	}
 	s.limiter.Limit(left, right, sampleRate)
 	s.powerShare(left, right)
 	if s.observed.tapping() {

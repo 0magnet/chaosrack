@@ -125,10 +125,13 @@ func (r *Rack) quietMark(w, h int) (gridMark, bool) {
 	r.opening.quietAt = now
 	never := r.opening.never
 	r.mu.Unlock()
+	needs := attractor.QuietNeeds(model, on, len(r.sound.keysSounding()) > 0)
+	r.mu.Lock()
+	needs = r.room.meter.QuietNeeds(model, needs, r.value)
+	r.mu.Unlock()
 	r.sound.mu.Lock()
 	waiting := !never && attractor.LoopWaits(model, r.sound.loop.loop.State())
 	r.sound.mu.Unlock()
-	needs := attractor.QuietNeeds(model, on, len(r.sound.keysSounding()) > 0)
 	if waiting {
 		needs = attractor.LoopHint
 	}

@@ -1910,7 +1910,7 @@ The minimum coherence, in tenths, below which a band is not trusted and is drawn
 ### show
 
 <!-- key: p.xf-show -->
-show — which curves are drawn: how loud, how late and how trustworthy, together or one alone.
+show — which curves are drawn: how loud, how late and how trustworthy, together or one alone, or at LAST the last measurement of the Measure module.
 They are magnitude, phase and coherence.
 
 ### reference
@@ -2203,6 +2203,7 @@ matrix — how brightness is worked out from red, green and blue: sd as standard
 src — what is drawn: DCAY shows how a room or loudspeaker rings after a sound stops, LIVE the sound playing now.
 DCAY is the cumulative spectral decay of an impulse response, measured from a generator's log sweep;
 LIVE is successive spectra of whatever is playing, stacked into the screen as they age.
+LAST is the decay of the Measure module's last measurement.
 
 ### channel
 

@@ -92,9 +92,12 @@ func (w *waterfall) generate() {
 		w.liveFill = 0
 		w.armFit()
 	}
-	if w.Live() {
+	switch {
+	case w.RoomShown():
+		w.RoomFollow()
+	case w.Live():
 		w.liveTick()
-	} else {
+	default:
 		w.capture()
 	}
 	w.draw()

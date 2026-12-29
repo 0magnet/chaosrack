@@ -271,7 +271,7 @@ var modelWaterfall = Model{
 		// Which surface: the cumulative spectral decay of a measured impulse, which
 		// holds still between sweeps, or a live stack of spectra of whatever is
 		// playing, which is the other thing the word waterfall means.
-		modelDial("wfall-src", "src", 0, []string{"decay from a sweep", "live spectra"}, []string{"dcay", "live"}),
+		modelDial("wfall-src", "src", 0, []string{"decay from a sweep", "live spectra", "decay of the last measurement"}, []string{"dcay", "live", "last"}),
 		// Which channel the live surface analyses. The decay surface has no such
 		// choice — it needs both, and REF says which of the two is the reference.
 		modelDial("wfall-chan", "chan", 0, tapChanNames, tapChanRing),

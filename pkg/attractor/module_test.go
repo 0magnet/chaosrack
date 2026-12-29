@@ -39,8 +39,12 @@ func TestModulesAreWhole(t *testing.T) {
 		if m.Screen.After > len(m.Cells) {
 			t.Errorf("%s's screen comes after %d cells of its %d", m.Key(), m.Screen.After, len(m.Cells))
 		}
-		if n := len(m.Screens); n > 0 && len(m.Cells) != m.screensWide() {
-			t.Errorf("%s has %d cells under %d screens", m.Key(), len(m.Cells), n)
+		cells := len(m.Cells)
+		if m.Standard && len(m.Presses) > 0 {
+			cells++ // the buttons' own
+		}
+		if n := len(m.Screens); n > 0 && cells != m.screensWide() {
+			t.Errorf("%s has %d cells under %d screens", m.Key(), cells, n)
 		}
 		for _, s := range m.Screens {
 			once(s.ID)

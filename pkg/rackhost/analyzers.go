@@ -144,7 +144,7 @@ func (r *Rack) analyzerPlot(key string, w int) []plotPass {
 		for _, id := range attractor.TransferKnobs {
 			m.Set(id, float32(r.number(id)))
 		}
-		if l, rt := r.sound.window(attractor.XferFFT); len(l) == attractor.XferFFT && m.Due(nowMs) {
+		if l, rt := r.sound.window(attractor.XferFFT); !m.RoomShown() && len(l) == attractor.XferFFT && m.Due(nowMs) {
 			m.Analyze(l, rt, sampleRate)
 		}
 		// The page draws its curves about three of its pixels thick.
@@ -570,7 +570,9 @@ func (r *Rack) waterfallFigure(nowMs float64) (attractor.Figure, [][3]float64) {
 	}
 	l, rt, next := r.sound.since(wv.read)
 	wv.read = next
-	if w.Live() {
+	if w.RoomShown() {
+		w.RoomFollow()
+	} else if w.Live() {
 		n := w.LiveFFT()
 		if len(wv.live) > n {
 			// FFT turned: the surface is spectra of a window that is gone.

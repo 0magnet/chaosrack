@@ -612,7 +612,7 @@ func (s *scenePlayer) modelShow(i int, ly scenekit.Layer) bool {
 // controlsShow sets each control the scene has changed since it last said.
 func (s *scenePlayer) controlsShow(ly scenekit.Layer) {
 	for _, id := range slices.Sorted(maps.Keys(ly.Set)) {
-		if strings.HasPrefix(id, VideoControls) {
+		if strings.HasPrefix(id, VideoControls) || controlspec.HandOnly(id) {
 			continue
 		}
 		soundView.sceneSet(run.selectedMode, id)

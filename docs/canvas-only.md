@@ -246,7 +246,8 @@ The CPU per draw rose from 0.8 to 1.1 ms to 1.2 to 1.5 ms.
 ## Left out
 
 - The camera and Rutt-Etra's picture, and the microphone. The page hands
-  in whatever audio it wants.
+  in whatever audio it wants. MEASURE listens to that, and says so when there is none.
+  LOAD CAL can open no file.
   The Video bay's test patterns are there, with the Broadcast and the effects on
   them, which Rutt-Etra and the Video scopes read. A frame of the Broadcast is a few
   tenths of a second's work here, done between the rack's own frames, so a picture

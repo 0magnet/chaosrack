@@ -16,6 +16,7 @@ import (
 	"errors"
 	"image"
 	"image/color"
+	"maps"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -64,9 +65,11 @@ type Rack struct {
 	modelFrames framestats.Recorder
 	drawSpent   time.Duration
 
-	audio      chan []float32
-	audioMu    sync.Mutex
-	audioWrite func([]float32) error
+	audio   chan []float32
+	audioMu sync.Mutex
+	// audioWrite is each open capture's: the rack's own, and Measure's.
+	audioWrite map[int]func([]float32) error
+	audioOpen  int // how many were opened
 
 	// Sound out (audioout.go).
 	outMu             sync.Mutex // one AudioOut at a time
@@ -185,26 +188,31 @@ func (r *Rack) audioRun(ctx context.Context) {
 				r.rack.CaptureSpeakersSet(false)
 			}
 			r.audioMu.Lock()
-			write := r.audioWrite
+			writes := slices.Collect(maps.Values(r.audioWrite))
 			r.audioMu.Unlock()
-			if write != nil {
+			for _, write := range writes {
 				_ = write(p) //nolint:errcheck // the capture's write never fails
 			}
 		}
 	}
 }
 
-// captureStart is the rack's capture (rackhost.CaptureStartSet): the audio
+// captureStart opens a capture (rackhost.CaptureStartSet): the audio
 // handed to AudioIn, silence while there is none. The source asked for (the
 // machine's sound or the microphone) makes no difference here: the page
 // decides what it hands in.
 func (r *Rack) captureStart(_ string, write func([]float32) error) (func(), error) {
 	r.audioMu.Lock()
 	defer r.audioMu.Unlock()
-	r.audioWrite = write
+	if r.audioWrite == nil {
+		r.audioWrite = map[int]func([]float32) error{}
+	}
+	r.audioOpen++
+	n := r.audioOpen
+	r.audioWrite[n] = write
 	return func() {
 		r.audioMu.Lock()
-		r.audioWrite = nil
+		delete(r.audioWrite, n)
 		r.audioMu.Unlock()
 	}, nil
 }

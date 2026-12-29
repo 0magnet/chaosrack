@@ -473,7 +473,7 @@ func (r *Rack) focusMarks(w, h int) []gridMark {
 // gridControlSet does what the Grid's control id does at v. Called with r.mu
 // held.
 func (r *Rack) gridControlSet(id, v string) {
-	if r.mutateSet(id, v) {
+	if r.mutateSet(id, v) || r.roomSet(id, v) {
 		return
 	}
 	switch id {
