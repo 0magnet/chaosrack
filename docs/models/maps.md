@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Logistic Map](#logistic-map) · [Tent Map](#tent-map) · [Ricker Map](#ricker-map) · [Mouse Map](#mouse-map) · [Chebyshev Map](#chebyshev-map) · [Circle Map](#circle-map) · [Cubic Map](#cubic-map) · [Pinchers Map](#pinchers-map) · [Rational Map (1D)](#rational-map-1d) · [Intermittency Map](#intermittency-map) · [Piecewise Map](#piecewise-map) · [Iterative Sine Map](#iterative-sine-map) · [Ricker-Clark Map](#ricker-clark-map) · [Ricker-Schreiber Map](#ricker-schreiber-map) · [Bellows Map](#bellows-map) · [Varley-Gradwell-Hassell Map](#varley-gradwell-hassell-map) · [Avrutin-Schanz Map](#avrutin-schanz-map) · [Squared Sine Logistic Map](#squared-sine-logistic-map) · [Schuster Map](#schuster-map) · [Glendinning Map](#glendinning-map) · [Wavelet Map](#wavelet-map) · [Wada-Kitatsuji-Nishio Map](#wada-kitatsuji-nishio-map) · [Double Tent Map](#double-tent-map) · [Sine Square Map](#sine-square-map) · [Lozi Map](#lozi-map) · [Multifold Hénon Map](#multifold-hénon-map) · [Minimal Quadratic Map](#minimal-quadratic-map) · [Duffing Map](#duffing-map) · [Maynard Smith Map](#maynard-smith-map) · [Forced Hénon Map](#forced-hénon-map) · [Modified Lozi Map](#modified-lozi-map) · [Marotto-Lorenz Map](#marotto-lorenz-map) · [Business Cycle Map](#business-cycle-map) · [Belykh Map (Signs)](#belykh-map-signs) · [Kaneko's Map](#kanekos-map) · [Svensson](#svensson) · [Bedhead](#bedhead) · [Popcorn](#popcorn) · [Martin's Sine Map](#martins-sine-map) · [Pickover (3D)](#pickover-3d) · [Kakadu Map](#kakadu-map) · [Popcorn (Square)](#popcorn-square) · [Sine Map (2D)](#sine-map-2d) · [Cao-Lai Map](#cao-lai-map) · [Nishikawa-Kaneko Map](#nishikawa-kaneko-map) · [Sine Sine Map](#sine-sine-map) · [Serpentine Map](#serpentine-map) · [Cross Chaotic Map](#cross-chaotic-map) · [Burgers Map](#burgers-map) · [Rational Map (2D)](#rational-map-2d) · [Sinai Map](#sinai-map) · [Joshi-Blackmore Map](#joshi-blackmore-map) · [Kaplan-Yorke Map](#kaplan-yorke-map) · [Baker's Map](#bakers-map) · [Zaslavskii Map](#zaslavskii-map) · [Forced Logistic Map](#forced-logistic-map) · [Coupled Logistic Maps](#coupled-logistic-maps) · [Metzler Map](#metzler-map) · [Lauwerier Map](#lauwerier-map) · [Knitting Map](#knitting-map) · [Hourglass Map](#hourglass-map) · [Sunflower Map](#sunflower-map) · [Flames Map](#flames-map) · [Ushiki Map](#ushiki-map) · [Wu-Yang Map](#wu-yang-map) · [Provenzale-Balmforth Map](#provenzale-balmforth-map) · [Belykh Map](#belykh-map) · [Rulkov Map](#rulkov-map) · [Strelkova-Anishchenko Map](#strelkova-anishchenko-map) · [Gingerbreadman](#gingerbreadman) · [Hénon's Area-Preserving Map](#hénons-area-preserving-map) · [McMillan Map](#mcmillan-map) · [Bogdanov Map](#bogdanov-map) · [Elhadj-Sprott Map](#elhadj-sprott-map) · [Cubic Hénon Map](#cubic-hénon-map) · [Separatrix Map](#separatrix-map) · [Modified Mira Map](#modified-mira-map) · [Chaos Game](#chaos-game) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section) · [Fractal Flame](#fractal-flame)
+[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Logistic Map](#logistic-map) · [Tent Map](#tent-map) · [Ricker Map](#ricker-map) · [Mouse Map](#mouse-map) · [Chebyshev Map](#chebyshev-map) · [Circle Map](#circle-map) · [Cubic Map](#cubic-map) · [Pinchers Map](#pinchers-map) · [Rational Map (1D)](#rational-map-1d) · [Intermittency Map](#intermittency-map) · [Piecewise Map](#piecewise-map) · [Iterative Sine Map](#iterative-sine-map) · [Ricker-Clark Map](#ricker-clark-map) · [Ricker-Schreiber Map](#ricker-schreiber-map) · [Bellows Map](#bellows-map) · [Varley-Gradwell-Hassell Map](#varley-gradwell-hassell-map) · [Avrutin-Schanz Map](#avrutin-schanz-map) · [Squared Sine Logistic Map](#squared-sine-logistic-map) · [Schuster Map](#schuster-map) · [Glendinning Map](#glendinning-map) · [Wavelet Map](#wavelet-map) · [Wada-Kitatsuji-Nishio Map](#wada-kitatsuji-nishio-map) · [Double Tent Map](#double-tent-map) · [Sine Square Map](#sine-square-map) · [Lozi Map](#lozi-map) · [Multifold Hénon Map](#multifold-hénon-map) · [Minimal Quadratic Map](#minimal-quadratic-map) · [Duffing Map](#duffing-map) · [Maynard Smith Map](#maynard-smith-map) · [Forced Hénon Map](#forced-hénon-map) · [Modified Lozi Map](#modified-lozi-map) · [Marotto-Lorenz Map](#marotto-lorenz-map) · [Business Cycle Map](#business-cycle-map) · [Belykh Map (Signs)](#belykh-map-signs) · [Kaneko's Map](#kanekos-map) · [Svensson](#svensson) · [Bedhead](#bedhead) · [Popcorn](#popcorn) · [Martin's Sine Map](#martins-sine-map) · [Pickover (3D)](#pickover-3d) · [Kakadu Map](#kakadu-map) · [Popcorn (Square)](#popcorn-square) · [Sine Map (2D)](#sine-map-2d) · [Cao-Lai Map](#cao-lai-map) · [Nishikawa-Kaneko Map](#nishikawa-kaneko-map) · [Sine Sine Map](#sine-sine-map) · [Serpentine Map](#serpentine-map) · [Cross Chaotic Map](#cross-chaotic-map) · [Burgers Map](#burgers-map) · [Rational Map (2D)](#rational-map-2d) · [Sinai Map](#sinai-map) · [Joshi-Blackmore Map](#joshi-blackmore-map) · [Kaplan-Yorke Map](#kaplan-yorke-map) · [Baker's Map](#bakers-map) · [Zaslavskii Map](#zaslavskii-map) · [Forced Logistic Map](#forced-logistic-map) · [Coupled Logistic Maps](#coupled-logistic-maps) · [Metzler Map](#metzler-map) · [Lauwerier Map](#lauwerier-map) · [Knitting Map](#knitting-map) · [Hourglass Map](#hourglass-map) · [Sunflower Map](#sunflower-map) · [Flames Map](#flames-map) · [Ushiki Map](#ushiki-map) · [Wu-Yang Map](#wu-yang-map) · [Provenzale-Balmforth Map](#provenzale-balmforth-map) · [Belykh Map](#belykh-map) · [Rulkov Map](#rulkov-map) · [Strelkova-Anishchenko Map](#strelkova-anishchenko-map) · [Gingerbreadman](#gingerbreadman) · [Hénon's Area-Preserving Map](#hénons-area-preserving-map) · [McMillan Map](#mcmillan-map) · [Bogdanov Map](#bogdanov-map) · [Elhadj-Sprott Map](#elhadj-sprott-map) · [Cubic Hénon Map](#cubic-hénon-map) · [Separatrix Map](#separatrix-map) · [Modified Mira Map](#modified-mira-map) · [Chaos Game](#chaos-game) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section) · [Fractal Flame](#fractal-flame) · [Lyapunov Map](#lyapunov-map) · [Buddhabrot](#buddhabrot)
 
 ## Henon
 
@@ -1752,3 +1752,65 @@ Its forms, each opening the page with that form up:
 
 
 `#flame` · parametric
+
+## Lyapunov Map
+
+[![Lyapunov Map parameters](../img/model/lyapunovmap-params.jpg)](https://chaosrack.magnetosphere.net/#lyapunovmap)
+
+| Lyapunov Map | moving |
+| --- | --- |
+| [![Lyapunov Map](../img/model/lyapunovmap.jpg)](https://chaosrack.magnetosphere.net/#lyapunovmap&lw=2) | [![Lyapunov Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/lyapunovmap.gif)](https://chaosrack.magnetosphere.net/#lyapunovmap&lw=2) |
+
+Lyapunov Map — a number goes through one small rule again and again, and two settings of it take turns. The map shows for which pairs of them it settles into a round, and for which it is chaos.
+The rule is x' = r x (1 − x), the logistic map: how many animals there are next year, if few of them breed well and many starve. WORD says whose turn it is to be r: in AAB it is A twice, then B once, and over again. A goes across the map, and B up.
+
+A place is colored by its Lyapunov exponent, the mean of log |r (1 − 2x)| over all steps. It says how fast two numbers that begin side by side come together, below 0, or part, above it.
+Below 0 is order, in the warm end of the colors and darker the firmer it is: the dark threads are where the round goes through 1/2 and any slip is gone at once. Above 0 is chaos, in the cold end, brighter the wilder. Where an r is over 4 the numbers go away for good, and it is black.
+
+WORD has twelve words. The last, BBBBBBAAAAAA, is M. Markus's Zircon Zity, from A = 3.1 to 4 and B = 2.5 to 3.4. The others show 2 to 4 both ways.
+X0 is the number it starts with. Where two rounds are possible it decides between them, and an overlap of two bands changes places.
+MID X, MID Y and ZOOM go into the map. It is coarse at first and gets finer by itself. SHADE is how dark the firm places are, and DIM at 3-D has the exponent as height, so chaos is the high ground.
+The cross is one place, and EXP under the knobs its exponent. X and Y move it, or press on the map and drag. The bright line is where its numbers go once they have settled: each step is a dot, as far across as x is and as far up as the next x, 0 to 1. A note lights the way, its beginning at C.
+
+The sound: Model Out plays that way over and over, across on X and up on Y, 660 steps a second at the default SPD. So a round of two is 330 Hz and one of four 165. Chaos plays 192 of its steps, a rough buzz. One place makes no sound. The Keys play it with SHP on outline.
+
+What is proved: the exponent for A = B = 4 is log 2, that of a place that rests at 1 − 1/r is log |2 − r|, and that of a round of two is half of log |4 + 2r − r²|.
+What we checked by computer: that the map has these, and the exponents of longer words against two million steps.
+What to be careful with: a place gets 400 steps to settle and 1600 to count, so the exponent of chaos is right to about 0.02, and at an edge a place may still be on its way. The page's graphics card counts in fewer digits than the native rack: the grain of the chaos is another there, and far in, past ZOOM 7 or so, the picture gets coarse.
+What is only our picture: the colors, the line and the sound's speed. The line lies over the map and has nothing to do with the place it covers.
+
+Sources: M. Markus and B. Hess, Lyapunov exponents of the logistic map with periodic forcing, Computers & Graphics 13 (1989), pages 553 to 558, which we know from others. Wikipedia, Lyapunov fractal, for the words AB, AABAB and the Zircon Zity with its place on the map.
+Fractint's help has the same picture as its type lyapunov, after A. K. Dewdney, Scientific American, September 1991. I. Quilez, https://iquilezles.org/articles/lyapunovfractals/, has the logarithm taken once for many steps.
+
+`#lyapunovmap` · parametric
+
+## Buddhabrot
+
+[![Buddhabrot parameters](../img/model/buddhabrot-params.jpg)](https://chaosrack.magnetosphere.net/#buddhabrot)
+
+| Buddhabrot | moving |
+| --- | --- |
+| [![Buddhabrot](../img/model/buddhabrot.jpg)](https://chaosrack.magnetosphere.net/#buddhabrot&lw=2) | [![Buddhabrot, moving](https://chaosrack.magnetosphere.net/docs/img/model/buddhabrot.gif)](https://chaosrack.magnetosphere.net/#buddhabrot&lw=2) |
+
+Buddhabrot — the Mandelbrot set seen by the ways of its numbers. Take a number c anywhere, follow z' = z² + c from 0, and count every place it comes by. After millions of them a figure sits there. Melinda Green found it in 1993, and Lori Gardi gave it its name.
+TYPE is whose ways are counted:
+Buddhabrot counts the c that fly away. Anti-Buddhabrot counts those that stay, and is brightest where they come to rest.
+Nebulabrot is three Buddhabrots in one: red has all ways up to LIMIT, green those up to a tenth of it and blue up to a hundredth, as astronomers color a nebula. Its colors are its own, whatever Colors says.
+Burning Ship is the same count for that rule, which takes the size of both parts of z before it squares.
+
+LIMIT is how many steps a way may have. One that is not gone by then counts as staying. A high limit has fine threads from a few long ways, a low one soft clouds.
+The figure sits upright: the real part goes down, and the imaginary one across. MID X, MID Y and ZOOM go into it. SHADE is the contrast, and DIM at 3-D has the places come by most stand high.
+It is a sum over millions of numbers, so it begins as a coarse cloud, gets finer and smoother by itself, and rests after about half a minute. The numbers are always the same ones, so the same settings end in the same picture on every machine. Colors, SHADE, DIM and turning it do not start it anew.
+The cross is one c, and the bright line the way z takes from there. RE and IM under the knobs are its parts, and OUT the step it is gone on. X and Y move it, or press on the map and drag. A note lights the way, its beginning at C.
+
+The sound: Model Out plays the way of the cross over and over, across on X and up on Y, 660 steps a second at the default SPD. Near the edge of the set the ways are long, and wind and jump before they leave. One that flies off at once is a short burst. The Keys play it with SHP on outline.
+
+What we checked by computer: that the picture has its light in the same places as a plain count of c picked by chance, on the whole and magnified eight times.
+What to be careful with: how much light there is in all says nothing, each picture is as bright as its brightest places. One half is counted and the other is its mirror image, but for the Burning Ship.
+Far in, few ways come by, so from ZOOM 3 on the c are looked for beside those that do, by a walk of chance. That takes two minutes, it stays more grainy, and some places can be a little too bright. ZOOM ends at 5 for that reason.
+The Anti-Buddhabrot follows a c only until it goes round, and counts that round as often as it would be gone.
+What is only our picture: the colors, that the light is a root of the count, and the sound's speed.
+
+Sources: Melinda Green, The Buddhabrot Technique, https://superliminal.com/fractals/bbrot/. Alexander Boswell, The Buddhabrot, http://www.steckles.com/buddha/, for looking beside what comes by. Wikipedia, Buddhabrot, for the anti-Buddhabrot and the name Nebulabrot.
+
+`#buddhabrot` · parametric

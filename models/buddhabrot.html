@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buddhabrot — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Buddhabrot — the Mandelbrot set seen by the ways of its numbers. Take a number c anywhere, follow z&#39; = z² &#43; c from 0, and count every place it comes by.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/buddhabrot.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Buddhabrot — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Buddhabrot — the Mandelbrot set seen by the ways of its numbers. Take a number c anywhere, follow z&#39; = z² &#43; c from 0, and count every place it comes by.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/buddhabrot.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/buddhabrot.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Buddhabrot — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Buddhabrot — the Mandelbrot set seen by the ways of its numbers. Take a number c anywhere, follow z&#39; = z² &#43; c from 0, and count every place it comes by.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/buddhabrot.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Buddhabrot — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/buddhabrot.html",
+"description":"Buddhabrot — the Mandelbrot set seen by the ways of its numbers. Take a number c anywhere, follow z' = z² + c from 0, and count every place it comes by.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/buddhabrot.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Maps</nav></header>
+<h1>Buddhabrot</h1>
+<div class="class">parametric · <code>#buddhabrot</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#buddhabrot&amp;lw=2"><img src="../docs/img/model/buddhabrot.jpg" alt="Buddhabrot drawn by chaosrack" loading="lazy"></a><figcaption>Buddhabrot</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#buddhabrot&amp;lw=2"><img src="../docs/img/model/buddhabrot.gif" alt="Buddhabrot, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/buddhabrot-params.jpg" alt="The parameter knobs for Buddhabrot" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Buddhabrot — the Mandelbrot set seen by the ways of its numbers. Take a number c anywhere, follow z&#39; = z² &#43; c from 0, and count every place it comes by. After millions of them a figure sits there. Melinda Green found it in 1993, and Lori Gardi gave it its name.
+TYPE is whose ways are counted:
+Buddhabrot counts the c that fly away. Anti-Buddhabrot counts those that stay, and is brightest where they come to rest.
+Nebulabrot is three Buddhabrots in one: red has all ways up to LIMIT, green those up to a tenth of it and blue up to a hundredth, as astronomers color a nebula. Its colors are its own, whatever Colors says.
+Burning Ship is the same count for that rule, which takes the size of both parts of z before it squares.</p>
+<p>LIMIT is how many steps a way may have. One that is not gone by then counts as staying. A high limit has fine threads from a few long ways, a low one soft clouds.
+The figure sits upright: the real part goes down, and the imaginary one across. MID X, MID Y and ZOOM go into it. SHADE is the contrast, and DIM at 3-D has the places come by most stand high.
+It is a sum over millions of numbers, so it begins as a coarse cloud, gets finer and smoother by itself, and rests after about half a minute. The numbers are always the same ones, so the same settings end in the same picture on every machine. Colors, SHADE, DIM and turning it do not start it anew.
+The cross is one c, and the bright line the way z takes from there. RE and IM under the knobs are its parts, and OUT the step it is gone on. X and Y move it, or press on the map and drag. A note lights the way, its beginning at C.</p>
+<p>The sound: Model Out plays the way of the cross over and over, across on X and up on Y, 660 steps a second at the default SPD. Near the edge of the set the ways are long, and wind and jump before they leave. One that flies off at once is a short burst. The Keys play it with SHP on outline.</p>
+<p>What we checked by computer: that the picture has its light in the same places as a plain count of c picked by chance, on the whole and magnified eight times.
+What to be careful with: how much light there is in all says nothing, each picture is as bright as its brightest places. One half is counted and the other is its mirror image, but for the Burning Ship.
+Far in, few ways come by, so from ZOOM 3 on the c are looked for beside those that do, by a walk of chance. That takes two minutes, it stays more grainy, and some places can be a little too bright. ZOOM ends at 5 for that reason.
+The Anti-Buddhabrot follows a c only until it goes round, and counts that round as often as it would be gone.
+What is only our picture: the colors, that the light is a root of the count, and the sound&#39;s speed.</p>
+<p>Sources: Melinda Green, The Buddhabrot Technique, https://superliminal.com/fractals/bbrot/. Alexander Boswell, The Buddhabrot, http://www.steckles.com/buddha/, for looking beside what comes by. Wikipedia, Buddhabrot, for the anti-Buddhabrot and the name Nebulabrot.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#buddhabrot">Open Buddhabrot in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="lyapunovmap.html">Lyapunov Map</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="stlfile.html">STL File</a> →</span>
+</div>
+</div>
+</body>
+</html>

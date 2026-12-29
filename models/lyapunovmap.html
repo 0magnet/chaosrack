@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyapunov Map — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Lyapunov Map — a number goes through one small rule again and again, and two settings of it take turns.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/lyapunovmap.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Lyapunov Map — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Lyapunov Map — a number goes through one small rule again and again, and two settings of it take turns.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/lyapunovmap.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/lyapunovmap.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lyapunov Map — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Lyapunov Map — a number goes through one small rule again and again, and two settings of it take turns.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/lyapunovmap.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Lyapunov Map — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/lyapunovmap.html",
+"description":"Lyapunov Map — a number goes through one small rule again and again, and two settings of it take turns.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/lyapunovmap.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Maps</nav></header>
+<h1>Lyapunov Map</h1>
+<div class="class">parametric · <code>#lyapunovmap</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#lyapunovmap&amp;lw=2"><img src="../docs/img/model/lyapunovmap.jpg" alt="Lyapunov Map drawn by chaosrack" loading="lazy"></a><figcaption>Lyapunov Map</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#lyapunovmap&amp;lw=2"><img src="../docs/img/model/lyapunovmap.gif" alt="Lyapunov Map, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/lyapunovmap-params.jpg" alt="The parameter knobs for Lyapunov Map" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Lyapunov Map — a number goes through one small rule again and again, and two settings of it take turns. The map shows for which pairs of them it settles into a round, and for which it is chaos.
+The rule is x&#39; = r x (1 − x), the logistic map: how many animals there are next year, if few of them breed well and many starve. WORD says whose turn it is to be r: in AAB it is A twice, then B once, and over again. A goes across the map, and B up.</p>
+<p>A place is colored by its Lyapunov exponent, the mean of log |r (1 − 2x)| over all steps. It says how fast two numbers that begin side by side come together, below 0, or part, above it.
+Below 0 is order, in the warm end of the colors and darker the firmer it is: the dark threads are where the round goes through 1/2 and any slip is gone at once. Above 0 is chaos, in the cold end, brighter the wilder. Where an r is over 4 the numbers go away for good, and it is black.</p>
+<p>WORD has twelve words. The last, BBBBBBAAAAAA, is M. Markus&#39;s Zircon Zity, from A = 3.1 to 4 and B = 2.5 to 3.4. The others show 2 to 4 both ways.
+X0 is the number it starts with. Where two rounds are possible it decides between them, and an overlap of two bands changes places.
+MID X, MID Y and ZOOM go into the map. It is coarse at first and gets finer by itself. SHADE is how dark the firm places are, and DIM at 3-D has the exponent as height, so chaos is the high ground.
+The cross is one place, and EXP under the knobs its exponent. X and Y move it, or press on the map and drag. The bright line is where its numbers go once they have settled: each step is a dot, as far across as x is and as far up as the next x, 0 to 1. A note lights the way, its beginning at C.</p>
+<p>The sound: Model Out plays that way over and over, across on X and up on Y, 660 steps a second at the default SPD. So a round of two is 330 Hz and one of four 165. Chaos plays 192 of its steps, a rough buzz. One place makes no sound. The Keys play it with SHP on outline.</p>
+<p>What is proved: the exponent for A = B = 4 is log 2, that of a place that rests at 1 − 1/r is log |2 − r|, and that of a round of two is half of log |4 &#43; 2r − r²|.
+What we checked by computer: that the map has these, and the exponents of longer words against two million steps.
+What to be careful with: a place gets 400 steps to settle and 1600 to count, so the exponent of chaos is right to about 0.02, and at an edge a place may still be on its way. The page&#39;s graphics card counts in fewer digits than the native rack: the grain of the chaos is another there, and far in, past ZOOM 7 or so, the picture gets coarse.
+What is only our picture: the colors, the line and the sound&#39;s speed. The line lies over the map and has nothing to do with the place it covers.</p>
+<p>Sources: M. Markus and B. Hess, Lyapunov exponents of the logistic map with periodic forcing, Computers &amp; Graphics 13 (1989), pages 553 to 558, which we know from others. Wikipedia, Lyapunov fractal, for the words AB, AABAB and the Zircon Zity with its place on the map.
+Fractint&#39;s help has the same picture as its type lyapunov, after A. K. Dewdney, Scientific American, September 1991. I. Quilez, https://iquilezles.org/articles/lyapunovfractals/, has the logarithm taken once for many steps.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#lyapunovmap">Open Lyapunov Map in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="flame.html">Fractal Flame</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="buddhabrot.html">Buddhabrot</a> →</span>
+</div>
+</div>
+</body>
+</html>
