@@ -112,10 +112,16 @@ func (r *Rack) resetAll(ids []string) (bool, error) {
 	return found, nil
 }
 
-// reset puts c back to its default. Zoom's reset frames the view anew.
+// reset puts c back to its default. Zoom's reset frames the view anew, and a View
+// rate's has its axis at 0 again too.
 func (r *Rack) reset(c *racktui.Control) error {
 	if c.ID == "camera-zoom" {
 		r.frameAnew()
+	}
+	if axis := slices.Index(rotationKnobs[:], c.ID); axis >= 0 {
+		if _, err := r.viewControlSet(attractor.ViewAngleIDs[axis], "0"); err != nil {
+			return err
+		}
 	}
 	err := r.set(c.ID, defaultOf(c))
 	r.effectPanel.Forget(c.ID)

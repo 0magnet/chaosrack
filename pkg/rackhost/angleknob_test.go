@@ -79,3 +79,22 @@ func TestTheViewsDisplaysFollow(t *testing.T) {
 		t.Errorf("ZOOM says %q half way", got)
 	}
 }
+
+// The ↺ of a View knob puts the angle back with the rate, and leaves the other axes.
+func TestAViewResetTakesTheAngleToo(t *testing.T) {
+	r := newRack(t)
+	set(t, r, r.selector, "lorenz", "auto-rotate", "0", "view-angle-x", "231", "view-angle-y", "40")
+	x, y, _ := handPoint(t, r, "rotation-controls-x", "rst")
+	if err := r.Act(r.pic.Gen, x, y, "click", 0); err != nil {
+		t.Fatal(err)
+	}
+	ctls, err := r.Controls()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range ctls {
+		if want := map[string]string{"view-angle-x": "0", "view-angle-y": "40"}[c.ID]; want != "" && c.Value != want {
+			t.Errorf("%s is at %s after X's reset, want %s", c.ID, c.Value, want)
+		}
+	}
+}
