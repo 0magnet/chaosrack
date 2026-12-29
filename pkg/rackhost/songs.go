@@ -86,6 +86,10 @@ const songSkipAfter = 2 * sampleRate
 func (r *Rack) SongsSet(names []string, open func(name string, percent float64) SongPlaying) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.songsPut(names, open)
+}
+
+func (r *Rack) songsPut(names []string, open func(name string, percent float64) SongPlaying) {
 	s := r.sound
 	s.mu.Lock()
 	s.songs.names, s.songs.open = names, open
@@ -395,7 +399,7 @@ func (r *Rack) radioPress(id string) bool {
 	by := map[string]int{radioPrev: -1, radioNext: 1}[id]
 	switch id {
 	case radioLoadSongs, radioLoadFolder:
-		r.radioTell(radioNoSongs)
+		r.loadAsk(false, id == radioLoadFolder)
 		return true
 	case radioSearch: // FIND's names and addresses are the page's
 		r.radioTell(radioFileOnly)

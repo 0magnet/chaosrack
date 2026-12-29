@@ -140,6 +140,9 @@ func (r *Rack) camRaw() *videoin.Frame {
 	if tv := r.television.playing; tv != nil {
 		return tv.Frame()
 	}
+	if r.videoIn.screen.on {
+		return r.videoIn.screen.frame()
+	}
 	if f := r.videoIn.test.frame(); f != nil {
 		return f
 	}
@@ -191,6 +194,7 @@ func (r *Rack) cameraClose() {
 	defer c.mu.Unlock()
 	c.closeLocked()
 	c.videoClose(&r.videoIn)
+	r.videoIn.screen.stop()
 }
 
 // ruttFigure is the Rutt-Etra model's lines from the camera's newest

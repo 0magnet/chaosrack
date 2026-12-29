@@ -75,15 +75,17 @@ func (r *Rack) videoTestStart(p testpattern.Pattern) {
 	c := &r.cam
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	r.videoIn.screen.stop()
 	r.videoIn.test.start(p)
 }
 
-// videoTestStop takes it off.
+// videoTestStop takes it off, and a screen that is shown.
 func (r *Rack) videoTestStop() {
 	c := &r.cam
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	r.videoIn.test.on = false
+	r.videoIn.screen.stop()
 }
 
 // videoTestSync has the pattern go on, while CAM is not turned off under it, and reports

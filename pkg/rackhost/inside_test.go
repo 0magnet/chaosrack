@@ -175,3 +175,27 @@ func TestAModelInsideAndTheTVTakeTurns(t *testing.T) {
 		t.Error("the model stays on under a video")
 	}
 }
+
+// And a shared screen to a model, as a model to it.
+func TestAModelInsideAndTheScreenTakeTurns(t *testing.T) {
+	r := insideRack(t, "globe")
+	r.ScreenSet(&screenMade{views: []ScreenView{{7, "Editor"}}})
+	r.mu.Lock()
+	r.sound.mu.Lock()
+	r.insideStart("lorenz")
+	r.sound.mu.Unlock()
+	v := &r.videoIn
+	_ = r.set(videoBand, videodeck.BandScreen)
+	v.screen.views = []ScreenView{{7, "Editor"}}
+	r.screenShare()
+	if v.inside.on || !v.screen.on {
+		t.Errorf("shared over a model: model %v, screen %v", v.inside.on, v.screen.on)
+	}
+	r.sound.mu.Lock()
+	r.insideStart("lorenz")
+	r.sound.mu.Unlock()
+	if !v.inside.on || v.screen.on {
+		t.Errorf("a model over the screen: model %v, screen %v", v.inside.on, v.screen.on)
+	}
+	r.mu.Unlock()
+}

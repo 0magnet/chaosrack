@@ -452,10 +452,13 @@ func (r *Rack) televisionFind() {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if band := r.value(videoBand); videoListed(band) {
+		r.videoListTake(band)
+	}
 	names := s.video.names
 	for i := range names {
 		at := (s.video.at + 1 + i) % len(names)
-		if text != "" && r.value(videoBand) == videodeck.BandHost && strings.Contains(strings.ToLower(names[at]), strings.ToLower(text)) {
+		if text != "" && videoListed(r.value(videoBand)) && strings.Contains(strings.ToLower(names[at]), strings.ToLower(text)) {
 			s.tv.stop()
 			r.videoStart(func() { s.video.start(at, 0) })
 			return

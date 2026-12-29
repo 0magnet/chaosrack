@@ -211,6 +211,7 @@ type Rack struct {
 	videoIn     videoFeed        // the Video bay's picture (video.go)
 	tuner       radioTuner       // the Radio's stations (tuner.go)
 	television  television       // the Video bay's (television.go)
+	loader      loader           // LOAD (load.go)
 	videoScopes videoScopeBank   // the scopes on it (videoscopes.go)
 	slow        slowScanReceiver // what the Slow scan receives (slowscan.go)
 	scanimate   scanimateView

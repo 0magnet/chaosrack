@@ -51,6 +51,11 @@ type videoFeed struct {
 	shown  string
 	// listed is what TUNE was last filled from.
 	listed string
+	// screen is the band SCREEN (screen.go), and lists what HOST and FILE have,
+	// from being the band whose the bay plays (load.go).
+	screen screenFeed
+	lists  map[string]*videoList
+	from   string
 }
 
 // VideosSet puts videos, and still pictures by their endings, on the Video bay's HOST
@@ -59,11 +64,10 @@ type videoFeed struct {
 func (r *Rack) VideosSet(names []string, sound func(name string, percent float64) SongPlaying, picture func(name string, seconds float64) (videoin.Source, error)) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	s := r.sound
-	s.mu.Lock()
-	s.video.names, s.video.open = names, sound
-	s.mu.Unlock()
-	r.videoIn.open = picture
+	r.videoListPut(videodeck.BandHost, FileList{Names: names, Sound: sound, Picture: picture})
+	r.sound.mu.Lock()
+	r.videoListTake(videodeck.BandHost)
+	r.sound.mu.Unlock()
 	if _, ok := r.byID[videoBand]; ok {
 		_ = r.set(videoBand, videodeck.BandHost) //nolint:errcheck // a position it has
 	}
@@ -72,7 +76,11 @@ func (r *Rack) VideosSet(names []string, sound func(name string, percent float64
 // videoIdle is what the bay says of band with nothing on.
 func (r *Rack) videoIdle(band string, videos int) string {
 	switch {
-	case band == videodeck.BandHost && r.videoIn.open == nil:
+	case band == videodeck.BandScreen:
+		return r.screenIdle()
+	case band == videodeck.BandFile && r.loader.from != nil && videos == 0:
+		return "LOAD puts videos or pictures here"
+	case band == videodeck.BandHost && r.videoIn.lists[band] == nil:
 		return "start with --videos FOLDER"
 	case band == videodeck.BandTest:
 		return "NEXT or POWER puts a pattern on"
@@ -80,7 +88,7 @@ func (r *Rack) videoIdle(band string, videos int) string {
 		return "NEXT or POWER puts a model on"
 	case band == videodeck.BandHost && videos == 0:
 		return "no videos or pictures in the folder"
-	case band == videodeck.BandHost || band == videodeck.BandCamera:
+	case videos > 0 || band == videodeck.BandCamera:
 		return "off"
 	}
 	return band + " is on the page alone"
@@ -95,16 +103,20 @@ func (r *Rack) videoTuneFollow(band string, n, i int) {
 	if listed := fmt.Sprint(band, n); listed != r.videoIn.listed {
 		r.videoIn.listed = listed
 		labels := make([]string, 0, n)
-		if band == videodeck.BandTest {
+		switch band {
+		case videodeck.BandTest:
 			for p := range testpattern.Count {
 				labels = append(labels, p.Name())
 			}
-		} else if n > 0 {
-			r.sound.mu.Lock()
-			for k, name := range r.sound.video.names {
+		case videodeck.BandScreen:
+			for _, w := range r.videoIn.screen.views {
+				labels = append(labels, w.Name)
+			}
+		default:
+			names, _ := r.videoListAt(band)
+			for k, name := range names {
 				labels = append(labels, strconv.Itoa(k+1)+"  "+songdeck.Title(name))
 			}
-			r.sound.mu.Unlock()
 		}
 		r.videoTuneFill(labels, i)
 	}
@@ -133,6 +145,12 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 	if r.videoIn.showing {
 		return nil
 	}
+	if id == videoBand {
+		r.television.told = ""
+		if r.value(id) == videodeck.BandScreen {
+			r.screenLook()
+		}
+	}
 	if more, done := r.televisionSet(id); done {
 		return more
 	}
@@ -143,8 +161,13 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 		case err != nil:
 		case band == videodeck.BandTest && i <= int(testpattern.Count):
 			r.videoTestStart(testpattern.Pattern(i - 1))
-		case band == videodeck.BandHost && i <= len(b.names):
-			r.videoStart(func() { b.tune(i-1, r.sound.nowMS()) })
+		case band == videodeck.BandScreen:
+			r.videoIn.screen.at = i - 1
+		case videoListed(band):
+			r.videoListTake(band)
+			if i <= len(b.names) {
+				r.videoStart(func() { b.tune(i-1, r.sound.nowMS()) })
+			}
 		}
 	case id == videoLoop:
 		b.loop = r.value(id) == "1"
@@ -183,7 +206,8 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 			if !r.videoIn.test.on {
 				r.videoTestStart(r.videoIn.test.pattern)
 			}
-		case band == videodeck.BandHost && len(b.names) > 0:
+		case videoListed(band) && r.videoIn.lists[band] != nil && len(r.videoIn.lists[band].Names) > 0:
+			r.videoListTake(band)
 			if !b.on {
 				r.videoStart(func() { b.start(b.at, b.from) })
 			}
@@ -226,6 +250,14 @@ func (r *Rack) videoPress(id string) bool {
 	if r.televisionPress(id) {
 		return true
 	}
+	switch id {
+	case videoLoadFiles, videoLoadFolder:
+		r.loadAsk(true, id == videoLoadFolder)
+		return true
+	case videoShare:
+		r.screenShare()
+		return true
+	}
 	by := map[string]int{"video-prev": -1, "video-next": 1}[id]
 	s := r.sound
 	s.mu.Lock()
@@ -236,8 +268,14 @@ func (r *Rack) videoPress(id string) bool {
 	if by != 0 && r.value(videoBand) == videodeck.BandModel {
 		r.insideStep(by)
 	}
-	if by != 0 && len(s.video.names) > 0 && r.value(videoBand) == videodeck.BandHost {
-		r.videoStart(func() { s.video.step(by) })
+	if band := r.value(videoBand); by != 0 && videoListed(band) && r.videoIn.lists[band] != nil {
+		r.videoListTake(band)
+		if len(s.video.names) > 0 {
+			r.videoStart(func() { s.video.step(by) })
+		}
+	}
+	if n := len(r.videoIn.screen.views); by != 0 && r.value(videoBand) == videodeck.BandScreen && n > 0 {
+		r.videoIn.screen.at = (r.videoIn.screen.at + by + n) % n
 	}
 	return true
 }
@@ -280,6 +318,7 @@ func (b *songBank) pass(now float64, n int) {
 func (r *Rack) videoSync() {
 	test := r.videoTestSync() || r.insideSync()
 	test = r.televisionSync() || test
+	test = r.screenSync() || test
 	s, v := r.sound, &r.videoIn
 	s.mu.Lock()
 	b := &s.video
@@ -373,6 +412,8 @@ func (r *Rack) showVideo() {
 		share = songdeck.Share(at, length)
 	}
 	tv := s.tv.playing()
+	band := r.value(videoBand)
+	listed, stood := r.videoListAt(band)
 	test, pattern := v.test.on, v.test.pattern // written under r.mu alone
 	inside, model := v.inside.on, v.inside.model
 	title, still := "", b.pictureOn()
@@ -394,10 +435,10 @@ func (r *Rack) showVideo() {
 	if hand || n == 0 {
 		share = -1
 	}
-	r.videoControlsTurn(on || camera || test || tv || inside, share, model)
+	name, tells, under, lit, sharing := r.screenSaid()
+	r.videoControlsTurn(on || camera || test || tv || inside || sharing, share, model)
 
-	band := r.value(videoBand)
-	said := r.videoIdle(band, n)
+	said := r.videoIdle(band, len(listed))
 	switch {
 	case on && failed != nil:
 		said = failed.Error()
@@ -415,29 +456,21 @@ func (r *Rack) showVideo() {
 		said = camErr.Error()
 	}
 	note, lamp := "", camera || test || inside || on && failed == nil
-	name, tells, under, lit, has := r.televisionSaid()
-	if has && !on && !test && !camera && r.tuner.player != nil {
+	has := sharing
+	if !has {
+		name, tells, under, lit, has = r.televisionSaid()
+		has = has && !on && !test && !camera && (r.tuner.player != nil || r.television.told != "")
+	}
+	if has {
 		title, said, note, lamp = name, tells, under, lit
 	}
-	count := 0
-	switch band {
-	case videodeck.BandHost:
-		count = n
-	case videodeck.BandTest:
-		count, i = int(testpattern.Count), int(pattern)
-	case videodeck.BandTV, videodeck.BandModel:
-		count, i = r.videoStands(band, model)
-	}
+	count, i, tune := r.videoDial(band, len(listed), stood)
 	r.videoTuneFollow(band, count, i)
 	if shown := fmt.Sprint(on, i, count, title, said, note, lamp, band, test, inside); shown != v.shown {
 		v.shown = shown
 		r.receiverSay(receiverVideo, attractor.ReceiverNameChars, title)
 		r.receiverTell(receiverVideo, said, note)
 		if count > 0 {
-			tune := r.videoTuneName(band, min(i, count-1), pattern)
-			if band == videodeck.BandModel && inside {
-				tune = title
-			}
 			r.receiverKnobText("Video", "tune", tune)
 		} else if r.tuner.player != nil {
 			r.receiverKnobText("Video", "tune", "")
@@ -447,28 +480,6 @@ func (r *Rack) showVideo() {
 		r.receiverKnobText("Video", "pos", songdeck.Clock(at))
 		r.receiverCount("Video", count)
 	}
-}
-
-// videoStands is how many TUNE has on the bands TV and MODEL, and where it is.
-// Called with r.mu held.
-func (r *Rack) videoStands(band, model string) (count, at int) {
-	if band == videodeck.BandTV {
-		return len(r.television.shown), r.televisionStood()
-	}
-	models := r.insideModels()
-	return len(models), max(slices.Index(models, model), 0)
-}
-
-// videoTuneName is what TUNE says on band, at place i: a name, or its number.
-// Called with r.mu held.
-func (r *Rack) videoTuneName(band string, i int, pattern testpattern.Pattern) string {
-	switch band {
-	case videodeck.BandTest:
-		return pattern.Name()
-	case videodeck.BandTV:
-		return r.television.shown[i].Name
-	}
-	return strconv.Itoa(i + 1)
 }
 
 // videoControlsTurn turns the bay's own controls to what is on it: POWER, POS to
@@ -485,6 +496,33 @@ func (r *Rack) videoControlsTurn(on bool, share float64, model string) {
 	if _, ok := r.byID[attractor.InsideModel]; ok && r.value(attractor.InsideModel) != model {
 		_ = r.set(attractor.InsideModel, model) //nolint:errcheck // a position it has
 	}
+}
+
+// videoDial is how many TUNE has on band, the one it stands on and what its display
+// says, listed and stood being those of a band of files.
+func (r *Rack) videoDial(band string, listed, stood int) (count, i int, tune string) {
+	switch band {
+	case videodeck.BandTV:
+		if count, i = len(r.television.shown), r.televisionStood(); count > 0 {
+			tune = r.television.shown[min(i, count-1)].Name
+		}
+	case videodeck.BandHost, videodeck.BandFile:
+		count, i, tune = listed, stood, strconv.Itoa(stood+1)
+	case videodeck.BandScreen:
+		if count, i = len(r.videoIn.screen.views), r.videoIn.screen.at; count > 0 {
+			tune = r.videoIn.screen.views[min(i, count-1)].Name
+		}
+	case videodeck.BandTest:
+		pattern := r.videoIn.test.pattern
+		count, i, tune = int(testpattern.Count), int(pattern), pattern.Name()
+	case videodeck.BandModel:
+		models, inside := r.insideModels(), &r.videoIn.inside
+		if count = len(models); !inside.on {
+			return count, 0, "1"
+		}
+		i, tune = max(slices.Index(models, inside.model), 0), r.modelName(inside.model)
+	}
+	return count, i, tune
 }
 
 // videoFrame is the bay's monitor w by h: the camera's newest frame, whole, or dark
