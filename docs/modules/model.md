@@ -15,7 +15,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 <img src="../img/module/cat-visual-module-0.jpg" alt="The Visual module" width="282" height="499" align="left">
 
-1.1 · Visual — every model, in one bay: attractors, maps, solids, geometry and sequences drawn in three dimensions, and the scope pictures, embeddings and audio displays drawn from a signal. The outer ring of the MODEL knob picks which kind, the inner ring which model, and the bank beside it is reprogrammed to that model's constants  The head of the bay: the monitor, the switches under it, and the readouts of the model playing. The MODEL knob and the model's step head the bank beside it, which the MODEL knob reprograms.
+1.1 · Visual — every model, in one bay: flows, maps, fractals, solids, geometry and sequences drawn in three dimensions, and the scope pictures, embeddings and audio displays drawn from a signal. The large knob of the MODEL cell picks which kind, the small one which model, and the bank beside it is reprogrammed to that model's constants  The head of the bay: the monitor, the switches under it, and the readouts of the model playing. The MODEL knob and the model's step head the bank beside it, which the MODEL knob reprograms.
 
 <details><summary>Controls</summary>
 
@@ -54,8 +54,7 @@ The number in front is the module's place on the panel: bay, column. Open
 - **spd** — Model Out SPD — how high the model sounds: every 12 up is twice as fast, an octave higher. It is how fast the model runs as a signal, in semitones. For a system of equations, integrator steps per sample, 0 being one step a sample; the pitch is the system's own. For a beam, its speed round the figure, so the pitch is that speed over the figure's length, which the HZ readout over the equation shows.
 - **lvl** — Model Out LVL — how loud the model itself is, once the Mixer sends it somewhere (0–100). It is the level of the model's x, y and z, as the Mixer takes them.
 - **speed** — SPEED — the model's time base, at 1.12.3 below Model Out. For a flow it sets integration sub-steps per drawn vertex above ×1, and scales dt below ×1; for an animated model (Lissajous, turtle, pong, morph) it sets the playback rate. Models with no time base of their own (geometry, maps, analysis displays) take nothing from it.
-- **model** — Model — the model playing. The outer ring picks the category and the inner ring the model in it; At OFF, at the bottom of the outer ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off.
-  - `off` · `Attractors` · `Maps` · `Solids` · `Geometry` · `Sequences` · `Scope` · `Embeddings` · `Audio` · `Math` · `Video`
+- **model** — Model — the model playing: its category on the upper display and its name on the lower one. The large knob turns through the categories and the small one through the models of the category; past the last model it goes on into the next category. A press on either display opens its list, and one on the name of the cell lists every model. By finger a tap on a knob does the same. At OFF, at the bottom of the large knob's ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off.
 - **dt** — Lorenz — dt — how far the drawing jumps at each step. Smaller draws a finer line and moves more slowly. It is the integration time step: how far the system advances on each step. Smaller follows the flow more faithfully and moves along it more slowly; too large and the solver leaves the attractor or blows up.
 
 </details>

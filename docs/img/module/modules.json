@@ -2,7 +2,7 @@
   {
     "id": "cat-visual-module-0",
     "label": "Visual",
-    "title": "1.1 · Visual — every model, in one bay: attractors, maps, solids, geometry and sequences drawn in three dimensions, and the scope pictures, embeddings and audio displays drawn from a signal.\nThe outer ring of the MODEL knob picks which kind, the inner ring which model, and the bank beside it is reprogrammed to that model's constants\n\nThe head of the bay: the monitor, the switches under it, and the readouts of the model playing.\nThe MODEL knob and the model's step head the bank beside it, which the MODEL knob reprograms.",
+    "title": "1.1 · Visual — every model, in one bay: flows, maps, fractals, solids, geometry and sequences drawn in three dimensions, and the scope pictures, embeddings and audio displays drawn from a signal.\nThe large knob of the MODEL cell picks which kind, the small one which model, and the bank beside it is reprogrammed to that model's constants\n\nThe head of the bay: the monitor, the switches under it, and the readouts of the model playing.\nThe MODEL knob and the model's step head the bank beside it, which the MODEL knob reprograms.",
     "image": "docs/img/module/cat-visual-module-0.jpg",
     "mode": "lorenz",
     "controls": [
@@ -124,86 +124,40 @@
         ]
       },
       {
-        "label": "a",
+        "label": "σ",
         "title": "1.5.3 · Unassigned — Lorenz has no control in this position."
       },
       {
-        "label": "a",
+        "label": "σ",
         "title": "1.6.1 · Unassigned — Lorenz has no control in this position."
       },
       {
-        "label": "a",
+        "label": "σ",
         "title": "1.6.2 · Unassigned — Lorenz has no control in this position."
       },
       {
-        "label": "a",
+        "label": "σ",
         "title": "1.6.3 · Unassigned — Lorenz has no control in this position."
       },
       {
-        "label": "a",
+        "label": "σ",
         "title": "1.7.1 · Unassigned — Lorenz has no control in this position."
       },
       {
-        "label": "a",
+        "label": "σ",
         "title": "1.7.2 · Unassigned — Lorenz has no control in this position."
       },
       {
-        "label": "a",
+        "label": "σ",
         "title": "1.7.3 · Unassigned — Lorenz has no control in this position."
       },
       {
-        "label": "a",
+        "label": "σ",
         "title": "1.9.1 · Unassigned — Lorenz has no control in this position."
       },
       {
         "label": "model",
-        "title": "1.3.1 · Model — the model playing.\nThe outer ring picks the category and the inner ring the model in it;\nAt OFF, at the bottom of the outer ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off.",
-        "positions": [
-          {
-            "label": "off",
-            "title": "1.3.1 · off"
-          },
-          {
-            "label": "attr",
-            "title": "1.3.1 · Attractors"
-          },
-          {
-            "label": "maps",
-            "title": "1.3.1 · Maps"
-          },
-          {
-            "label": "soli",
-            "title": "1.3.1 · Solids"
-          },
-          {
-            "label": "geom",
-            "title": "1.3.1 · Geometry"
-          },
-          {
-            "label": "sequ",
-            "title": "1.3.1 · Sequences"
-          },
-          {
-            "label": "scop",
-            "title": "1.3.1 · Scope"
-          },
-          {
-            "label": "embe",
-            "title": "1.3.1 · Embeddings"
-          },
-          {
-            "label": "audi",
-            "title": "1.3.1 · Audio"
-          },
-          {
-            "label": "math",
-            "title": "1.3.1 · Math"
-          },
-          {
-            "label": "vide",
-            "title": "1.3.1 · Video"
-          }
-        ]
+        "title": "1.3.1 · Model — the model playing: its category on the upper display and its name on the lower one.\nThe large knob turns through the categories and the small one through the models of the category; past the last model it goes on into the next category.\nA press on either display opens its list, and one on the name of the cell lists every model. By finger a tap on a knob does the same.\nAt OFF, at the bottom of the large knob's ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off."
       },
       {
         "label": "dt",
@@ -1124,23 +1078,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "002.6391.7",
+        "label": "002.5400.0",
         "title": "4.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "366.6416.7",
+        "label": "366.7433.3",
         "title": "4.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.0373.65",
+        "label": "000.0380.40",
         "title": "4.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "16.2000.50",
+        "label": "17.3000.50",
         "title": "4.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "01.30 TBC",
+        "label": "01.80 TBC",
         "title": "4.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
