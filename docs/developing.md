@@ -78,6 +78,11 @@ makes them at each deploy, and none is committed. A new document needs nothing
 but its markdown. `make documents` writes them beside it, to look at. The look
 they share with the comparison page is `docs/look.css`.
 
+The table of the GitHub topic strange-attractors works the same way. Its projects
+are in `docs/compare/topic.txt`, its columns in `topic-columns.txt`, and what
+others have that chaosrack does not in `topic-others.txt`. The sources go to
+`docs/compare/topic-evidence.md`.
+
 ## Testing & tooling
 
 The UI is tested in a real browser over the Chrome DevTools Protocol
