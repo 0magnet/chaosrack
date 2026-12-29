@@ -25,13 +25,13 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Looper ✓ | [manual/looper.md](../../manual/looper.md) | record a phrase and play over it |
 | Live effects on the sound ✓ | [manual/effects.md](../../manual/effects.md) | the Wobbulator, then drive, fold and vowels, echo and reverb, and thirteen more in four modules |
 | Internet radio ✓<br>Plays your own music files ✓ | [manual/radio.md](../../manual/radio.md) | the Radio module, with stations and your own songs |
-| Plays your own music files ✓ | [docs/audio.md](../audio.md) | "WAV plays by itself, other kinds need ffmpeg installed"; "The native rack plays no addresses" |
+| Plays your own music files ✓ | [docs/audio.md](../audio.md) | "WAV plays by itself, other kinds need ffmpeg installed"; "The native rack takes the same addresses" |
 | Audio analysis (bands, beat) ✓<br>Spectrogram ✓ | [docs/features.md](../features.md) | the audio analyzers |
 | XY oscilloscope ✓ | [manual/scopes.md](../../manual/scopes.md) | the four scopes |
 | Modular patching ◐ | [manual/routing.md](../../manual/routing.md) | "A pin where they cross puts the source there" |
 | GPU shader engine ✓<br>Reads ISF / Shadertoy ✓ | [docs/shaders.md](../shaders.md) | drop a .fs, .frag, .glsl or .isf file, or a Shadertoy .json export |
 | Camera input ✓<br>Video clip playback ✓ | [docs/camera.md](../camera.md) | "The rack can read a camera"; "A picture on FILE or HOST stands in for a video" |
-| Video clip playback ✓<br>Live TV or video streams ✓ | [manual/video.md](../../manual/video.md) | the Video bay, its bands and its monitor; "TV, FILE and SCREEN are for the page in a browser" |
+| Video clip playback ✓<br>Live TV or video streams ✓ | [manual/video.md](../../manual/video.md) | the Video bay, its bands and its monitor; "A native rack has TV through ffmpeg" |
 | Live effects on the video ✓ | [manual/video.md](../../manual/video.md) | the Picture module and the effects after it |
 | Analog TV faults (snow, hold, ghosts) ✓ | [manual/video.md](../../manual/video.md) | "sends the video as television was sent, and receives it again" |
 | Video scopes (waveform, vectorscope) ✓ | [manual/video.md](../../manual/video.md) | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it |

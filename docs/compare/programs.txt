@@ -23,10 +23,10 @@ presets p: Presets and permalinks, but no shared community library.
 skin y: The SKIN control puts the camera, a video, a photo or a TV station on the globe, the nested cube, the torus, the one-sided surfaces, soap films, knots, 4-D solids, vibrating shapes and typed shapes. The spectrogram, a shader or a terminal can go there too.
 camera y: On the page, on Linux and natively from files. The Android app does not read a camera yet.
 video3d y: The Rutt-Etra, which can draw the sound the same way. The Color Cloud and Waveform 3-D also draw a video in space, by its colors and its brightness. The Scanimate bends a video or a text with three oscillators or with sound, on a plane.
-radio y: On the page only.
-songs y: From files, a folder or a web address. A native rack plays WAV by itself and needs ffmpeg for other kinds. It plays no addresses.
+radio y: Stations and addresses, on the page and natively. A native rack needs ffmpeg for them.
+songs y: From files, a folder or a web address. A native rack plays WAV by itself and needs ffmpeg for other kinds and for addresses.
 clip y: Your own videos and still pictures, a whole folder of them, or one at a web address. It plays one at a time, without the decks and layers of a VJ program. A native rack needs ffmpeg for videos.
-stream y: On the page only: public TV stations and HLS addresses. Some stations show on the monitor but not on the models. Firefox does not play them.
+stream y: Public TV stations and HLS addresses, on the page and natively, there through ffmpeg. On the page some stations show on the monitor but not on the models. Firefox does not play them.
 videofx y: Six: mirror, a color cut out, color shift, edges, feedback and trails. A VJ program has far more.
 videoscope y: With an RGB parade and test patterns.
 mapping n: Projection mapping bends a projector's picture so that it fits a real object, such as a building. A skin, under 3D shapes, puts a picture on a drawn object.
@@ -62,13 +62,13 @@ e drum midifile | docs/midi.md | the Player and the Drums
 e looper | manual/looper.md | record a phrase and play over it
 e fx | manual/effects.md | the Wobbulator, then drive, fold and vowels, echo and reverb, and thirteen more in four modules
 e radio songs | manual/radio.md | the Radio module, with stations and your own songs
-e songs | docs/audio.md | "WAV plays by itself, other kinds need ffmpeg installed"; "The native rack plays no addresses"
+e songs | docs/audio.md | "WAV plays by itself, other kinds need ffmpeg installed"; "The native rack takes the same addresses"
 e bands sgram | docs/features.md | the audio analyzers
 e xy | manual/scopes.md | the four scopes
 e patch | manual/routing.md | "A pin where they cross puts the source there"
 e shader isf | docs/shaders.md | drop a .fs, .frag, .glsl or .isf file, or a Shadertoy .json export
 e camera clip | docs/camera.md | "The rack can read a camera"; "A picture on FILE or HOST stands in for a video"
-e clip stream | manual/video.md | the Video bay, its bands and its monitor; "TV, FILE and SCREEN are for the page in a browser"
+e clip stream | manual/video.md | the Video bay, its bands and its monitor; "A native rack has TV through ffmpeg"
 e videofx | manual/video.md | the Picture module and the effects after it
 e analogtv | manual/video.md | "sends the video as television was sent, and receives it again"
 e videoscope | manual/video.md | "The waveform monitor, on the left, shows how bright the picture is"; the vectorscope beside it

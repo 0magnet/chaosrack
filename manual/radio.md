@@ -11,7 +11,8 @@ The station on air is in the page's link, as station= and its directory id, so a
 FIND also takes the address of a sound or of a stream, and plays it as a station.
 It shares its bay with the Video, as one receiver. Each has controls of its own and works without the other, but one of the two is heard at a time: whichever was put on last.
 FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders.
-A native rack plays no stations. On FILE it plays the folders given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
+A native rack plays stations and addresses through ffmpeg, which has to be installed. Without it the status line says so. Its FILE band has the folders given with --music, wav files played by itself and other kinds by ffmpeg. It takes no files loaded or dropped.
+A rack that draws its own panel in a browser (/canvas/ and /gio/) shows the stations on the dial and plays none.
 
 ### Band
 
@@ -41,7 +42,7 @@ Reset — every area, the whole country. Of the three buttons, + and − turn to
 Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches.
 Or paste the address of a sound, such as https://example.com/song.mp3 or a station's stream, and press Enter: it goes on air, by itself on the dial. A file has POS and LOOP and goes off at its end. A stream runs on. MEM stores it on a preset, and the page's link carries it as radio=. A link's address waits until POWER is pressed.
 An address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server.
-The address of a web page, as a SoundCloud, Bandcamp or YouTube page's, plays only on the page of chaosrack serve --page-links, which finds the sound on it. An album's tracks then stand on the dial in their order and play one after another. Elsewhere the status line says that it is a page
+The address of a web page, as a SoundCloud, Bandcamp or YouTube page's, plays only with --page-links, given to chaosrack serve or to a native rack, which finds the sound on it. An album's tracks then stand on the dial in their order and play one after another. Elsewhere the status line says that it is a page
 
 <!-- key: radio-search -->
 Search — look for stations in the country and area, matching what Find says, or play the address in Find

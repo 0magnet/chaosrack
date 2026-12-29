@@ -68,6 +68,9 @@ where the picture comes from.
   followed. `chaosrack gio start --videos ~/Videos`, the X11 window and
   `chaosrack tui` play them on the native rack, the videos through `ffmpeg`.
 
+The native rack has TV, HOST, CAM and TEST, and the same filter on TV. TV needs
+`ffmpeg` ([audio.md](audio.md#the-native-rack)). FILE and SCREEN are on the page alone.
+
 **Still pictures.** A picture on FILE or HOST stands in for a video in everything
 under "What reads it", in the effects and on the Video scopes. It stays until TUNE
 turns, so a folder of photos can be gone through with the knob. One is read when

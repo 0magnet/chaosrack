@@ -50,7 +50,10 @@ through its server, at `/relay`:
 
 A copy of the page on another site has no relay, and says so when an address
 cannot be read. A playlist (`.m3u`, `.pls`) does not play, but the addresses inside it
-do. The native rack plays no addresses.
+do.
+
+The native rack takes the same addresses, playlists too, under the same rules, and plays
+them through ffmpeg ([below](#the-native-rack)).
 
 ### The page of a track or a video
 
@@ -81,6 +84,27 @@ a page takes a few seconds.
 
 Without yt-dlp there is SHARE on the Video: play the page in another tab and share that
 tab with its sound.
+
+## The native rack
+
+The rack of `chaosrack gio start`, `x11 start` and `tui` plays stations, TV and
+addresses through [ffmpeg](https://ffmpeg.org), which has to be installed (the package
+`ffmpeg` of most systems). Without it the status lines of the Radio and the Video say
+so. WAV songs play without it.
+
+- MP3, AAC, Ogg, Opus and FLAC streams, HLS, and the playlists that stations hand out
+  (`.m3u`, `.pls`). The title a station sends is on the line under its status.
+- The rack makes every request itself, under the rules of the relay above, and gives
+  ffmpeg one address of its own on this machine. ffmpeg may read nothing else, no
+  file either.
+- A station that drops out is asked again, at most once a minute.
+- TV is at most 640 by 480 and has the filter of the page: what the list
+  marks as adult is out whatever ALL says ([camera.md](camera.md#the-video-bay)).
+- `--page-links` has FIND play web pages, as it does for `chaosrack serve`.
+- Files cannot be dropped on the window. `--music` and `--videos` name folders.
+
+A rack that draws its own panel in a browser (`/canvas/`, `/gio/`) has no ffmpeg. Its
+dial shows the stations and says that they play on the page.
 
 ## The page's own sound
 

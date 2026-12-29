@@ -19,6 +19,11 @@ and the arrows, wheel or a drag on empty space scroll. Ctrl+C or Alt+Q stops
 the rack and its sound and brings the prompt back, as Ctrl+C does in the
 page. At the prompt `chaosrack gio start` (or `x11 start`) runs the rack in
 that tab again and `chaosrack tui` runs the text panel there.
+The Radio's stations and the Video's TV play through
+[ffmpeg](https://ffmpeg.org), which has to be installed, as the package `ffmpeg` of
+most systems. Without it their status lines say so
+([audio.md](audio.md#the-native-rack)).
+
 `--frame-stats` prints the frame statistics as one JSON line when the rack
 stops. Closing the window while the rack runs asks first. `x11 term` and
 `gio term` open the window at the prompt instead.

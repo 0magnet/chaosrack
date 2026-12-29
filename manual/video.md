@@ -13,8 +13,8 @@ TV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Fire
 A still picture stands in for a video wherever one is used. It stays until TUNE turns, so a folder of photos can be gone through with the knob. It is a PNG, JPEG, WebP or GIF, or an AVIF where the browser reads it.
 A photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown.
 What follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest.
-A native rack has the folder given with --videos on HOST, its videos through ffmpeg and its pictures at up to 640 by 480, the camera on CAM, the test patterns on TEST and the rack's models on MODEL. AVIF there needs ffmpeg too.
-TV, FILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST and MODEL alone.
+A native rack has TV through ffmpeg, which has to be installed, the folder given with --videos on HOST, videos by ffmpeg, the camera on CAM, the test patterns on TEST and the rack's models on MODEL. Pictures are at most 640 by 480 there, and AVIF needs ffmpeg too.
+FILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST and MODEL alone.
 
 ### Band
 
@@ -112,7 +112,7 @@ Reset — the start of the video
 Find — on TV, words of a station's name: Search leaves TUNE only those. On FILE and HOST, Search goes to the next video or picture with this in its name.
 Or paste the address of a video or a picture, such as https://example.com/clip.mp4, or of an HLS stream, which ends in .m3u8, and press Enter. It plays on the FILE band, after the videos loaded there, with its sound if SOUND is on. No link carries it.
 An address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server. Elsewhere the monitor may show it alone, without sound, effects or models.
-The address of a web page, as a YouTube page's, plays only on the page of chaosrack serve --page-links, which finds the video on it. Elsewhere the status line says that it is a page
+The address of a web page, as a YouTube page's, plays only with --page-links, given to chaosrack serve or to a native rack, which finds the video on it. Elsewhere the status line says that it is a page
 
 <!-- key: video-search -->
 Search — look for what FIND says, or play the address in it
