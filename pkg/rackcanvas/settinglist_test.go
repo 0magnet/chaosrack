@@ -138,3 +138,37 @@ func TestTwoControlsInACellHaveAKnobEach(t *testing.T) {
 		}
 	}
 }
+
+// A click on a dial's display types a value into it, as on the page.
+func TestADialsDisplayIsTypedInto(t *testing.T) {
+	b := fingerBenchNew(t)
+	c := b.c
+	i, _ := c.surf.Index("lorenz-b")
+	models, _ := c.surf.Index(modelSelector)
+	c.set(models, "lorenz")
+	b.draw()
+	c.probePlace("lorenz-b")
+	c.Draw(b.size, 1)
+	box, rack := c.surf.Picture.Ctls["lorenz-b"], c.surf.Rack().(ReadoutStepper)
+	for _, it := range c.surf.Picture.Items {
+		if it == nil || it.DotChars == 0 || !itemIn(it.X+it.W/2, it.Y+it.H/2, box) {
+			continue
+		}
+		if id, _, ok := rack.ReadoutAt(it.X+it.W/2, it.Y+it.H/2); !ok || id != "lorenz-b" {
+			continue
+		}
+		at := middleOf(c.pageToDevice(it.X, it.Y, it.W, it.H))
+		b.mouse(glterm.Press, at[0], at[1])
+		b.mouse(glterm.Release, at[0], at[1])
+		if c.edit == nil || c.edit.control != i {
+			t.Fatal("a click on lorenz-b's display opened no field")
+		}
+		c.edit.buf = []rune("3")
+		c.Key(glterm.KeyEvent{Key: glterm.KeyEnter})
+		if got := c.surf.Controls[i].Value; got != "3" {
+			t.Errorf("3 typed into lorenz-b left it at %s", got)
+		}
+		return
+	}
+	t.Fatal("lorenz-b has no display")
+}

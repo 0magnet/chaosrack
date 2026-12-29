@@ -777,17 +777,15 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 		if p, ok := r.findPointer(c, v, box, lo, hi); ok {
 			r.ptrs[c.ID] = p
 		}
+		names, ringed := r.findOptionRing(c, v, box, lo, hi)
+		if ringed && c.ID != r.selector {
+			r.optRings[c.ID] = names
+		}
 		if c.ID == r.selector {
 			r.findModelCell(box, lo, hi)
-		} else if or, ok := r.findOptionRing(c, v, box, lo, hi); ok {
-			r.optRings[c.ID] = or
-		} else if ro, ok := r.markedReadout(c, lo, hi); ok {
-			r.reads[c.ID] = ro
-		} else if ro, ok := r.findReadout(c, v, box, lo, hi); ok {
-			r.reads[c.ID] = ro
-		} else if ro, ok := r.besideReadout(c, v, box, lo, hi); ok {
-			r.reads[c.ID] = ro
-		} else if ro, ok := r.darkReadout(c, box, lo, hi); ok {
+		} else if ringed && !names.skirt {
+			delete(r.reads, c.ID) // the lit name alone says it
+		} else if ro, ok := r.findDisplay(c, v, box, lo, hi); ok {
 			r.reads[c.ID] = ro
 		}
 		r.stepShow(c, box, lo, hi)
@@ -802,6 +800,20 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 			r.lamps[c.ID] = l
 		}
 	}
+}
+
+// findDisplay is the display that says c's value v.
+func (r *Rack) findDisplay(c *racktui.Control, v string, box [4]float64, lo, hi int) (readout, bool) {
+	if ro, ok := r.markedReadout(c, lo, hi); ok {
+		return ro, true
+	}
+	if ro, ok := r.findReadout(c, v, box, lo, hi); ok {
+		return ro, true
+	}
+	if ro, ok := r.besideReadout(c, v, box, lo, hi); ok {
+		return ro, true
+	}
+	return r.darkReadout(c, box, lo, hi)
 }
 
 // findPointer is a dial's pointer: of the items in the dial's box that carry

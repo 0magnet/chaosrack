@@ -17,6 +17,7 @@ type optionRing struct {
 	// the page moves with the choice (.knob-dial-lab.lab-active).
 	litGlow   *int
 	litStroke float64
+	skirt     bool // numbers without their units (scope.SkirtLabels), beside a display
 }
 
 // findOptionRing is the ring of c's options among items lo to hi in its box,
@@ -35,21 +36,27 @@ func (r *Rack) findOptionRing(c *racktui.Control, value string, box [4]float64, 
 		}
 	}
 	names := func(k int, t string) bool {
-		t = strings.TrimSpace(t)
 		return strings.EqualFold(t, c.Options[k]) || strings.EqualFold(t, labelOf(c, c.Options[k]))
+	}
+	number := func(k int, t string) bool {
+		n, _, cut := strings.Cut(labelOf(c, c.Options[k]), " ")
+		return cut && t == n
 	}
 	for s := 0; s+n <= len(words); s++ {
 		run := words[s : s+n]
-		same := 0
+		same, numbers := 0, 0
 		for k, i := range run {
-			if names(k, r.pic.Items[i].Text) {
+			switch t := strings.TrimSpace(r.pic.Items[i].Text); {
+			case names(k, t):
 				same++
+			case number(k, t):
+				numbers++
 			}
 		}
-		if same*2 <= n {
+		if (same+numbers)*2 <= n {
 			continue
 		}
-		ring := optionRing{items: append([]int(nil), run...), lit: -1, unlit: -1}
+		ring := optionRing{items: append([]int(nil), run...), lit: -1, unlit: -1, skirt: numbers > same}
 		for k, i := range run {
 			if c.Options[k] == value {
 				ring.lit = *r.pic.Items[i].Ink

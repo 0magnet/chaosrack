@@ -191,3 +191,17 @@ func (c *Canvas) cellKnobControl(i int, x, y float64) int {
 	}
 	return turned[min(max(under-1, 0), len(turned)-1)]
 }
+
+// readoutPress opens the dial whose display is pressed for typing, as the page's
+// does, and reports whether there was one.
+func (c *Canvas) readoutPress(x, y float64) bool {
+	rack, ok := c.surf.Rack().(ReadoutStepper)
+	if !ok || c.finger {
+		return false
+	}
+	id, _, ok := rack.ReadoutAt(c.deviceToPage(x, y))
+	if ok {
+		c.EditOpenID(id, "")
+	}
+	return ok
+}

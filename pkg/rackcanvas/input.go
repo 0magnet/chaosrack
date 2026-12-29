@@ -276,7 +276,7 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 // is thrown, a text control opened, a selector stepped when let go without
 // a turn, and anything else turned by a drag. A press on no control pans.
 func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState) {
-	if e.Button == glterm.ButtonLeft && (c.headedPress(x, y) || c.handPress(x, y) || c.optionPress(x, y)) {
+	if e.Button == glterm.ButtonLeft && (c.headedPress(x, y) || c.handPress(x, y) || c.optionPress(x, y) || c.readoutPress(x, y)) {
 		return
 	}
 	i := c.hoverControl
