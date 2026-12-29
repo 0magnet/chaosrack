@@ -159,6 +159,10 @@ part of that model stands. THR 0 shows the flat ground round it.
 
 In links the module is `ivm` (the model), `ivs`, `ivf`, `ivx`, `ivy` and `ivz`.
 
+An embedding is a thin line, so give it more scan lines and a larger size:
+[the Takens embedding as a relief](https://chaosrack.magnetosphere.net/#ruttetra&ivm=takens&ivs=250&p.rutt-height=2&p.rutt-lines=220&p.rutt-step=10&lw=2&gc=8&ar=0&rot=-20,55,0),
+which needs a sound to draw. On bright the same line is a wall of spikes.
+
 ## Slow scan
 
 The module Slow scan sends the picture as sound, as radio amateurs send one to each
