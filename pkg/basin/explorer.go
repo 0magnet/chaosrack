@@ -45,15 +45,17 @@ type Explorer struct {
 	way   way
 	ends  endLines
 	mesh  terrain
-	voice voice
-	heard float64
+	voice Voice
+	// heardLast is what Last was when the voice was made.
+	heardLast bool
+	heard     float64
 }
 
 // NewExplorer is an Explorer of the first system that has heard nothing.
 func NewExplorer() *Explorer {
 	return &Explorer{
 		Listener: harmony.NewListener(), Atlas: Atlas{Side: 256, First: 16},
-		X: -0.62, Y: 0.55, Shade: 0.7, Budget: 5 * time.Millisecond, voice: voice{now: -1},
+		X: -0.62, Y: 0.55, Shade: 0.7, Budget: 5 * time.Millisecond, voice: NewVoice(),
 	}
 }
 
@@ -75,7 +77,7 @@ func (e *Explorer) Advance(dt float64) {
 		e.chart.Work(e.Budget)
 	}
 	e.follow()
-	e.voice.advance(dt)
+	e.voice.Advance(dt)
 	if dt <= 0 {
 		return
 	}
@@ -336,8 +338,8 @@ func (e *Explorer) Beam(path *beampath.Path) {
 		light = longLight
 	}
 	count := len(e.way.states)
-	e.line(path, e.way.states, wayPieces(count), func(i, piece int) (left, h, l float64) {
-		return e.way.settled - e.way.ticks[i], hue, light + wayNote*wayLevel(level, i, piece, count)
+	e.line(path, e.way.states, WayPieces(count), func(i, piece int) (left, h, l float64) {
+		return e.way.settled - e.way.ticks[i], hue, light + wayNote*WayLevel(level, i, piece, count)
 	})
 	if system.Steps {
 		for i, v := range e.way.states {
@@ -349,19 +351,19 @@ func (e *Explorer) Beam(path *beampath.Path) {
 	e.point(path)
 }
 
-// wayPieces is into how many pieces each hop of a way of count places is cut, so
+// WayPieces is into how many pieces each hop of a way of count places is cut, so
 // that every note has at least one of its own.
-func wayPieces(count int) int {
+func WayPieces(count int) int {
 	return (harmony.Classes + max(count-1, 1) - 1) / max(count-1, 1)
 }
 
-// wayLevel is how much the note sounds that lights a piece of the hop to place i
+// WayLevel is how much the note sounds that lights a piece of the hop to place i
 // of a way of count places.
-func wayLevel(level *[harmony.Classes]float64, i, piece, count int) float64 {
+func WayLevel(level *[harmony.Classes]float64, i, piece, count int) float64 {
 	if count > harmony.Classes || i == 0 {
 		return level[i*harmony.Classes/count]
 	}
-	pieces := wayPieces(count)
+	pieces := WayPieces(count)
 	return level[((i-1)*pieces+piece)*harmony.Classes/((count-1)*pieces)]
 }
 

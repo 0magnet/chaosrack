@@ -115,8 +115,8 @@ func TestEveryNoteLightsTheWay(t *testing.T) {
 			level[note] = 1
 			alone := false
 			for i := 1; i < count; i++ {
-				for piece := range wayPieces(count) {
-					alone = alone || wayLevel(&level, i, piece, count) == 1
+				for piece := range WayPieces(count) {
+					alone = alone || WayLevel(&level, i, piece, count) == 1
 				}
 			}
 			if !alone {

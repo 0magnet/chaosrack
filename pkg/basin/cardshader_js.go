@@ -5,15 +5,12 @@ package basin
 import (
 	"strconv"
 	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/cardwork"
 )
 
 // The graphics card's twin of Settle, a pixel a point, in single precision.
 // card_js_test.go holds the two together.
-
-const cardVertex = `#version 300 es
-void main() {
-  gl_Position = vec4(vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0, 0.0, 1.0);
-}`
 
 // cardPlaces is how many places of rests and cycles there is room for, and
 // cardSets how many sets.
@@ -22,11 +19,8 @@ const (
 	cardSets   = 4
 )
 
-const cardHead = `#version 300 es
-precision highp float;
-precision highp int;
+const cardHead = cardwork.Head + `
 precision highp usampler3D;
-uniform vec2 grid;    // points a side, and the first of these
 uniform vec3 view;    // the middle and half the side
 uniform float slice;
 uniform vec2 k;       // the constants
@@ -42,7 +36,6 @@ uniform vec3 per[4];
 uniform float setEnd[4];
 uniform usampler3D boxes;
 uniform float drive[97];
-out vec4 color;
 `
 
 // cardPoint is the state v that the pixel starts from, and cardTold tells its end
@@ -50,9 +43,7 @@ out vec4 color;
 const (
 	cardPoint = `
 void main() {
-  float at = grid.y + floor(gl_FragCoord.y) * grid.x + floor(gl_FragCoord.x);
-  float row = floor((at + 0.5) / grid.x);
-  vec2 p = (vec2(at - row * grid.x, row) + 0.5) * 2.0 / grid.x - 1.0;
+  vec2 p = (at() + 0.5) * 2.0 / grid.x - 1.0;
   vec4 v = start(view.xy + view.z * vec2(p.x, -p.y));`
 	cardTold = `
   float part = floor(clamp(took / float(ticks), 0.0, 1.0) * 65535.0 + 0.5);

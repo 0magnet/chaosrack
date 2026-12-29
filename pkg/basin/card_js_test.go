@@ -47,7 +47,7 @@ func TestCardMakesTheMap(t *testing.T) {
 			card.Settle(whole)
 			frameWait()
 		}
-		t.Logf("%s: %d points across in %v, %.0f at a time", Systems[i].Name, CardSide, time.Since(began), card.laws[Systems[i].Name].points)
+		t.Logf("%s: %d points across in %v, %d at a time", Systems[i].Name, CardSide, time.Since(began), card.Program("basin "+Systems[i].Name, nil).Points())
 		apart, late := 0, 0
 		for k := range here.Ends {
 			switch {

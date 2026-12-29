@@ -9,15 +9,14 @@ import (
 // The sound: the way of the point, or its final pattern alone, gone along at
 // the system's Pace and round again.
 
-// voice is a round of it and how loud it is.
-type voice struct {
+// Voice is a way as a sound: a round of it and how loud it is.
+type Voice struct {
 	shape []beampath.Point // its swing 1
 	hz    float64
 	loud  float64 // what it is to be played at
 	now   float64 // and is, below 0 before there was any
 	cycle beampath.Cycle
 	at    float64 // how loud cycle is
-	last  bool    // what Explorer.Last was when it was made
 }
 
 const (
@@ -35,13 +34,88 @@ const (
 	setHeard = 4000
 )
 
-func (v *voice) advance(dt float64) {
+// NewVoice is a Voice with nothing to say.
+func NewVoice() Voice { return Voice{now: -1} }
+
+// Advance moves the loudness on dt seconds.
+func (v *Voice) Advance(dt float64) {
 	if dt <= 0 || v.now < 0 {
 		v.now = v.loud
 		return
 	}
 	step := dt / loudTime
 	v.now += min(max(v.loud-v.now, -step), step)
+}
+
+// Make has the voice go through places hz times a second, less where it is not
+// closed and has to go back. It rests on each if it goes in jumps. half is the
+// swing that is played at half the level.
+func (v *Voice) Make(places []beampath.Point, closed, jumps bool, half, hz float64) {
+	low := beampath.Point{math.Inf(1), math.Inf(1), math.Inf(1)}
+	high := beampath.Point{math.Inf(-1), math.Inf(-1), math.Inf(-1)}
+	for _, p := range places {
+		for k := range p {
+			low[k], high[k] = min(low[k], p[k]), max(high[k], p[k])
+		}
+	}
+	swing := max((high[0]-low[0])/2, (high[1]-low[1])/2, (high[2]-low[2])/2)
+	if len(places) < 2 || !(swing > 2e-3*half) {
+		v.loud = 0 // one place makes no sound: what was heard goes out
+		return
+	}
+	v.loud = swing / (swing + half)
+	at := func(p beampath.Point) beampath.Point {
+		for k := range p {
+			p[k] = (p[k] - (low[k]+high[k])/2) / swing
+		}
+		return p
+	}
+	shape := make([]beampath.Point, 0, len(places))
+	for i, p := range places {
+		if !jumps {
+			shape = append(shape, at(p))
+			continue
+		}
+		// Half of a step it rests on the place, and half it is on the way.
+		if i == len(places)-1 && !closed {
+			break
+		}
+		a, b := at(p), at(places[(i+1)%len(places)])
+		for k := range stepPlaces {
+			shape = append(shape, between(a, b, max(2*float64(k)/stepPlaces-1, 0)))
+		}
+	}
+	whole := 1.0
+	if !closed {
+		back := max(int(returnPart*float64(len(shape))), 2)
+		whole = float64(len(shape)+back) / float64(len(shape))
+		from, to := shape[len(shape)-1], shape[0]
+		for i := range back {
+			shape = append(shape, between(from, to, 0.5-0.5*math.Cos(math.Pi*float64(i+1)/float64(back+1))))
+		}
+	}
+	v.shape, v.hz, v.cycle = shape, hz/whole, beampath.Cycle{}
+}
+
+// Cycle is the voice as it is now.
+func (v *Voice) Cycle() beampath.Cycle {
+	if v.now < 0 {
+		v.now = v.loud
+	}
+	if v.now == 0 || len(v.shape) == 0 {
+		return beampath.Cycle{}
+	}
+	if len(v.cycle.Places) == 0 || v.at != v.now {
+		v.at = v.now
+		v.cycle = beampath.Cycle{Hz: v.hz, Places: make([]beampath.Point, len(v.shape))}
+		for i, p := range v.shape {
+			for k := range p {
+				p[k] *= v.now
+			}
+			v.cycle.Places[i] = p
+		}
+	}
+	return v.cycle
 }
 
 // soundMake makes the round anew.
@@ -51,7 +125,7 @@ func (e *Explorer) soundMake() {
 	if n := len(e.way.ticks); n > 0 {
 		ticks = e.way.ticks[n-1]
 	}
-	e.voice.last = e.Last
+	e.heardLast = e.Last
 	closed := e.way.closed
 	if closed {
 		states = states[1:]
@@ -78,83 +152,22 @@ func (e *Explorer) soundMake() {
 			break
 		}
 	}
-	low, high := State{math.Inf(1), math.Inf(1), math.Inf(1)}, State{math.Inf(-1), math.Inf(-1), math.Inf(-1)}
-	for _, v := range states {
-		for k := range 3 {
-			low[k], high[k] = min(low[k], v[k]), max(high[k], v[k])
-		}
-	}
-	swing := 0.0
-	for k := range 3 {
-		if system.Size[3] > 0 && k == 2 {
-			continue // a speed, and not a third way to go
-		}
-		swing = max(swing, (high[k]-low[k])/2)
-	}
-	if len(states) < 2 || !(swing > 1e-4*system.Half) {
-		e.voice.loud = 0 // one place makes no sound: what was heard goes out
-		return
-	}
-	e.voice.loud = swing / (swing + swingHalf*system.Half)
-	at := func(v State) (p beampath.Point) {
-		for k := range p {
-			if k == 2 && (system.Size[2] == 0 || system.Size[3] > 0) {
-				break
-			}
-			p[k] = (v[k] - (low[k]+high[k])/2) / swing
-		}
-		return p
-	}
-	shape := make([]beampath.Point, 0, len(states))
+	places := make([]beampath.Point, len(states))
 	for i, v := range states {
-		if !system.Steps {
-			shape = append(shape, at(v))
-			continue
-		}
-		// Half of a step it rests on the place, and half it is on the way.
-		if i == len(states)-1 && !closed {
-			break
-		}
-		a, b := at(v), at(states[(i+1)%len(states)])
-		for k := range stepPlaces {
-			shape = append(shape, between(a, b, max(2*float64(k)/stepPlaces-1, 0)))
+		places[i] = beampath.Point{v[0], v[1], v[2]}
+		if system.Size[2] == 0 || system.Size[3] > 0 {
+			places[i][2] = 0 // no third way to go, or a speed
 		}
 	}
-	whole := 1.0
-	if !closed {
-		back := max(int(returnPart*float64(len(shape))), 2)
-		whole = float64(len(shape)+back) / float64(len(shape))
-		from, to := shape[len(shape)-1], shape[0]
-		for i := range back {
-			shape = append(shape, between(from, to, 0.5-0.5*math.Cos(math.Pi*float64(i+1)/float64(back+1))))
-		}
-	}
-	e.voice.shape, e.voice.hz, e.voice.cycle = shape, system.Pace/(ticks*whole), beampath.Cycle{}
+	e.voice.Make(places, closed, system.Steps, swingHalf*system.Half, system.Pace/ticks)
 }
 
 // Cycle is the way as a sound, or the final pattern: across on X, up on Y, and
 // the third coordinate of a flow that has one on Z.
 func (e *Explorer) Cycle() beampath.Cycle {
 	e.follow()
-	v := &e.voice
-	if v.last != e.Last {
+	if e.heardLast != e.Last {
 		e.soundMake()
 	}
-	if v.now < 0 {
-		v.now = v.loud
-	}
-	if v.now == 0 || len(v.shape) == 0 {
-		return beampath.Cycle{}
-	}
-	if len(v.cycle.Places) == 0 || v.at != v.now {
-		v.at = v.now
-		v.cycle = beampath.Cycle{Hz: v.hz, Places: make([]beampath.Point, len(v.shape))}
-		for i, p := range v.shape {
-			for k := range p {
-				p[k] *= v.now
-			}
-			v.cycle.Places[i] = p
-		}
-	}
-	return v.cycle
+	return e.voice.Cycle()
 }
