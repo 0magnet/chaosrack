@@ -87,6 +87,9 @@ const setStay = 40
 // Settle runs v until it is in one of the ends, and says in which and after how
 // many ticks. It may be called from several goroutines, but not beside Learn.
 func (e *Ends) Settle(v *State) (end uint8, ticks float64) {
+	if f, ok := e.law.(forced); ok {
+		return f.settle(v)
+	}
 	var stay [endMost]uint8
 	before := math.Inf(1)
 	for tick := range e.system.Ticks {
@@ -491,7 +494,7 @@ func (e *Ends) Order() []int {
 // long as given at a time, and reports whether it has looked from them all.
 func (e *Ends) Seed(v View, long time.Duration) bool {
 	const count = seedAcross * seedAcross
-	if e.system.Escapes {
+	if e.system.open() {
 		return true
 	}
 	for begin := time.Now(); e.sown < count && time.Since(begin) < long; {

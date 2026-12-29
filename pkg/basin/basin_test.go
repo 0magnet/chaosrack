@@ -238,6 +238,9 @@ func TestEndsAreThoseOfAFinerStep(t *testing.T) {
 // Work, coarse first and in pieces, comes to what running each point does.
 func TestWorkIsEveryPointRun(t *testing.T) {
 	for i := range Systems {
+		if Systems[i].Density != 0 {
+			continue // its points are not run one by one
+		}
 		v := View{System: i, Slice: 0.1, MidX: 0.1, Zoom: 0.5}
 		c := newChart(v, NewEnds(&Systems[i], 0, 0, v.Slice), 64, 8)
 		c.Work(0)
@@ -280,7 +283,7 @@ func TestUnsettledPointsAreSaidToBe(t *testing.T) {
 
 // The way of a point ends where the map says that it does, for as long.
 func TestWayGoesWhereTheMapSays(t *testing.T) {
-	for i := range Systems {
+	for i := range DensityFirst {
 		e := NewExplorer()
 		e.Atlas = Atlas{Side: 32, First: 8}
 		e.View.System = i

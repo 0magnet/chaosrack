@@ -2,6 +2,11 @@
 
 package basin
 
+import (
+	"strconv"
+	"strings"
+)
+
 // The graphics card's twin of Settle, a pixel a point, in single precision.
 // card_js_test.go holds the two together.
 
@@ -40,12 +45,22 @@ uniform float drive[97];
 out vec4 color;
 `
 
-const cardMain = `
+// cardPoint is the state v that the pixel starts from, and cardTold tells its end
+// and how long it took.
+const (
+	cardPoint = `
 void main() {
   float at = grid.y + floor(gl_FragCoord.y) * grid.x + floor(gl_FragCoord.x);
   float row = floor((at + 0.5) / grid.x);
   vec2 p = (vec2(at - row * grid.x, row) + 0.5) * 2.0 / grid.x - 1.0;
-  vec4 v = start(view.xy + view.z * vec2(p.x, -p.y));
+  vec4 v = start(view.xy + view.z * vec2(p.x, -p.y));`
+	cardTold = `
+  float part = floor(clamp(took / float(ticks), 0.0, 1.0) * 65535.0 + 0.5);
+  color = vec4(end, floor(part / 256.0), mod(part, 256.0), 255.0) / 255.0;
+}`
+)
+
+const cardSettle = cardPoint + `
   ivec4 stay = ivec4(0);
   float before = -1.0;
   float end = 255.0, took = float(ticks);
@@ -82,10 +97,7 @@ void main() {
       end = 254.0;
       took = float(tick);
     }
-  }
-  float part = floor(clamp(took / float(ticks), 0.0, 1.0) * 65535.0 + 0.5);
-  color = vec4(end, floor(part / 256.0), mod(part, 256.0), 255.0) / 255.0;
-}`
+  }` + cardTold
 
 // cardFlow is go for a flow with a field of its own, steps of h a tick.
 const cardFlow = `
@@ -195,6 +207,36 @@ var cardEscapes = map[string]string{
 	"twin": `if (z == vec2(0.0)) { vec2 q = over(c, 3.0 * (c - vec2(1.0, 0.0))); float r = sqrt(length(q)), t = atan(q.y, q.x) / 2.0; z = r * vec2(cos(t), sin(t)); }
   z = times(z, c + times(vec2(1.0, 0.0) - c, times(z, z)));`,
 	"root": `z = times(z, z); z = (z.x < 0.0 ? -z : z) + c;`,
+}
+
+// cardExponent is forced.settle, for a word whose steps are written out.
+func cardExponent(f forced) string {
+	steps := strings.NewReplacer("A", " go(v.z);", "B", " go(v.w);").Replace(string(f))
+	number := func(x float64) string { return strconv.FormatFloat(x, 'e', -1, 64) }
+	return `
+vec4 start(vec2 p) { return vec4(0.0, slice, p); }
+float x, d;
+void go(float r) { d *= r * (1.0 - 2.0 * x); x = r * x * (1.0 - x); }` + cardPoint + `
+  const int rest = ` + strconv.Itoa(f.words(exponentRest)) + `, count = ` + strconv.Itoa(f.words(exponentCount)) + `;
+  float end = 254.0, took = float(ticks), sum = 0.0;
+  x = v.y;
+  for (int i = 0; i < rest + count && abs(x) < 4.0; i++) {
+    d = 1.0;` + steps + `
+    if (i >= rest) sum += log(max(abs(d), ` + number(exponentLeast) + `));
+  }
+  if (abs(x) < 4.0) {
+    sum = clamp(sum / float(count) / ` + number(float64(len(f))) + `, ` + number(exponentLow) + `, ` + number(exponentHigh) + `);
+    end = sum < 0.0 ? 253.0 : 252.0;
+    took *= (sum - ` + number(exponentLow) + `) / ` + number(exponentHigh-exponentLow) + `;
+  }` + cardTold
+}
+
+// cardProgram is the whole shader of a system.
+func cardProgram(s *System) string {
+	if s.Exponent {
+		return cardHead + cardExponent(forced(s.Name))
+	}
+	return cardHead + cardLawOf(s) + cardSettle
 }
 
 // cardLawOf is the shader's part of a system: cardLaws's, or a rule of the

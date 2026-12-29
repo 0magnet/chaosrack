@@ -53,7 +53,7 @@ func TestEscapeSliceHasBothSets(t *testing.T) {
 // Every map as it opens has places that go and places that take long to, and
 // so has the other set of its rule.
 func TestEscapeMapsHaveAPicture(t *testing.T) {
-	for i := EscapeFirst; i < len(Systems); i++ {
+	for i := EscapeFirst; Systems[i].Escapes; i++ {
 		s := &Systems[i]
 		for _, slice := range []float64{0, 1 - 2*s.Slice.Mid} {
 			if s.Slice.Name == "" && slice != 0 {

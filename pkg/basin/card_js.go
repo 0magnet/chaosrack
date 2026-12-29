@@ -179,7 +179,7 @@ func (d *Card) law(c *Chart) *cardLaw {
 	if law == nil {
 		law = &cardLaw{program: gl.Call("createProgram"), points: cardFirst * cardFirst}
 		d.laws[name] = law
-		for _, part := range [2][2]string{{"VERTEX_SHADER", cardVertex}, {"FRAGMENT_SHADER", cardHead + cardLawOf(SystemOf(c.View)) + cardMain}} {
+		for _, part := range [2][2]string{{"VERTEX_SHADER", cardVertex}, {"FRAGMENT_SHADER", cardProgram(SystemOf(c.View))}} {
 			shader := gl.Call("createShader", gl.Get(part[0]))
 			gl.Call("shaderSource", shader, part[1])
 			gl.Call("compileShader", shader)

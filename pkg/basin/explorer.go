@@ -2,6 +2,7 @@ package basin
 
 import (
 	"math"
+	"slices"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/beampath"
@@ -71,7 +72,7 @@ func (e *Explorer) Reach() float64 { return Extent }
 func (e *Explorer) Advance(dt float64) {
 	e.follow()
 	e.chart.Renew()
-	if e.chart.Known.Seed(e.View, e.Budget) && !e.chart.Finished() && (e.Settler == nil || !e.Settler(e.chart)) {
+	if e.chart.Known.Seed(e.View, e.Budget) && !e.chart.Finished() && (e.Settler == nil || e.chart.sum != nil || !e.Settler(e.chart)) {
 		e.chart.Work(e.Budget)
 	}
 	e.follow()
@@ -144,6 +145,7 @@ type way struct {
 	settled float64 // the tick it was in its end on
 	states  []State
 	ticks   []float64 // when it was at each
+	closed  bool      // it is a round, the last the first again
 }
 
 type wayOf struct {
@@ -170,6 +172,17 @@ func (e *Explorer) wayFollow() {
 	}
 	now.ends = len(known.List)
 	*w = way{of: now, end: end, settled: float64(settled), states: append(w.states[:0], start), ticks: append(w.ticks[:0], 0)}
+	if f, ok := known.law.(forced); ok {
+		w.states, w.ticks = w.states[:0], w.ticks[:0]
+		if end != EndGone {
+			f.Tick(&at)
+			w.closed = f.way(at, func(v State) {
+				w.states, w.ticks = append(w.states, v), append(w.ticks, float64(len(w.ticks)))
+			})
+		}
+		e.soundMake()
+		return
+	}
 	last := min(int(w.settled)+system.After, system.Shown)
 	v := start
 	for tick := range last {
@@ -240,9 +253,31 @@ const (
 // place is where the state is over the map, left of its way being the ticks it
 // still takes.
 func (e *Explorer) place(v State, left float64) (p beampath.Point, inside bool) {
-	x, y := e.View.Spot(v[0], v[1])
+	x, y := e.spot(v)
 	inside = max(math.Abs(x), math.Abs(y)) <= 1
-	return e.lift(x, y, left), inside
+	return e.lift(x, y, e.level(x, y, left)), inside
+}
+
+// spot is where on the map the state is drawn.
+func (e *Explorer) spot(v State) (x, y float64) {
+	if seen := SystemOf(e.View).Seen; seen != nil {
+		return seen(v)
+	}
+	return e.View.Spot(v[0], v[1])
+}
+
+// level is the height, in ticks, of a way's place that takes left ticks yet: a
+// sum's is the hill's there, and all of an exponent's way is at that.
+func (e *Explorer) level(x, y, left float64) float64 {
+	switch {
+	case !e.Solid:
+	case e.shown.sum != nil:
+		x, y = min(max(x, -1), 1), min(max(y, -1), 1)
+		return e.shown.near((x+1)/2, (y+1)/2, 1.0/terrainAcross)
+	case SystemOf(e.View).Exponent:
+		return e.way.settled
+	}
+	return left
 }
 
 // lift is the place of the point at x, y of the map that takes ticks to settle.
@@ -256,7 +291,10 @@ func (e *Explorer) lift(x, y, ticks float64) beampath.Point {
 const (
 	edgeLight = 0.35
 	wayLight  = 1.35
-	hopLight  = 0.8 // of a way that goes in jumps
+	hopLight  = 0.8  // of a way that goes in jumps
+	roamLight = 0.22 // of a chaotic one of the Lyapunov Map
+	longLight = 0.75 // and of one of the Buddhabrot longer than longWay
+	longWay   = 40
 	endLight  = 0.75
 	endNote   = 1.1
 	wayNote   = 0.8
@@ -292,9 +330,15 @@ func (e *Explorer) Beam(path *beampath.Path) {
 	if system.Steps {
 		light = hopLight
 	}
+	switch {
+	case system.Exponent && !e.way.closed:
+		light = roamLight
+	case system.Density != 0 && len(e.way.states) > longWay:
+		light = longLight
+	}
 	count := len(e.way.states)
 	e.line(path, e.way.states, func(i int) (left, h, l float64) {
-		return e.way.settled - e.way.ticks[i], hue, light + wayNote*level[i*harmony.Classes/count]
+		return e.way.settled - e.way.ticks[i], hue, light + wayNote*wayLevel(level, i, count)
 	})
 	if system.Steps {
 		for i, v := range e.way.states {
@@ -306,6 +350,16 @@ func (e *Explorer) Beam(path *beampath.Path) {
 	e.point(path)
 }
 
+// wayLevel is how much the notes sound that light a way of count places from
+// the one before i to i. In a short way that is several of them.
+func wayLevel(level *[harmony.Classes]float64, i, count int) float64 {
+	if i == 0 || count > harmony.Classes {
+		return level[i*harmony.Classes/count]
+	}
+	from, to := (i-1)*harmony.Classes/(count-1), i*harmony.Classes/(count-1)
+	return slices.Max(level[from:to])
+}
+
 // line draws the states joined, cut off at the edge of the map. look says of
 // each how many ticks it has left, its hue and its light.
 func (e *Explorer) line(path *beampath.Path, states []State, look func(i int) (left, hue, light float64)) {
@@ -314,8 +368,8 @@ func (e *Explorer) line(path *beampath.Path, states []State, look func(i int) (l
 	x0, y0 := 0.0, 0.0
 	for i, v := range states {
 		left, hue, light := look(i)
-		x, y := e.View.Spot(v[0], v[1])
-		at := e.lift(x, y, left)
+		x, y := e.spot(v)
+		at := e.lift(x, y, e.level(x, y, left))
 		if i > 0 {
 			from, to, inside := cut(x0, y0, x, y)
 			switch {
@@ -369,12 +423,13 @@ func (e *Explorer) point(path *beampath.Path) {
 		}
 		path.To(p, pointHue, edgeLight)
 	}
-	at := e.lift(e.X, e.Y, e.way.settled)
+	high := e.level(e.X, e.Y, e.way.settled)
+	at := e.lift(e.X, e.Y, high)
 	path.Rest(at, spotWide, pointHue, 2.6)
 	const near, far = 1.8 * spotWide / half, 3.6 * spotWide / half
 	for _, way := range [4][2]float64{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
-		a := e.lift(e.X+near*way[0], e.Y+near*way[1], e.way.settled)
-		b := e.lift(e.X+far*way[0], e.Y+far*way[1], e.way.settled)
+		a := e.lift(e.X+near*way[0], e.Y+near*way[1], high)
+		b := e.lift(e.X+far*way[0], e.Y+far*way[1], high)
 		path.Line(a, b, pointHue, 2.6)
 	}
 }
@@ -385,10 +440,15 @@ type terrain struct {
 	solid   bool
 	chart   *Chart
 	change  int
+	row     int // of a sum the hills are made anew some rows at a time, from this on
 }
 
-// terrainAcross is how many points the surface has along a side in 3-D.
-const terrainAcross = 96
+// terrainAcross is how many points the surface has along a side in 3-D, and
+// terrainRows how many rows of a sum's are made anew in a frame.
+const (
+	terrainAcross = 96
+	terrainRows   = 12
+)
 
 // Surface is the map under the beam.
 func (e *Explorer) Surface() *rasterview.Surface {
@@ -398,6 +458,19 @@ func (e *Explorer) Surface() *rasterview.Surface {
 	if m.surface.Verts != nil && m.solid == e.Solid && (!e.Solid || m.chart == e.shown && m.change == e.shown.Change) {
 		return &m.surface
 	}
+	if e.Solid && m.solid && e.shown.sum != nil && m.chart == e.shown && e.Budget < time.Second {
+		for range terrainRows {
+			for col := range terrainAcross {
+				m.surface.Verts[5*(m.row*terrainAcross+col)+1] = float32(e.hill(m.row, col, terrainAcross)[1])
+			}
+			m.row++
+		}
+		if m.row == terrainAcross {
+			m.row, m.change = 0, e.shown.Change
+		}
+		return &m.surface
+	}
+	m.row = 0
 	m.solid, m.chart, m.change = e.Solid, e.shown, e.shown.Change
 	across := 2
 	if e.Solid {
@@ -407,11 +480,7 @@ func (e *Explorer) Surface() *rasterview.Surface {
 	for row := range across {
 		for col := range across {
 			u, v := float64(col)/float64(across-1), float64(row)/float64(across-1)
-			ticks := 0.0
-			if e.Solid {
-				ticks = e.shown.near(u, v, 1/float64(across))
-			}
-			p := e.lift(2*u-1, 2*v-1, ticks)
+			p := e.hill(row, col, across)
 			m.surface.Verts = append(m.surface.Verts, float32(p[0]), float32(p[1]), float32(p[2]), float32(u), float32(v))
 			if row == 0 || col == 0 {
 				continue
@@ -422,6 +491,15 @@ func (e *Explorer) Surface() *rasterview.Surface {
 		}
 	}
 	return &m.surface
+}
+
+// hill is the surface's point in a row and column of so many across.
+func (e *Explorer) hill(row, col, across int) beampath.Point {
+	u, v, ticks := float64(col)/float64(across-1), float64(row)/float64(across-1), 0.0
+	if e.Solid {
+		ticks = e.shown.near(u, v, 1/float64(across))
+	}
+	return e.lift(2*u-1, 2*v-1, ticks)
 }
 
 // near is how long the points around u, v take in the mean, both from 0 at the

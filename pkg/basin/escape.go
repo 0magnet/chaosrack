@@ -143,14 +143,7 @@ func phoenix() System {
 }
 
 // EscapeFirst is the number of the Escape Map's first in Systems.
-var EscapeFirst = func() int {
-	for i := range Systems {
-		if Systems[i].Escapes {
-			return i
-		}
-	}
-	return len(Systems)
-}()
+var EscapeFirst = systemFirst(func(s *System) bool { return s.Escapes })
 
 // escapeHue is a point's place along the colors, 0 to 1 and back, for the ticks
 // it took to go.

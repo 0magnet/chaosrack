@@ -52,7 +52,10 @@ func (e *Explorer) soundMake() {
 		ticks = e.way.ticks[n-1]
 	}
 	e.voice.last = e.Last
-	closed := false
+	closed := e.way.closed
+	if closed {
+		states = states[1:]
+	}
 	if e.Last {
 		states, ticks = nil, 0
 		if i := int(e.way.end); i < len(known.List) {
@@ -69,7 +72,7 @@ func (e *Explorer) soundMake() {
 	}
 	// What has gone off is heard as far as the map's edge and a little over.
 	for i, v := range states {
-		if x, y := e.View.Spot(v[0], v[1]); !(max(math.Abs(x), math.Abs(y)) < 4*math.Pow(2, e.View.Zoom)) {
+		if x, y := e.spot(v); !(max(math.Abs(x), math.Abs(y)) < 4*math.Pow(2, e.View.Zoom)) {
 			ticks *= float64(i) / float64(len(states))
 			states = states[:i]
 			break

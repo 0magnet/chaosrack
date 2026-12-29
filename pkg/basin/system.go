@@ -2,7 +2,10 @@
 // each start ends in, and how soon. The patterns are found by running it.
 package basin
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // State is where a system is: as many coordinates as it has, and 0 after.
 type State [4]float64
@@ -66,6 +69,13 @@ type System struct {
 	// the z its Mandelbrot set starts at (escape.go).
 	Escapes bool
 	From    float64
+	// Exponent is that it is a word of the Lyapunov Map (exponent.go).
+	Exponent bool
+	// Density is what is added up of it, for the Buddhabrot (density.go).
+	Density DensityKind
+	// Seen is where a state is drawn, from -1 to 1 each way, where that is not its
+	// place on the map.
+	Seen func(v State) (x, y float64)
 	// Steps is that it goes in jumps, and is no motion in between.
 	Steps bool
 
@@ -133,7 +143,20 @@ var Systems = append([]System{
 	},
 	rootsBy("halley", func(l complex128) complex128 { return 1 / (1 - l/2) }),
 	rootsBy("chebyshev", func(l complex128) complex128 { return 1 + l/2 }),
-}, escapeSystems()...)
+}, slices.Concat(escapeSystems(), exponentSystems(), densitySystems())...)
+
+// systemFirst is the number of the first of Systems that is so.
+func systemFirst(so func(s *System) bool) int {
+	for i := range Systems {
+		if so(&Systems[i]) {
+			return i
+		}
+	}
+	return len(Systems)
+}
+
+// open is whether nothing is looked for that the points settle in.
+func (s *System) open() bool { return s.Escapes || s.Exponent || s.Density != 0 }
 
 // magnets is a pendulum over three magnets, one apart from another: x, y and
 // their speeds.

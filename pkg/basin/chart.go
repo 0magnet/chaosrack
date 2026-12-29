@@ -46,6 +46,7 @@ type Chart struct {
 	fresh   [2]int // the rows run since the painting, from and to
 	painted *rasterview.Painting
 	paint   chartPaint
+	sum     *density // of a system with a Density, whose Ticks go from 0 to 1
 }
 
 // chartCount is what Count last said, and as of which change.
@@ -64,6 +65,11 @@ func SystemOf(v View) *System { return &Systems[min(max(v.System, 0), len(System
 // newChart is a map with most points a side in the end, begun with first across.
 func newChart(v View, known *Ends, most, first int) *Chart {
 	c := &Chart{View: v, Most: most, Known: known}
+	if SystemOf(v).Density != 0 {
+		c.Side, c.Most, c.sum = densitySide, densitySide, newDensity(v)
+		c.Ticks = make([]float32, densitySide*densitySide)
+		return c
+	}
 	c.round(first)
 	return c
 }
@@ -209,7 +215,7 @@ func (c *Chart) shadeFit() {
 // found is what a point starting at v ends in when the ends that are known say
 // nothing of it.
 func (e *Ends) found(v State, ticks float32) (uint8, float32) {
-	for e.misses < learnMisses && !e.system.Escapes {
+	for e.misses < learnMisses && !e.system.open() {
 		at := v
 		end, took := e.Settle(&at)
 		if end != EndNone {
@@ -224,6 +230,10 @@ func (e *Ends) found(v State, ticks float32) (uint8, float32) {
 
 // Work runs points for about as long as given, and until there is a whole map.
 func (c *Chart) Work(long time.Duration) {
+	if c.sum != nil {
+		c.sumWork(long)
+		return
+	}
 	begin := time.Now()
 	workers := runtime.GOMAXPROCS(0)
 	ends, ticks := make([]uint8, 16*workers), make([]float32, 16*workers)
@@ -301,7 +311,7 @@ func (e *Ends) Hue(i int) float64 {
 func (c *Chart) Painting(shade float64) *rasterview.Painting {
 	now := chartPaint{len(c.Known.List), shade, c.Quick, c.Slow}
 	if c.painted == nil {
-		c.painted = &rasterview.Painting{Wide: c.Side, Places: make([]uint8, len(c.Ends)), Lit: make([]uint8, len(c.Ends))}
+		c.painted = &rasterview.Painting{Wide: c.Side, Places: make([]uint8, len(c.Ticks)), Lit: make([]uint8, len(c.Ticks))}
 		c.paint.ends = -1
 	}
 	if c.paint != now {
@@ -312,6 +322,11 @@ func (c *Chart) Painting(shade float64) *rasterview.Painting {
 		return c.painted
 	}
 	c.fresh = [2]int{c.Side, 0}
+	if c.sum != nil || c.Known.system.Exponent {
+		c.paintTicks(from*c.Side, to*c.Side, shade)
+		c.painted.Changed(from, to)
+		return c.painted
+	}
 	var places, bright [256]uint8
 	for i := range places {
 		places[i] = rasterview.PaintingGray
@@ -344,6 +359,61 @@ func (c *Chart) Painting(shade float64) *rasterview.Painting {
 	return c.painted
 }
 
+// paintTicks paints the points from one to before another of a map whose colors
+// are its numbers alone. SHADE is the contrast there.
+func (c *Chart) paintTicks(from, to int, shade float64) {
+	p := c.painted
+	if c.sum != nil {
+		more := 0.0
+		if c.sum.tones != nil {
+			more = 0.8 // three that are faint together are not
+		}
+		var lit [256]uint8
+		for i := range lit {
+			lit[i] = uint8(255 * densityLit * math.Pow(float64(i)/255, more+0.2+1.3*shade))
+		}
+		if tones := c.sum.tones; tones != nil {
+			if p.Own == nil {
+				p.Own = make([]uint8, len(tones))
+			}
+			for i := 3 * from; i < 3*to; i++ {
+				p.Own[i] = lit[tones[i]]
+			}
+			return
+		}
+		for i := from; i < to; i++ {
+			at := uint8(c.Ticks[i] * (rasterview.PaintingGray - 1))
+			p.Places[i], p.Lit[i] = at, lit[at]
+		}
+		return
+	}
+	for i := from; i < to; i++ {
+		l := ExponentOf(float64(c.Ticks[i]))
+		switch c.Ends[i] {
+		case endOrder:
+			// Brightest at the edge of chaos, darker the firmer it is.
+			firm := min(-l/exponentFirm, 1)
+			p.Places[i] = uint8((0.7 + 0.2*firm) * (rasterview.PaintingGray - 1))
+			p.Lit[i] = uint8(255 * exponentLit * (1 - shade*math.Sqrt(firm)))
+		case endChaos:
+			wild := min(l/math.Ln2, 1)
+			p.Places[i] = uint8(0.35 * wild * (rasterview.PaintingGray - 1))
+			p.Lit[i] = uint8(255 * mapLit * (1 - shade + shade*0.6*wild))
+		default:
+			p.Places[i], p.Lit[i] = rasterview.PaintingGray, stayLit
+		}
+	}
+}
+
+const (
+	// densityLit is the brightest of a sum.
+	densityLit = 0.95
+	// exponentLit is the brightest of order.
+	exponentLit = 0.9
+	// exponentFirm is the exponent below 0 that is as dark as any.
+	exponentFirm = 1.5
+)
+
 // Atlas keeps the maps of the last few views, for a Grid whose cells are at
 // several settings at once and for a knob turned back.
 type Atlas struct {
@@ -375,7 +445,11 @@ func (a *Atlas) Chart(v View) *Chart {
 	}
 	c := newChart(v, a.ends(v), a.Side, a.First)
 	c.asked = now
-	for len(a.charts) >= atlasMost || len(a.charts) >= atlasIdle && now.Sub(a.charts[0].asked) > atlasLong {
+	idle, long := atlasIdle, atlasLong
+	if c.sum != nil {
+		idle, long = 2, atlasLong/3 // they are large
+	}
+	for len(a.charts) >= atlasMost || len(a.charts) >= idle && now.Sub(a.charts[0].asked) > long {
 		a.charts = slices.Delete(a.charts, 0, 1)
 	}
 	a.charts = append(a.charts, c)

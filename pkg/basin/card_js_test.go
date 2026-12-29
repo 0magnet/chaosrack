@@ -17,6 +17,9 @@ func TestCardMakesTheMap(t *testing.T) {
 	}
 	const side = 128
 	for i := range Systems {
+		if Systems[i].Density != 0 {
+			continue // no card is asked for its sum
+		}
 		v := View{System: i}
 		if Systems[i].Name == "leipnik" {
 			v.Slice = 0.3 // at 0 the edge of the map is a line of its own
@@ -66,7 +69,9 @@ func TestCardMakesTheMap(t *testing.T) {
 // lies in the finest of its borders, or was about a strange set for long.
 var cardApart = map[string]float64{"magnets": 0.02, "newton": 0.001, "duffing": 0.3, "henon": 0.05, "leipnik": 0.1, "lorenz": 0.05, "halley": 0.001, "chebyshev": 0.02,
 	"mandelbrot": 0.02, "cubic": 0.02, "ship": 0.02, "celtic": 0.02, "tricorn": 0.02, "spider": 0.02, "magnet": 0.02, "lambda": 0.02, "sine": 0.02, "rings": 0.02, "glynn": 0.02, "phoenix": 0.02,
-	"buffalo": 0.02, "magnetsquare": 0.02, "nova": 0.02, "collatz": 0.02, "drop": 0.02, "ringlets": 0.02, "twin": 0.02, "root": 0.02}
+	"buffalo": 0.02, "magnetsquare": 0.02, "nova": 0.02, "collatz": 0.02, "drop": 0.02, "ringlets": 0.02, "twin": 0.02, "root": 0.02,
+	"AB": 0.02, "AAB": 0.02, "ABB": 0.02, "AABB": 0.02, "AAAB": 0.02, "AABAB": 0.02, "ABBBB": 0.02, "AAABBB": 0.02, "AABABB": 0.02, "AAAABBBB": 0.02, "ABAABBAB": 0.02, "BBBBBBAAAAAA": 0.02,
+}
 
 func abs(x float32) float32 { return max(x, -x) }
 
