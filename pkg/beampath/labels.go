@@ -6,7 +6,12 @@ import "math"
 // frame and each 1 long, that lie across the picture, up it, and out of it
 // toward the viewer. The beam writes in its plane, so that a name can be read
 // whichever way the figure is turned.
-type View struct{ Across, Up, Toward Point }
+type View struct {
+	Across, Up, Toward Point
+	// Eye is where the eye is in the axes and the sizes of the figure, or the
+	// middle for one very far off.
+	Eye Point
+}
 
 // ViewFront is a figure that is not turned.
 var ViewFront = View{Across: Point{1}, Up: Point{0, 1}, Toward: Point{0, 0, 1}}

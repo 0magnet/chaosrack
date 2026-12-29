@@ -14,6 +14,11 @@ type Surface struct {
 	// Pic is the picture. With none, the gradient makes it (GradientPicture):
 	// u is a place along the gradient and v how lit it is there.
 	Pic *image.RGBA
+	// Clear has what lies behind the picture be seen where that is not opaque.
+	Clear bool
+	// Place tells the surfaces of one figure apart that are on show at once, each
+	// with a picture of its own: a Grid's cells, from 1. 0 is the model's own.
+	Place int
 	// Painting is the picture where the gradient colors it, or nil. A Copy has
 	// the same one, which goes on being painted.
 	Painting *Painting
