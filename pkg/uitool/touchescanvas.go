@@ -5,9 +5,11 @@ package uitool
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
@@ -24,9 +26,9 @@ const canvasModelJS = `(JSON.parse(localStorage.getItem('chaosrack.canvas.contro
 
 // canvasModelCell is the MODEL cell on the screen, in the page's pixels.
 type canvasModelCell struct {
-	knob, readout dragsPoint
-	inner, outer  float64 // the rings' radii
-	options       []string
+	knob, small, upper, lower dragsPoint
+	radius                    float64 // the large knob's
+	options                   []string
 }
 
 // canvasModelCellOf finds the cell on a screen w by h: the panel is as wide
@@ -43,18 +45,18 @@ func canvasModelCellOf(w, h float64) (canvasModelCell, error) {
 	}
 	var cell canvasModelCell
 	for _, it := range cat.Picture.Items {
-		if it == nil || it.Fill == nil || it.X < box[0] || it.X+it.W > box[0]+box[2] || it.Y < box[1] || it.Y+it.H/2 > box[1]+box[3] {
+		if it == nil || it.X < box[0] || it.X+it.W > box[0]+box[2] || it.Y < box[1] || it.Y+it.H/2 > box[1]+box[3] {
 			continue
 		}
 		switch {
-		case it.Round != 0 && it.W > 30:
-			cell.knob = at(it)
-			if cell.outer == 0 {
-				cell.outer = it.W / 2 * k
-			}
-			cell.inner = it.W / 2 * k
+		case it.Mark == "stepknob":
+			cell.small = at(it)
+		case it.Fill != nil && it.Round != 0 && it.W/2*k > cell.radius && it.W > 30:
+			cell.knob, cell.radius = at(it), it.W/2*k
+		case it.FontFace == "dmd" && it.Vertical == 0 && it.Y < box[1]+box[3]/2:
+			cell.upper = at(it)
 		case it.FontFace == "dmd" && it.Vertical == 0:
-			cell.readout = at(it)
+			cell.lower = at(it)
 		}
 	}
 	for i := range cat.Controls {
@@ -62,7 +64,7 @@ func canvasModelCellOf(w, h float64) (canvasModelCell, error) {
 			cell.options = cat.Controls[i].Options
 		}
 	}
-	if cell.outer == 0 || cell.readout == (dragsPoint{}) || len(cell.options) == 0 {
+	if none := (dragsPoint{}); cell.radius == 0 || cell.small == none || cell.upper == none || cell.lower == none || len(cell.options) == 0 {
 		return cell, fmt.Errorf("the catalog has no MODEL cell")
 	}
 	return cell, nil
@@ -72,6 +74,16 @@ func canvasModelCellOf(w, h float64) (canvasModelCell, error) {
 func (d *dragsCheck) canvasModelKept() string {
 	time.Sleep(2800 * time.Millisecond)
 	return d.text(canvasModelJS)
+}
+
+// canvasModelComes is canvasModelKept once it is one that right takes, or what it is
+// after a while: a busy rack keeps its settings later.
+func (d *dragsCheck) canvasModelComes(right func(model string) bool) string {
+	now := d.canvasModelKept()
+	for tries := 0; tries < 6 && !right(now); tries++ {
+		now = d.canvasModelKept()
+	}
+	return now
 }
 
 // wobbleTap is a tap whose finger wanders a few pixels.
@@ -85,12 +97,6 @@ func (d *dragsCheck) wobbleTap(p dragsPoint) {
 	time.Sleep(400 * time.Millisecond)
 }
 
-// canvasRow is where a list open on option at has the row of the next.
-func (cell canvasModelCell) canvasRow(h float64) dragsPoint {
-	top := math.Floor(h*0.35) + 8
-	return dragsPoint{cell.knob.x, (top+h-20-8)/2 + 44}
-}
-
 func (d *dragsCheck) touchesCanvas(name string) {
 	w, h := float64(d.screen[0]), float64(d.screen[1])
 	cell, err := canvasModelCellOf(w, h)
@@ -99,23 +105,16 @@ func (d *dragsCheck) touchesCanvas(name string) {
 		return
 	}
 	shot := func(what string) { d.picture(strings.ReplaceAll(name, " ", "-") + "-" + what) }
-	index := func(model string) int {
-		for i, o := range cell.options {
-			if o == model {
-				return i
-			}
-		}
-		return -1
-	}
+	index := func(model string) int { return slices.Index(cell.options, model) }
 	shot("rest")
 	was := d.canvasModelKept()
-	fmt.Printf("     the MODEL knob is %.0f pixels wide, its inner ring %.0f, its display %.0f,%.0f\n", 2*cell.outer, 2*cell.inner, cell.readout.x, cell.readout.y)
+	fmt.Printf("     the MODEL cell's large knob is %.0f pixels wide, its displays at %.0f,%.0f and %.0f,%.0f\n", 2*cell.radius, cell.upper.x, cell.upper.y, cell.lower.x, cell.lower.y)
 	for _, tap := range []struct {
 		where string
 		p     dragsPoint
 	}{
-		{"display", cell.readout}, {"middle", cell.knob}, {"inner ring", dragsPoint{cell.knob.x + cell.inner - 2, cell.knob.y}},
-		{"outer ring", dragsPoint{cell.knob.x, cell.knob.y - cell.outer + 1}},
+		{"upper display", cell.upper}, {"middle", cell.knob}, {"edge", dragsPoint{cell.knob.x, cell.knob.y - cell.radius + 1}},
+		{"lower display", cell.lower}, {"small knob", cell.small},
 	} {
 		d.wobbleTap(tap.p)
 		shot("list-" + strings.ReplaceAll(tap.where, " ", "-"))
@@ -125,53 +124,60 @@ func (d *dragsCheck) touchesCanvas(name string) {
 		d.tap(dragsPoint{w - 30, h * 0.6})
 	}
 
-	list := dragsPoint{cell.knob.x, h * 0.85}
-	d.tap(cell.readout)
-	time.Sleep(time.Second)
-	d.touch("touchStart", list)
-	d.slide([]dragsPoint{list}, []dragsPoint{{list.x, list.y - 200}})
-	d.touch("touchEnd")
-	shot("list-swiped")
-	now := d.canvasModelKept()
-	d.expect(now == was, fmt.Sprintf("%s: a swipe on the list chooses nothing, %s to %s", name, was, now))
-	d.tap(dragsPoint{w - 30, h * 0.6})
-	d.tap(cell.readout)
-	time.Sleep(time.Second)
-	d.tap(cell.canvasRow(h))
-	want := cell.options[index(was)+1]
-	now = d.canvasModelKept()
-	d.expect(now == want, fmt.Sprintf("%s: the row under %s is taken, %s", name, was, now))
+	// A finger 40 pixels down the small knob passes three models.
+	down := func(to float64) {
+		d.touch("touchStart", cell.small)
+		d.slide([]dragsPoint{cell.small}, []dragsPoint{{cell.small.x, cell.small.y + to}})
+		d.touch("touchEnd")
+	}
+	down(40)
+	want := cell.options[index(was)+3]
+	is := func(model string) bool { return model == want }
+	now := d.canvasModelComes(is)
+	d.expect(now == want, fmt.Sprintf("%s: the small knob dragged 40 pixels down goes from %s to %s, want %s", name, was, now, want))
 	was = now
+	down(-28)
+	want = cell.options[index(was)-2]
+	now = d.canvasModelComes(is)
+	d.expect(now == want, fmt.Sprintf("%s: and 28 up from %s to %s, want %s", name, was, now, want))
 
-	arc := math.Min(45, 6/cell.inner*180/math.Pi)
-	d.arc(cell.knob, cell.inner-1, 0, 3.5*arc*math.Pi/180)
-	want, now = cell.options[index(was)+3], d.canvasModelKept()
-	d.expect(now == want, fmt.Sprintf("%s: the inner ring turned three detents of %.0f degrees goes from %s to %s, want %s", name, arc, was, now, want))
+	starts := func(model string) (category int) {
+		last := ""
+		for _, o := range cell.options[:index(model)+1] {
+			if c := attractor.ModelCategory(o); c != last {
+				last = c
+				category++
+			}
+		}
+		return category
+	}
 	was = now
-	d.canvasTurnOff(cell, arc)
-	want, now = cell.options[index(was)+4], d.canvasModelKept()
-	d.expect(now == want, fmt.Sprintf("%s: a turn that slides off the knob goes on, %s to %s, want %s", name, was, now, want))
-	was = now
-	d.arc(cell.knob, cell.outer, 0, 1.4*math.Max(360.0/11, math.Min(45, 6/cell.outer*180/math.Pi))*math.Pi/180)
-	now = d.canvasModelKept()
-	d.expect(index(now) > index(was), fmt.Sprintf("%s: the outer ring goes on to the next category, %s to %s", name, was, now))
+	arc := detentDeg(float64(len(attractor.Catalog())+1), cell.radius)
+	d.arc(cell.knob, cell.radius-1, 0, 2.4*arc*math.Pi/180)
+	now = d.canvasModelComes(func(model string) bool { return starts(model)-starts(was) == 2 })
+	d.expect(starts(now)-starts(was) == 2, fmt.Sprintf("%s: the large knob turned two detents of %.0f degrees goes from %s to %s", name, arc, was, now))
 	shot("turned")
+	was = now
+	d.canvasTurnOff(cell, 0, -arc)
+	now = d.canvasModelComes(func(model string) bool { return starts(model)-starts(was) == -4 })
+	d.expect(starts(now)-starts(was) == -4, fmt.Sprintf("%s: a turn back that slides off the knob goes on, %s to %s", name, was, now))
+	shot("turned-back")
 }
 
-// canvasTurnOff turns the inner ring two detents on the knob and two more
-// with the finger 60 pixels off it.
-func (d *dragsCheck) canvasTurnOff(cell canvasModelCell, arc float64) {
+// canvasTurnOff turns the large knob two detents of arc on the knob and two more
+// with the finger off it.
+func (d *dragsCheck) canvasTurnOff(cell canvasModelCell, from, arc float64) {
 	at := func(deg, r float64) dragsPoint {
 		s, c := math.Sincos(deg * math.Pi / 180)
 		return dragsPoint{cell.knob.x + r*c, cell.knob.y + r*s}
 	}
-	d.touch("touchStart", at(0, cell.inner-1))
-	r := cell.inner - 1
-	for deg := 0.0; deg <= 4.5*arc; deg += arc / 8 {
-		if deg > 2.2*arc {
-			r = math.Min(60, r+8)
+	r := cell.radius - 1
+	d.touch("touchStart", at(from, r))
+	for turned := 0.0; turned <= 4.5; turned += 1.0 / 8 {
+		if turned > 2.2 {
+			r = math.Min(cell.radius+40, r+8)
 		}
-		d.touch("touchMove", at(deg, r))
+		d.touch("touchMove", at(from+turned*arc, r))
 		time.Sleep(20 * time.Millisecond)
 	}
 	d.touch("touchEnd")

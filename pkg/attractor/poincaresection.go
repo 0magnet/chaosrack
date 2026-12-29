@@ -42,7 +42,7 @@ const (
 type PoincareSection struct {
 	// Default z, because that is the plane the section was hardcoded to before
 	// it had a knob, and because it is the classic section of the Lorenz
-	// system that opens the app's Attractors category.
+	// system that opens the Classics.
 	axisF float32
 
 	// Where the plane sits along that axis, as a fraction of the attractor's

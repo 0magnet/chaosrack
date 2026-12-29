@@ -996,7 +996,7 @@ func bankTail(own []string, cells map[string][]js.Value, tail []js.Value) {
 
 // ledPick makes win, the character display naming a selector's setting, a
 // way to choose one: a click on it opens the selector's whole list, as the
-// MODEL knob's display does (attachSelMarquee), and the choice is made on
+// MODEL knob's display does (modelcell_js.go), and the choice is made on
 // sel as though the knob had been turned to it. A knob alone shows one
 // position at a time; a list is how you see what there is and go straight
 // to it. The list is read from sel each time it opens, since what a selector

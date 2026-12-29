@@ -56,10 +56,6 @@ import (
 // driving draws no model, and the rest of the rack stays on: its power is the
 // Console's Power switch (rackpower_js.go).
 
-// categoryOffLabel is OFF: the category ring's position at the bottom, and the
-// first of the model selector's on a bay that has no category ring.
-const categoryOffLabel = "off"
-
 // The row's geometry, in grid columns. A bay is twelve columns, a column
 // holds three control positions, and a bay's head is two of those columns:
 // the monitor across the top two rows, the model rotary and the step knob
@@ -323,6 +319,9 @@ func (f *modelFamily) choose(mode string) {
 	for _, o := range f.options {
 		o.Set("value", mode)
 		o.Set("textContent", text)
+		if o.Call("hasAttribute", "label").Bool() {
+			optionCount(o)
+		}
 	}
 	if f.sel.Truthy() && f.sel.Get("value").String() != mode {
 		f.sel.Set("value", mode)
@@ -615,120 +614,8 @@ func screenSwitch(id string) js.Value {
 	return lab
 }
 
-// buildBayRotary is the cell that picks which of this bay's generators plays.
-func buildBayRotary(label string, bay int, modes []string) js.Value {
-	rackBays = append(rackBays, bayRecord{Label: label, N: bay, Modes: modes})
-
-	cell := dom.Doc.Call("createElement", "span")
-	cell.Set("className", "pcell axcol vmcell catcell")
-	cell.Call("setAttribute", "data-no-drag", "")
-	cell.Set("title", doc("bay-model-cell"))
-
-	top := dom.Doc.Call("createElement", "span")
-	top.Set("className", "punit-top")
-	lbl := dom.Doc.Call("createElement", "span")
-	lbl.Set("className", "plabel")
-	lbl.Set("textContent", "model")
-	top.Call("appendChild", lbl)
-	cell.Call("appendChild", top)
-
-	sel := dom.Doc.Call("createElement", "select")
-	sel.Set("id", baySelectID(label, bay))
-	sel.Set("className", "selwin")
-	sel.Set("title", doc("bay-model"))
-
-	bay2 := dom.Doc.Call("createElement", "span")
-	bay2.Set("className", "grp vmbay")
-	wrap := dom.Doc.Call("createElement", "span")
-	wrap.Set("className", "catsel")
-
-	// A knob AND a list, which is what the Console's model selector was. A
-	// dial alone is the wrong control for a long list: reaching the last of
-	// them means dragging through all the others while the rack re-renders
-	// at each. The list is how you go somewhere; the knob is how you walk.
-	knob := selk.makeSelectorKnob(sel)
-	var stack, catKnob js.Value
-	if cats := rowCategories(label); len(cats) > 1 {
-		// A merged row: the outer ring picks the category, the inner ring the
-		// model within it. The inner ring only ever holds one category's
-		// models, so walking it is walking a short list, and the outer ring's
-		// legends are printed because the categories never change.
-		catSel := dom.Doc.Call("createElement", "select")
-		catSel.Set("id", bayCatSelectID(label, bay))
-		catSel.Set("title", doc("bay-category"))
-		catSel.Get("style").Set("display", "none")
-		// OFF is the category ring's, at the bottom, and the ring is endless
-		// (selEndless): turned on past the last category it comes round to
-		// OFF and on to the first. OFF was the inner ring's first position,
-		// where it sat among the models as though it were one.
-		catSel.Call("setAttribute", "data-endless", "")
-		tags := []string{categoryOffLabel}
-		off := dom.Doc.Call("createElement", "option")
-		off.Set("value", "")
-		off.Set("textContent", categoryOffLabel)
-		catSel.Call("appendChild", off)
-		for _, c := range cats {
-			o := dom.Doc.Call("createElement", "option")
-			o.Set("value", c)
-			o.Set("textContent", c)
-			catSel.Call("appendChild", o)
-			tags = append(tags, categoryRingTag(c))
-		}
-		catSel.Set("value", cats[0])
-		fillBayOptions(sel, modesOfCategory(modes, cats[0]), false)
-		catKnob = selk.makeSelectorKnob(catSel)
-		stack = stackKnobs(catKnob, knob)
-		addSelectorLabels(stack, tags, catSel)
-		stack.Call("setAttribute", "title", doc("bay-rings"))
-		wrap.Call("appendChild", catSel)
-		lb, nb := label, bay
-		selOverflow[baySelectID(label, bay)] = func(dir int) { onBayModelOverflow(lb, nb, dir) }
-		dom.On(catSel, "change", func(js.Value, []js.Value) any {
-			onBayCategory(lb, nb)
-			return nil
-		})
-	} else {
-		fillBayOptions(sel, modes, true)
-		stack = dom.Doc.Call("createElement", "span")
-		stack.Set("className", "knobstack")
-		stack.Call("setAttribute", "data-no-drag", "")
-		knob.Get("classList").Call("add", "knob-ring")
-		stack.Call("appendChild", knob)
-	}
-	wrap.Call("appendChild", stack)
-	wrap.Call("appendChild", sel)
-	// A merged bay's display opens every model in the bay, by category
-	// (bayPicker); the knob's own select, one category's worth, is hidden.
-	picker := sel
-	if cats := rowCategories(label); len(cats) > 1 {
-		picker = bayPicker(label, bay, sel, cats, modes)
-		sel.Get("style").Set("display", "none")
-		wrap.Call("appendChild", picker)
-		knobTapList(knob, picker)
-		knobTapList(catKnob, picker)
-	}
-	bay2.Call("appendChild", wrap)
-	cell.Call("appendChild", bay2)
-	attachSelMarquee(sel, picker)
-	displayTapAdd(picker.Get("parentNode"), picker)
-
-	lb, nb := label, bay
-	dom.On(sel, "change", func(js.Value, []js.Value) any {
-		onBayRotary(lb, nb)
-		return nil
-	})
-	return cell
-}
-
-// bayCatSelectID is a merged bay's category ring.
+// bayCatSelectID is a merged bay's category knob.
 func bayCatSelectID(label string, n int) string { return bayID(label, n) + "-cat" }
-
-// categoryRingTag is a category's name as the category ring prints it: four
-// letters, which is what fits between two detents.
-func categoryRingTag(cat string) string {
-	r := []rune(strings.ToLower(categoryTag(cat)))
-	return string(r[:min(4, len(r))])
-}
 
 // modesOfCategory is the models of modes filed under cat, in their order.
 func modesOfCategory(modes []string, cat string) []string {
@@ -741,46 +628,41 @@ func modesOfCategory(modes []string, cat string) []string {
 	return out
 }
 
-// fillBayOptions puts a bay selector's positions in: OFF when withOff (a bay
-// with no category ring, which has nowhere else for it), then the models,
-// a family standing as one position whose value is the member its dial is
-// set to (see modelFamily).
-func fillBayOptions(sel js.Value, modes []string, withOff bool) {
+// fillBayOptions puts models in as the positions of a bay's knob, or of a part
+// of its list, a family standing as one position whose value is the member its
+// dial is set to (see modelFamily).
+func fillBayOptions(sel js.Value, modes []string) {
 	sel.Set("innerHTML", "")
 	for _, f := range modelFamilies {
 		f.options = slices.DeleteFunc(f.options, func(o js.Value) bool { return !o.Get("parentNode").Truthy() })
 	}
-	add := func(value, text string) js.Value {
-		o := dom.Doc.Call("createElement", "option")
-		o.Set("value", value)
-		o.Set("textContent", text)
-		sel.Call("appendChild", o)
-		return o
-	}
-	if withOff {
-		add("", categoryOffLabel)
-	}
+	counted := sel.Get("tagName").String() == "SELECT"
 	seen := map[*modelFamily]bool{}
 	for _, m := range modes {
-		if f := familyOf(m); f != nil {
-			if !seen[f] {
-				seen[f] = true
-				o := add(f.current(), f.Label)
-				o.Call("setAttribute", "data-family", f.Key)
-				f.options = append(f.options, o)
-				f.choose(f.current()) // the position reads its member
+		f, value, text := familyOf(m), m, modeLabel(m)
+		if f != nil {
+			if seen[f] {
+				continue
 			}
-			continue
+			seen[f] = true
+			value, text = f.current(), modeLabel(f.current()) // the position reads its member
 		}
-		add(m, modeLabel(m))
+		o := optionAdd(sel, value, text)
+		if f != nil {
+			o.Call("setAttribute", "data-family", f.Key)
+			f.options = append(f.options, o)
+		}
+		if counted {
+			optionCount(o)
+		}
 	}
 }
 
 // bayCatModel is the model each category of a merged bay was last set to, so
-// turning the category ring away and back returns to it.
+// turning the category knob away and back returns to it.
 var bayCatModel = map[string]string{}
 
-// onBayCategory follows a merged bay's category ring: the inner ring gets
+// onBayCategory follows a merged bay's category knob: the model knob gets
 // that category's models and the bay switches to the one it was last on.
 func onBayCategory(label string, bay int) {
 	if catRotarySyncing {
@@ -807,7 +689,7 @@ func onBayCategory(label string, bay int) {
 	if len(modes) == 0 {
 		return
 	}
-	fillBayOptions(sel, modes, false)
+	fillBayOptions(sel, modes)
 	m := bayCatModel[bayID(label, bay)+"/"+cat]
 	if m == "" {
 		m = modes[0]
@@ -820,12 +702,12 @@ func onBayCategory(label string, bay int) {
 	dom.Fire(sel, "input")
 }
 
-// onBayModelOverflow is a merged bay's model ring turned past its last model
+// onBayModelOverflow is a merged bay's model knob turned past its last model
 // (dir +1) or before its first (-1): it goes on into the next category's first
-// model, or the previous one's last, as the category ring follows. Past the
+// model, or the previous one's last, as the category knob follows. Past the
 // last category, or back before the first, it comes to OFF, where the category
 // ring has it, and from OFF on to the first model of the first category or the
-// last of the last: the two rings walk one order.
+// last of the last: the two walk one order.
 func onBayModelOverflow(label string, bay int, dir int) {
 	catSel := dom.Doc.Call("getElementById", bayCatSelectID(label, bay))
 	if !catSel.Truthy() {
@@ -861,7 +743,7 @@ func onBayModelOverflow(label string, bay int, dir int) {
 		if f := familyOf(m); f != nil {
 			m = f.current()
 		}
-		// Where onBayCategory puts the model ring, as it would a category's
+		// Where onBayCategory puts the model knob, as it would a category's
 		// remembered model.
 		bayCatModel[bayID(label, bay)+"/"+cats[at]] = m
 		catSel.Set("value", cats[at])
@@ -871,8 +753,8 @@ func onBayModelOverflow(label string, bay int, dir int) {
 	}
 }
 
-// setBayCategory turns a merged bay's category ring to cat without driving
-// anything, and gives the inner ring that category's models.
+// setBayCategory turns a merged bay's category knob to cat without driving
+// anything, and gives the model knob that category's models.
 func setBayCategory(b bayRecord, cat string) (refilled bool) {
 	catSel := dom.Doc.Call("getElementById", bayCatSelectID(b.Label, b.N))
 	if !catSel.Truthy() || catSel.Get("value").String() == cat {
@@ -882,7 +764,7 @@ func setBayCategory(b bayRecord, cat string) (refilled bool) {
 	dom.Fire(catSel, "change")
 	dom.Fire(catSel, "input")
 	if sel := dom.Doc.Call("getElementById", baySelectID(b.Label, b.N)); sel.Truthy() {
-		fillBayOptions(sel, modesOfCategory(b.Modes, cat), false)
+		fillBayOptions(sel, modesOfCategory(b.Modes, cat))
 	}
 	return true
 }
@@ -970,13 +852,13 @@ func syncCategoryRotaries() {
 		want := ""
 		if live != nil && b.Label == live.Label && b.N == live.N && !run.stopped {
 			want = shown
-			// A merged bay turns its category ring to the running model's
-			// category first, so the inner ring holds the model to show.
+			// A merged bay turns its category knob to the running model's
+			// category first, so the model knob holds the model to show.
 			refilled = setBayCategory(b, categoryOf(shown))
 		}
 		if want == "" {
-			// A merged bay says OFF on its category ring, where OFF is; its
-			// model ring, which has no OFF, points at nothing and reads off.
+			// A merged bay says OFF on its category knob, where OFF is; its
+			// model knob, which has no OFF, points at nothing and reads off.
 			if catSel := dom.Doc.Call("getElementById", bayCatSelectID(b.Label, b.N)); catSel.Truthy() {
 				if catSel.Get("value").String() != "" {
 					catSel.Set("value", "")
@@ -1049,7 +931,7 @@ func at(el, grid js.Value, row, rowSpan, col, colSpan int) {
 // buildFamilySelect is the family's dial as a control: a select of its
 // members, lettered, that switches to the member it lands on when a member is
 // running and otherwise only sets which one the MODEL position will play.
-// Mounted as a module of its own beside a card row, or as the inner ring of
+// Mounted as a module of its own beside a card row, or as the model knob of
 // a bank bay's MODEL knob.
 func buildFamilySelect(f *modelFamily) js.Value {
 	sel := dom.Doc.Call("createElement", "select")
@@ -1094,14 +976,14 @@ var bayPickerFollow = map[string]func(){}
 // the bay under its category's name, the categories' names separators that
 // cannot be chosen, and beside each model how many of the bay's controls it
 // has (bankControls), so a model can be weighed before it is switched to.
-// Choosing one turns both rings to it, as the knob would; sel is the knob's
+// Choosing one turns both knobs to it, as the knob would; sel is the knob's
 // own select, which it follows.
 func bayPicker(label string, bay int, sel js.Value, cats, modes []string) js.Value {
 	p := dom.Doc.Call("createElement", "select")
 	p.Set("id", baySelectID(label, bay)+"-all")
-	p.Set("className", "selwin")
+	p.Get("style").Set("display", "none")
 	p.Set("title", doc("bay-model-all"))
-	// OFF first, as on the rings: the bay driving nothing.
+	// OFF first, as on the knob: the bay driving nothing.
 	off := dom.Doc.Call("createElement", "option")
 	off.Set("value", "")
 	off.Set("textContent", categoryOffLabel)
@@ -1109,7 +991,7 @@ func bayPicker(label string, bay int, sel js.Value, cats, modes []string) js.Val
 	for _, c := range cats {
 		g := dom.Doc.Call("createElement", "optgroup")
 		g.Set("label", c)
-		fillBayOptions(g, modesOfCategory(modes, c), false)
+		fillBayOptions(g, modesOfCategory(modes, c))
 		p.Call("appendChild", g)
 	}
 	// Follows the knob, whichever moved it; a family's entry follows the
@@ -1139,7 +1021,7 @@ func bayPicker(label string, bay int, sel js.Value, cats, modes []string) js.Val
 	// In the registry, as every other control is: it is the one that says
 	// what the bay plays, and without it neither ctl, a panel in a terminal
 	// nor the native rack's catalog could change the model.
-	registerControl(ControlDesc{ID: p.Get("id").String(), Label: "Model", IsSelect: true}, strings.ToLower(label))
+	registerControl(ControlDesc{ID: p.Get("id").String(), Label: "Model", IsSelect: true, SelectDef: modelHome()}, strings.ToLower(label))
 	return p
 }
 
@@ -1171,9 +1053,9 @@ func bayPickerCounts(p js.Value, families bool) {
 	}
 }
 
-// onBayPick turns a merged bay to model m from its list: the category ring
-// to m's category, which brings the model ring with it to m; or, for OFF,
-// the category ring to OFF, which draws no model.
+// onBayPick turns a merged bay to model m from its list: the category knob
+// to m's category, which brings the model knob with it to m; or, for OFF,
+// the category knob to OFF, which draws no model.
 func onBayPick(label string, bay int, m string) {
 	sel := dom.Doc.Call("getElementById", baySelectID(label, bay))
 	catSel := dom.Doc.Call("getElementById", bayCatSelectID(label, bay))

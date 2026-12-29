@@ -1,10 +1,6 @@
 package rackhost
 
-import (
-	"testing"
-
-	"github.com/0magnet/chaosrack/pkg/rackpic"
-)
+import "testing"
 
 // Style's KNOB ring lights the style chosen and keeps every word where it
 // is, as the page does; it once wrote the new style over "std".
@@ -53,33 +49,6 @@ func TestAnOptionRingMovesTheGlowWithTheChoice(t *testing.T) {
 		it := p.Items[item]
 		if glows := it.TextGlow != nil; glows != (it.Text == "gold") {
 			t.Errorf("%q glows %v", it.Text, glows)
-		}
-	}
-}
-
-// Every Sprott family member keeps "attr" lit on MODEL's category ring.
-func TestAFamilyMemberKeepsItsCategoryLit(t *testing.T) {
-	r := newRack(t)
-	set(t, r, r.selector, "sprotta")
-	attr := func() *rackpic.Item {
-		r.mu.Lock()
-		defer r.mu.Unlock()
-		for _, it := range r.pic.Items[r.outside:] {
-			if it != nil && it.Text == "attr" {
-				return it
-			}
-		}
-		return nil
-	}
-	lit := attr()
-	if lit == nil || lit.TextGlow == nil {
-		t.Fatal("no lit attr for sprotta")
-	}
-	for _, m := range []string{"sprottb", "sprottj", "sprotts"} {
-		set(t, r, "fam-sprott", m)
-		it := attr()
-		if it == nil || *it.Ink != *lit.Ink || it.TextGlow == nil {
-			t.Errorf("%s: attr is not lit", m)
 		}
 	}
 }

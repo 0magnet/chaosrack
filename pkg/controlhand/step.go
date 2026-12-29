@@ -48,3 +48,12 @@ func StepKnobDeg(v, lo, hi float64) float64 {
 	t := (math.Log10(v) - math.Log10(least)) / (math.Log10(most) - math.Log10(least))
 	return -135 + 270*Clamp(t, 0, 1)
 }
+
+// StopDeg is where a small knob points at stop i of n, spread over the same
+// travel as a step's.
+func StopDeg(i, n int) float64 {
+	if n < 2 {
+		return -135
+	}
+	return -135 + 270*Clamp(float64(i)/float64(n-1), 0, 1)
+}

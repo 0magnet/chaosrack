@@ -13,13 +13,12 @@ import (
 // resetless are the dials and knobs with no reset button, as path.Match
 // patterns, and why.
 var resetless = map[string]string{
-	"bay-visual-0-sel-all": "it chooses the model, and none is the one to go back to",
-	"mix-??-*":             "it is a pin: a press takes it out",
-	"gen-?-wave":           "off is its first detent, and it shares its cell with the output's dial",
-	"gen-?-out":            "off is its first detent, and it shares its cell with the wave's dial",
-	"scope*-tmode":         "one of the trigger's three small dials, in a cell whose reset is the level's",
-	"scope*-slope":         "one of the trigger's three small dials, in a cell whose reset is the level's",
-	"scope*-chan":          "one of the trigger's three small dials, in a cell whose reset is the level's",
+	"mix-??-*":     "it is a pin: a press takes it out",
+	"gen-?-wave":   "off is its first detent, and it shares its cell with the output's dial",
+	"gen-?-out":    "off is its first detent, and it shares its cell with the wave's dial",
+	"scope*-tmode": "one of the trigger's three small dials, in a cell whose reset is the level's",
+	"scope*-slope": "one of the trigger's three small dials, in a cell whose reset is the level's",
+	"scope*-chan":  "one of the trigger's three small dials, in a cell whose reset is the level's",
 }
 
 // resetsIn is the controls that the reset buttons among items put back: those

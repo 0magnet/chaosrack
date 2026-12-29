@@ -416,7 +416,11 @@ func (r *Rack) press(mark string) bool {
 				continue
 			}
 			if i, ok := r.byID[id]; ok {
-				v = selectorTurned(&r.ctls[i], v)
+				if id == r.selector {
+					v = modelTurned(&r.ctls[i], v)
+				} else {
+					v = selectorTurned(&r.ctls[i], v)
+				}
 			}
 			if err := r.set(id, v); err != nil {
 				return false

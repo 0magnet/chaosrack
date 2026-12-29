@@ -49,7 +49,7 @@ func OptionSheetNew(l OptionSheetList) (*OptionSheet, error) {
 	c.rack = image.Rect(0, 0, w, h)
 	c.content = c.rack
 	c.finger = l.Finger
-	c.listOpen(0, -1)
+	c.listOpen(0, listAll)
 	return &OptionSheet{canvas: c, rack: r}, nil
 }
 

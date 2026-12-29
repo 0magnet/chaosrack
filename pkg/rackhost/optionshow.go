@@ -25,8 +25,7 @@ func (r *Rack) OptionHeadings(id string) []string {
 }
 
 // OptionShow has selector id's cell show value without choosing it, while a
-// hand turns to it: its readout, its ring of words and, for the model's, the
-// two rings' pointers and the lit category. Its own value shows it as it was.
+// hand turns to it: its displays and its ring. Its own value shows it as it was.
 func (r *Rack) OptionShow(id, value string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()

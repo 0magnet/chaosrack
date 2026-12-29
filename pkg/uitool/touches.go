@@ -266,7 +266,7 @@ func (d *dragsCheck) touchesKeyboard(name string) {
 const touchesUnlistedJS = `(function(){
   var listed=[].map.call(document.querySelectorAll('.ledpick:not(.knobtap)'),function(p){return p.previousElementSibling&&p.previousElementSibling.ledSel});
   return [].filter.call(document.querySelectorAll('.rack-frame .knobsel'),function(k){
-    return k.knobSel&&listed.indexOf(k.knobSel)<0&&!(k.closest('.catcell')&&k.classList.contains('knob-inner'));
+    return k.knobSel&&listed.indexOf(k.knobSel)<0;
   }).map(function(k){return k.knobSel.id}).join(' ')})()`
 
 func (d *dragsCheck) touchesLists(name string) {

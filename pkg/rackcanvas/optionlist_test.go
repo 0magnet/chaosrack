@@ -3,6 +3,7 @@ package rackcanvas
 import (
 	"image"
 	"math"
+	"slices"
 	"testing"
 	"time"
 
@@ -63,15 +64,62 @@ func (b *fingerBench) value() string {
 	return b.c.surf.Controls[i].Value
 }
 
-// knob is the middle of the MODEL knob in the image, and its rings.
-func (b *fingerBench) knob() (x, y, inner, outer float64) {
+// knob is the middle of the MODEL cell's large knob in the image, and its radius.
+func (b *fingerBench) knob() (x, y, r float64) {
 	i, _ := b.c.surf.Index(modelSelector)
 	k, ok := b.c.selectorKnobOf(i)
 	if !ok {
 		b.Fatalf("%s has no knob", modelSelector)
 	}
 	at := b.c.pageToDevice(k.x, k.y, 0, 0).Min
-	return float64(at.X), float64(at.Y), k.inner * b.c.scale, k.outer * b.c.scale
+	return float64(at.X), float64(at.Y), k.r * b.c.scale
+}
+
+// cell is where the MODEL cell's displays are, its small knob's middle, and a
+// place on its name.
+func (b *fingerBench) cell() (upper, lower image.Rectangle, small, name [2]float64) {
+	i, _ := b.c.surf.Index(modelSelector)
+	upper, lower = b.c.headedDisplays(i)
+	if upper.Empty() || lower.Empty() {
+		b.Fatalf("the MODEL cell's displays are at %v and %v", upper, lower)
+	}
+	box := b.c.surf.Picture.Ctls[modelSelector]
+	for _, it := range b.c.surf.Picture.Items {
+		if it != nil && it.Mark == "stepknob" && itemIn(it.X+it.W/2, it.Y+it.H/2, box) {
+			at := b.c.pageToDevice(it.X, it.Y, it.W, it.H)
+			small = middleOf(at)
+		}
+	}
+	if small == [2]float64{} {
+		b.Fatal("the MODEL cell has no small knob")
+	}
+	_, y, _ := b.knob()
+	return upper, lower, small, [2]float64{float64(upper.Min.X) - 8*b.c.scale, y}
+}
+
+func middleOf(r image.Rectangle) [2]float64 {
+	return [2]float64{float64(r.Min.X+r.Max.X) / 2, float64(r.Min.Y+r.Max.Y) / 2}
+}
+
+// listAll opens the list of every model, from the cell's name.
+func (b *fingerBench) listAll() {
+	b.Helper()
+	_, _, _, name := b.cell()
+	b.tap(name[0], name[1])
+	if b.c.list == nil {
+		b.Fatal("a tap on the cell's name opened no list")
+	}
+}
+
+// listed is what the open list's rows say, its headings under a #.
+func (b *fingerBench) listed() (rows []string) {
+	for _, r := range b.c.list.rows {
+		if r.option < 0 {
+			r.text = "#" + r.text
+		}
+		rows = append(rows, r.text)
+	}
+	return rows
 }
 
 // turn takes the finger round x, y at radius r from one bearing to another.
@@ -109,25 +157,37 @@ func (b *fingerBench) rowAt(k int) (float64, float64) {
 	return 0, 0
 }
 
-func TestATapOnTheModelKnobOpensItsList(t *testing.T) {
+// A tap on the large knob or the upper display lists the categories, one on the
+// small knob or the lower display the models of the category.
+func TestATapOnTheModelCellOpensItsLists(t *testing.T) {
 	b := fingerBenchNew(t)
 	was := b.value()
-	x, y, inner, outer := b.knob()
-	i, _ := b.c.surf.Index(modelSelector)
-	ro := b.c.selectorReadout(i)
-	if ro.Empty() {
-		t.Fatal("the MODEL cell has no display")
-	}
-	for name, p := range map[string][2]float64{
-		"the middle": {x, y}, "the inner ring": {x + inner - 2, y}, "the outer ring": {x, y - outer + 1},
-		"the display": {float64(ro.Min.X+ro.Max.X) / 2, float64(ro.Min.Y+ro.Max.Y) / 2},
+	x, y, r := b.knob()
+	upper, lower, small, _ := b.cell()
+	up, low := middleOf(upper), middleOf(lower)
+	categories, models := []string{"off", "Classics", "Sprott"}, []string{"Polyhedron", "Chestahedron", "Sacred Geometry"}
+	for name, p := range map[string]struct {
+		at    [2]float64
+		first []string
+	}{
+		"the middle":                  {[2]float64{x, y}, categories},
+		"the edge":                    {[2]float64{x + r - 2, y}, categories},
+		"the upper display":           {up, categories},
+		"just under it":               {[2]float64{up[0], float64(upper.Max.Y) + 2}, categories},
+		"the small knob":              {small, models},
+		"beside the small knob":       {[2]float64{small[0] - 3, small[1] - 7}, models},
+		"the lower display":           {low, models},
+		"just over the lower display": {[2]float64{low[0], float64(lower.Min.Y) - 4}, models},
 	} {
-		b.tap(p[0], p[1])
+		b.tap(p.at[0], p.at[1])
 		if b.c.list == nil {
 			t.Fatalf("a tap on %s opened no list", name)
 		}
 		if got := b.value(); got != was {
 			t.Fatalf("a tap on %s chose %s", name, got)
+		}
+		if got := b.listed()[:3]; !slices.Equal(got, p.first) {
+			t.Errorf("a tap on %s lists %v, want %v", name, got, p.first)
 		}
 		if row := b.c.list.rows[len(b.c.list.rows)-1]; row.h != 44 {
 			t.Fatalf("a row is %d pixels tall", row.h)
@@ -142,34 +202,39 @@ func TestATapOnTheModelKnobOpensItsList(t *testing.T) {
 	}
 }
 
-func TestAModelIsChosenFromTheList(t *testing.T) {
+func TestAModelIsChosenFromTheLists(t *testing.T) {
 	b := fingerBenchNew(t)
-	x, y, _, _ := b.knob()
-	b.tap(x, y)
-	i, _ := b.c.surf.Index(modelSelector)
-	k := 2
-	want := b.c.surf.Controls[i].Options[k]
+	upper, lower, _, _ := b.cell()
+	up, low := middleOf(upper), middleOf(lower)
+	b.tap(up[0], up[1])
+	k := b.c.list.rows[slices.Index(b.listed(), "Maps")].option
 	px, py := b.rowAt(k)
 	b.tap(px, py)
-	if b.c.list != nil || b.value() != want {
-		t.Fatalf("a tap on %s's row chose %s", want, b.value())
+	if b.c.list != nil || b.value() != "henon" {
+		t.Fatalf("a tap on Maps chose %s", b.value())
+	}
+	b.tap(low[0], low[1])
+	k = b.c.list.rows[slices.Index(b.listed(), "Clifford")].option
+	px, py = b.rowAt(k)
+	b.tap(px, py)
+	if b.c.list != nil || b.value() != "clifford" {
+		t.Fatalf("a tap on Clifford chose %s", b.value())
 	}
 	heads := 0
-	b.tap(x, y)
+	b.listAll()
 	for _, r := range b.c.list.rows {
 		if r.option < 0 {
 			heads++
 		}
 	}
-	if heads != 10 {
-		t.Errorf("the list has %d headings, want the 10 categories", heads)
+	if want := len(headingStarts(b.c.optionHeadings(modelSelector))) - 1; heads != want { // less OFF's
+		t.Errorf("the list has %d headings, want the %d categories", heads, want)
 	}
 }
 
 func TestAFingerScrollsTheListAndThrowsIt(t *testing.T) {
 	b := fingerBenchNew(t)
-	x, y, _, _ := b.knob()
-	b.tap(x, y)
+	b.listAll()
 	was, l := b.value(), b.c.list
 	cx, cy := float64(l.rect.Min.X+40), float64(l.rect.Max.Y-60)
 	from := l.scroll
@@ -203,8 +268,7 @@ func TestAFingerScrollsTheListAndThrowsIt(t *testing.T) {
 
 func TestTheListTakesTheKeys(t *testing.T) {
 	b := fingerBenchNew(t)
-	x, y, _, _ := b.knob()
-	b.tap(x, y)
+	b.listAll()
 	k := b.option()
 	at := b.c.offset
 	b.c.Key(glterm.KeyEvent{Key: glterm.KeyDown})
@@ -214,7 +278,7 @@ func TestTheListTakesTheKeys(t *testing.T) {
 	if got := b.option(); got != k+1 || b.c.list != nil {
 		t.Fatalf("the keys took option %d to %d", k, got)
 	}
-	b.tap(x, y)
+	b.listAll()
 	b.c.Key(glterm.KeyEvent{Key: glterm.KeyEnd})
 	b.c.Key(glterm.KeyEvent{Key: glterm.KeyEscape})
 	if got := b.option(); got != k+1 || b.c.list != nil || b.c.offset != at {
@@ -222,20 +286,21 @@ func TestTheListTakesTheKeys(t *testing.T) {
 	}
 }
 
-// Each ring turned a set angle goes a set number of steps, the cell naming
-// each, and the model is taken up once the finger rests.
-func TestAFingerTurnsTheModelKnob(t *testing.T) {
+// The large knob turned a set angle goes a set number of categories, and the
+// small one a model every 12 pixels down. The cell names each, and the model is
+// taken up once the finger rests.
+func TestAFingerTurnsTheModelKnobs(t *testing.T) {
 	b := fingerBenchNew(t)
-	x, y, inner, outer := b.knob()
+	x, y, r := b.knob()
+	_, _, small, _ := b.cell()
 	k, was := b.option(), b.value()
 	i, _ := b.c.surf.Index(modelSelector)
 
-	b.finger(glterm.Press, x+inner-1, y)
-	detent := b.c.drag.finger.detent
-	b.turn(x, y, inner-1, 0, 3.5*detent)
+	b.finger(glterm.Press, small[0], small[1])
+	b.finger(glterm.Move, small[0], small[1]+40)
 	want := b.c.surf.Controls[i].Options[k+3]
 	if got := b.c.drag.finger.value; got != want {
-		t.Fatalf("three detents of %v stand at %s, want %s", detent, got, want)
+		t.Fatalf("40 pixels down stand at %s, want %s", got, want)
 	}
 	if b.value() != was {
 		t.Fatal("the model changed while the finger turned")
@@ -245,30 +310,31 @@ func TestAFingerTurnsTheModelKnob(t *testing.T) {
 	if b.value() != want {
 		t.Fatal("the model did not follow the finger at rest")
 	}
-	// Off the knob and on.
-	b.finger(glterm.Move, x+90*math.Cos(3.5*detent*math.Pi/180), y+90*math.Sin(3.5*detent*math.Pi/180))
-	b.turn(x, y, 90, 3.5*detent, 5.5*detent)
-	b.finger(glterm.Release, x, y+90)
-	if got := b.option(); got != k+5 {
-		t.Fatalf("a turn off the knob went %d options, want 5", got-k)
+	b.finger(glterm.Move, small[0], small[1]+15)
+	b.finger(glterm.Release, small[0], small[1]+15)
+	if got := b.option(); got != k+2 || b.c.list != nil {
+		t.Fatalf("back up it went %d options, want 2", got-k)
 	}
 
 	headings := b.c.optionHeadings(modelSelector)
+	starts := headingStarts(headings)
 	b.draw()
-	h := headings[b.option()]
-	b.finger(glterm.Press, x+outer, y)
-	b.turn(x, y, outer, 0, 1.4*b.c.drag.finger.detent)
-	b.finger(glterm.Release, x, y+outer)
-	k = b.option()
-	if headings[k] == h || headings[k-1] != h {
-		t.Fatalf("a step of the outer ring from %s went to %s", h, headings[k])
+	h := slices.Index(starts, slices.Index(headings, headings[b.option()]))
+	b.finger(glterm.Press, x+r-1, y)
+	detent := b.c.drag.finger.detent
+	b.turn(x, y, r-1, 0, 2.4*detent)
+	// Off the knob and on.
+	b.turn(x, y, 90, 2.4*detent, 3.4*detent)
+	b.finger(glterm.Release, x, y+90)
+	if got := b.option(); got != starts[h+3] {
+		t.Fatalf("three detents of %v from %s went to %s", detent, headings[starts[h]], headings[got])
 	}
 	b.draw()
-	b.finger(glterm.Press, x+outer, y)
-	b.turn(x, y, outer, 0, -1.4*b.c.drag.finger.detent)
-	b.finger(glterm.Release, x, y+outer)
-	if got := headings[b.option()]; got != h {
-		t.Fatalf("a step back went to %s, want %s", got, h)
+	b.finger(glterm.Press, x+r-1, y)
+	b.turn(x, y, r-1, 0, -3.4*detent)
+	b.finger(glterm.Release, x, y+r)
+	if got := headings[b.option()]; got != headings[starts[h]] {
+		t.Fatalf("three back went to %s, want %s", got, headings[starts[h]])
 	}
 }
 
@@ -276,7 +342,7 @@ func TestAFingerTurnsTheModelKnob(t *testing.T) {
 // that plays again.
 func TestAPinchDropsATurn(t *testing.T) {
 	b := fingerBenchNew(t)
-	x, y, inner, _ := b.knob()
+	_, _, small, _ := b.cell()
 	i, _ := b.c.surf.Index(modelSelector)
 	was := b.value()
 	name := func() string {
@@ -284,12 +350,12 @@ func TestAPinchDropsATurn(t *testing.T) {
 		return cellDisplay(b.c, i)
 	}
 	shown := name()
-	b.finger(glterm.Press, x+inner-1, y)
-	b.turn(x, y, inner-1, 0, 100)
+	b.finger(glterm.Press, small[0], small[1])
+	b.finger(glterm.Move, small[0], small[1]+40)
 	if name() == shown {
 		t.Fatal("the display does not name what the turn stands at")
 	}
-	b.c.Pinch(glterm.PinchEvent{Phase: glterm.PinchStart, X: float32(x), Y: float32(y), Dist: 50})
+	b.c.Pinch(glterm.PinchEvent{Phase: glterm.PinchStart, X: float32(small[0]), Y: float32(small[1]), Dist: 50})
 	if b.value() != was || name() != shown {
 		t.Errorf("after the pinch: %s, %q; was %s, %q", b.value(), name(), was, shown)
 	}
@@ -297,7 +363,7 @@ func TestAPinchDropsATurn(t *testing.T) {
 
 // cellDisplay is what selector i's display says.
 func cellDisplay(c *Canvas, i int) string {
-	ro := c.selectorReadout(i)
+	_, ro := c.headedDisplays(i)
 	for _, it := range c.surf.Picture.Items {
 		if it != nil && it.Text != "" && c.pageToDevice(it.X, it.Y, it.W, it.H) == ro {
 			return it.Text
@@ -306,25 +372,38 @@ func cellDisplay(c *Canvas, i int) string {
 	return ""
 }
 
-// A mouse opens the list on the display alone, and on the knob steps as ever.
+// A mouse opens a list on a display alone, and on the large knob goes to the
+// next category.
 func TestAMouseOpensTheListOnTheDisplay(t *testing.T) {
 	b := fingerBenchNew(t)
-	i, _ := b.c.surf.Index(modelSelector)
-	ro := b.c.selectorReadout(i)
-	x, y := float64(ro.Min.X+ro.Max.X)/2, float64(ro.Min.Y+ro.Max.Y)/2
-	b.mouse(glterm.Press, x, y)
-	b.mouse(glterm.Release, x, y)
-	if b.c.list == nil {
-		t.Fatal("a click on the display opened no list")
+	upper, lower, small, _ := b.cell()
+	click := func(at [2]float64) {
+		b.mouse(glterm.Press, at[0], at[1])
+		b.mouse(glterm.Release, at[0], at[1])
 	}
-	b.c.Key(glterm.KeyEvent{Key: glterm.KeyEscape})
+	for _, r := range []image.Rectangle{upper, lower} {
+		click(middleOf(r))
+		if b.c.list == nil {
+			t.Fatal("a click on the display opened no list")
+		}
+		b.c.Key(glterm.KeyEvent{Key: glterm.KeyEscape})
+		b.draw()
+	}
+	headings, was := b.c.optionHeadings(modelSelector), b.option()
+	click(small)
+	if b.c.list != nil || b.option() != was {
+		t.Fatal("a click on the small knob did something")
+	}
+	x, y, _ := b.knob()
+	click([2]float64{x, y})
+	if k := b.option(); b.c.list != nil || headings[k] == headings[was] || headings[k-1] != headings[was] {
+		t.Fatalf("a click on the knob went from %s to %s", headings[was], headings[k])
+	}
 	b.draw()
 	k := b.option()
-	x, y, _, _ = b.knob()
-	b.mouse(glterm.Press, x, y)
-	b.mouse(glterm.Release, x, y)
-	if b.c.list != nil || b.option() != k+1 {
-		t.Fatal("a click on the knob did not step it")
+	b.c.Pointer(glterm.MouseEvent{X: float32(small[0]), Y: float32(small[1]), Button: glterm.WheelDown, Action: glterm.Press})
+	if b.option() != k+1 {
+		t.Fatalf("a notch on the small knob went %d models", b.option()-k)
 	}
 }
 
@@ -352,7 +431,7 @@ func TestEverySelectorsDisplayIsFound(t *testing.T) {
 // The panel under a closed list is what it was before.
 func TestAClosedListLeavesThePanel(t *testing.T) {
 	b := fingerBenchNew(t)
-	x, y, _, _ := b.knob()
+	x, y, _ := b.knob()
 	b.tap(x, y)
 	b.c.Key(glterm.KeyEvent{Key: glterm.KeyEscape})
 	b.c.pointerOver, b.c.hover, b.c.hoverControl = false, -1, -1

@@ -54,10 +54,11 @@ func (c *Canvas) knobDragTo(ctl *racktui.Control, x, y float64, fine bool) {
 	case ctl.IsSelect:
 		c.drag.turned.Add(d * 180 / math.Pi)
 		v := ctl.Value
-		for dir := c.drag.turned.Step(len(ctl.Options)); dir != 0; dir = c.drag.turned.Step(len(ctl.Options)) {
+		stops := c.knobStops(ctl)
+		for dir := c.drag.turned.Step(stops); dir != 0; dir = c.drag.turned.Step(stops) {
 			step := *ctl
 			step.Value = v
-			v = controlsurface.OptionStepped(&step, dir, true)
+			v = c.knobStepped(&step, ctl.Value, dir)
 		}
 		if v != ctl.Value {
 			c.set(c.drag.control, v)

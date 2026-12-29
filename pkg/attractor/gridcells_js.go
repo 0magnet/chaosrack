@@ -474,7 +474,7 @@ func (vi *viewGrid) cellMarksSync() {
 			cell = sweptCell(m.id)
 		} else if b := bayOf(vi.panelMode()); b != nil {
 			if sel := dom.Doc.Call("getElementById", baySelectID(b.Label, b.N)); sel.Truthy() {
-				cell = sel.Call("closest", ".pcell")
+				cell = sel.Call("closest", ".punit")
 			}
 		}
 		if !cell.Truthy() {

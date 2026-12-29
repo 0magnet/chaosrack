@@ -75,6 +75,7 @@ type Rack struct {
 	effectPanel *attractor.EffectPanel // the effects' knobs that have an off
 	lamps       map[string]int         // each Mixer pin's lamp, by control id
 	rings       map[string]ledRing     // each knob's LED ring, by control id
+	modelAt     modelCell              // the MODEL cell's parts
 	optRings    map[string]optionRing  // each selector's ring of option words, by control id
 	ladders     featureLadders         // the Features module's ladders
 	changed     map[int]int            // item index → the generation it last changed in
@@ -744,7 +745,9 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 		if p, ok := r.findPointer(c, v, box, lo, hi); ok {
 			r.ptrs[c.ID] = p
 		}
-		if or, ok := r.findOptionRing(c, v, box, lo, hi); ok {
+		if c.ID == r.selector {
+			r.findModelCell(box, lo, hi)
+		} else if or, ok := r.findOptionRing(c, v, box, lo, hi); ok {
 			r.optRings[c.ID] = or
 		} else if ro, ok := r.markedReadout(c, lo, hi); ok {
 			r.reads[c.ID] = ro
@@ -859,6 +862,9 @@ func (r *Rack) turn(c *racktui.Control) {
 		if i, ok := r.byID[r.selector]; ok && r.byID[c.ID] != i {
 			r.turn(&r.ctls[i])
 		}
+	}
+	if c.ID == r.selector {
+		r.modelCellTurn(c)
 	}
 	if or, ok := r.optRings[c.ID]; ok {
 		r.lightOptions(or, c)

@@ -81,9 +81,9 @@ func modelPages() map[string]string {
 
 		old := ""
 		if g.Label == modelPagesFlows[0] {
-			old = `<a name="attractors"></a>`
+			old = `<a name="attractors"></a>` + "\n\n"
 		}
-		fmt.Fprintf(&index, "\n## %s%s\n\n[%s in full](%s)\n\n", old, g.Label, g.Label, modelPageName(g.Label))
+		fmt.Fprintf(&index, "\n%s## %s\n\n[%s in full](%s)\n\n", old, g.Label, g.Label, modelPageName(g.Label))
 		index.WriteString(modelThumbs(g, place))
 	}
 	pages[filepath.Join(modelPagesDir, "README.md")] = index.String()

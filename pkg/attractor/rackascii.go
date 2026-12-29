@@ -161,7 +161,7 @@ func DrawRackFrom(keys, cats []string, slots []int, capacity int, monitors map[s
 
 // drawLead is whether a measured module must open a bay, by the same rule
 // the page applies: it carries a screen, or it is a model row's head. A head
-// is a card whose name is its own category's, "Attractors" or "Attractors 2";
+// is a card whose name is its own category's, "Classics" or "Classics 2";
 // the Analysis meter shares a name with a category but is not a card, so it
 // is not taken for one.
 func drawLead(key string, cats []string, i int) bool {

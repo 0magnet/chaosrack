@@ -151,14 +151,8 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		if c.drag.finger != nil {
 			c.fingerLift(x, y)
 		} else if c.dragTurning() && !c.drag.moved {
-			// A click on a selector steps it on, as a press on the page's rotary
-			// does, or on its display opens its list.
 			if ctl := &c.surf.Controls[c.drag.control]; ctl.IsSelect {
-				if c.clickLists(x, y) {
-					c.listOpen(c.drag.control, -1)
-				} else {
-					c.set(c.drag.control, controlsurface.Toggled(ctl))
-				}
+				c.selectorClick(c.drag.control, x, y)
 			}
 		}
 		if c.phone.on && c.drag.pan {
@@ -171,6 +165,19 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			c.drag = dragState{}
 		}
 		c.hoverAt(at, x, y)
+	}
+}
+
+// selectorClick is a click on selector i: it opens the list from its display, and
+// steps it on from its knob, as a press on the page's rotary does.
+func (c *Canvas) selectorClick(i int, x, y float64) {
+	switch {
+	case c.headed(i):
+		c.headedClick(i, x, y)
+	case c.clickLists(x, y):
+		c.listOpen(i, listAll)
+	default:
+		c.set(i, controlsurface.Toggled(&c.surf.Controls[i]))
 	}
 }
 
@@ -268,7 +275,7 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 // is thrown, a text control opened, a selector stepped when let go without
 // a turn, and anything else turned by a drag. A press on no control pans.
 func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState) {
-	if e.Button == glterm.ButtonLeft && c.handPress(x, y) {
+	if e.Button == glterm.ButtonLeft && (c.headedPress(x, y) || c.handPress(x, y)) {
 		return
 	}
 	i := c.hoverControl
@@ -398,11 +405,7 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 		if mark, _ := c.pageHandAt(x, y); mark == "fine" {
 			ctl.Step *= controlhand.FineRatio // the fine cap's tenth, as the page's
 		}
-		if c.pageOn() {
-			c.set(i, controlsurface.SteppedPage(&ctl, notches))
-		} else {
-			c.set(i, controlsurface.Stepped(&ctl, notches))
-		}
+		c.set(i, c.knobNudged(i, &ctl, x, y, notches, c.pageOn()))
 		return
 	}
 	step := dist
@@ -511,7 +514,7 @@ func (c *Canvas) arrowNudge(e glterm.KeyEvent) bool {
 	if i < 0 || !c.pageKnobAt(c.deviceToPage(x, y)) || c.surf.Controls[i].IsText || c.surf.Controls[i].IsSwitch {
 		return false
 	}
-	c.set(i, controlsurface.Stepped(&c.surf.Controls[i], notches))
+	c.set(i, c.knobNudged(i, &c.surf.Controls[i], x, y, notches, false))
 	return true
 }
 

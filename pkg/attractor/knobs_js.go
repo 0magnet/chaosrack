@@ -232,9 +232,6 @@ type selectorKnobTurn struct {
 	sel, knob    js.Value
 	cx, cy, prev float64
 	turn         controlhand.SelectorTurn
-	// parked: the drag landed on no position (a merged bay's model ring at
-	// OFF) and turns nothing more until it is let go.
-	parked bool
 	// finger is a finger's turn, a step each detent degrees, and bay the merged
 	// bay's MODEL it turns, if it does (selectorfinger_js.go).
 	finger *controlhand.FingerTurn
@@ -260,7 +257,7 @@ func (k *selectorKnob) initSelKnobDrag() {
 	k.dragInit = true
 	onPointerMove(func(e js.Value) {
 		s := k.turns[pointerOf(e)]
-		if s == nil || s.parked {
+		if s == nil {
 			return
 		}
 		r := s.knob.Call("getBoundingClientRect")
@@ -285,18 +282,9 @@ func (k *selectorKnob) initSelKnobDrag() {
 		if s.sel.Truthy() {
 			n = s.sel.Get("options").Get("length").Int()
 		}
-		// No position — a merged bay's model ring at OFF, between its last
-		// model and its first — is a stop: a drag that lands on it stays there
-		// until it is let go, as a switch-pot's OFF holds the hand, so OFF can
-		// be reached by turning and not only passed through.
 		s.turn.Add(d * 180 / math.Pi)
 		for dir := s.turn.Step(n); dir != 0; dir = s.turn.Step(n) {
 			s.step(dir)
-			if s.sel.Get("selectedIndex").Int() < 0 {
-				s.parked = true
-				s.turn.Reset()
-				return
-			}
 		}
 	})
 	rel := dom.FuncOf(func(this js.Value, args []js.Value) any {
@@ -335,8 +323,7 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	knob.Call("appendChild", ptr)
 	knobTapAdd(knob)
 	// The pointer snaps to the selected option's slot (270° spread over the
-	// options) — it only ever points at a position, never in between, or with
-	// none selected at the bottom, where OFF is.
+	// options) — it only ever points at a position, never in between.
 	// Driven off the select's 'change', so drag detents, the wheel, the
 	// dropdown, and permalink restores all move it.
 	snap := func() {
@@ -344,12 +331,6 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 		idx := sel.Get("selectedIndex").Int()
 		ang := 0.0
 		switch {
-		case idx < 0:
-			// On no position: a merged bay's model ring with the bay off. It
-			// points at the bottom, the gap between its last position and its
-			// first, which is where OFF is on the category ring round it: the two
-			// rings say OFF together.
-			ang = 180
 		case selEndless(sel) && n > 0:
 			ang = endlessDeg(idx, n)
 		case n > 1:
@@ -1050,7 +1031,7 @@ func endlessDeg(i, n int) float64 {
 }
 
 // selOverflow is what a selector does when it is turned past either end,
-// by its select's id, in place of stopping or wrapping: the bay's model ring
+// by its select's id, in place of stopping or wrapping: the bay's model knob
 // goes on into the next category (onBayModelOverflow). dir is +1 past the
 // last position, -1 before the first.
 var selOverflow = map[string]func(dir int){}
@@ -1064,7 +1045,7 @@ func selStep(sel js.Value, dir int, wrap bool) {
 		return
 	}
 	idx, past := controlhand.SelectorStepped(sel.Get("selectedIndex").Int(), dir, n, wrap || selEndless(sel))
-	// On no position (the bay's model ring while the bay is OFF) is past
+	// On no position (the bay's models while it is OFF) is past
 	// both ends at once: where it goes from there is its overflow's to say.
 	if f := selOverflow[sel.Get("id").String()]; past && f != nil {
 		f(dir)

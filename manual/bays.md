@@ -27,30 +27,39 @@ Its picture is a copy out of the drawing buffer every frame; off, the glass goes
 ## Choosing the model
 
 <!-- key: bay-model-cell -->
-Model — the model playing.
-The outer ring picks the category and the inner ring the model in it;
-At OFF, at the bottom of the outer ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off.
+Model — the model playing: its category on the upper display and its name on the lower one.
+The large knob turns through the categories and the small one through the models of the category; past the last model it goes on into the next category.
+A press on either display opens its list, and one on the name of the cell lists every model. By finger a tap on a knob does the same.
+At OFF, at the bottom of the large knob's ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off.
 
 <!-- key: bay-model -->
-Model — pick a model from the list, or turn the knob above it
+Model — pick a model of this category from the list, or turn the small knob
+
+<!-- key: bay-model-knob -->
+Model — turn, or drag up and down, through the models of this category; past the last it goes on into the next
+
+<!-- key: bay-model-first -->
+Back to the first model of this category
 
 <!-- key: bay-category -->
-Category — which kind of model the inner ring chooses among
+Category — which kind of model the small knob turns through, or OFF for no model
 
 <!-- key: bay-model-all -->
 Model — every model, by category. The number beside each is how many of the bank's controls it has.
 
-<!-- key: bay-rings -->
-Outer ring: which category, or OFF at the bottom, for no model.
-Inner ring: which model in it; turned past the last it goes on into the next category.
-By finger: a tap on the knob lists every model, and a turn draws the model once the finger rests.
+### Model buttons
+
+- <!-- key: trio.bay-model=0 --> +: the next model, and past the last the first of the next category
+- <!-- key: trio.bay-model=1 --> 0: the first model of the category (lit while it plays)
+- <!-- key: trio.bay-model=2 --> −: the model before, and before the first the last of the category before
 
 ## Families
 
 A family is a set of systems that share one position on the MODEL knob, with
 a selector of their own in the bank, sys, to choose among them. The Sprott
-systems A to S are one: turn MODEL to Sprott, then sys to the letter, and the
-MODEL display names the one that plays. `{family}` below is the family's name.
+systems A to S are one: turn MODEL to Sprott A in the Sprott category, then sys to
+the letter, and the MODEL cell names the one that plays. `{family}` below is the
+family's name.
 
 <!-- key: fam-cell -->
 {family} — the system the MODEL knob's {family} position plays

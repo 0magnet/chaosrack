@@ -24,7 +24,7 @@ type CatalogGroup struct {
 }
 
 // Catalog returns the mode selector's full layout in knob order. A key that
-// appears in more than one group (xy in Scope and Audio, custom in Attractors
+// appears in more than one group (xy in Scope and Audio, custom in Classics
 // and Custom) is repeated, because that is what the selector does.
 func Catalog() []CatalogGroup {
 	out := make([]CatalogGroup, 0, len(modeGroups))

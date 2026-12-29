@@ -87,7 +87,7 @@ func panelListOf(pick js.Value, finger bool) {
 		if p := o.Get("parentElement"); p.Get("tagName").String() == "OPTGROUP" {
 			heading, grouped = p.Get("label").String(), true
 		}
-		list.Labels = append(list.Labels, o.Get("text").String())
+		list.Labels = append(list.Labels, o.Get("label").String())
 		list.Headings = append(list.Headings, heading)
 	}
 	if !grouped {

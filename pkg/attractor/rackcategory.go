@@ -152,35 +152,13 @@ func modelRowSection() string {
 	return categorySection(activeCategory)
 }
 
-// categoryTag is the category's name as it is printed over its rotary.
-//
-// The cell is one control column wide and the label reads across it, so the
-// name has to be a name and not a citation. "Sprott systems (1994)" was a
-// heading in the catalog and twenty-one characters over a knob, which is what
-// this rule was written for; those systems are inside Attractors now, but a
-// category whose name does not fit a knob can be added again tomorrow.
-//
-// Derived rather than tabulated. A table of short tags is what the Console's
-// dial ring had, and a table is a second list of the categories to keep in
-// step with modeGroups — which is the mistake the generated rows exist to
-// end. A rule that is wrong for a future category is visible in the label;
-// a table that is missing one is not.
-//
-//nolint:unused // called from rackcategory_js.go, which the native lint pass cannot see
-func categoryTag(label string) string {
-	if i := strings.IndexByte(label, '('); i > 0 {
-		label = strings.TrimSpace(label[:i])
-	}
-	return label
-}
-
 // ── Rows ─────────────────────────────────────────────────────────────────
 //
 // A rack row used to be a category. It is a GROUP of categories now, where a
 // group has been merged: the visual models — attractors, maps, solids,
 // geometry, sequences — share one bay, one monitor and one bank of
-// programmable controls (see rackbank_js.go), and the MODEL knob gains an
-// outer ring that picks the category. A bank only needs as many controls as
+// programmable controls (see rackbank_js.go), and the MODEL cell has a second
+// knob that picks the category. A bank only needs as many controls as
 // the biggest model it serves, so a model added to a bay costs nothing on the
 // panel unless it is the new biggest.
 //
@@ -197,7 +175,7 @@ type rowGroup struct {
 // rackRowGroups are the merged rows. A category in none of them is a row of
 // its own.
 var rackRowGroups = []rowGroup{
-	// Every model, in one row: one MODEL knob whose outer ring picks the kind
+	// Every model, in one row: one MODEL cell whose large knob picks the kind
 	// and one bank it reprograms. It was two, Visual and Signal, each a head
 	// with its own monitor and a bank of its own, and only one of the two was
 	// ever running; one bank the size of the biggest model serves them all,
@@ -266,3 +244,16 @@ func categoryDisplayName(cat string) string {
 	}
 	return cat
 }
+
+// ModelCategoryShown is the category of a model as the MODEL cell's display reads
+// it, OFF for no model.
+func ModelCategoryShown(mode string) string {
+	if mode == "" {
+		return categoryOffLabel
+	}
+	return categoryDisplayName(categoryOf(mode))
+}
+
+// categoryOffLabel is OFF, the position of the category knob at the bottom of its
+// ring.
+const categoryOffLabel = "off"

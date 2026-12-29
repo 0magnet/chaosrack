@@ -49,12 +49,6 @@ func FingerDetentDeg(n int, radius float64) float64 {
 	return math.Max(SelectorDetentDeg(n), least)
 }
 
-// FingerOnInner reports whether a finger dist from the middle of a knob of
-// two rings takes the inner one: on it, or just past its edge.
-func FingerOnInner(dist, inner, outer float64) bool {
-	return dist < inner+(outer-inner)/4
-}
-
 // FingerTurn is a finger on a knob, from its press. It is a tap until it has
 // gone further than FingerTapMost.
 type FingerTurn struct {

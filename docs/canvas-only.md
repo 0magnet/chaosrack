@@ -127,7 +127,9 @@ A click on a selector's display opens the list of what it can be set to, as
 the page's does, drawn by the rack over its panel (pkg/rackcanvas
 optionlist.go). It scrolls by a finger, the wheel and the arrow keys. A tap
 or Enter chooses, and a tap outside it or Escape closes it. The Gio, X11 and
-Android racks have it too. MODEL's lists every model under its category.
+Android racks have it too. MODEL has three lists: the categories on its upper
+display, the models of the category on its lower one, and every model on its
+name.
 
 A finger is treated as one, and a pen with it. `Rack.Touch` marks its events
 (`rackcanvas.ModFinger`), and the rules are in pkg/controlhand's finger.go.
@@ -135,11 +137,13 @@ A finger is treated as one, and a pen with it. `Rack.Touch` marks its events
 - A tap on a selector's knob opens its list. It is a tap until the finger has
   gone 8 pixels, so a finger that wanders a little steps nothing. A selector
   of two is thrown like a switch.
-- A tap on a category printed round the MODEL knob opens the list there.
+- On MODEL a tap on the large knob lists the categories, and one on the small
+  knob the models of the category.
 - A turn steps one option for every 6 pixels along the rim, or the mouse's
   detent where that is more. A finger can start 14 pixels outside the knob
   and slide off it, where the same angle is a longer way and so finer.
-- On MODEL the outer ring turns the categories and the inner one the models.
+- On MODEL the large knob turns the categories, and the small one goes a model
+  for every 12 pixels of a drag down, or back for up.
   The cell names what the turn stands at, and the model is drawn when the
   finger rests or lifts.
 - A switch is thrown when the finger lifts, so a pinch that begins on one
@@ -148,7 +152,7 @@ A finger is treated as one, and a pen with it. `Rack.Touch` marks its events
 The page (pkg/attractor selectorfinger_js.go) turns by the same rules. Its lists
 are the browser's own, from a select laid unseen over the knob, because iPad
 Safari opens one only for a finger that taps the select itself. A tap on a
-printed category there turns to it.
+printed position there turns to it.
 
 ### Sound out
 

@@ -27,10 +27,11 @@ func number(c *racktui.Control) float64 {
 	return v
 }
 
-// optionIndex is which of a selector's options it is on.
+// optionIndex is which of a selector's options it is on, "" being its default where
+// it is none of them.
 func optionIndex(c *racktui.Control) int {
 	v := c.Value
-	if v == "" {
+	if v == "" && !slices.Contains(c.Options, "") {
 		v = c.SelectDef
 	}
 	return max(slices.Index(c.Options, v), 0)

@@ -9,18 +9,21 @@ import (
 	"time"
 )
 
-// The page's MODEL knob under a finger: a tap opens the browser's list, a turn
-// of each ring steps it by its angle, and the model follows the finger's rest.
+// The page's MODEL cell under a finger: a tap opens the browser's list of the
+// categories or of the models, a turn of each knob steps it, and the model
+// follows the finger's rest.
 
-// modelRingsJS finds the MODEL cell's parts, and counts the models drawn.
-const modelRingsJS = `(function(){
+// modelCellJS finds the MODEL cell's parts, and counts the models drawn.
+const modelCellJS = `(function(){
   var p=document.getElementById('` + canvasModelID + `'),c=p.closest('.catcell');
-  window.__pick=p;window.__inner=c.querySelector('.knob-inner');window.__outer=c.querySelector('.knob-ring');
-  window.__display=c.querySelector('.selwrap');window.__drawn=0;
+  window.__pick=p;window.__cat=document.getElementById('bay-visual-0-cat');window.__sel=document.getElementById('bay-visual-0-sel');
+  window.__knob=c.querySelector('.knobsel');window.__small=c.querySelector('.stepknob');window.__name=c.querySelector('.legendpick');
+  window.__upper=c.querySelector('.punit-top .ledpickwrap');window.__lower=c.querySelector('.u-name');window.__drawn=0;
   window.__early=0;window.__moved=-1e9;
   document.addEventListener('pointermove',function(e){if(e.isTrusted)__moved=performance.now()},true);
   document.getElementById('mode-select').addEventListener('change',function(){__drawn++;if(!__up&&performance.now()-__moved<170)__early++});
   window.__up=true;document.addEventListener('pointerdown',function(){__up=false},true);document.addEventListener('pointerup',function(){__up=true},true);
+  window.__under=null;document.addEventListener('pointerdown',function(e){var s=e.target.closest('select');__under=s},true);
   c.scrollIntoView({block:'center',inline:'center'});
   window.__open=function(){return !!document.querySelector(".panel-list")||[].some.call(document.querySelectorAll('select'),function(s){try{return s.matches(':open')}catch(e){return false}})};
 })()`
@@ -38,81 +41,96 @@ func detentDeg(n, r float64) float64 {
 	return math.Max(360/n, math.Min(45, 6/r*180/math.Pi))
 }
 
+// boxMiddle is the middle of the element js finds.
+func (d *dragsCheck) boxMiddle(js string) dragsPoint {
+	l, t, w, h := d.boxOf(js)
+	return dragsPoint{l + w/2, t + h/2}
+}
+
 func (d *dragsCheck) touchesModel(name string) {
-	d.c.Eval(modelRingsJS)
+	d.c.Eval(modelCellJS)
 	time.Sleep(500 * time.Millisecond)
-	l, t, w, h := d.boxOf(`__inner`)
-	_, _, ow, _ := d.boxOf(`__outer`)
-	middle, inner, outer := dragsPoint{l + w/2, t + h/2}, w/2, ow/2
-	l, t, w, h = d.boxOf(`__display`)
-	display := dragsPoint{l + w/2, t + h/2}
-	fmt.Printf("     the MODEL knob is %.0f pixels wide, its inner ring %.0f, its display %.0f by %.0f\n", 2*outer, 2*inner, w, h)
+	_, _, w, _ := d.boxOf(`__knob`)
+	middle, r, small := d.boxMiddle(`__knob`), w/2, d.boxMiddle(`__small`)
+	upper, lower := d.boxMiddle(`__upper`), d.boxMiddle(`__lower`)
+	_, _, w, h := d.boxOf(`__lower`)
+	_, _, sw, _ := d.boxOf(`__small`)
+	fmt.Printf("     the MODEL cell's large knob is %.0f pixels wide, its small one %.0f, its displays %.0f by %.0f\n", 2*r, sw, w, h)
 	shot := func(what string) { d.picture(strings.ReplaceAll(name, " ", "-") + "-" + what) }
 	shot("rest")
 
 	was := d.modelName()
+	categories := d.number(`__cat.options.length`)
 	for _, tap := range []struct {
 		where string
 		p     dragsPoint
+		of    string // the select whose options the list has
 	}{
-		{"display", display}, {"beside the display", dragsPoint{display.x - w/2 - 4, display.y}}, {"middle", middle},
-		{"inner ring", dragsPoint{middle.x + inner - 2, middle.y}}, {"outer ring", dragsPoint{middle.x, middle.y - outer + 1.5}},
+		{"upper display", upper, `__cat`}, {"under the upper display", dragsPoint{upper.x, upper.y + h/2 + 3}, `__cat`},
+		{"middle", middle, `__cat`}, {"edge of the knob", dragsPoint{middle.x, middle.y - r + 1.5}, `__cat`},
+		{"lower display", lower, `__sel`}, {"over the lower display", dragsPoint{lower.x, lower.y - h/2 - 3}, `__sel`},
+		{"small knob", small, `__sel`}, {"beside the small knob", dragsPoint{small.x - 2, small.y - sw/2 - 3}, `__sel`},
+		{"name", d.boxMiddle(`__name`), `__pick`},
 	} {
-		d.c.Eval(`window.__mouse=[]`)
 		d.wobbleTap(tap.p)
 		opened := d.within(2*time.Second, `__open()`)
-		d.expect(opened, fmt.Sprintf("%s: a wobbling tap, %s, opens the list", name, tap.where))
+		shot("list-" + strings.ReplaceAll(tap.where, " ", "-"))
+		d.expect(opened, fmt.Sprintf("%s: a wobbling tap, %s, opens a list", name, tap.where))
+		d.expect(d.yes(`!!__under&&__under.options.length===`+tap.of+`.options.length`), fmt.Sprintf("%s: of the %v that %s has, %v", name, d.c.Eval(tap.of+`.options.length`), tap.of, d.c.Eval(`__under&&__under.options.length`)))
 		d.expect(d.modelName() == was, fmt.Sprintf("%s: and chooses nothing, %s to %s", name, was, d.modelName()))
 		d.escape()
 	}
 
-	d.c.Eval(`(function(){var l=document.querySelector('.catcell .knobtap');if(!l)return;l.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));l.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerType:'touch'}));l.value='lorenz';l.dispatchEvent(new Event('change',{bubbles:true}))})()`)
-	d.expect(d.within(5*time.Second, `document.getElementById('mode-select').value==='lorenz'`), name+": the model chosen from it is drawn, "+d.modelName())
+	choose := func(from, value string) {
+		d.c.Eval(`(function(){var l=` + from + `;if(!l)return;l.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));l.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerType:'touch'}));l.value='` + value + `';l.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+	}
+	choose(`__upper.querySelector('select:last-child')`, "Maps")
+	d.expect(d.within(5*time.Second, `document.getElementById('mode-select').value==='henon'`), name+": Maps chosen from the categories draws its first, "+d.modelName())
+	choose(`__small.querySelector('select')`, "clifford")
+	d.expect(d.within(5*time.Second, `document.getElementById('mode-select').value==='clifford'`), name+": the model chosen from its list is drawn, "+d.modelName())
 	time.Sleep(time.Second)
 
-	stops := d.number(`__pick.options.length`)
-	turned := func(what string, steps int, turn func()) {
-		at := d.modelPosition()
+	turned := func(what string, steps int, at func() int, turn func()) {
+		from := at()
 		d.c.Eval(`window.__drawn=__early=0`)
 		turn()
 		time.Sleep(1200 * time.Millisecond)
-		now := d.modelPosition()
-		d.expect(now-at == steps, fmt.Sprintf("%s: %s goes %d models, want %d", name, what, now-at, steps))
+		d.expect(at()-from == steps, fmt.Sprintf("%s: %s goes %d, want %d", name, what, at()-from, steps))
 		d.expect(d.number(`__early`) == 0, fmt.Sprintf("%s: and draws %v models, %v of them while it still turned", name, d.c.Eval(`__drawn`), d.c.Eval(`__early`)))
 		d.expect(!d.yes(`__open()`), name+": and opens no list")
 	}
-	arc := detentDeg(stops, inner)
-	turned(fmt.Sprintf("the inner ring turned 3.5 detents of %.0f degrees", arc), 3, func() { d.arcSteps(middle, inner-1, 3.5*arc, 7) })
-	turned("and back", -3, func() { d.arcSteps(middle, inner-1, -3.5*arc, 7) })
-	turned("a turn that slides off the knob", 4, func() { d.canvasTurnOff(canvasModelCell{knob: middle, inner: inner}, arc) })
-	const category = `__pick.selectedOptions[0].parentNode.label||''`
-	ring := detentDeg(d.number(`document.getElementById('bay-visual-0-cat').options.length`), outer)
-	from := d.text(category)
-	d.arc(middle, outer-1, 0, 2.4*ring*math.Pi/180)
-	time.Sleep(1200 * time.Millisecond)
-	d.expect(from == "Attractors" && d.text(category) == "Solids", fmt.Sprintf("%s: the outer ring turned 2.4 detents of %.0f degrees goes from %s to %s", name, ring, from, d.text(category)))
+	category := func() int { return int(d.number(`__cat.selectedIndex`)) }
+	drag := func(to float64) func() {
+		return func() {
+			d.touch("touchStart", small)
+			d.slide([]dragsPoint{small}, []dragsPoint{{small.x, small.y + to}})
+			d.touch("touchEnd")
+		}
+	}
+	turned("the small knob dragged 40 pixels down", 3, d.modelPosition, drag(40))
+	turned("and up", -3, d.modelPosition, drag(-40))
+	// From the top: at the right a browser gives a finger to the buttons there.
+	const fromTop = -90.0
+	arc := detentDeg(categories, r)
+	turned(fmt.Sprintf("the large knob turned 2.4 detents of %.0f degrees", arc), 2, category, func() { d.arcSteps(middle, r-1, fromTop, 2.4*arc, 7) })
 	shot("turned")
+	turned("a turn that slides off the knob", 4, category, func() { d.canvasTurnOff(canvasModelCell{knob: middle, radius: r}, fromTop, arc) })
+	turned("and back", -6, category, func() { d.arcSteps(middle, r-1, fromTop, -6.4*arc, 20) })
 
-	// Beside a printed category, which is a few pixels high.
-	l, t, w, h = d.boxOf(`[].find.call(document.querySelectorAll('.catcell .knob-dial-lab'),function(l){return l.textContent==='maps'})`)
-	d.wobbleTap(dragsPoint{l + w/2 - 3, t + h + 5})
+	// A mouse on the same page turns it and opens no list.
+	at := category()
+	d.mouse("mousePressed", dragsPoint{middle.x + r - 3, middle.y})
+	d.mouse("mouseMoved", dragsPoint{middle.x + (r-3)*0.7, middle.y + (r-3)*0.7})
+	d.mouse("mouseReleased", dragsPoint{middle.x + (r-3)*0.7, middle.y + (r-3)*0.7})
 	time.Sleep(800 * time.Millisecond)
-	d.expect(d.text(category) == "Maps", name+": a tap just under maps goes to "+d.text(category))
-
-	// A mouse on the same page has the knob as it was.
-	at := d.modelPosition()
-	d.mouse("mousePressed", dragsPoint{middle.x + inner - 3, middle.y})
-	d.mouse("mouseMoved", dragsPoint{middle.x + (inner-3)*0.7, middle.y + (inner-3)*0.7})
-	d.mouse("mouseReleased", dragsPoint{middle.x + (inner-3)*0.7, middle.y + (inner-3)*0.7})
-	time.Sleep(800 * time.Millisecond)
-	d.expect(!d.yes(`__open()`) && d.modelPosition() > at, fmt.Sprintf("%s: a mouse turns it from %d to %d and opens no list", name, at, d.modelPosition()))
+	d.expect(!d.yes(`__open()`) && category() > at, fmt.Sprintf("%s: a mouse turns it from %d to %d and opens no list", name, at, category()))
 }
 
-// arcSteps takes one finger deg round middle, r out, in that many moves, each
+// arcSteps takes one finger deg round middle from a bearing, r out, in moves each
 // far enough to be a finger that goes on.
-func (d *dragsCheck) arcSteps(middle dragsPoint, r, deg float64, moves int) {
+func (d *dragsCheck) arcSteps(middle dragsPoint, r, from, deg float64, moves int) {
 	for m := range moves + 1 {
-		s, c := math.Sincos(deg * float64(m) / float64(moves) * math.Pi / 180)
+		s, c := math.Sincos((from + deg*float64(m)/float64(moves)) * math.Pi / 180)
 		kind := "touchMove"
 		if m == 0 {
 			kind = "touchStart"

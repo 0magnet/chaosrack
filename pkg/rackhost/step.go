@@ -63,6 +63,8 @@ func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool
 			return true, nil
 		}
 		return true, r.reset(c)
+	case id == r.selector && (word == "steprst" || word == "stepknob"):
+		return r.modelCellHand(c, word, kind, delta < 0)
 	case word == "steprst" && kind == "click":
 		if base, ok := r.stepBase(id); ok && stepped(c) {
 			r.stepTo(c, base)

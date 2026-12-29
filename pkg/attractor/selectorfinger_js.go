@@ -32,7 +32,7 @@ func fingersNoted() {
 	}
 	fingersOn = true
 	dom.Doc.Get("documentElement").Get("classList").Call("add", fingersClass)
-	knobs := dom.Doc.Call("querySelectorAll", ".knobsel")
+	knobs := dom.Doc.Call("querySelectorAll", ".knobsel,.stepknob")
 	for i := range knobs.Length() {
 		knobTapAdd(knobs.Index(i))
 	}
@@ -40,7 +40,7 @@ func fingersNoted() {
 
 // knobTapAdd lays selector knob's list over it, on a page under fingers.
 func knobTapAdd(knob js.Value) {
-	if !fingersOn || knob.Get("tapPick").Truthy() {
+	if !fingersOn || knob.Get("tapPick").Truthy() || !knob.Get("knobSel").Truthy() {
 		return
 	}
 	of := dom.Doc.Call("createElement", "i")
@@ -51,11 +51,7 @@ func knobTapAdd(knob js.Value) {
 	knob.Call("appendChild", of)
 	knob.Call("appendChild", pick)
 	knob.Set("tapPick", pick)
-	sel := knob.Get("tapSel")
-	if !sel.Truthy() {
-		sel = knob.Get("knobSel")
-	}
-	ledPickFor(of, sel)
+	ledPickFor(of, knob.Get("knobSel"))
 	ledPickWire()
 }
 
@@ -69,7 +65,7 @@ func onKnobTap(e js.Value) bool {
 // turn stands at, which is drawn once the finger rests or lifts.
 type bayTurn struct {
 	bay      bayRecord
-	category bool   // the outer ring, which steps the categories
+	category bool   // the category knob, which steps the categories
 	was      string // the model at the press
 	at, done string // where the turn stands, and what was last drawn
 }
@@ -94,7 +90,7 @@ func bayTurnOf(sel js.Value) *bayTurn {
 }
 
 // positions is where the ring stops: OFF, then every model in the bay by
-// category, a family as its present member; or for the outer ring one of each.
+// category, a family as its present member; or for the category knob one of each.
 func (t *bayTurn) positions() []string {
 	out := []string{""}
 	for _, c := range rowCategories(t.bay.Label) {
@@ -133,7 +129,7 @@ func (t *bayTurn) step(dir int) {
 	t.show(t.at)
 }
 
-// show turns both rings and the display to model m without drawing it.
+// show turns both knobs and the display to model m without drawing it.
 func (t *bayTurn) show(m string) {
 	sel := dom.Doc.Call("getElementById", baySelectID(t.bay.Label, t.bay.N))
 	if !sel.Truthy() {
@@ -232,13 +228,18 @@ func (s *selectorKnobTurn) fingerLifted(taken bool) {
 	if s.bay == nil {
 		return
 	}
-	if bayTurnTimer.turn == s.bay {
+	s.bay.lifted(taken)
+}
+
+// lifted ends the turn at once: what it stands at is drawn, or dropped.
+func (t *bayTurn) lifted(taken bool) {
+	if bayTurnTimer.turn == t {
 		bayTurnTimer.turn = nil
 	}
 	if taken {
-		s.bay.drop()
+		t.drop()
 	} else {
-		s.bay.draw()
+		t.draw()
 	}
 }
 
@@ -269,14 +270,6 @@ func legendNear(knob js.Value, x, y float64) js.Value {
 		}
 	}
 	return best
-}
-
-// knobTapList has a finger's tap on knob open sel's list rather than its own.
-func knobTapList(knob, sel js.Value) {
-	knob.Set("tapSel", sel)
-	if p := knob.Get("tapPick"); p.Truthy() {
-		ledPickFor(p.Get("previousElementSibling"), sel)
-	}
 }
 
 // displayTapAdd lays a second list for sel over its display in wrap, wider

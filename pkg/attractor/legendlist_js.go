@@ -47,8 +47,7 @@ func legendLists() {
 			continue
 		}
 		inner := knob.Get("classList").Call("contains", "knob-inner").Bool()
-		if cell.Get("classList").Call("contains", "dmdcell").Bool() || // programmed, with a display
-			inner && cell.Get("classList").Call("contains", "catcell").Bool() { // the MODEL list
+		if cell.Get("classList").Call("contains", "dmdcell").Bool() { // programmed, with a display
 			continue
 		}
 		wrap, name := dom.Doc.Call("createElement", "span"), dom.Doc.Call("createElement", "i")

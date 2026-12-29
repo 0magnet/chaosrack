@@ -5,6 +5,7 @@ package attractor
 // buttons (rackhost, matrixpic.go).
 const (
 	SelectNext     = "@next"
-	SelectHome     = "@home" // its default
+	SelectHome     = "@home"  // its default
+	SelectFirst    = "@first" // the first under its heading
 	SelectPrevious = "@previous"
 )

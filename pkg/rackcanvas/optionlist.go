@@ -84,31 +84,51 @@ var (
 	colorListLine    = color.RGBA{R: 0x1c, G: 0x20, B: 0x26, A: 255}
 )
 
-// listOpen opens selector i's list, at the present option or, for heading
-// 0 or more, at that heading.
-func (c *Canvas) listOpen(i, heading int) {
+// listOpen opens the list of selector i that kind says, at the present option.
+func (c *Canvas) listOpen(i int, kind listKind) {
 	ctl := &c.surf.Controls[i]
 	if !ctl.IsSelect || len(ctl.Options) == 0 || !racktui.HandTakes(c.surf.Rack(), ctl.ID) {
 		return
 	}
-	headings := c.optionHeadings(ctl.ID)
-	l := &optionList{id: ctl.ID, finger: c.finger, cursor: -1, reveal: max(slices.Index(ctl.Options, ctl.Value), 0)}
-	if starts := headingStarts(headings); heading >= 0 && heading < len(starts) && headings[starts[heading]] != headings[l.reveal] {
-		l.reveal = starts[heading]
+	headings, at := c.optionHeadings(ctl.ID), max(slices.Index(ctl.Options, ctl.Value), 0)
+	if len(headings) != len(ctl.Options) {
+		kind = listAll
 	}
+	l := &optionList{id: ctl.ID, finger: c.finger, cursor: -1, reveal: at}
 	last := ""
 	for k, o := range ctl.Options {
-		if k < len(headings) && headings[k] != last {
-			last = headings[k]
-			l.rows = append(l.rows, optionRow{option: -1, text: strings.ToUpper(last)})
-		}
 		label := o
 		if k < len(ctl.Labels) {
 			label = ctl.Labels[k]
 		}
 		// The page pads a label to its count with no-break spaces.
 		name, count, _ := strings.Cut(strings.TrimSpace(label), "\u00a0")
-		l.rows = append(l.rows, optionRow{option: k, text: strings.TrimSpace(name), count: strings.Trim(count, " \u00a0")})
+		row := optionRow{option: k, text: strings.TrimSpace(name), count: strings.Trim(count, " \u00a0")}
+		starts := k < len(headings) && headings[k] != last
+		if starts {
+			last = headings[k]
+		}
+		switch kind {
+		case listHeadings:
+			if !starts && k > 0 {
+				continue
+			}
+			if last != "" {
+				row.text, row.count = last, ""
+			}
+			if headings[k] == headings[at] {
+				row.option = at // which leaves it as it is
+			}
+		case listUnder:
+			if headings[k] != headings[at] {
+				continue
+			}
+		default:
+			if starts {
+				l.rows = append(l.rows, optionRow{option: -1, text: strings.ToUpper(last)})
+			}
+		}
+		l.rows = append(l.rows, row)
 	}
 	l.openedAt = c.now()
 	c.list = l
@@ -301,18 +321,24 @@ func (c *Canvas) listKey(e glterm.KeyEvent) {
 		c.listClose()
 		return
 	}
-	at := l.cursor
+	var options []int // the rows', headings left out
+	for _, r := range l.rows {
+		if r.option >= 0 {
+			options = append(options, r.option)
+		}
+	}
+	at := slices.Index(options, l.cursor)
 	if at < 0 {
-		at = max(slices.Index(c.surf.Controls[i].Options, c.surf.Controls[i].Value), 0)
+		at = max(slices.Index(options, slices.Index(c.surf.Controls[i].Options, c.surf.Controls[i].Value)), 0)
 	}
 	page := 1
 	if len(l.rows) > 0 && l.rows[len(l.rows)-1].h > 0 {
 		page = max(1, l.rect.Dy()/l.rows[len(l.rows)-1].h-1)
 	}
-	last := len(c.surf.Controls[i].Options) - 1
+	last := len(options) - 1
 	switch e.Key {
 	case glterm.KeyEnter:
-		c.listChoose(at)
+		c.listChoose(options[at])
 		return
 	case glterm.KeyUp:
 		at--
@@ -329,7 +355,7 @@ func (c *Canvas) listKey(e glterm.KeyEvent) {
 	default:
 		return
 	}
-	l.cursor, l.speed = max(0, min(last, at)), 0
+	l.cursor, l.speed = options[max(0, min(last, at))], 0
 	c.listReveal(l.cursor, false)
 }
 

@@ -69,6 +69,10 @@ func (c *Canvas) handPress(x, y float64) bool {
 // controlhand.StepDragPx up or down, and counts the next from there, as the
 // page does a pointer move at a time.
 func (c *Canvas) stepDragTo(y float64) {
+	if c.drag.finger != nil {
+		c.headedDragTo(y)
+		return
+	}
 	dy := c.drag.start[1] - y
 	if math.Abs(dy) < controlhand.StepDragPx*c.baseScale {
 		return
@@ -81,12 +85,16 @@ func (c *Canvas) stepDragTo(y float64) {
 	c.drag.start[1] = y
 }
 
-// handWheel turns a step knob under the wheel, and reports whether there
-// was one.
+// handWheel turns a step knob, or a headed selector's small one, under the wheel,
+// and reports whether there was one.
 func (c *Canvas) handWheel(x, y float64, notches int) bool {
 	mark, at := c.pageHandAt(x, y)
 	if mark != "stepknob" {
 		return false
+	}
+	if i := c.pageControlAt(c.deviceToPage(x, y)); c.headed(i) {
+		c.set(i, c.knobNudged(i, &c.surf.Controls[i], x, y, notches, true))
+		return true
 	}
 	c.handAct(at, "wheel", float64(-notches))
 	return true

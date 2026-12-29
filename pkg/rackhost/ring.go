@@ -78,7 +78,8 @@ func (r *Rack) findRing(box [4]float64, lo, hi int) (ledRing, bool) {
 func (r *Rack) paintRing(rg ledRing, c *racktui.Control) {
 	v, count := 0.0, 0
 	if c.IsSelect {
-		v, count = float64(max(slices.Index(c.Options, c.Value), 0)), len(c.Options)
+		at, n := r.ringPlace(c, c.Value)
+		v, count = float64(at), n
 	} else {
 		f, err := strconv.ParseFloat(c.Value, 64)
 		if err != nil {
@@ -152,7 +153,8 @@ func (r *Rack) ledColorIndex() int { return attractor.LEDColorIndex(r.value("led
 func (r *Rack) ringDormant(rg ledRing, c *racktui.Control, value string) bool {
 	v, count := 0.0, 0
 	if c.IsSelect {
-		v, count = float64(max(slices.Index(c.Options, value), 0)), len(c.Options)
+		at, n := r.ringPlace(c, value)
+		v, count = float64(at), n
 	} else {
 		f, err := strconv.ParseFloat(value, 64)
 		if err != nil {
