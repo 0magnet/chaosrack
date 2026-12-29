@@ -208,7 +208,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ![The Measure module](../img/module/measure.jpg)
 
-5.1 · Measure — measures a room or a loudspeaker. One press plays a sweep on the speakers, listens to it with a microphone and has the Transfer Function or the Waterfall draw what came back. Nothing is to be patched, and no knob or pin is moved. Put the microphone where you listen. Every other sound of the rack goes on, so stop what plays first. The room has to be quiet for the ten seconds that it takes. The microphone is asked for as it is, with no echo cancelling, noise suppression or automatic gain. With the Mixer's MIC off, a page that is served this computer's sound listens to that instead. A native rack always takes the microphone, unless it was started on another input. The sweep goes past the effects. It never plays by itself, and no link, scene or look can start it.
+18.1 · Measure — measures a room or a loudspeaker. One press plays a sweep on the speakers, listens to it with a microphone and has the Transfer Function or the Waterfall draw what came back. Nothing is to be patched, and no knob or pin is moved. Put the microphone where you listen. Every other sound of the rack goes on, so stop what plays first. The room has to be quiet for the ten seconds that it takes. The microphone is asked for as it is, with no echo cancelling, noise suppression or automatic gain. With the Mixer's MIC off, a page that is served this computer's sound listens to that instead. A native rack always takes the microphone, unless it was started on another input. The sweep goes past the effects. It never plays by itself, and no link, scene or look can start it.
 
 <details><summary>Controls</summary>
 

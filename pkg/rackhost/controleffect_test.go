@@ -185,7 +185,7 @@ var unfelt = []struct{ ids, why string }{
 	{"video-monitor", "shows what the Video has on, and nothing is"},
 	{"video-all video-country video-kind", "chooses among the TV stations, which only the page has"},
 	{"rec-mon-on rec-gif-sw rec-region-sw rec-sw", "records what is there"},
-	{"room-level room-cal room-do-measure room-do-clear room-do-load", "is for a press of MEASURE and its microphone (room_test.go)"},
+	{"room-level room-cal room-do-measure room-do-load", "is for a press of MEASURE and its microphone (room_test.go)"},
 	{"persist-model persist-sweep persist-fade", "the GPU keeps the lines, and this picture is drawn without one"},
 	{"shader-e shader-f shader-g shader-h", "the built-in shaders have four controls: these are for a file's"},
 	{"stlfile-path", "names a file"},
