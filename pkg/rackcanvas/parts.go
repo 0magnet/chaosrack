@@ -201,7 +201,7 @@ func (c *Canvas) ScreensTake(imgs map[int]*rackpic.Image) {
 		if old := c.screens[item]; old != nil && old.Rect.Dx() == m.W && old.Rect.Dy() == m.H && sameRGB(old, m.Px) {
 			continue
 		}
-		c.screens[item] = imageOfScene(m)
+		c.screens[item] = imageOfSceneInto(c.screens[item], m)
 		c.damage = append(c.damage, c.partRect(&c.parts[pi]))
 	}
 }

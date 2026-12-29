@@ -232,14 +232,17 @@ func disc(img *image.RGBA, r image.Rectangle, c color.RGBA, clip image.Rectangle
 
 // imageOfScene is a rackpic.Image as RGBA, new each time as the canvas may
 // still hold the last.
-func imageOfScene(m *rackpic.Image) *image.RGBA {
-	dst := image.NewRGBA(image.Rect(0, 0, m.W, m.H))
+func imageOfScene(m *rackpic.Image) *image.RGBA { return imageOfSceneInto(nil, m) }
+
+// imageOfSceneInto is imageOfScene in dst, where that is an image of its size.
+func imageOfSceneInto(dst *image.RGBA, m *rackpic.Image) *image.RGBA {
+	if r := image.Rect(0, 0, m.W, m.H); dst == nil || dst.Rect != r {
+		dst = image.NewRGBA(r)
+	}
 	n := min(m.W*m.H, len(m.Px)/3)
 	for i := range n {
-		dst.Pix[4*i] = m.Px[3*i]
-		dst.Pix[4*i+1] = m.Px[3*i+1]
-		dst.Pix[4*i+2] = m.Px[3*i+2]
-		dst.Pix[4*i+3] = 255
+		to, from := dst.Pix[4*i:4*i+4:4*i+4], m.Px[3*i:3*i+3:3*i+3]
+		to[0], to[1], to[2], to[3] = from[0], from[1], from[2], 255
 	}
 	return dst
 }
