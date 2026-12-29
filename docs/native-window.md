@@ -43,7 +43,9 @@ tag, and the default `chaosrack` binary stays pure Go. The build with the
 tag needs a C compiler and the Gio libraries for X11 or Wayland, and is the
 default build plus the `gio` command.
 [gio-port.md](gio-port.md) lists what the page has that the
-window does not yet.
+window does not yet. A turning model is drawn 30 times a second. The panel is
+drawn only where it changed, and with Pause on a plain line model is not drawn
+again until something moves it.
 
 ```
 go install -tags gio github.com/0magnet/chaosrack@main
