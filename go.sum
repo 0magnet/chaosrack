@@ -49,8 +49,8 @@ github.com/0magnet/tuiwasm v0.0.0-20261228144943-b074a7ec9288 h1:8G8K243ZyndVjf1
 github.com/0magnet/tuiwasm v0.0.0-20261228144943-b074a7ec9288/go.mod h1:LC+9qNp1p1ZtD1jXoXiJOITPL4Z35hPI7TfkgMuv01Y=
 github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3 h1:HNj6jOTaOPwhdR/m9cLDoylIIhZ9gYXRywaYglV/Nes=
 github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3/go.mod h1:FZYrtihg4FRUt3cOUex0T34tqXu/ZVEVG4Oi8cySh4E=
-github.com/0magnet/websh v0.0.1-0.20261228143718-e8b47a23b5c3 h1:iIRk/snTs1Lr2gViHdowBX/yuyha7Lf9KQkGZSOzgQc=
-github.com/0magnet/websh v0.0.1-0.20261228143718-e8b47a23b5c3/go.mod h1:C2G1WeuPkxIAZVHHTLjSEelRagyanYeTM7yLZ6lWi+M=
+github.com/0magnet/websh v0.0.1-0.20261228144129-e4183c19a239 h1:dPSnV35C2oI0Zij4mENSL2i9bIMUUeEf3ETNOdA63IU=
+github.com/0magnet/websh v0.0.1-0.20261228144129-e4183c19a239/go.mod h1:C2G1WeuPkxIAZVHHTLjSEelRagyanYeTM7yLZ6lWi+M=
 github.com/0magnet/winbox-go v0.0.1-0.20261228143456-ed2b73b421cc h1:U5Ivyj+4oPHnyn6h1X8/eCoiJzj0JRhzi83BUl8ht9A=
 github.com/0magnet/winbox-go v0.0.1-0.20261228143456-ed2b73b421cc/go.mod h1:uS344BNX1O+Q584I39btush42PpbwgKrP2NA/yfUX3A=
 github.com/0magnet/winbox-go/gio v0.0.0-20261228143456-ed2b73b421cc h1:1B8ZHvNQfWE7jse30BKaJDAEyQSfML5HwK291d8FAD8=
