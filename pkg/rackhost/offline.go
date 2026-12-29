@@ -41,7 +41,11 @@ type Offline struct {
 // NewOffline is a rack at the catalog's defaults, off the clock, with Timing's
 // TBC on so that a frame stands for its own share of a second rather than a
 // sixtieth.
-func NewOffline(fps int) (*Offline, error) {
+func NewOffline(fps int) (*Offline, error) { return offlineNew(fps, true) }
+
+// offlineNew is NewOffline, its pictures whole in every frame, or as far as a
+// frame of the live rack gets with them, for what does not look at them.
+func offlineNew(fps int, whole bool) (*Offline, error) {
 	if fps <= 0 {
 		return nil, fmt.Errorf("%d frames a second", fps)
 	}
@@ -65,8 +69,10 @@ func NewOffline(fps int) (*Offline, error) {
 	r.scene.mu.Unlock()
 	r.mu.Lock()
 	r.fed = true
-	for _, v := range r.analyzers.figures {
-		attractor.FigureSettle(v.fig) // or a picture would be as far as this machine is quick
+	if whole {
+		for _, v := range r.analyzers.figures {
+			attractor.FigureSettle(v.fig) // or a picture would be as far as this machine is quick
+		}
 	}
 	r.opening = opening{never: true, off: true} // a render is of what it is told
 	err = r.set("tbc-sw", "1")

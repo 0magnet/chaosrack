@@ -49,7 +49,7 @@ func TestNoKnobMovesTheView(t *testing.T) { knobsKeepTheView(t, true) }
 func TestNoKnobMovesTheViewOfALink(t *testing.T) { knobsKeepTheView(t, false) }
 
 func knobsKeepTheView(t *testing.T, opening bool) {
-	o, err := NewOffline(20)
+	o, err := offlineNew(20, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +57,7 @@ func knobsKeepTheView(t *testing.T, opening bool) {
 	for _, key := range models {
 		t.Run(key, func(t *testing.T) {
 			t.Parallel()
-			o, err := NewOffline(20)
+			o, err := offlineNew(20, false)
 			if err != nil {
 				t.Fatal(err)
 			}
