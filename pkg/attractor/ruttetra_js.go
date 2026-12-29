@@ -5,6 +5,7 @@ package attractor
 import (
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/soundraster"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
@@ -27,6 +28,12 @@ type ruttModel struct {
 	last              float64 // when the last frame was, in milliseconds
 	buf, verts        []float32
 	listened          bool
+
+	heightF     float32
+	past        RuttPast // the sound's color, moment by moment
+	left, right []float32
+	pastAt      float64 // when it last heard
+	placed      bool    // the lines are colored by their places (RuttEtraLines.Places)
 }
 
 var rutt = ruttModel{linesF: ruttLinesDef, dispF: ruttDispDef, threshF: ruttThreshDef, contrastF: ruttContrastDef,
@@ -59,8 +66,43 @@ func (m *ruttModel) knob(id string) float64 {
 		return float64(m.winF)
 	case RuttStep:
 		return float64(m.stepF)
+	case RuttHeight:
+		return float64(m.heightF)
 	}
 	return 0
+}
+
+// scan is the scan the knobs and the Colors module ask for.
+func (m *ruttModel) scan() videoin.RuttEtra {
+	s := RuttEtraOf(m.knob)
+	m.placed = RuttColored(m.knob, style.gradientSource)
+	if !m.placed {
+		return s
+	}
+	if IsAudioSource(style.gradientSource) {
+		if m.left == nil {
+			m.left, m.right = make([]float32, RuttPastWindow), make([]float32, RuttPastWindow)
+		}
+		from, n := max(tap.head()-RuttPastWindow, 0), 0
+		if tap.ready() {
+			n = tap.readStereo(&from, m.left, m.right)
+		}
+		m.past.Hear(RuttMoment{
+			Source: style.gradientSource, Left: m.left[:n], Right: m.right[:n], Rate: takensSourceRate(),
+			Centroid: af.feat[audioColorFeature], Level: af.feat["amp"], Locked: colorRangeLock,
+			Seconds: min(max(frameNowMs-m.pastAt, 0)/1000, 0.25),
+		}, m.knob)
+		m.pastAt = frameNowMs
+	}
+	phase := style.gradientPhase
+	if style.gradientSource == gradientSourceNote {
+		phase = 0
+	}
+	s.Rise = RuttRise(m.knob, style.gradientSource, rasterview.Gradient{
+		Colors: gradientColorsUniform(), Freq: style.gradientFreq, Phase: phase, Shift: gradientShift,
+		Drift: float32(paletteDrift.phase), Reverse: style.gradientReverse,
+	}, &m.past)
+	return s
 }
 
 // generate scans this frame's picture and draws it.
@@ -76,18 +118,36 @@ func (m *ruttModel) generate() {
 	if !live {
 		cam.offSay("Rutt-Etra")
 	}
-	l := RuttEtraOf(m.knob).Scan(f, &m.lines)
+	l := m.scan().Scan(f, &m.lines)
 	a, z := l.Aspect, max(m.dispF/2, 0.05)
 	gpu.setGradientRange(-a, a, -1, 1, -z, z)
 	m.colorsSet() // again, for the picture just scanned
-	// Drawn once its colors are set: the upload draws it.
-	gpu.staticDirty = true
-	gpu.uploadBuffersIndexed(l.Vertices, l.Indices, glctx.Types.Line)
+	if m.placed {
+		m.linesDraw(l.Places)
+	} else {
+		// Drawn once its colors are set: the upload draws it.
+		gpu.staticDirty = true
+		gpu.uploadBuffersIndexed(l.Vertices, l.Indices, glctx.Types.Line)
+	}
 	if !m.fitted && a > 0 {
 		m.fitted = true
 		view.fitOverride = a
 		view.autoFitCamera()
 	}
+}
+
+// linesDraw draws the lines through the trails' pipeline, each point colored by its
+// place in places.
+func (m *ruttModel) linesDraw(places []float32) {
+	l := &m.lines
+	m.verts = m.verts[:0]
+	for _, i := range l.Indices {
+		m.verts = append(m.verts, l.Vertices[3*i], l.Vertices[3*i+1], l.Vertices[3*i+2], places[i])
+	}
+	sim.centerOffset, sim.centerReady = [3]float32{}, true
+	gpu.dwell.even = true
+	gpu.uploadVerticesOnly(m.verts, glctx.Types.Lines, len(m.verts)/4)
+	gpu.dwell.even = false
 }
 
 // soundLines is the frame with SRC on the sound: its lines, through the
@@ -109,24 +169,19 @@ func (m *ruttModel) soundLines() {
 	}
 	m.sound.Advance(max(frameNowMs-m.last, 0) / 1000)
 	m.last = frameNowMs
-	l := m.sound.Scan(RuttEtraOf(m.knob), &m.lines)
-	noted := RuttNoted(style.gradientSource, true)
-	m.verts = m.verts[:0]
-	for _, i := range l.Indices {
-		age := l.Ages[i]
-		if noted {
-			age = l.Hues[i]
-		}
-		m.verts = append(m.verts, l.Vertices[3*i], l.Vertices[3*i+1], l.Vertices[3*i+2], age)
+	l := m.sound.Scan(m.scan(), &m.lines)
+	places := l.Ages
+	if m.placed {
+		places = l.Places
+	} else if RuttNoted(style.gradientSource, true) {
+		places = l.Hues
 	}
 	sim.centerOffset, sim.centerReady = [3]float32{}, true
 	const size = soundraster.Size
 	z := size * max(m.dispF/2, 0.05)
 	gpu.setGradientRange(-size*l.Aspect, size*l.Aspect, -size, size, -z, z)
 	m.colorsSet()
-	gpu.dwell.even = true
-	gpu.uploadVerticesOnly(m.verts, glctx.Types.Lines, len(m.verts)/4)
-	gpu.dwell.even = false
+	m.linesDraw(places)
 	if !m.fitted {
 		m.fitted = true
 		view.fitOverride = size * l.Aspect
@@ -139,7 +194,7 @@ func (m *ruttModel) soundLines() {
 // lines' ages, which soundLines makes their notes. Other positions are any model's.
 func (m *ruttModel) colorsSet() {
 	switch gl := glctx.GL; {
-	case RuttNoted(style.gradientSource, m.listened):
+	case RuttNoted(style.gradientSource, m.listened), m.placed && RuttColored(m.knob, style.gradientSource):
 		gpu.u.gradientSource.set1i(3)
 	case RuttPictured(style.gradientSource, m.listened) && m.lines.Aspect > 0:
 		if !cam.traceBind() {

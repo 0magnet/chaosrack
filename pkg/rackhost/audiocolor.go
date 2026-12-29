@@ -73,6 +73,10 @@ func (r *Rack) soundNow() {
 // shader looks it up, and the gradient following that. A figure that brings
 // its own colors keeps them. Called with r.mu held.
 func (r *Rack) audioColored(fig attractor.Figure, g *rasterview.Gradient, src, i int) attractor.Figure {
+	if fig.Placed {
+		g.Source = rasterview.SourceTrail
+		return fig
+	}
 	if !attractor.IsAudioSource(src) || len(fig.Colors) == len(fig.Points) && len(fig.Points) > 0 {
 		return fig
 	}

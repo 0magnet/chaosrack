@@ -56,6 +56,8 @@ type Figure struct {
 	Outline [][3]float64
 	// Noted has Ages be notes, C at 0 round to C at 1, as SRC's note colors by.
 	Noted bool
+	// Placed has Ages be places on the color ramp, whatever SRC is on.
+	Placed bool
 	// DotSize is how many times as wide its points are as another's, 0 for as wide.
 	DotSize int
 }

@@ -207,7 +207,7 @@ func (r *Raster) Scan(scan videoin.RuttEtra, dst *videoin.RuttEtraLines) *videoi
 		dst = &videoin.RuttEtraLines{}
 	}
 	dst.Vertices, dst.Indices, dst.Colors = dst.Vertices[:0], dst.Indices[:0], dst.Colors[:0]
-	dst.Ages, dst.Hues = dst.Ages[:0], dst.Hues[:0]
+	dst.Ages, dst.Hues, dst.Places = dst.Ages[:0], dst.Hues[:0], dst.Places[:0]
 	dst.Aspect = Aspect
 	lines := min(max(scan.Lines, videoin.RuttEtraLinesMin), videoin.RuttEtraLinesMax)
 	contrast := scan.Contrast
@@ -232,8 +232,13 @@ func (r *Raster) Scan(scan videoin.RuttEtra, dst *videoin.RuttEtraLines) *videoi
 				joined = false
 				continue
 			}
-			n := len(dst.Vertices) / 3
-			push := reach * (b - 0.5) * scan.Displace
+			n, height := len(dst.Vertices)/3, b
+			if scan.Rise != nil {
+				at, place := scan.Rise(videoin.RuttEtraPoint{U: float32(c) / (columns - 1), V: 1 - float32(up), Bright: b, Hue: from.hue})
+				height = 0.5 + (at-0.5)*float32(max(ease, 0))
+				dst.Places = append(dst.Places, place)
+			}
+			push := reach * (height - 0.5) * scan.Displace
 			dst.Vertices = append(dst.Vertices, Size*(2*float32(c)/(columns-1)-1)*Aspect, Size*(y+lift*push), Size*push)
 			dst.Colors = append(dst.Colors, color)
 			dst.Ages = append(dst.Ages, float32(up))

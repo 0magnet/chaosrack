@@ -21,7 +21,14 @@ type RuttEtra struct {
 	// Contrast steepens the brightness about its middle before it
 	// displaces: 1 leaves it.
 	Contrast float32
+	// Rise, where there is one, is how far a point stands out in place of its
+	// brightness, 0 to 1, and the place on the ramp that colors it (Places).
+	Rise func(RuttEtraPoint) (height, place float32)
 }
+
+// RuttEtraPoint is a point of a scan: how far it is across and down the picture, 0 to 1,
+// how bright after Contrast, and the note of its line, for a sound's.
+type RuttEtraPoint struct{ U, V, Bright, Hue float32 }
 
 // RuttEtraLines is a frame scanned: the points of every line in the
 // model's coordinates (x across, y up, z toward the viewer), the pairs of
@@ -35,6 +42,8 @@ type RuttEtraLines struct {
 	Ages []float32
 	// Hues is the note of each, C at 0 and round to C at 1, with Ages.
 	Hues []float32
+	// Places is each point's place on the color ramp, with a Rise.
+	Places []float32
 	// Aspect is the picture's width over its height: x runs from -Aspect
 	// to Aspect and y from -1 to 1.
 	Aspect float32
@@ -63,6 +72,7 @@ func (r RuttEtra) Scan(f *Frame, dst *RuttEtraLines) *RuttEtraLines {
 		dst = &RuttEtraLines{}
 	}
 	dst.Vertices, dst.Indices, dst.Colors, dst.Ages, dst.Hues = dst.Vertices[:0], dst.Indices[:0], dst.Colors[:0], nil, nil
+	dst.Places = dst.Places[:0]
 	if f == nil || f.W == 0 || f.H == 0 {
 		return dst
 	}
@@ -87,8 +97,13 @@ func (r RuttEtra) Scan(f *Frame, dst *RuttEtraLines) *RuttEtraLines {
 				joined = false
 				continue
 			}
-			n := len(dst.Vertices) / 3
-			dst.Vertices = append(dst.Vertices, (2*u-1)*aspect, y, (l-0.5)*r.Displace)
+			n, height := len(dst.Vertices)/3, l
+			if r.Rise != nil {
+				var place float32
+				height, place = r.Rise(RuttEtraPoint{U: u, V: v, Bright: l})
+				dst.Places = append(dst.Places, place)
+			}
+			dst.Vertices = append(dst.Vertices, (2*u-1)*aspect, y, (height-0.5)*r.Displace)
 			dst.Colors = append(dst.Colors, c)
 			if joined {
 				dst.Indices = append(dst.Indices, uint16(n-1), uint16(n)) //nolint:gosec // at most RuttEtraLinesMax*ruttEtraColumnsMax points

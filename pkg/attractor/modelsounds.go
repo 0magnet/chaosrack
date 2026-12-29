@@ -321,6 +321,7 @@ var modelRuttEtra = Model{
 		{ID: RuttSource, Label: "src", Max: 1, Step: 1, Names: RuttSourceNames, Unswept: true},
 		{ID: RuttWindow, Label: "win", Def: ruttWindowDef, Min: 4, Max: 150, Step: 1, Unswept: true},
 		{ID: RuttStep, Label: "step", Def: ruttStepDef, Min: 10, Max: 250, Step: 5, Unswept: true},
+		unswept(modelDial(RuttHeight, "height", 0, RuttHeightNames, nil)),
 	},
 }
 

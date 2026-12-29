@@ -277,24 +277,9 @@ func (g Gradient) colorAt(x, y, z float32, minV, maxV [3]float32, age float32) [
 		}
 		t = clamp01((val - lo) / span)
 	}
-	if g.Reverse {
-		t = 1 - t
-	}
-	// The palette's turn with time: kept going one way along the figure
-	// whichever way the map runs, and folded at the ends (pkg/colormap).
+	t = g.index(t)
 	if g.Colors == 4 {
-		drift := g.Drift
-		if g.Reverse {
-			drift = -drift
-		}
-		return colorspace.FromHSV(t*g.Freq+g.Phase+g.Shift+drift, 1, 1)
-	}
-	if g.Colors >= 5 {
-		t *= g.Freq // the colormap's window, folded below
-	}
-	t += g.Shift
-	if g.Drift != 0 || g.Shift != 0 || g.Colors >= 5 {
-		t = colormap.DriftIndex(t, g.Drift, g.Reverse)
+		return colorspace.FromHSV(t, 1, 1)
 	}
 	switch g.Colors {
 	case 1:

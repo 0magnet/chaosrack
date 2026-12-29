@@ -20,7 +20,11 @@ const (
 	RuttSource   = "rutt-src"
 	RuttWindow   = "rutt-win"
 	RuttStep     = "rutt-step"
+	RuttHeight   = "rutt-height"
 )
+
+// RuttHeightNames label RuttHeight's positions: what lifts the lines.
+var RuttHeightNames = []string{"bright", "color"}
 
 // RuttSourceNames label RuttSource's positions.
 var RuttSourceNames = []string{"video", "sound"}
@@ -53,6 +57,13 @@ func RuttEtraOf(knob func(id string) float64) videoin.RuttEtra {
 	}
 }
 
+// RuttColored reports whether the lines are lifted by what the Colors module's SRC, at
+// src, colors them by. OFF colors by nothing, and the picture's own colors are lifted by
+// how bright they are.
+func RuttColored(knob func(id string) float64, src int) bool {
+	return knobInt(knob(RuttHeight)) == 1 && !RuttPictured(src, RuttListens(knob))
+}
+
 // RuttEtraFigure is a scanned frame as a figure of lines, each point in the
 // picture's color or by its line's note as SRC at src asks, and the box it fits in.
 func RuttEtraFigure(l *videoin.RuttEtraLines, displace float64, src int, listens bool) (Figure, [][3]float64) {
@@ -65,6 +76,8 @@ func RuttEtraFigure(l *videoin.RuttEtraLines, displace float64, src int, listens
 	f.Edges = append([]uint16(nil), l.Indices...)
 	f.Ages = append([]float32(nil), l.Ages...)
 	switch {
+	case len(l.Places) > 0:
+		f.Ages, f.Placed = append([]float32(nil), l.Places...), true
 	case RuttPictured(src, listens):
 		f.Colors = append([][3]float32(nil), l.Colors...)
 	case RuttNoted(src, listens):

@@ -2385,6 +2385,11 @@ win — with SRC on sound, how many milliseconds of the wave a line holds: fewer
 <!-- key: p.rutt-step -->
 step — with SRC on sound, the milliseconds from one line to the next: LINE times this is how much of the past is on show. Does nothing with the camera.
 
+### Rutt-Etra height
+
+<!-- key: p.rutt-height -->
+height — what lifts the lines: the brightness of the picture, or the color SRC gives them.
+
 ### Scanimate artwork
 
 <!-- key: p.scanimate-art -->
@@ -3252,6 +3257,11 @@ Step size for {label} — turn for ten times finer or coarser
 
 - <!-- key: p.rutt-src=0 --> video — what the Video bay has on, or the camera, or a test picture with neither
 - <!-- key: p.rutt-src=1 --> sound — the rack's signal, the newest line at the bottom
+
+### Rutt-Etra HEIGHT positions
+
+- <!-- key: p.rutt-height=0 --> bright — how bright the picture is there, or how far the wave of a sound swings
+- <!-- key: p.rutt-height=1 --> color — how far up the ramp the line's color is, so the relief moves with the colors
 
 ### Scanimate ART positions
 

@@ -39,6 +39,9 @@ type camFeed struct {
 	sound      *soundraster.Raster
 	soundRead  int
 	soundClock followClock
+	// past is the sound's color with HEIGHT on color, and pastClock when it last heard.
+	past      attractor.RuttPast
+	pastClock followClock
 	// meter measures the frames for the camera's modulation sources.
 	meter videoin.Meter
 	// picture is the effects on it (pictureeffects.go).
@@ -199,13 +202,33 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 		c.soundRead = next
 		c.sound.Hear(attractor.FoldChan(0, l, rt), sampleRate)
 		c.sound.Advance(float64(c.soundClock.frames(r.sound.now())) / 60)
-		scan := attractor.RuttEtraOf(r.number)
+		scan := r.ruttScan(src)
 		c.lines = *c.sound.Scan(scan, &c.lines)
 		return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, true)
 	}
-	scan := attractor.RuttEtraOf(r.number)
+	scan := r.ruttScan(src)
 	c.lines = *scan.Scan(r.camPicture(), &c.lines)
 	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, false)
+}
+
+// ruttScan is the scan the knobs and the Colors module, with SRC at src, ask for.
+// Called with r.mu held.
+func (r *Rack) ruttScan(src int) videoin.RuttEtra {
+	scan := attractor.RuttEtraOf(r.number)
+	if !attractor.RuttColored(r.number, src) {
+		return scan
+	}
+	c := &r.cam
+	if attractor.IsAudioSource(src) {
+		m := attractor.RuttMoment{
+			Source: src, Rate: sampleRate, Centroid: r.color.centroid, Level: r.color.amp,
+			Locked: r.value("color-lock") == "1", Seconds: float64(c.pastClock.frames(r.sound.now())) / 60,
+		}
+		m.Left, m.Right = r.sound.window(attractor.RuttPastWindow)
+		c.past.Hear(m, r.number)
+	}
+	scan.Rise = attractor.RuttRise(r.number, src, r.look().gradient, &c.past)
+	return scan
 }
 
 // camSkin is bd with SKIN's camera drawn under the model: the newest frame

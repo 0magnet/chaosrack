@@ -215,7 +215,9 @@ in `--set` its value is still `camera`.
   number of lines (4 to 240), DISP how far the brightest point stands out,
   THR the darkness below which a line is left out, and CONT the contrast
   the brightness is read with. SRC on video, in the Colors module, gives
-  each point the color of the picture under it. With CAM off it scans a test picture. The lines are a
+  each point the color of the picture under it. HEIGHT on color lifts each
+  point by the place its color has on the ramp instead, so the relief moves
+  with the colors, whatever SRC follows. With CAM off it scans a test picture. The lines are a
   wireframe like the globe's, so they turn, persist (PERSIST's model
   position) and export to STL as its do.
 - **SKIN = video** (Layers module) wraps the picture round a model that has a
