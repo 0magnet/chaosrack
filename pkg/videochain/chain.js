@@ -95,6 +95,14 @@ void main() {
 	vec2 one = 1. / vec2(textureSize(was, 0)), uv = gl_FragCoord.xy * one, d = .25 * one;
 	o = .25 * (texture(pic, uv - d) + texture(pic, uv + d) + texture(pic, uv + vec2(d.x, -d.y)) + texture(pic, uv + vec2(-d.x, d.y)));
 }`;
+// As small as k says and with its top row first, over black.
+const fitted = head + `
+uniform vec3 k;
+void main() {
+	vec2 uv = gl_FragCoord.xy * k.xy, d = .25 * k.xy;
+	uv.y = 1. - uv.y;
+	o = vec4(.25 * (texture(pic, uv - d) + texture(pic, uv + d) + texture(pic, uv + vec2(d.x, -d.y)) + texture(pic, uv + vec2(-d.x, d.y))).rgb, 1);
+}`;
 // Blurred by k.z along k.xy.
 const blur = head + `
 uniform vec3 k;
@@ -131,7 +139,7 @@ void main() {
 	}
 	o.rgb = min(o.rgb, o.a);
 }`;
-let programs, rare, little, source, shaped, kept, sink, w = 0, h = 0, air, received;
+let programs, rare, little, source, shaped, kept, sink, w = 0, h = 0, air, received, last;
 const texture = () => {
 	const t = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, t);
@@ -210,27 +218,27 @@ const blurred = step => {
 // straight it is the one from before the magnet.
 let reading = null;
 const ask = (wide, high, straight) => {
-	if (gl.isContextLost()) return;
+	if (gl.isContextLost() || !kept) return;
 	rare.pack ||= gl.createBuffer();
-	if (!rare.half || rare.wide != wide || rare.high != high) {
-		if (rare.half) [rare.half, rare.read].forEach(drop);
-		Object.assign(rare, {wide, high, half: layer(gl.RGBA8, 2 * wide, 2 * high), read: layer(gl.RGBA8, wide, high)});
+	rare.fitted ||= build(fitted);
+	if (!rare.read || rare.wide != wide || rare.high != high) {
+		if (rare.read) drop(rare.read);
+		Object.assign(rare, {wide, high, read: layer(gl.RGBA8, wide, high)});
 	}
-	// In two steps, which each pixel of it has a part in, and the top row first.
-	let from = straight ? kept[0].f : null, size = [w, h];
-	for (const [to, k] of [[rare.half, 2], [rare.read, 1]]) {
-		gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
-		gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to.f);
-		gl.blitFramebuffer(0, 0, ...size, 0, k == 2 ? 2 * high : 0, k * wide, k == 2 ? 0 : high, gl.COLOR_BUFFER_BIT, gl.LINEAR);
-		from = to.f;
-		size = [2 * wide, 2 * high];
+	let from = kept[0].t;
+	if (last[31] && !straight) {
+		if (!rare.bent || rare.across != w || rare.up != h) {
+			if (rare.bent) drop(rare.bent);
+			Object.assign(rare, {across: w, up: h, bent: layer(gl.RGBA8, w, h)});
+		}
+		bind(1, kept[1].t);
+		pass(rare.magnet, from, last, rare.bent.f);
+		from = rare.bent.t;
 	}
-	gl.bindFramebuffer(gl.FRAMEBUFFER, rare.read.f);
-	gl.colorMask(false, false, false, true); // over black
-	gl.clearColor(0, 0, 0, 1);
-	gl.clear(gl.COLOR_BUFFER_BIT);
-	gl.clearColor(0, 0, 0, 0);
-	gl.colorMask(true, true, true, true);
+	// Drawn and not blitted, which some graphics drivers lose the whole context by.
+	gl.viewport(0, 0, wide, high);
+	pass(rare.fitted, from, last, rare.read.f, [1 / wide, 1 / high, 0]);
+	gl.viewport(0, 0, w, h);
 	gl.bindBuffer(gl.PIXEL_PACK_BUFFER, rare.pack);
 	gl.bufferData(gl.PIXEL_PACK_BUFFER, 4 * wide * high, gl.STREAM_READ);
 	gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, 0);
@@ -281,6 +289,7 @@ return Object.assign((picture, wide, high, step, goes, sent) => {
 	bind(1, kept[1].t);
 	pass(programs[0], received || source, step, shaped.f);
 	pass(programs[1], shaped.t, step, kept[0].f);
+	last = step;
 	pass(step[31] ? (rare.magnet ||= build(magnet)) : programs[2], kept[0].t, step, null);
 	return true;
 }, {ask, take});
