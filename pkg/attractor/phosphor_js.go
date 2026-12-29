@@ -10,6 +10,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
+	"github.com/0magnet/chaosrack/pkg/oscilloscope"
 	"github.com/0magnet/chaosrack/pkg/skirt"
 )
 
@@ -205,7 +206,7 @@ func (ph *phosphorState) updateCRTOverlay() {
 	if c := dom.Doc.Call("getElementById", "gocanvas"); c.Truthy() && !c.Get("nextElementSibling").Equal(ph.crtOverlay) {
 		c.Call("after", ph.crtOverlay)
 	}
-	if ph.crtLook() {
+	if ph.crtLook() || run.selectedMode == OscilloscopeModel {
 		ph.crtOverlay.Get("classList").Call("add", "on")
 	} else {
 		ph.crtOverlay.Get("classList").Call("remove", "on")
@@ -221,13 +222,15 @@ func (ph *phosphorState) updateCRTOverlay() {
 // the xy scope's solid-color program with a fullscreen quad; the multiply is
 // done in the blend (drawFadeQuad). Leaves depth-test disabled; the caller
 // re-enables it.
-func (ph *phosphorState) drawPhosphorFade() {
+func (ph *phosphorState) drawPhosphorFade() { ph.fade(phosphors[ph.index].Phosphor) }
+
+func (ph *phosphorState) fade(of linedraw.Phosphor) {
 	frames := 1.0
 	if ph.fadeAt > 0 && frameNowMs > ph.fadeAt {
 		frames = linedraw.FramesSince((frameNowMs - ph.fadeAt) / 1000)
 	}
 	ph.fadeAt = frameNowMs
-	k := phosphors[ph.index].Keep(frames)
+	k := of.Keep(frames)
 	ph.drawFadeQuad(k[0], k[1], k[2])
 }
 
@@ -244,13 +247,13 @@ func (ph *phosphorState) drawFadeQuad(kr, kg, kb float32) {
 		xy.initXY()
 	}
 	if !ph.quadReady {
-		verts := []float32{-1, -1, 1, -1, -1, 1, 1, 1}
+		verts := oscilloscope.Signal{{X: -1, Y: -1, Light: 1}, {X: 1, Y: -1, Light: 1}, {X: -1, Y: 1, Light: 1}, {X: 1, Y: 1, Light: 1}}.Numbers()
 		ph.quadArray = glctx.VertexArrayCreate()
 		ph.quadBuf = glctx.GL.Call("createBuffer")
 		glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, ph.quadBuf)
 		glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(verts), glctx.Types.StaticDraw)
 		glctx.GL.Call("enableVertexAttribArray", xy.aPos)
-		glctx.GL.Call("vertexAttribPointer", xy.aPos, 2, glctx.Types.Float, false, 0, 0)
+		glctx.GL.Call("vertexAttribPointer", xy.aPos, oscilloscope.PlaceNumbers, glctx.Types.Float, false, 0, 0)
 		// One pass, not offset, at full alpha.
 		pass := glctx.GL.Call("createBuffer")
 		glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, pass)
@@ -270,6 +273,9 @@ func (ph *phosphorState) drawFadeQuad(kr, kg, kb float32) {
 	glctx.VertexArrayBind(ph.quadArray)
 	const halfByte = 0.5 / 255
 	glctx.GL.Call("uniform3f", xy.uColor, halfByte, halfByte, halfByte)
+	glctx.GL.Call("uniform1f", xy.uLit, 0)
+	glctx.GL.Call("uniform2f", xy.uDeflect, 1, 1)
+	glctx.GL.Call("uniform4f", xy.uStage, 1, 1, 0, 0)
 	glctx.GL.Call("drawArrays", glctx.Types.TriangleStrip, 0, 4)
 	glctx.GL.Call("blendEquation", glctx.Types.FuncAdd)
 	glctx.GL.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.OneMinusSrcAlpha)

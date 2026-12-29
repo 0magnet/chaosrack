@@ -362,7 +362,8 @@ func (r *Rack) needCapture() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	want := r.powered() && s.rack.capOn() && (r.modelsAny(listens) || r.model() == "ruttetra" && attractor.RuttListens(r.number) ||
-		r.model() == attractor.ScanimateModel && attractor.ScanimateListens(r.number) || r.linesListen(r.model()) || r.slow.listening) || s.mod.capOn() && (r.modRouted() || r.modelsAny(attractor.SoundsFour)) || s.observedCapture()
+		r.model() == attractor.ScanimateModel && attractor.ScanimateListens(r.number) ||
+		r.model() == attractor.OscilloscopeModel && attractor.OscilloscopeListens(r.number) || r.linesListen(r.model()) || r.slow.listening) || s.mod.capOn() && (r.modRouted() || r.modelsAny(attractor.SoundsFour)) || s.observedCapture()
 	c := &s.capt
 	switch {
 	case want && r.fed:

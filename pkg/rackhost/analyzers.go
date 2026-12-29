@@ -31,6 +31,8 @@ type analyzers struct {
 	spect  spectroView
 	wfall  waterfallView
 	spiral spiralView
+	// oscilloscope is the model of that name (oscilloscope.go).
+	oscilloscope oscilloscopeView
 	// figures are the models that remember what they heard (soundfigure.go).
 	figures map[string]*soundFigureView
 	lines   heardLinesView
@@ -215,6 +217,7 @@ type heard struct {
 	fit       [][3]float64
 	reached   [][3]float64 // what an opening view is fitted to, when it is known
 	glow      float64
+	spot      int // how many pixels wide the Oscilloscope's beam is, 0 for another model
 	plot      []plotPass
 	// overlay is LINE S's crossings, drawn in gold over a running flow.
 	overlay attractor.Figure

@@ -257,7 +257,7 @@ func SweepColorSources(model string) []int {
 		return []int{trail, x, y, audio, level} // its trail is the brightness
 	case "sacred":
 		return []int{x, y, audio, level}
-	case "xy", "stlfile", "terminal", "termanim", "hostterm", "desk", "lattice", "shader",
+	case "xy", "oscilloscope", "stlfile", "terminal", "termanim", "hostterm", "desk", "lattice", "shader",
 		"video", "slowscan", "colorcloud", "waveform3d", "spectrogram", "recurrence", "rta", "xfer":
 		return nil
 	}

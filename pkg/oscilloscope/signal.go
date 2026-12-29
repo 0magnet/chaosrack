@@ -57,14 +57,31 @@ func (s Signal) Raster(f *videoin.Frame) Signal {
 		top, foot := row*f.H/rows, (row+1)*f.H/rows
 		y := float32(high * (1 - 2*(float64(row)+0.5)/float64(rows)))
 		s = append(s, Place{X: float32(-wide), Y: y})
+		was, held := Place{}, 0 // the last place looked at, and how many like it are left out
 		for col := range cols {
 			x := float32(wide * (2*float64(col)/float64(cols-1) - 1))
-			s = append(s, Place{x, y, brightness(f, col*f.W/cols, (col+1)*f.W/cols, top, foot)})
+			now := Place{x, y, brightness(f, col*f.W/cols, (col+1)*f.W/cols, top, foot)}
+			switch {
+			case col > 0 && now.Light == was.Light && (now.Light == 0 || held < alike):
+				held++
+			case held > 0:
+				s, held = append(s, was, now), 0
+			default:
+				s = append(s, now)
+			}
+			was = now
+		}
+		if held > 0 {
+			s = append(s, was)
 		}
 		s = append(s, Place{X: float32(wide), Y: y})
 	}
 	return s
 }
+
+// alike is after how many places of one brightness the beam is told where it is all the
+// same, so that a bend shows on it. Where it is dark no bend shows.
+const alike = 3
 
 // RasterApart is how far apart the lines of Raster are.
 func RasterApart(f *videoin.Frame) float64 {

@@ -6,6 +6,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/oscilloscope"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/videochain"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
@@ -40,6 +41,8 @@ type insideFeed struct {
 	rainbow paletteDriftClock
 	depth   attractor.InsideDepth // of shown, while the Rutt-Etra is a relief of it
 	bend    videochain.BendPlaces // of the magnet, for that
+	line    oscilloscope.Signal   // of the Oscilloscope while it draws the model
+	lined   bool                  // the model has one
 	last    float64               // when shown was made, in seconds
 	cost    float64               // how long that took
 }
@@ -150,9 +153,13 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 		return nil
 	}
 	fit = view.Fit(fit)
+	sight := attractor.InsideSightOf(turn, fit, 0)
+	if r.oscilloscopeInside() {
+		n.line, n.lined = attractor.OscilloscopeLine(n.line[:0], fig, &sight)
+	}
 
 	if attractor.RuttDeep(r.number) {
-		n.depth.Begin(turn, fit, 0)
+		n.depth.Begin(sight)
 		of := fig
 		if n.depth.Model(n.run) {
 			of.Surface = nil

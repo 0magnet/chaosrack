@@ -36,6 +36,8 @@ type pictureRack struct {
 	card    int                 // which test pattern that was (videoTest.made)
 	aired   bool                // it was broadcast
 	pixels  picturePixels
+	// straightAt is when its pixels were last wanted as they are before the magnet.
+	straightAt float64
 }
 
 // pictureKnob is control id's place in the effects' settings, or -1.

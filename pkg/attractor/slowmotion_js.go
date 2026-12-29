@@ -61,8 +61,11 @@ func (s *slowMotioning) copied() {
 	}
 	k.Audio = append(k.Audio, at)
 	scale := 1 / (math.Max(float64(view.defaultDist), 1e-3) * fovTan)
-	if run.selectedMode == "xy" {
-		scale = 1 / max(float64(soundView.shown), 1e-6)
+	if OnTube(run.selectedMode) {
+		scale = 1
+		if modelListens(run.selectedMode) {
+			scale = 1 / max(float64(soundView.shown), 1e-6)
+		}
 	}
 	k.Camera = append(k.Camera, scale)
 }

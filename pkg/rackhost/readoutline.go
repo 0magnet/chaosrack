@@ -104,6 +104,8 @@ func (r *Rack) showReadouts(key string, nowMs float64) {
 		if r.stl.label != "" {
 			put("stlfile-led", r.stl.label)
 		}
+	case attractor.OscilloscopeModel:
+		put(attractor.OscilloscopeReadout, a.oscilloscope.says)
 	case "stereo", "xy":
 		put("corr", ro.corr)
 	case "takens":

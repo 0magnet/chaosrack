@@ -344,6 +344,11 @@ mp-play	4.6
 mp-rate	4.1	
 mutate-amount	4.2	
 mutate-sheet	11.9	switch thumb drop shadow, label typeface
+oscilloscope-focus	4.0	
+oscilloscope-graticule	4.0	
+oscilloscope-input	4.0	
+oscilloscope-intensity	4.0	
+oscilloscope-phosphor	4.0	
 palette-drift	5.0	
 palette-shift	4.2	
 pan-x	3.5	

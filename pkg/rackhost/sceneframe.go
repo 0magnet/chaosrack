@@ -26,9 +26,7 @@ type sceneRecord struct {
 // the graticule first, under the trace, and LINE S's crossings last, over it.
 func (heard heard) record(fig attractor.Figure, n int, o attractor.DrawOptions) *image.RGBA {
 	if len(heard.grat.Edges) > 0 {
-		og := o
-		og.Gradient = rasterview.Gradient{Colors: 1, Base: attractor.GraticuleColor}
-		attractor.DrawFigure(heard.grat, 0, len(heard.grat.Edges), og)
+		attractor.DrawFigure(heard.grat, 0, len(heard.grat.Edges), heard.graticuleLook(o))
 	}
 	m := attractor.DrawFigure(fig, 0, n, o)
 	if len(heard.overlay.Points) > 0 {
@@ -63,7 +61,7 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 	f.Glow, f.Persist, f.Backdrop, f.Tint = rec.glow, rec.persist, rec.backdrop, rec.tint
 	f.Crossfade = r.looksCrossfade(w, h)
 	r.mu.Lock()
-	p, on := r.phosphor()
+	p, on := r.tubePhosphor()
 	powered := r.powered()
 	on = on && powered
 	if r.waterOn() && powered {
@@ -156,7 +154,7 @@ func (r *Rack) recordOne(key string, fig attractor.Figure, o attractor.DrawOptio
 	draw1 func(attractor.Figure, attractor.DrawOptions) *image.RGBA, frame *sceneframe.Frame,
 ) {
 	c := sceneframe.Cell{At: image.Rect(0, 0, o.Width, o.Height)}
-	c.Lines.Size, c.Lines.Halo, c.Lines.ModelsWanted = c.At.Size(), key == "xy", true
+	c.Lines.Size, c.Lines.Halo, c.Lines.ModelsWanted = c.At.Size(), attractor.OnTube(key), true
 	o.View.Record = &c.Lines
 	r.mu.Lock()
 	fig = r.audioColored(fig, &o.Gradient, src, 0)

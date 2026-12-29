@@ -18,7 +18,7 @@ func TestInsideDepthOfTheGlobe(t *testing.T) {
 	for _, eye := range []float64{0, InsideEye} {
 		var d InsideDepth
 		fit := run.Fit()
-		d.Begin(TurnOf([3]float64{0.3, 0.8, 0}), fit, eye)
+		d.Begin(InsideSightOf(TurnOf([3]float64{0.3, 0.8, 0}), fit, eye))
 		d.Model(run)
 		radius := 1 / fit.Span(4./3)
 		if got := float64(d.At(0.5, 0.5)); math.Abs(got-radius) > 0.05 {
@@ -46,7 +46,7 @@ func TestInsideDepthOfASolidFractal(t *testing.T) {
 	frame := GridModelFrame{Rows: turn, Seconds: 1. / 60, Rate: 48000}
 	run.Next(&frame, knob)
 	var d InsideDepth
-	d.Begin(turn, run.Fit(), InsideEye)
+	d.Begin(InsideSightOf(turn, run.Fit(), InsideEye))
 	if !d.Model(run) {
 		t.Error("its surface is not the sheet it is a picture on")
 	}
@@ -71,7 +71,7 @@ func BenchmarkInsideDepth(b *testing.B) {
 			run.Next(&frame, InsideKnob(model))
 			var d InsideDepth
 			for b.Loop() {
-				d.Begin(turn, run.Fit(), InsideEye)
+				d.Begin(InsideSightOf(turn, run.Fit(), InsideEye))
 				d.Model(run)
 			}
 		})
@@ -84,7 +84,7 @@ func BenchmarkInsideDepth(b *testing.B) {
 		}
 		var d InsideDepth
 		for b.Loop() {
-			d.Begin(TurnOf([3]float64{0.3, 0.8, 0}), GridModelFit{Reach: 1.5}, InsideEye)
+			d.Begin(InsideSightOf(TurnOf([3]float64{0.3, 0.8, 0}), GridModelFit{Reach: 1.5}, InsideEye))
 			d.Figure(fig)
 		}
 	})

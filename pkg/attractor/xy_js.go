@@ -3,10 +3,12 @@
 package attractor
 
 import (
+	"slices"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
+	"github.com/0magnet/chaosrack/pkg/oscilloscope"
 )
 
 // The xy scope mode draws (L[i], R[i]) as a line strip on the shared
@@ -67,25 +69,27 @@ import (
 // two things to keep in step.
 
 // aPass is per instance: one pass of the beam (xyPasses), its offset in
-// clip space and its alpha.
+// clip space and its alpha. aPos is a place of the beam (oscilloscope.Place).
 const xyVertShaderSrc = `#version 300 es
-	in vec2 aPos;
+	in vec3 aPos;
 	in vec3 aPass;
+	uniform vec2 uDeflect;
 	uniform vec4 uStage; // the stage's size and center in clip space (stage_js.go)
 	out float vAlpha;
 	void main() {
-		gl_Position = vec4((aPos + aPass.xy) * uStage.xy + uStage.zw, 0.0, 1.0);
-		vAlpha = aPass.z;
+		gl_Position = vec4((aPos.xy * uDeflect + aPass.xy) * uStage.xy + uStage.zw, 0.0, 1.0);
+		vAlpha = aPass.z * aPos.z;
 	}
 `
 
 const xyFragShaderSrc = `#version 300 es
 	precision mediump float;
 	uniform vec3 uColor;
+	uniform float uLit; // 1 for a color as bright as vAlpha says
 	in float vAlpha;
 	out vec4 fragColor;
 	void main(void) {
-		fragColor = vec4(uColor, vAlpha);
+		fragColor = vec4(uColor * mix(1.0, vAlpha, uLit), vAlpha);
 	}
 `
 
@@ -129,18 +133,22 @@ type xyScope struct {
 	array   js.Value // the vertex array drawing buf
 	aPos    js.Value
 	aPass   js.Value
-	// passBuf holds xyPasses for a passW by passH canvas, one instance each.
+	// passBuf holds the passes of a passW by passH canvas, one instance each.
 	passBuf      js.Value
+	passes       []linedraw.Pass
 	passW, passH int
 	uColor       js.Value
+	uLit         js.Value
+	uDeflect     js.Value
 	uStage       js.Value
 	ready        bool
 	window       int // current window, in samples; derived from the WIN knob
 	bufL         []float32
 	bufR         []float32
-	line         []float32 // interleaved x,y pairs for GL upload (smoothing per sample)
-	jsUint8      js.Value  // persistent upload scratch (byte view)
-	jsFloat      js.Value  // persistent upload scratch (float32 view)
+	line         oscilloscope.Signal // smoothing places a sample, in full scales
+	jsUint8      js.Value            // persistent upload scratch (byte view)
+	jsFloat      js.Value            // persistent upload scratch (float32 view)
+	jsRoom       int                 // how many numbers it holds
 
 	// The knobs. xy.winMS and xy.lagMS are durations rather than sample counts for
 	// takens.TauSamples' reason: a sample is not a fixed amount of time, and the same
@@ -220,29 +228,26 @@ func (x *xyScope) initXY() {
 	x.uColor = glctx.GL.Call("getUniformLocation", x.program, "uColor")
 	x.aPass = glctx.GL.Call("getAttribLocation", x.program, "aPass")
 	x.uStage = glctx.GL.Call("getUniformLocation", x.program, "uStage")
+	x.uLit = glctx.GL.Call("getUniformLocation", x.program, "uLit")
+	x.uDeflect = glctx.GL.Call("getUniformLocation", x.program, "uDeflect")
 
 	x.array = glctx.VertexArrayCreate()
 	x.buf = glctx.GL.Call("createBuffer")
 	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, x.buf)
 	glctx.GL.Call("enableVertexAttribArray", x.aPos)
-	glctx.GL.Call("vertexAttribPointer", x.aPos, 2, glctx.Types.Float, false, 0, 0)
+	glctx.GL.Call("vertexAttribPointer", x.aPos, oscilloscope.PlaceNumbers, glctx.Types.Float, false, 0, 0)
 	x.passBuf = glctx.GL.Call("createBuffer")
 	x.pointPass(x.passBuf)
 	x.ready = true
 	x.fitBuffers(x.window, x.smoothSel())
 }
 
-// fitBuffers sizes the sample buffers, the line buffer and the upload scratch
-// for a window and a smoothing factor, and does nothing when they already fit.
+// fitBuffers sizes the sample buffers and the line for a window and a smoothing
+// factor, and does nothing when they already fit.
 //
-// The buffers used to be allocated once at the size of a constant. Both numbers
-// are knobs now, and the upload scratch is a JS typed array over a Go-side
-// buffer — so growing the line without rebuilding the pair leaves the scratch
-// describing a shorter run of memory than the copy writes, which is not a
-// resize bug that shows up as a small figure. They grow by half again so that
-// dragging the WIN dial does not reallocate on every pixel of the drag, and
-// they never shrink: the largest window a session has used is a fair guess at
-// what it will use again, and the buffer at the knob's ceiling is 1.5 MB.
+// They grow by half again so that dragging the WIN dial does not reallocate on
+// every pixel of the drag, and they never shrink: the largest window a session
+// has used is a fair guess at what it will use again.
 func (x *xyScope) fitBuffers(win, smooth int) {
 	if win < 2 {
 		win = 2
@@ -252,14 +257,26 @@ func (x *xyScope) fitBuffers(win, smooth int) {
 		x.bufL = make([]float32, grown)
 		x.bufR = make([]float32, grown)
 	}
-	if need := win * smooth * 2; len(x.line) < need {
-		x.line = make([]float32, need+need/2)
-		// Persistent upload scratch — the trace re-uploads every frame, and a
-		// fresh typed array per frame is steady GC pressure (same pattern as
-		// gpu.vertU8/gpu.vertF32).
-		x.jsUint8 = js.Global().Get("Uint8Array").New(len(x.line) * 4)
-		x.jsFloat = js.Global().Get("Float32Array").New(x.jsUint8.Get("buffer"), 0, len(x.line))
+	if need := win * smooth; len(x.line) < need {
+		x.line = make(oscilloscope.Signal, need+need/2)
 	}
+}
+
+// upload puts s in the beam's buffer, which is left bound, by a scratch that is kept: a
+// fresh typed array every frame is steady GC pressure.
+func (x *xyScope) upload(s oscilloscope.Signal) {
+	numbers := s.Numbers()
+	if n := len(numbers); x.jsRoom < n {
+		x.jsRoom = n + n/2
+		x.jsUint8 = js.Global().Get("Uint8Array").New(x.jsRoom * 4)
+		x.jsFloat = js.Global().Get("Float32Array").New(x.jsUint8.Get("buffer"), 0, x.jsRoom)
+	}
+	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, x.buf)
+	if len(numbers) == 0 {
+		return
+	}
+	js.CopyBytesToJS(x.jsUint8, glctx.Bytes(numbers))
+	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, x.jsFloat, glctx.Types.DynamicDraw, 0, len(numbers))
 }
 
 // renderXYFrame is the full-screen xy-scope MODE: clear the canvas, then draw.
@@ -273,6 +290,46 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	if !x.ready {
 		x.initXY()
 	}
+	drawn := x.hear(clearFirst)
+	sx, sy := xyDeflection()
+	if clearFirst {
+		drawn = x.rest(drawn, sx, sy)
+	}
+	// Draw as a flat 2D trace (no depth), so as a background it never occludes
+	// or z-fights the attractor layered on top.
+	glctx.GL.Call("disable", glctx.Types.DepthTest)
+	if clearFirst {
+		if k := x.persistK(); k > 0 {
+			// PERSIST: multiply the frame down instead of clearing it, so the
+			// trace decays over several frames the way a phosphor does. Only on
+			// the self-clearing path — as a BACKDROP the scope draws onto a
+			// buffer somebody else owns and the model on top of it is redrawn
+			// whole every frame, so fading here would smear that instead.
+			phos.drawFadeQuad(k, k, k)
+			glctx.GL.Call("disable", glctx.Types.DepthTest)
+		} else {
+			// Transparent clear (alpha 0), like every other mode — so with "Front" on
+			// (canvas layered over the panel) the scope shows its trace over the
+			// controls instead of an opaque black block that hides the panel and can't
+			// be undone.
+			clearScreen()
+		}
+	}
+
+	col := XYTraceColor
+	if phos.active() { // scope mode → trace in the selected phosphor color
+		p := phosphors[phos.index]
+		col = p.Color()
+	}
+	if c, ok := back.xyColor(); ok { // a backdrop in its own palette
+		col = c
+	}
+	x.beamDraw(x.line[:drawn], signalLook{color: col, deflect: [2]float32{sx, sy}, passes: linedraw.HaloPasses})
+}
+
+// hear fills the line with the newest window of the sound, and returns how many places
+// that is. leveled has it be as large as the sound view makes a quiet one.
+func (x *xyScope) hear(leveled bool) (drawn int) {
 	src := aud.ensureAudioSource()
 	sr := 48000
 	if src.SampleRate() > 0 {
@@ -281,7 +338,7 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 	smooth := x.smoothSel()
 	x.window = xyWindowSamples(x.winMS, sr)
 	x.fitBuffers(x.window, smooth)
-	drawn := x.window * smooth
+	drawn = x.window * smooth
 
 	if src.Ready() {
 		l, r := x.bufL[:x.window], x.bufR[:x.window]
@@ -340,9 +397,8 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 			}
 			return a, b
 		}
-		sx, sy := xyDeflection()
 		k := x.gain
-		if clearFirst { // a backdrop is of full scale
+		if leveled { // a backdrop is of full scale
 			peak := float32(0)
 			for i := range x.window {
 				a, b := ax(i)
@@ -350,8 +406,6 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 			}
 			k /= soundView.level("xy", peak)
 		}
-		sx *= k
-		sy *= k
 		o := 0
 		for i := range x.window {
 			l0, r0 := ax(clampIdx(i - 1))
@@ -360,105 +414,95 @@ func (x *xyScope) drawXYScope(clearFirst bool) {
 			l3, r3 := ax(clampIdx(i + 2))
 			for s := range smooth {
 				t := float32(s) / float32(smooth)
-				x.line[o] = catmullRom(l0, l1, l2, l3, t) * sx
-				x.line[o+1] = catmullRom(r0, r1, r2, r3, t) * sy
-				o += 2
+				x.line[o] = oscilloscope.Place{X: catmullRom(l0, l1, l2, l3, t) * k, Y: catmullRom(r0, r1, r2, r3, t) * k, Light: 1}
+				o++
 			}
 		}
 	} else {
 		// Blank the line so we don't draw stale data.
-		for i := range drawn * 2 {
-			x.line[i] = 0
+		for i := range drawn {
+			x.line[i] = oscilloscope.Place{Light: 1}
 		}
 		x.noteState(false, false, 0)
 	}
+	return drawn
+}
 
-	if clearFirst {
-		drawn = x.rest(drawn)
-	}
-	// Draw as a flat 2D trace (no depth), so as a background it never occludes
-	// or z-fights the attractor layered on top.
-	glctx.GL.Call("disable", glctx.Types.DepthTest)
-	if clearFirst {
-		if k := x.persistK(); k > 0 {
-			// PERSIST: multiply the frame down instead of clearing it, so the
-			// trace decays over several frames the way a phosphor does. Only on
-			// the self-clearing path — as a BACKDROP the scope draws onto a
-			// buffer somebody else owns and the model on top of it is redrawn
-			// whole every frame, so fading here would smear that instead.
-			phos.drawFadeQuad(k, k, k)
-			glctx.GL.Call("disable", glctx.Types.DepthTest)
-		} else {
-			// Transparent clear (alpha 0), like every other mode — so with "Front" on
-			// (canvas layered over the panel) the scope shows its trace over the
-			// controls instead of an opaque black block that hides the panel and can't
-			// be undone.
-			clearScreen()
-		}
-	}
+// signalLook is how a signal is drawn.
+type signalLook struct {
+	color   [3]float32
+	deflect [2]float32 // from its lengths to clip space
+	passes  []linedraw.Pass
+	// brightest has the brighter show where two meet, and over what still glows. Without
+	// it they add up.
+	brightest bool
+	apart     bool // each two places are a line of their own
+}
 
-	glctx.GL.Call("useProgram", x.program)
+// beamDraw draws s in the part the panel leaves, as the models are.
+func (x *xyScope) beamDraw(s oscilloscope.Signal, look signalLook) {
+	gl, t := glctx.GL, &glctx.Types
+	gl.Call("useProgram", x.program)
 	glctx.VertexArrayBind(x.array)
-	glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, x.buf)
-	js.CopyBytesToJS(x.jsUint8, glctx.Bytes(x.line))
-	glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, x.jsFloat, glctx.Types.DynamicDraw)
-
-	col := XYTraceColor
-	if phos.active() { // scope mode → trace in the selected phosphor color
-		p := phosphors[phos.index]
-		col = p.Color()
-	}
-	if c, ok := back.xyColor(); ok { // a backdrop in its own palette
-		col = c
-	}
-	glctx.GL.Call("uniform3f", x.uColor, col[0], col[1], col[2])
+	x.upload(s)
+	gl.Call("uniform3f", x.uColor, look.color[0], look.color[1], look.color[2])
+	gl.Call("uniform2f", x.uDeflect, look.deflect[0], look.deflect[1])
 
 	// Additive multi-pass "beam": one bright center line plus dim sub-pixel-
 	// offset copies around it, so the 1px GL line reads as a thicker, soft-edged
 	// (antialiased) glowing trace like the attractor's lines — WebGL can't set
 	// lineWidth reliably, so we fake width + AA with offset passes.
-	glctx.GL.Call("enable", glctx.Types.Blend)
-	glctx.GL.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.One) // additive glow
-	// Drawn in the part the panel leaves, as the models are.
+	gl.Call("enable", t.Blend)
+	gl.Call("blendFunc", t.SrcAlpha, t.One) // additive glow
+	lit := 0
+	if look.brightest {
+		lit = 1
+		gl.Call("blendEquation", gl.Get("MAX"))
+	}
+	gl.Call("uniform1f", x.uLit, lit)
 	kx, ky, ox, oy := stageClip()
-	glctx.GL.Call("uniform4f", x.uStage, kx, ky, ox, oy)
-	if x.passW != gpu.width || x.passH != gpu.height {
-		x.passW, x.passH = gpu.width, gpu.height
-		glctx.GL.Call("bindBuffer", glctx.Types.ArrayBuffer, x.passBuf)
-		glctx.GL.Call("bufferData", glctx.Types.ArrayBuffer, glctx.SliceToTypedArray(xyPasses(gpu.width, gpu.height)), glctx.Types.StaticDraw)
+	gl.Call("uniform4f", x.uStage, kx, ky, ox, oy)
+	if x.passW != gpu.width || x.passH != gpu.height || !slices.Equal(x.passes, look.passes) {
+		x.passW, x.passH, x.passes = gpu.width, gpu.height, look.passes
+		gl.Call("bindBuffer", t.ArrayBuffer, x.passBuf)
+		gl.Call("bufferData", t.ArrayBuffer, glctx.SliceToTypedArray(xyPasses(look.passes, gpu.width, gpu.height)), t.StaticDraw)
 	}
 	// Every pass in one draw, one instance each, in order: instances are
 	// drawn as separate draws in sequence would be, so the blend adds up the
 	// same.
-	glctx.GL.Call("drawArraysInstanced", glctx.Types.LineStrip, 0, drawn, xyPassCount)
-	glctx.GL.Call("disable", glctx.Types.Blend)
+	form := t.LineStrip
+	if look.apart {
+		form = t.Lines
+	}
+	gl.Call("drawArraysInstanced", form, 0, len(s), len(look.passes))
+	if look.brightest {
+		gl.Call("blendEquation", t.FuncAdd)
+	}
+	gl.Call("disable", t.Blend)
 }
 
 // rest is how many of the line's drawn points are drawn: with no signal none, or
-// with Z on LINE a line as long as it is wide, the beam at rest.
-func (x *xyScope) rest(drawn int) int {
-	for _, v := range x.line[:2*drawn] {
-		if !BeamRests(abs32(v)) {
+// with Z on LINE a line as long as it is wide, the beam at rest. across and up are how far
+// a full scale goes in clip space.
+func (x *xyScope) rest(drawn int, across, up float32) int {
+	for _, p := range x.line[:drawn] {
+		if !BeamRests(abs32(p.X)*across) || !BeamRests(abs32(p.Y)*up) {
 			return drawn
 		}
 	}
 	if !style.beamRest || drawn < 2 {
 		return 0
 	}
-	wide := linedraw.PointSize(1) / float32(max(gpu.width, 1))
-	x.line[0], x.line[1], x.line[2], x.line[3] = -wide, 0, wide, 0
+	wide := linedraw.PointSize(1) / float32(max(gpu.width, 1)) / across
+	x.line[0], x.line[1] = oscilloscope.Place{X: -wide, Light: 1}, oscilloscope.Place{X: wide, Light: 1}
 	return 2
 }
 
-// xyPassCount is how many passes xyPasses draws.
-var xyPassCount = len(linedraw.HaloPasses)
-
 // xyPasses is the beam's passes on a w by h canvas, as x offset, y offset
-// and alpha in clip space: linedraw.HaloPasses, the halo the Gio window
-// draws too.
-func xyPasses(w, h int) []float32 {
-	out := make([]float32, 0, 3*xyPassCount)
-	for _, p := range linedraw.HaloPasses {
+// and alpha in clip space.
+func xyPasses(passes []linedraw.Pass, w, h int) []float32 {
+	out := make([]float32, 0, 3*len(passes))
+	for _, p := range passes {
 		out = append(out, 2*p.X/float32(w), 2*p.Y/float32(h), p.Alpha)
 	}
 	return out

@@ -30,53 +30,66 @@ const insideSpotsSide = 96
 
 // InsideDepth is the depth of a picture: the nearest thing at each place.
 type InsideDepth struct {
-	near [insideDepthWide * insideDepthHigh]float32 // 0 is the middle, and insideNothing where nothing is
-	// rows and off put a point of the model in halves of the picture's height, near last.
-	rows [3][3]float64
-	off  [3]float64
-	eye  float64 // 0 for one so far off that all lines of sight are alike
-	wide float64
-
+	near  [insideDepthWide * insideDepthHigh]float32 // 0 is the middle, and insideNothing where nothing is
+	sight InsideSight
 	spots []insideSpot
 }
 
-var insideNothing = float32(math.Inf(-1))
+// InsideSight is where the points of a model are in its picture, in halves of the
+// picture's height from the middle.
+type InsideSight struct {
+	rows [3][3]float64
+	off  [3]float64
+	eye  float64 // 0 for one so far off that all lines of sight are alike
+}
 
-// Begin empties it for a picture framed by fit, seen at turn from eye.
-func (d *InsideDepth) Begin(turn Turn, fit GridModelFit, eye float64) {
-	for i := range d.near {
-		d.near[i] = insideNothing
-	}
-	const aspect = float64(InsideWide) / InsideHigh
-	d.eye, d.wide = eye, aspect
-	by := 1 / fit.Span(aspect)
-	d.off = turn.Of([3]float64{-fit.Mid[0] * by, -fit.Mid[1] * by, -fit.Mid[2] * by})
+// insideAspect is the picture's shape.
+const insideAspect = float64(InsideWide) / InsideHigh
+
+// InsideSightOf is that of a picture framed by fit, seen at turn from eye.
+func InsideSightOf(turn Turn, fit GridModelFit, eye float64) InsideSight {
+	s := InsideSight{eye: eye}
+	by := 1 / fit.Span(insideAspect)
+	s.off = turn.Of([3]float64{-fit.Mid[0] * by, -fit.Mid[1] * by, -fit.Mid[2] * by})
 	for along := range 3 {
 		var unit [3]float64
 		unit[along] = by
 		for row, at := range turn.Of(unit) {
-			d.rows[row][along] = at
+			s.rows[row][along] = at
 		}
 	}
+	return s
+}
+
+// At is how far to the right and up p is seen, and how near it is.
+func (s *InsideSight) At(p [3]float64) (x, y, near float64) {
+	r := &s.rows
+	x = r[0][0]*p[0] + r[0][1]*p[1] + r[0][2]*p[2] + s.off[0]
+	y = r[1][0]*p[0] + r[1][1]*p[1] + r[1][2]*p[2] + s.off[1]
+	near = r[2][0]*p[0] + r[2][1]*p[1] + r[2][2]*p[2] + s.off[2]
+	if s.eye > 0 {
+		larger := s.eye / max(s.eye-near, 0.1)
+		x, y = x*larger, y*larger
+	}
+	return x, y, near
+}
+
+var insideNothing = float32(math.Inf(-1))
+
+// Begin empties it for a picture seen as sight says.
+func (d *InsideDepth) Begin(sight InsideSight) {
+	for i := range d.near {
+		d.near[i] = insideNothing
+	}
+	d.sight = sight
 }
 
 // insideSpot is a point of the model in the picture: its column and row, and how near.
 type insideSpot struct{ x, y, near float64 }
 
 func (d *InsideDepth) spot(p [3]float64) insideSpot {
-	r := &d.rows
-	x := r[0][0]*p[0] + r[0][1]*p[1] + r[0][2]*p[2] + d.off[0]
-	y := r[1][0]*p[0] + r[1][1]*p[1] + r[1][2]*p[2] + d.off[1]
-	near := r[2][0]*p[0] + r[2][1]*p[1] + r[2][2]*p[2] + d.off[2]
-	larger := 1.0
-	if d.eye > 0 {
-		larger = d.eye / max(d.eye-near, 0.1)
-	}
-	return insideSpot{
-		(x*larger/d.wide + 1) / 2 * insideDepthWide,
-		(1 - y*larger) / 2 * insideDepthHigh,
-		near,
-	}
+	x, y, near := d.sight.At(p)
+	return insideSpot{(x/insideAspect + 1) / 2 * insideDepthWide, (1 - y) / 2 * insideDepthHigh, near}
 }
 
 func (d *InsideDepth) put(x, y int, near float32) {
@@ -166,7 +179,7 @@ const insideDotsApart = 1.5
 // its points far more.
 const insideTrailMost = 6000
 
-// InsideTrailStep is by how many points a trail of n is gone along.
+// InsideTrailStep is by how many points a trail of n is gone along for the relief.
 func InsideTrailStep(n int) int { return n/insideTrailMost + 1 }
 
 // Figure takes a figure's lines or points, and its surface if it has one.

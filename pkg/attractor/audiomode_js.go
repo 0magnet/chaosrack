@@ -311,17 +311,22 @@ func queryParam(name string) string {
 }
 
 // isAudioMode reports whether the mode bypasses the 3D pipeline and draws
-// on its own 2D program. Only the xy scope does now — the spectrogram is a
+// on its own 2D program. Only the two scopes do now — the spectrogram is a
 // textured plane model that goes through the normal 3D render path (so it
 // rotates/zooms like other models); it's handled in generateForMode.
 func isAudioMode(mode string) bool {
-	return mode == "xy"
+	return OnTube(mode)
 }
 
 // renderAudioFrame dispatches to a bypass audio mode's renderer (xy).
 // Called from renderLoop when isAudioMode(selectedMode) is true.
 func renderAudioFrame(mode string) {
 	switch mode {
+	case OscilloscopeModel:
+		oscilloscopes.draw()
+		if !modelListens(mode) {
+			return
+		}
 	case "xy":
 		renderXYFrame()
 	case "rta":
@@ -338,7 +343,9 @@ func renderAudioFrame(mode string) {
 // heavy — the individual renderers do their own lazy shader/texture setup.
 func (au *audioModes) activateAudioMode() {
 	au.modeActive = true
-	au.ensureAudioSource()
+	if modelListens(run.selectedMode) {
+		au.ensureAudioSource()
+	}
 }
 
 // deactivateAudioMode runs once when we transition back out of an audio

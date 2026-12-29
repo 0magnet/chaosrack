@@ -1282,7 +1282,7 @@ func (r *Rack) sceneMade(w, h int, shape float64, crossed bool) (*rackpic.Image,
 	}
 	m, err := r.drawScene(dw, dh, dshape, nil)
 	r.mu.Lock()
-	p, on := r.phosphor()
+	p, on := r.tubePhosphor()
 	powered := r.powered()
 	on = on && powered // and no afterglow goes on without it
 	if r.waterOn() && m != nil && powered {
@@ -1402,6 +1402,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.sound.busLook()
 	audio := figureEachFrame(key)
 	heard := r.hear(key, w)
+	r.oscilloscopeHear(key, &heard, &look, h, float64(w)/float64(max(h, 1))/shape)
 	heardLines, heardAnew := r.heardLinesNow(key)
 	refigure = refigure || heardAnew
 	// The Grid's cells, each worked out from what the models were just
@@ -1531,7 +1532,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		// Framed to its court or its full scale, not to what it draws now.
 		o.Fit, reached = heard.fitIn(gameFit, g.n)
 	}
-	if game || key == "xy" {
+	if game || attractor.OnTube(key) {
 		// Face-on, as the page sets a game or a scope's screen up.
 		o.View.AngleX, o.View.AngleY, o.View.AngleZ = 0, 0, 0
 	}
@@ -1575,6 +1576,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.modFollow(fig.Points, o.Fit)
 	o.View.Scale = s.framing.scale(sceneScale(o.View.Scale, key, inLat, zoom, s.framing.reach), zoom)
 	r.mu.Unlock()
+	heard.tubeView(&o.View, inLat, float64(w)/float64(max(h, 1))/shape)
 	s.scale, s.framed = o.View.Scale, o.Fit
 	s.bands.drawn(key, g.n, inLat, o)
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
@@ -1583,7 +1585,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL
 		// for lineWidth(Line) in them (main.go), a device pixel at Line 1.
-		o.View.LineWidth = max(1, int(math.Round(look.line)))
+		o.View.LineWidth = heard.lineWidth(look.line)
 		// The lines, for the GPU to draw with what follows them here.
 		if g.n > 1 {
 			r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look, rec.frame)
@@ -1638,10 +1640,7 @@ func (heard heard) draw(fig attractor.Figure, o attractor.DrawOptions) *image.RG
 		over(m, attractor.DrawFigure(heard.overlay, 0, len(heard.overlay.Points), ov))
 	}
 	if len(heard.grat.Edges) > 0 {
-		// The Stereo Embedding's graticule, flat gray behind the trace.
-		og := o
-		og.Gradient = rasterview.Gradient{Colors: 1, Base: attractor.GraticuleColor}
-		under(m, attractor.DrawFigure(heard.grat, 0, len(heard.grat.Edges), og))
+		under(m, attractor.DrawFigure(heard.grat, 0, len(heard.grat.Edges), heard.graticuleLook(o)))
 	}
 	return m
 }

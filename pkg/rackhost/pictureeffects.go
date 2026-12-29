@@ -27,6 +27,7 @@ type pictureBank struct {
 	coming    chan broadcastFrame // the next, while it is worked out
 	chain     videochain.Chain
 	shown     *videoin.Frame // nil with nothing on
+	straight  *videoin.Frame // as it is before the magnet, once it was asked for
 	seq       uint64         // of the frame it was made of
 	made      uint64
 	as        videochain.Settings
@@ -46,12 +47,7 @@ type broadcastFrame struct {
 // pictureSync puts the effects on the newest frame. Called with r.mu held, once a
 // frame, after the Mod matrix has moved the knobs.
 func (r *Rack) pictureSync() {
-	s := attractor.PictureEffectsFrom(func(id string) (float64, bool) {
-		if _, ok := r.byID[id]; !ok {
-			return 0, false
-		}
-		return r.number(id), true
-	})
+	s := r.pictureSettings()
 	sent, aired := r.broadcastNow()
 	c := &r.cam
 	c.mu.Lock()
@@ -110,6 +106,16 @@ func (r *Rack) pictureSync() {
 		b.chain.Forget()
 	}
 	b.shown = &videoin.Frame{W: f.W, H: f.H, Seq: pictureSeqs + b.made, Holes: s.Keyed(), Pix: pix}
+}
+
+// pictureSettings are the effects' knobs as the Mod matrix has them. Called with r.mu held.
+func (r *Rack) pictureSettings() videochain.Settings {
+	return attractor.PictureEffectsFrom(func(id string) (float64, bool) {
+		if _, ok := r.byID[id]; !ok {
+			return 0, false
+		}
+		return r.number(id), true
+	})
 }
 
 // broadcastNow is the Broadcast as the Mod matrix has it, and whether it is on. Called

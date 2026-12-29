@@ -135,6 +135,9 @@ const GridSpanKeep = 0.999
 // figures. A model that draws from sound or fills a plane keeps its own frame:
 // what it shows now says little of what it will.
 func GridFits(mode string) bool {
+	if OnTube(mode) {
+		return false
+	}
 	switch ModelOf(mode).Class {
 	case ClassGeometry, ClassMap, ClassFlow3D, ClassFlow4D:
 		return true

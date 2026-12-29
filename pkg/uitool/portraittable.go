@@ -432,6 +432,9 @@ var rackPortraits = map[string]rackPortrait{
 		link: "z=20&lw=2&p.curlicue-steps=5000", seconds: 12, still: 0, loopPx: 360, whole: true,
 		move: swingKnob("curlicue-fine", 0.1, 0.4),
 	},
+	"oscilloscope": {
+		link: "ivm=globe&p.oscilloscope-input=1", seconds: 5, aspect: 1.25,
+	},
 	"turtle":     {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
 	"stlfile":    {link: "gs=1&gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
 	"video":      {link: "rot=-18,28,0", turn: [3]float64{0.15, 0.45, 0}, rock: true, seconds: 5, aspect: 1.5},
@@ -569,6 +572,7 @@ var turnOnly = map[string]string{
 var fullFrame = map[string]bool{
 	"spectrogram": true, "recurrence": true, "shader": true, "rta": true, "xfer": true,
 	"termanim": true, "terminal": true, "hostterm": true, "desk": true, "ruttetra": true, "scanimate": true, "video": true, "slowscan": true,
+	"oscilloscope": true,
 }
 
 // openingStills are the flows whose still is their opening view: at the render's

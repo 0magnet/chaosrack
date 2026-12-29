@@ -84,7 +84,8 @@ const tapRingSize = 1 << 15
 // modelListens reports whether mode is drawn from the sound at its knobs' settings.
 func modelListens(mode string) bool {
 	return ModelOf(mode).Sound || lineModels[mode].listens() || mode == modelRuttEtra.Key && RuttListens(rutt.knob) ||
-		mode == modelScanimate.Key && ScanimateListens(scanimates.knob)
+		mode == modelScanimate.Key && ScanimateListens(scanimates.knob) ||
+		mode == OscilloscopeModel && OscilloscopeListens(oscilloscopes.knob)
 }
 
 // pump fills the tap once per frame. Call it before anything that reads

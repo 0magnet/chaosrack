@@ -393,6 +393,8 @@ var trialRules = []trialRule{
 	{"model-sw-", trial{model: "custom", size: 20}},
 	{"bounce-", trial{model: "bounceball", size: 40}},
 	{"xy-lag", trial{model: "xy", mono: true}},
+	{"xy-", trial{model: "xy"}},
+	{"oscilloscope-", trial{model: "oscilloscope", mute: true, size: 60}},
 	{"takens-turn", trial{model: "takens", sets: []string{"takens-dim", "5"}, size: 20}},
 	{"takens-axes", trial{model: "takens", sets: []string{"takens-dim", "5"}}},
 	{"stereo-span", trial{model: "stereo", sets: []string{"stereo-axes", "1"}}},

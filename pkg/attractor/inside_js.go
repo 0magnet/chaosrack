@@ -393,8 +393,17 @@ func (n *insideRack) depthNow() *InsideDepth {
 // depthTo has d be the depth of the model as it was drawn last.
 func (n *insideRack) depthTo(d *InsideDepth) {
 	s := n.stage
-	d.Begin(n.turn, s.fit, InsideEye)
-	switch sheet := d.Model(s.run); {
+	d.Begin(InsideSightOf(n.turn, s.fit, InsideEye))
+	if sheet := d.Model(s.run); s.run != nil && s.surface != nil && s.solid != nil && !sheet {
+		d.Surface(s.solid)
+	}
+	d.Figure(n.figure(insideTrailMost))
+}
+
+// figure is the model's own as it was drawn last, of a flow's trail about most points. It
+// stands until the next is asked for.
+func (n *insideRack) figure(most int) Figure {
+	switch s := n.stage; {
 	case s.run == nil:
 		ring := &paths.cells[GridMax].ring
 		fig := Figure{Kind: FigurePath, Points: n.points[:0]}
@@ -403,26 +412,23 @@ func (n *insideRack) depthTo(d *InsideDepth) {
 		}
 		step := 1
 		if fig.Kind == FigurePath {
-			step = InsideTrailStep(ring.filled)
+			step = ring.filled/most + 1
 		}
 		for k := 0; k < ring.filled; k += step {
 			p, _ := ring.newest(k)
 			fig.Points = append(fig.Points, paths.cells[GridMax].frame.Fit.Point([3]float64{float64(p[0]), float64(p[1]), float64(p[2])}))
 		}
 		n.points = fig.Points
-		d.Figure(fig)
+		return fig
 	case s.surface != nil:
-		if s.solid != nil && !sheet {
-			d.Surface(s.solid)
-		}
 		verts := s.surface.path.Vertices
 		fig := Figure{Kind: FigurePath, Lights: s.surface.path.Lights, Points: n.points[:0]}
 		for i := 3; i < len(verts); i += 4 {
 			fig.Points = append(fig.Points, [3]float64{float64(verts[i-3]), float64(verts[i-2]), float64(verts[i-1])})
 		}
 		n.points = fig.Points
-		d.Figure(fig)
+		return fig
 	default:
-		d.Figure(s.figure)
+		return s.figure
 	}
 }

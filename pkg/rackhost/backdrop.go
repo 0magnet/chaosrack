@@ -15,8 +15,8 @@ import (
 // not here.
 
 // fillsScene reports whether model key leaves nothing of the scene to put a
-// picture behind: a picture itself, or the XY scope, which is one of them.
-func fillsScene(key string) bool { return key == "xy" || drawnFlat(key) && !isPicture(key) }
+// picture behind: a picture itself, or one of the two scopes, which are.
+func fillsScene(key string) bool { return attractor.OnTube(key) || drawnFlat(key) && !isPicture(key) }
 
 // backdrop is the picture behind model key, w by h, or nil: none chosen, the
 // choice being the water, or a model that fills the scene itself. Called with r.mu held.

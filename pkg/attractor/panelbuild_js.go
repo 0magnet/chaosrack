@@ -670,6 +670,10 @@ func buildParamPanelNow(mode string) {
 		xy.appendXYReadout(liveReadoutHost(mode, grid))
 	}
 
+	if mode == OscilloscopeModel {
+		oscilloscopes.readoutAppend(liveReadoutHost(mode, grid))
+	}
+
 	if mode == modelCoupledPair.Key {
 		figureReadoutsAppend(mode, liveReadoutHost(mode, grid))
 	}

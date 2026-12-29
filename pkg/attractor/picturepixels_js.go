@@ -11,9 +11,10 @@ import (
 // picturePixels are the pixels of the picture with its effects on, for what reads the
 // camera, asked of the graphics card and taken a frame or two later as insidePixels are.
 type picturePixels struct {
-	bytes js.Value
-	asked bool
-	depth insideDepths
+	bytes    js.Value
+	asked    bool
+	straight bool // it was asked for as it is before the magnet
+	depth    insideDepths
 }
 
 // newest is the last picture that came, was before the first, and asks for the next one
@@ -31,13 +32,14 @@ func (p *picturePixels) newest(c *webcam, was *videoin.Frame) *videoin.Frame {
 		c.frameSeq++
 		f.Seq = c.frameSeq
 	}
-	if shown := c.shown(); !p.asked && !shown.stands(&c.readOf, c.readAt) {
+	straight := frameNowMs == pictures.straightAt
+	if shown := c.shown(); !p.asked && (straight != p.straight || !shown.stands(&c.readOf, c.readAt)) {
 		if picture := pictures.of(c); !picture.Truthy() || !pictures.media.Truthy() {
 			return f
 		}
 		c.readAt, c.readOf = frameNowMs, shown
-		pictures.run.Call("ask", was.W, was.H)
-		p.asked = true
+		pictures.run.Call("ask", was.W, was.H, straight)
+		p.asked, p.straight = true, straight
 		p.depth.ask(&insides)
 	}
 	return f
