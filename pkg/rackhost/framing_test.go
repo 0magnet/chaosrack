@@ -42,65 +42,68 @@ func parameterKnobs(o *Offline, key string) (out []attractor.GridParam) {
 }
 
 // No knob of any model moves the camera or changes its scale, turned through the
-// whole of its range, in the opening view and in a link's.
-func TestNoKnobMovesTheView(t *testing.T) {
+// whole of its range, in the opening view.
+func TestNoKnobMovesTheView(t *testing.T) { knobsKeepTheView(t, true) }
+
+// Nor in a link's. It is a test of its own as both take long, and CI runs tests in parts.
+func TestNoKnobMovesTheViewOfALink(t *testing.T) { knobsKeepTheView(t, false) }
+
+func knobsKeepTheView(t *testing.T, opening bool) {
 	o, err := NewOffline(20)
 	if err != nil {
 		t.Fatal(err)
 	}
 	models := o.Models()
-	for _, opening := range []bool{true, false} {
-		for _, key := range models {
-			t.Run(key+map[bool]string{true: "", false: " as a link"}[opening], func(t *testing.T) {
-				t.Parallel()
-				o, err := NewOffline(20)
-				if err != nil {
-					t.Fatal(err)
+	for _, key := range models {
+		t.Run(key, func(t *testing.T) {
+			t.Parallel()
+			o, err := NewOffline(20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			link := key
+			if opening {
+				o.OpeningSet()
+			} else {
+				link += "&" + attractor.LinkOpening + "=0"
+			}
+			if _, _, _, err := o.LinkLoad(link, false); err != nil {
+				t.Fatal(err)
+			}
+			frame := func() bool {
+				_, _, _, err := o.Frame(96, 54, nil, nil)
+				if errors.Is(err, ErrBrowserOnly) {
+					return false
 				}
-				link := key
-				if opening {
-					o.OpeningSet()
-				} else {
-					link += "&" + attractor.LinkOpening + "=0"
+				return err == nil
+			}
+			for range 3 {
+				if !frame() {
+					t.Skip("the rack does not draw it here")
 				}
-				if _, _, _, err := o.LinkLoad(link, false); err != nil {
-					t.Fatal(err)
+			}
+			scale, mid := viewOf(o)
+			for _, k := range parameterKnobs(o, key) {
+				if k.ID == "rutt-src" {
+					continue // another source is another picture
 				}
-				frame := func() bool {
-					_, _, _, err := o.Frame(96, 54, nil, nil)
-					if errors.Is(err, ErrBrowserOnly) {
-						return false
-					}
-					return err == nil
-				}
-				for range 3 {
-					if !frame() {
-						t.Skip("the rack does not draw it here")
-					}
-				}
-				scale, mid := viewOf(o)
-				for _, k := range parameterKnobs(o, key) {
-					if k.ID == "rutt-src" {
-						continue // another source is another picture
-					}
-					was := o.r.value(k.ID)
-					for _, share := range []float32{0, 0.3, 1} {
-						v := strconv.FormatFloat(float64(k.Min+(k.Max-k.Min)*share), 'g', 5, 32)
-						if err := o.Set(k.ID, v); err != nil {
-							t.Fatal(err)
-						}
-						frame()
-						now, at := viewOf(o)
-						if math.Abs(now-scale) > 1e-9*scale || at != mid {
-							t.Errorf("%s at %s moved the view from %.4g at %.3g to %.4g at %.3g", k.ID, v, scale, mid, now, at)
-							scale, mid = now, at
-						}
-					}
-					if err := o.Set(k.ID, was); err != nil {
+				was := o.r.value(k.ID)
+				for _, share := range []float32{0, 0.3, 1} {
+					v := strconv.FormatFloat(float64(k.Min+(k.Max-k.Min)*share), 'g', 5, 32)
+					if err := o.Set(k.ID, v); err != nil {
 						t.Fatal(err)
 					}
+					frame()
+					now, at := viewOf(o)
+					if math.Abs(now-scale) > 1e-9*scale || at != mid {
+						t.Errorf("%s at %s moved the view from %.4g at %.3g to %.4g at %.3g", k.ID, v, scale, mid, now, at)
+						scale, mid = now, at
+					}
 				}
-			})
-		}
+				if err := o.Set(k.ID, was); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
 	}
 }
