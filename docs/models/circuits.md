@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Chua](#chua) · [Muthuswamy-Chua](#muthuswamy-chua) · [Colpitts Oscillator](#colpitts-oscillator) · [Noise Generator](#noise-generator) · [Anishchenko-Astakhov](#anishchenko-astakhov) · [Hyperchaos Circuit (4D)](#hyperchaos-circuit-4d) · [Cellular Neural Network](#cellular-neural-network) · [RF SQUID](#rf-squid)
+[Chua](#chua) · [Muthuswamy-Chua](#muthuswamy-chua) · [Colpitts Oscillator](#colpitts-oscillator) · [Noise Generator](#noise-generator) · [Anishchenko-Astakhov](#anishchenko-astakhov) · [Hyperchaos Circuit (4D)](#hyperchaos-circuit-4d) · [Cellular Neural Network](#cellular-neural-network) · [RF SQUID](#rf-squid) · [Wang-Hu-Tian](#wang-hu-tian) · [Zhang-Liao](#zhang-liao) · [Kountchou-Louodop](#kountchou-louodop)
 
 ## Chua
 
@@ -167,3 +167,63 @@ dy/dt = −γy − x − β sin 2πx + dc + ac cos ωt
 ```
 
 `#squid` · 3-D flow
+
+## Wang-Hu-Tian
+
+[![Wang-Hu-Tian parameters](../img/model/wanghutian-params.jpg)](https://chaosrack.magnetosphere.net/#wanghutian)
+
+| Wang-Hu-Tian | moving |
+| --- | --- |
+| [![Wang-Hu-Tian](../img/model/wanghutian.jpg)](https://chaosrack.magnetosphere.net/#wanghutian) | [![Wang-Hu-Tian, moving](https://chaosrack.magnetosphere.net/docs/img/model/wanghutian.gif)](https://chaosrack.magnetosphere.net/#wanghutian) |
+
+Wang-Hu-Tian — Q. Wang, C. Hu, Z. Tian and others, 2023: a jerk circuit with a pair of diodes, the sinh, and a memristor, a resistor that remembers what has flowed through it.
+With a at 1.8 or less one loop is left.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1016/j.rinp.2023.107201, could not be opened here.
+
+```
+dx/dt = ay + b(0.1 + 0.5y²)z
+dy/dt = z
+dz/dt = x − cy − z − 0.0002682 sinh(4.0485x)
+```
+
+`#wanghutian` · 3-D flow
+
+## Zhang-Liao
+
+[![Zhang-Liao parameters](../img/model/zhangliao-params.jpg)](https://chaosrack.magnetosphere.net/#zhangliao)
+
+| Zhang-Liao | moving |
+| --- | --- |
+| [![Zhang-Liao](../img/model/zhangliao.jpg)](https://chaosrack.magnetosphere.net/#zhangliao) | [![Zhang-Liao, moving](https://chaosrack.magnetosphere.net/docs/img/model/zhangliao.gif)](https://chaosrack.magnetosphere.net/#zhangliao) |
+
+Zhang-Liao — J. Zhang and X. Liao, 2017: a circuit that fires like a nerve, FitzHugh and Nagumo's, with a memristor in it and a wave of strength f and speed ω driving it.
+The memristor conducts as a says while z is between −1 and 1, and as b says beyond. From most starts it only swings along with the wave. It starts here where it is chaotic.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1016/j.aeue.2017.03.003, was not free to read.
+
+```
+dx/dt = y − x·g(z) + f cos ωt,  g = a for |z| < 1, else b
+dy/dt = −c(x + y)
+dz/dt = x
+```
+
+`#zhangliao` · 4-D flow
+
+## Kountchou-Louodop
+
+[![Kountchou-Louodop parameters](../img/model/kountchou-params.jpg)](https://chaosrack.magnetosphere.net/#kountchou)
+
+| Kountchou-Louodop | moving |
+| --- | --- |
+| [![Kountchou-Louodop](../img/model/kountchou.jpg)](https://chaosrack.magnetosphere.net/#kountchou) | [![Kountchou-Louodop, moving](https://chaosrack.magnetosphere.net/docs/img/model/kountchou.gif)](https://chaosrack.magnetosphere.net/#kountchou) |
+
+Kountchou-Louodop — M. Kountchou, P. Louodop, S. Bowong, H. Fotsin and J. Kurths, 2016: a circuit with a memristor, driven by a wave of speed ω.
+The equations come from whydenyscry's collection (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1), whose page and program differ in the second line. These are the program's, which draw the picture on that page.
+Which of the two the paper has, https://doi.org/10.1142/s0218127416500930, could not be checked: it was not free to read.
+
+```
+dx/dt = cos ωt + ay(1 + z² − z⁴)
+dy/dt = x − y + cos ωt
+dz/dt = −cy
+```
+
+`#kountchou` · 4-D flow

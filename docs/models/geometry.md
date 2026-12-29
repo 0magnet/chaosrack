@@ -90,7 +90,7 @@ Its forms, each opening the page with that form up:
 
 | 4-D Solids | moving |
 | --- | --- |
-| [![4-D Solids](../img/model/polychora.jpg)](https://chaosrack.magnetosphere.net/#polychora&gc=4&rot=17,23,0) | [![4-D Solids, moving](https://chaosrack.magnetosphere.net/docs/img/model/polychora.gif)](https://chaosrack.magnetosphere.net/#polychora&gc=4&rot=17,23,0) |
+| [![4-D Solids](../img/model/polychora.jpg)](https://chaosrack.magnetosphere.net/#polychora&gs=3&gc=4&rot=17,23,0) | [![4-D Solids, moving](https://chaosrack.magnetosphere.net/docs/img/model/polychora.gif)](https://chaosrack.magnetosphere.net/#polychora&gs=3&gc=4&rot=17,23,0) |
 
 4-D Solids — The regular solids of four dimensions, turned there and seen from there. A cube drawn on paper is a square in a square; the tesseract drawn in space is a cube in a cube, the inner one farther off in the fourth direction.
 In our space there are five regular solids. In four dimensions there are six, and form picks among them: the 5-cell, the tesseract, the 16-cell, the 24-cell, the 120-cell and the 600-cell, named for how many solids each is made of.
@@ -114,7 +114,7 @@ Its forms, each opening the page with that form up:
 
 | Quasicrystal | moving |
 | --- | --- |
-| [![Quasicrystal](../img/model/quasicrystal.jpg)](https://chaosrack.magnetosphere.net/#quasicrystal&gc=4&rot=17,17,0) | [![Quasicrystal, moving](https://chaosrack.magnetosphere.net/docs/img/model/quasicrystal.gif)](https://chaosrack.magnetosphere.net/#quasicrystal&gc=4&rot=17,17,0) |
+| [![Quasicrystal](../img/model/quasicrystal.jpg)](https://chaosrack.magnetosphere.net/#quasicrystal&gs=1&gc=4&rot=17,17,0) | [![Quasicrystal, moving](https://chaosrack.magnetosphere.net/docs/img/model/quasicrystal.gif)](https://chaosrack.magnetosphere.net/#quasicrystal&gs=1&gc=4&rot=17,17,0) |
 
 Quasicrystal — Tiles that fill the plane, or space, without a gap and never repeat. A repeating pattern can have a turn of two, three, four or six in it and no other. These have five, eight or twelve.
 form picks one: Penrose's tiling, the Ammann-Beenker tiling, a twelvefold one, and the solid one of two kinds of leaning box that the first quasicrystals are built like. D. Shechtman found those in 1982, and got a Nobel prize for it.
@@ -268,7 +268,7 @@ Its forms, each opening the page with that form up:
 
 | Nested Cube | moving | dim 2: the squares |
 | --- | --- | --- |
-| [![Nested Cube](../img/model/nestedcube.jpg)](https://chaosrack.magnetosphere.net/#nestedcube&lw=3&gc=4&rot=20,30,0) | [![Nested Cube, moving](https://chaosrack.magnetosphere.net/docs/img/model/nestedcube.gif)](https://chaosrack.magnetosphere.net/#nestedcube&lw=3&gc=4&rot=20,30,0) | [![Nested Cube — dim 2: the squares](../img/model/nestedcube-2d.jpg)](https://chaosrack.magnetosphere.net/#nestedcube&p.dim=2&ar=0&lw=3&gs=0&gc=4&rot=0,0,0) |
+| [![Nested Cube](../img/model/nestedcube.jpg)](https://chaosrack.magnetosphere.net/#nestedcube&lw=3&gs=3&gc=4&rot=20,30,0) | [![Nested Cube, moving](https://chaosrack.magnetosphere.net/docs/img/model/nestedcube.gif)](https://chaosrack.magnetosphere.net/#nestedcube&lw=3&gs=3&gc=4&rot=20,30,0) | [![Nested Cube — dim 2: the squares](../img/model/nestedcube-2d.jpg)](https://chaosrack.magnetosphere.net/#nestedcube&p.dim=2&ar=0&lw=3&gs=3&gc=4&rot=0,0,0) |
 
 Nested Cube — A cube within a cube, two separate wireframes, illustrating the relationship between inner and outer geometric structures.
 dim 2 is the same one dimension down: a square within a square.

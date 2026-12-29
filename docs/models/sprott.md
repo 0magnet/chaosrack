@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Sprott](#sprott) · [Sprott Morph](#sprott-morph) · [Sprott A](#sprott-a) · [Sprott B](#sprott-b) · [Sprott C](#sprott-c) · [Sprott D](#sprott-d) · [Sprott E](#sprott-e) · [Sprott F](#sprott-f) · [Sprott G](#sprott-g) · [Sprott H](#sprott-h) · [Sprott I](#sprott-i) · [Sprott J](#sprott-j) · [Sprott K](#sprott-k) · [Sprott L](#sprott-l) · [Sprott M](#sprott-m) · [Sprott N](#sprott-n) · [Sprott O](#sprott-o) · [Sprott P](#sprott-p) · [Sprott Q](#sprott-q) · [Sprott R](#sprott-r) · [Sprott S](#sprott-s) · [Sprott VB5](#sprott-vb5) · [Sprott VB6](#sprott-vb6) · [Sprott VB14](#sprott-vb14) · [Sprott VB16](#sprott-vb16) · [Sprott VB17](#sprott-vb17) · [Sprott VB18](#sprott-vb18) · [Sprott VB19](#sprott-vb19) · [Sprott VB20](#sprott-vb20) · [Sprott VB21](#sprott-vb21) · [Sprott VB22](#sprott-vb22) · [Sprott VB23](#sprott-vb23) · [Sprott VB24](#sprott-vb24) · [Sprott SL1](#sprott-sl1) · [Sprott SL2](#sprott-sl2) · [Sprott SL3](#sprott-sl3) · [Sprott SL4](#sprott-sl4) · [Sprott SL5](#sprott-sl5) · [Sprott SL6](#sprott-sl6) · [Sprott SL7](#sprott-sl7) · [Sprott SL8](#sprott-sl8) · [Sprott SL9](#sprott-sl9) · [Sprott SL10](#sprott-sl10) · [Sprott SL11](#sprott-sl11) · [Sprott SL12](#sprott-sl12) · [Rössler Prototype 4](#rössler-prototype-4) · [Wang-Chen](#wang-chen) · [San-Um-Srisuchinwong](#san-um-srisuchinwong) · [Sprott 2020](#sprott-2020) · [Circle of Rest](#circle-of-rest) · [Square of Rest](#square-of-rest) · [Crossed Lines](#crossed-lines) · [Kissing Pair](#kissing-pair) · [One Point of Rest](#one-point-of-rest) · [Hidden Symmetry](#hidden-symmetry) · [Adjustable Dimension](#adjustable-dimension) · [Chua (Cubic)](#chua-cubic) · [Chua (Many Scrolls)](#chua-many-scrolls) · [Strizhak-Kawczynski](#strizhak-kawczynski) · [Casas-García M1](#casas-garcía-m1) · [Casas-García M2](#casas-garcía-m2) · [Casas-García M3](#casas-garcía-m3) · [Casas-García M4](#casas-garcía-m4) · [Casas-García M6](#casas-garcía-m6) · [Casas-García M7](#casas-garcía-m7) · [Casas-García M8](#casas-garcía-m8) · [Casas-García M9](#casas-garcía-m9) · [Casas-García M10](#casas-garcía-m10) · [Casas-García M5](#casas-garcía-m5) · [Sprott LE1](#sprott-le1) · [Sprott LE2](#sprott-le2) · [Sprott LE3](#sprott-le3) · [Sprott LE4](#sprott-le4) · [Sprott LE8](#sprott-le8) · [Sprott LE9](#sprott-le9) · [Sprott CE2](#sprott-ce2) · [Sprott CE3](#sprott-ce3) · [Sprott CE4](#sprott-ce4) · [Sprott ES2](#sprott-es2) · [Sprott ES3](#sprott-es3) · [Sprott ES4](#sprott-es4) · [Sprott ES5](#sprott-es5) · [Sprott ES6](#sprott-es6) · [Sprott ES8](#sprott-es8) · [Sprott ES9](#sprott-es9) · [Sprott ES10](#sprott-es10) · [Sprott ES11](#sprott-es11) · [Sprott ES12](#sprott-es12) · [Sprott SE1](#sprott-se1) · [Sprott SE2](#sprott-se2) · [Sprott SE3](#sprott-se3) · [Sprott SE4](#sprott-se4) · [Sprott SE6](#sprott-se6) · [Sprott SE8](#sprott-se8) · [Sprott SE9](#sprott-se9) · [Sprott SE10](#sprott-se10) · [Sprott SE11](#sprott-se11) · [Sprott SE13](#sprott-se13) · [Sprott SE14](#sprott-se14) · [Sprott SE15](#sprott-se15) · [Sprott SE16](#sprott-se16) · [Sprott SE17](#sprott-se17) · [Sprott SE18](#sprott-se18) · [Sprott SE19](#sprott-se19) · [Sprott SE20](#sprott-se20) · [Sprott SE21](#sprott-se21) · [Sprott SE22](#sprott-se22) · [Sprott SE23](#sprott-se23) · [Sprott NE3](#sprott-ne3) · [Sprott NE4](#sprott-ne4) · [Sprott NE5](#sprott-ne5) · [Sprott NE6](#sprott-ne6) · [Sprott NE7](#sprott-ne7) · [Sprott NE8](#sprott-ne8) · [Sprott NE9](#sprott-ne9) · [Sprott NE10](#sprott-ne10) · [Sprott NE11](#sprott-ne11) · [Sprott NE12](#sprott-ne12) · [Sprott NE13](#sprott-ne13) · [Sprott NE14](#sprott-ne14) · [Sprott NE15](#sprott-ne15) · [Sprott NE16](#sprott-ne16) · [Sprott NE17](#sprott-ne17) · [Faghani IE5](#faghani-ie5) · [Faghani IE7](#faghani-ie7) · [Wei (no equilibrium)](#wei-no-equilibrium)
+[Sprott](#sprott) · [Sprott Morph](#sprott-morph) · [Sprott A](#sprott-a) · [Sprott B](#sprott-b) · [Sprott C](#sprott-c) · [Sprott D](#sprott-d) · [Sprott E](#sprott-e) · [Sprott F](#sprott-f) · [Sprott G](#sprott-g) · [Sprott H](#sprott-h) · [Sprott I](#sprott-i) · [Sprott J](#sprott-j) · [Sprott K](#sprott-k) · [Sprott L](#sprott-l) · [Sprott M](#sprott-m) · [Sprott N](#sprott-n) · [Sprott O](#sprott-o) · [Sprott P](#sprott-p) · [Sprott Q](#sprott-q) · [Sprott R](#sprott-r) · [Sprott S](#sprott-s) · [Sprott VB5](#sprott-vb5) · [Sprott VB6](#sprott-vb6) · [Sprott VB14](#sprott-vb14) · [Sprott VB16](#sprott-vb16) · [Sprott VB17](#sprott-vb17) · [Sprott VB18](#sprott-vb18) · [Sprott VB19](#sprott-vb19) · [Sprott VB20](#sprott-vb20) · [Sprott VB21](#sprott-vb21) · [Sprott VB22](#sprott-vb22) · [Sprott VB23](#sprott-vb23) · [Sprott VB24](#sprott-vb24) · [Sprott SL1](#sprott-sl1) · [Sprott SL2](#sprott-sl2) · [Sprott SL3](#sprott-sl3) · [Sprott SL4](#sprott-sl4) · [Sprott SL5](#sprott-sl5) · [Sprott SL6](#sprott-sl6) · [Sprott SL7](#sprott-sl7) · [Sprott SL8](#sprott-sl8) · [Sprott SL9](#sprott-sl9) · [Sprott SL10](#sprott-sl10) · [Sprott SL11](#sprott-sl11) · [Sprott SL12](#sprott-sl12) · [Rössler Prototype 4](#rössler-prototype-4) · [Wang-Chen](#wang-chen) · [San-Um-Srisuchinwong](#san-um-srisuchinwong) · [Sprott 2020](#sprott-2020) · [Circle of Rest](#circle-of-rest) · [Square of Rest](#square-of-rest) · [Crossed Lines](#crossed-lines) · [Kissing Pair](#kissing-pair) · [One Point of Rest](#one-point-of-rest) · [Hidden Symmetry](#hidden-symmetry) · [Adjustable Dimension](#adjustable-dimension) · [Chua (Cubic)](#chua-cubic) · [Chua (Many Scrolls)](#chua-many-scrolls) · [Strizhak-Kawczynski](#strizhak-kawczynski) · [Sundarapandian-Pehlivan](#sundarapandian-pehlivan) · [Qiu-Xu-Jiang](#qiu-xu-jiang) · [Casas-García M1](#casas-garcía-m1) · [Casas-García M2](#casas-garcía-m2) · [Casas-García M3](#casas-garcía-m3) · [Casas-García M4](#casas-garcía-m4) · [Casas-García M6](#casas-garcía-m6) · [Casas-García M7](#casas-garcía-m7) · [Casas-García M8](#casas-garcía-m8) · [Casas-García M9](#casas-garcía-m9) · [Casas-García M10](#casas-garcía-m10) · [Casas-García M5](#casas-garcía-m5) · [Sprott LE1](#sprott-le1) · [Sprott LE2](#sprott-le2) · [Sprott LE3](#sprott-le3) · [Sprott LE4](#sprott-le4) · [Sprott LE8](#sprott-le8) · [Sprott LE9](#sprott-le9) · [Sprott CE2](#sprott-ce2) · [Sprott CE3](#sprott-ce3) · [Sprott CE4](#sprott-ce4) · [Sprott ES2](#sprott-es2) · [Sprott ES3](#sprott-es3) · [Sprott ES4](#sprott-es4) · [Sprott ES5](#sprott-es5) · [Sprott ES6](#sprott-es6) · [Sprott ES8](#sprott-es8) · [Sprott ES9](#sprott-es9) · [Sprott ES10](#sprott-es10) · [Sprott ES11](#sprott-es11) · [Sprott ES12](#sprott-es12) · [Sprott SE1](#sprott-se1) · [Sprott SE2](#sprott-se2) · [Sprott SE3](#sprott-se3) · [Sprott SE4](#sprott-se4) · [Sprott SE6](#sprott-se6) · [Sprott SE8](#sprott-se8) · [Sprott SE9](#sprott-se9) · [Sprott SE10](#sprott-se10) · [Sprott SE11](#sprott-se11) · [Sprott SE13](#sprott-se13) · [Sprott SE14](#sprott-se14) · [Sprott SE15](#sprott-se15) · [Sprott SE16](#sprott-se16) · [Sprott SE17](#sprott-se17) · [Sprott SE18](#sprott-se18) · [Sprott SE19](#sprott-se19) · [Sprott SE20](#sprott-se20) · [Sprott SE21](#sprott-se21) · [Sprott SE22](#sprott-se22) · [Sprott SE23](#sprott-se23) · [Sprott NE3](#sprott-ne3) · [Sprott NE4](#sprott-ne4) · [Sprott NE5](#sprott-ne5) · [Sprott NE6](#sprott-ne6) · [Sprott NE7](#sprott-ne7) · [Sprott NE8](#sprott-ne8) · [Sprott NE9](#sprott-ne9) · [Sprott NE10](#sprott-ne10) · [Sprott NE11](#sprott-ne11) · [Sprott NE12](#sprott-ne12) · [Sprott NE13](#sprott-ne13) · [Sprott NE14](#sprott-ne14) · [Sprott NE15](#sprott-ne15) · [Sprott NE16](#sprott-ne16) · [Sprott NE17](#sprott-ne17) · [Faghani IE5](#faghani-ie5) · [Faghani IE7](#faghani-ie7) · [Wei (no equilibrium)](#wei-no-equilibrium) · [Sprott-Jafari](#sprott-jafari) · [Kingni-Jafari-Simo](#kingni-jafari-simo) · [Vaidyanathan-Volos](#vaidyanathan-volos) · [Neamah-Shukur](#neamah-shukur) · [Sambas-Vaidyanathan-Zhang](#sambas-vaidyanathan-zhang)
 
 ## Sprott
 
@@ -766,6 +766,47 @@ dz/dt = κ(x − z)
 ```
 
 `#strizhak` · 3-D flow
+
+## Sundarapandian-Pehlivan
+
+[![Sundarapandian-Pehlivan parameters](../img/model/sundarapandianpehlivan-params.jpg)](https://chaosrack.magnetosphere.net/#sundarapandianpehlivan)
+
+| Sundarapandian-Pehlivan | moving |
+| --- | --- |
+| [![Sundarapandian-Pehlivan](../img/model/sundarapandianpehlivan.jpg)](https://chaosrack.magnetosphere.net/#sundarapandianpehlivan) | [![Sundarapandian-Pehlivan, moving](https://chaosrack.magnetosphere.net/docs/img/model/sundarapandianpehlivan.gif)](https://chaosrack.magnetosphere.net/#sundarapandianpehlivan) |
+
+Sundarapandian-Pehlivan — V. Sundarapandian and I. Pehlivan, 2012: two short straight lines and one with the product xy².
+The figure stays within 2 of the middle. It opens at the edge of its chaos, and each knob turns only to the side on which the path stays.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1016/j.mcm.2011.11.048, was not read.
+
+```
+dx/dt = ay − x
+dy/dt = −bx − z
+dz/dt = cz + xy² − x
+```
+
+`#sundarapandianpehlivan` · 3-D flow
+
+## Qiu-Xu-Jiang
+
+[![Qiu-Xu-Jiang parameters](../img/model/qiuxujiang-params.jpg)](https://chaosrack.magnetosphere.net/#qiuxujiang)
+
+| Qiu-Xu-Jiang | moving |
+| --- | --- |
+| [![Qiu-Xu-Jiang](../img/model/qiuxujiang.jpg)](https://chaosrack.magnetosphere.net/#qiuxujiang) | [![Qiu-Xu-Jiang, moving](https://chaosrack.magnetosphere.net/docs/img/model/qiuxujiang.gif)](https://chaosrack.magnetosphere.net/#qiuxujiang) |
+
+Qiu-Xu-Jiang — H. Qiu, X. Xu, Z. Jiang, K. Sun and C. Cao, 2023: Sprott's case A bent until it has points of rest and two halves, each the other turned half about z.
+The path passes from one half to the other at times nobody can foretell.
+The paper's own a is 0.21. There the chaos here gave way to a loop after a long while, so it opens at 0.23, where it stays.
+Source: Scientific Reports 13 (2023), 1893, https://doi.org/10.1038/s41598-023-28509-z.
+
+```
+dx/dt = y − 2xz
+dy/dt = −x + b(1 − x²)y − byz
+dz/dt = cxy + ax² − d
+```
+
+`#qiuxujiang` · 3-D flow
 
 ## Casas-García M1
 
@@ -2033,6 +2074,105 @@ dz/dt = 2y² + xz − a
 ```
 
 `#wei` · 3-D flow
+
+## Sprott-Jafari
+
+[![Sprott-Jafari parameters](../img/model/sprottjafari-params.jpg)](https://chaosrack.magnetosphere.net/#sprottjafari)
+
+| Sprott-Jafari | moving |
+| --- | --- |
+| [![Sprott-Jafari](../img/model/sprottjafari.jpg)](https://chaosrack.magnetosphere.net/#sprottjafari) | [![Sprott-Jafari, moving](https://chaosrack.magnetosphere.net/docs/img/model/sprottjafari.gif)](https://chaosrack.magnetosphere.net/#sprottjafari) |
+
+Sprott-Jafari — J. C. Sprott and S. Jafari's flow, printed in a survey of 2015. Its one point of rest pushes away on every side, and the five paths tried from near it all ran off and never came to the figure.
+It is chaotic only in a small place: with a little more a, or a little less b, the path runs away, and with a at 8.88 or less it winds on a ring.
+Source: S. Jafari, J. C. Sprott and F. Nazarimehr, The European Physical Journal Special Topics 224 (2015), page 1474, https://sprott.physics.wisc.edu/pubs/paper439.pdf.
+
+```
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = z + ax² − y² − b
+```
+
+`#sprottjafari` · 3-D flow
+
+## Kingni-Jafari-Simo
+
+[![Kingni-Jafari-Simo parameters](../img/model/kingni-params.jpg)](https://chaosrack.magnetosphere.net/#kingni)
+
+| Kingni-Jafari-Simo | moving |
+| --- | --- |
+| [![Kingni-Jafari-Simo](../img/model/kingni.jpg)](https://chaosrack.magnetosphere.net/#kingni) | [![Kingni-Jafari-Simo, moving](https://chaosrack.magnetosphere.net/docs/img/model/kingni.gif)](https://chaosrack.magnetosphere.net/#kingni) |
+
+Kingni-Jafari-Simo — S. T. Kingni, S. Jafari, H. Simo and P. Woafo, 2014. Its only point of rest is stable: a path that starts near it settles there, and one that starts where the rack does stays in chaos.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1140/epjp/i2014-14076-4, was not free to read.
+
+```
+dx/dt = −z
+dy/dt = −x − z
+dz/dt = 3x − ay + x² − z² − yz + b
+```
+
+`#kingni` · 3-D flow
+
+## Vaidyanathan-Volos
+
+[![Vaidyanathan-Volos parameters](../img/model/vaidyanathanvolos-params.jpg)](https://chaosrack.magnetosphere.net/#vaidyanathanvolos)
+
+| Vaidyanathan-Volos | moving |
+| --- | --- |
+| [![Vaidyanathan-Volos](../img/model/vaidyanathanvolos.jpg)](https://chaosrack.magnetosphere.net/#vaidyanathanvolos) | [![Vaidyanathan-Volos, moving](https://chaosrack.magnetosphere.net/docs/img/model/vaidyanathanvolos.gif)](https://chaosrack.magnetosphere.net/#vaidyanathanvolos) |
+
+Vaidyanathan-Volos — S. Vaidyanathan and C. Volos, 2015. It has no point of rest at all, and what it stretches at one time it shrinks at another, so that in the long run it loses nothing.
+Its path runs up the middle and comes back round the outside, each time on another side, so that it draws a globe. The chaos is weak.
+Source: Archives of Control Sciences 25 (2015), pages 333 to 353, https://doi.org/10.1515/acsc-2015-0022.
+
+```
+dx/dt = ay + xz
+dy/dt = −bx + yz
+dz/dt = 1 − x² − y²
+```
+
+`#vaidyanathanvolos` · 3-D flow
+
+## Neamah-Shukur
+
+[![Neamah-Shukur parameters](../img/model/neamahshukur-params.jpg)](https://chaosrack.magnetosphere.net/#neamahshukur)
+
+| Neamah-Shukur | moving |
+| --- | --- |
+| [![Neamah-Shukur](../img/model/neamahshukur.jpg)](https://chaosrack.magnetosphere.net/#neamahshukur) | [![Neamah-Shukur, moving](https://chaosrack.magnetosphere.net/docs/img/model/neamahshukur.gif)](https://chaosrack.magnetosphere.net/#neamahshukur) |
+
+Neamah-Shukur — A. A. Neamah and A. A. Shukur, 2023, made to scramble pictures: Sprott's case A with cosh and cosines in its last line. In the long run it neither shrinks nor grows.
+The paper's own numbers are γ = 0.3 and β = 1, from a start at which its chaos is so faint that it looks like a ring. The other way round, as whydenyscry's collection has them and as it opens here, it is plainly chaotic.
+Source: Symmetry 15 (2023), 1511, https://doi.org/10.3390/sym15081511.
+
+```
+dx/dt = y
+dy/dt = −x − yz
+dz/dt = cosh y − 1 − γ cos x² − β cos y
+```
+
+`#neamahshukur` · 3-D flow
+
+## Sambas-Vaidyanathan-Zhang
+
+[![Sambas-Vaidyanathan-Zhang parameters](../img/model/sambas-params.jpg)](https://chaosrack.magnetosphere.net/#sambas)
+
+| Sambas-Vaidyanathan-Zhang | moving |
+| --- | --- |
+| [![Sambas-Vaidyanathan-Zhang](../img/model/sambas.jpg)](https://chaosrack.magnetosphere.net/#sambas) | [![Sambas-Vaidyanathan-Zhang, moving](https://chaosrack.magnetosphere.net/docs/img/model/sambas.gif)](https://chaosrack.magnetosphere.net/#sambas) |
+
+Sambas-Vaidyanathan-Zhang — A. Sambas, S. Vaidyanathan, S. Zhang and others, 2019: two wings with a corner where they meet, for |x| turns sharply at 0.
+Every point of the line x = y = 0 is a point of rest.
+Source: IEEE Access 7 (2019), pages 115454 to 115462, https://doi.org/10.1109/access.2019.2933456.
+
+```
+dx/dt = yz
+dy/dt = x − y
+dz/dt = a|x| − bx²
+```
+
+`#sambas` · 3-D flow
 
 ## Sprott A to S
 

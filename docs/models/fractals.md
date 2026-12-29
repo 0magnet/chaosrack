@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Chaos Game](#chaos-game) · [Fractal Flame](#fractal-flame) · [Fractal Curve](#fractal-curve) · [Fractal Tree](#fractal-tree) · [Circle Packing](#circle-packing) · [Mandelbrot Loop](#mandelbrot-loop) · [Escape Map](#escape-map) · [Buddhabrot](#buddhabrot) · [Lyapunov Map](#lyapunov-map) · [Mandelbulb](#mandelbulb) · [Mandelbox](#mandelbox) · [Quaternion Julia](#quaternion-julia)
+[Chaos Game](#chaos-game) · [Fractal Flame](#fractal-flame) · [Fractal Curve](#fractal-curve) · [Fractal Tree](#fractal-tree) · [Circle Packing](#circle-packing) · [DLA Cluster](#dla-cluster) · [Kleinian Groups](#kleinian-groups) · [Mandelbrot Loop](#mandelbrot-loop) · [Escape Map](#escape-map) · [Buddhabrot](#buddhabrot) · [Lyapunov Map](#lyapunov-map) · [Mandelbulb](#mandelbulb) · [Mandelbox](#mandelbox) · [Quaternion Julia](#quaternion-julia)
 
 ## Chaos Game
 
@@ -15,7 +15,7 @@ model running in the browser.
 
 | Chaos Game | moving |
 | --- | --- |
-| [![Chaos Game](../img/model/pointfractal.jpg)](https://chaosrack.magnetosphere.net/#pointfractal&gc=4&rot=0,0,0) | [![Chaos Game, moving](https://chaosrack.magnetosphere.net/docs/img/model/pointfractal.gif)](https://chaosrack.magnetosphere.net/#pointfractal&gc=4&rot=0,0,0) |
+| [![Chaos Game](../img/model/pointfractal.jpg)](https://chaosrack.magnetosphere.net/#pointfractal&gs=1&gc=4&rot=0,0,0) | [![Chaos Game, moving](https://chaosrack.magnetosphere.net/docs/img/model/pointfractal.gif)](https://chaosrack.magnetosphere.net/#pointfractal&gs=1&gc=4&rot=0,0,0) |
 
 Chaos Game — a figure made of smaller copies of itself, drawn by dice: a point jumps to its place in one of the copies, taken by chance, over and over. M. F. Barnsley showed how much can be drawn so.
 TYPE has 44 of them: Sierpiński's triangle, pentagon and carpet, Dürer's pentagon and Vicsek's cross; a pyramid and Menger's sponge, which are solid, so turn the view; Barnsley's fern and a maple leaf; Hata's tree; and tiles that fit together or curl up, such as the fudgeflake, the quintet and the tame twindragon.
@@ -129,11 +129,78 @@ Sources: Wikipedia, Apollonian gasket and Pappus chain. Meier's page on the gask
 
 `#circlepacking` · parametric
 
+## DLA Cluster
+
+[![DLA Cluster parameters](../img/model/dla-params.jpg)](https://chaosrack.magnetosphere.net/#dla)
+
+| DLA Cluster | moving |
+| --- | --- |
+| [![DLA Cluster](../img/model/dla.jpg)](https://chaosrack.magnetosphere.net/#dla&lw=2) | [![DLA Cluster, moving](https://chaosrack.magnetosphere.net/docs/img/model/dla.gif)](https://chaosrack.magnetosphere.net/#dla&lw=2) |
+
+DLA Cluster — a shape that grows by chance: a speck wanders about at random until it touches the cluster, and stays there. Then the next one comes. T. A. Witten and L. M. Sander found in 1981 that this makes branches, as in soot, in metal that settles from a solution, and in sparks. DLA is for diffusion-limited aggregation.
+A branch that is ahead catches more specks than the gaps behind it, which few ever get into, and so it stays ahead.
+
+GROW is how many specks there are. It shows the cluster as it was at that count, so turning it up is watching it grow, and turning it back undoes it. It does not grow by itself. Put a clock or a wander on GROW to have it do so.
+FEED lets the sound do it: the louder it is, the more of the specks above GROW come, up to all 10000 at FEED 1, and in silence they go again. At 0 sound adds none.
+SEED is what it grows from: a dot, a line, a ring, or a ring that is grown into from its middle, in space a ball. STICK is how likely a speck stays where it touches. Below 1 it gets deeper into the gaps, and the branches are thick and close.
+WIND blows the specks down, or up below 0, and the cluster grows against it. CHANCE is another cluster of the same kind for each number. The same knobs always give the same cluster, on the page and in the native rack.
+DIM 3-D grows it in space. That is a cluster of its own, and its far side is dimmer. It ends at the edge of the picture, for some kinds before all specks are used.
+PTS under the knobs is how many specks there are. FILL is its dimension, how the cluster gets wider with more of them, measured from a dot only: 2 would fill the plane.
+
+A note lights a twelfth of the specks by their age, C the first that came.
+COLOR says what the color goes by: when each speck came, which arm it is on, counted from the seed, or how many hang on it, as a river is wider downstream.
+
+The sound: Model Out goes out along every branch and back, across on X, up on Y and in space its depth on Z, 55 times a second at the default SPD. It takes the first 1000 specks, so GROW changes it below that alone. The Keys play it with SHP on outline.
+
+What is known: in the plane the dimension is about 1.71, and in space 2.50.
+What we checked by computer: both, to 0.05 and 0.08 for the mean of five clusters; that every speck touches the one it is on and lies in no other; and that specks that wander far out come back as often, and where, as they must.
+A speck is not moved in tiny steps. It goes at once as far as nothing can be in its way, to any place around that is as likely.
+What is only our picture: the colors, that the specks are drawn as the lines between them, and the sound.
+
+Sources: T. A. Witten and L. M. Sander, Physical Review Letters 47, 1400, 1981. Wikipedia, Diffusion-limited aggregation. Paul Bourke, DLA, https://paulbourke.net/fractals/dla/, for the seeds and the stickiness. N. E. Bowler and R. C. Ball, https://arxiv.org/abs/cond-mat/0404650, for space.
+
+`#dla` · parametric
+
+## Kleinian Groups
+
+[![Kleinian Groups parameters](../img/model/kleinian-params.jpg)](https://chaosrack.magnetosphere.net/#kleinian)
+
+| Kleinian Groups | moving |
+| --- | --- |
+| [![Kleinian Groups](../img/model/kleinian.jpg)](https://chaosrack.magnetosphere.net/#kleinian&lw=2) | [![Kleinian Groups, moving](https://chaosrack.magnetosphere.net/docs/img/model/kleinian.gif)](https://chaosrack.magnetosphere.net/#kleinian&lw=2) |
+
+Kleinian Groups — the limit sets of groups made by two maps, as in the book Indra's Pearls. A Möbius map takes circles to circles. Take two of them, a and b, and do them and their inverses one after another in every order. Wherever you begin you are drawn to the same set, which is what is shown.
+Every word in the letters a, b, A and B (the inverses) leads to a place of it, and words that begin alike lead to places that are near. A search through the words in order goes along the whole set as one line, which the beam draws.
+
+GROUP picks one of 15. A map's trace is a number that says what it does, and the traces of a, of b and of both one after the other say which group it is.
+1 is the Apollonian gasket. 2 to 4 are cusps: at 1/15 the word of fifteen a and one B leaves one place alone, and the set pinches there into circles that wind round in spirals. 5, by the golden mean, is what such cusps come to that never end, and one side of it has closed up altogether.
+6 and 7 are pinched on both sides. 8 to 11 are single closed lines, from wild to almost a circle. 12 is the group of the figure-eight knot, whose line goes to every place of the sphere. 13 to 15 are of the Riley slice, where a and b leave one place each and the sets are packings of circles too.
+
+A RE and A IM go from the group's trace of a to others, and B RE and B IM from that of b. The trace of both follows so that the line stays closed. AB RE and AB IM move it away from there, and the line breaks into dust.
+A small step inward from a cusp opens its pinches. A step outward leaves the groups that have such a set: the line then runs over itself or fills the picture, which is what the search finds and no limit set.
+DETAIL is how often the line is made finer, up to some 22000 places. DIM 3-D shows the set on the sphere, where it lies by nature: the plane is that sphere seen from its top. The far side is dimmer.
+WORD under the knobs is how many letters the longest word has. FILL is the dimension of the line, how much the line grows as it is made finer: 1 for a plain line, 2 for one that fills the plane.
+
+A note lights a twelfth of the set, C those whose words begin with a, and so on in the order of the words.
+COLOR says what the color goes by: where the word stands in their order, its first letter, or how many letters it has. The first letters show which quarter of the set each map makes of the rest.
+Nothing here moves by itself. The line gets finer for a moment after a knob is turned.
+
+The sound: Model Out goes once along the line and round, across on X, up on Y and on the sphere its height on Z, 55 times a second at the default SPD. It takes a coarse line, so DETAIL does not change it. The Keys play it with SHP on outline.
+
+What we checked by computer: that group 1 lies on the first nine circles of the gasket and in none of them; that the word of every cusp has the trace 2 or -2, as it must to leave one place; that the commutator has the trace -2 where the line is to be closed; and that the cusps 5/13, 8/21 and on go to our golden mean.
+The gasket's dimension comes out within 0.03 of the known 1.306.
+What to be careful with: the search stops after 1500 letters, so the tightest spirals are cut short. For groups 12 to 15 the places where parts of the line meet are not all joined.
+What is only our picture: the colors, and that some groups are turned on the sphere so that none of the set is far out.
+
+Sources: D. Mumford, C. Series and D. Wright, Indra's Pearls, Cambridge 2002, https://en.wikipedia.org/wiki/Indra%27s_Pearls_(book), which we know by the recipes that others took from it. H. Apfelmus, Quasifuchsian, https://diagrams.github.io/gallery/Quasifuchsian.html, for the recipe and how to stop the search. Wikipedia, Riley slice.
+
+`#kleinian` · parametric
+
 ## Mandelbrot Loop
 
 | Mandelbrot Loop | moving |
 | --- | --- |
-| [![Mandelbrot Loop](../img/model/mandelbrot.jpg)](https://chaosrack.magnetosphere.net/#mandelbrot&lw=2&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8) | [![Mandelbrot Loop, moving](https://chaosrack.magnetosphere.net/docs/img/model/mandelbrot.gif)](https://chaosrack.magnetosphere.net/#mandelbrot&lw=2&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8) |
+| [![Mandelbrot Loop](../img/model/mandelbrot.jpg)](https://chaosrack.magnetosphere.net/#mandelbrot&lw=2&gs=3&gc=4&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8) | [![Mandelbrot Loop, moving](https://chaosrack.magnetosphere.net/docs/img/model/mandelbrot.gif)](https://chaosrack.magnetosphere.net/#mandelbrot&lw=2&gs=3&gc=4&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8) |
 
 Mandelbrot Loop — the Mandelbrot set with one point at work in it. Square a number, add C, and do that again and again: the bright line is where it goes.
 It starts at 0. All these are complex numbers, so each is a place on the plane, and C is one too: the pink dot. X and Y move it. The thin outline is the edge of the set, which is every C whose point never runs away.

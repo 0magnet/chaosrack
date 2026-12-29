@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DLA Cluster — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="DLA Cluster — a shape that grows by chance: a speck wanders about at random until it touches the cluster, and stays there. Then the next one comes. T. A. Witten and L. M.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/dla.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="DLA Cluster — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="DLA Cluster — a shape that grows by chance: a speck wanders about at random until it touches the cluster, and stays there. Then the next one comes. T. A. Witten and L. M.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/dla.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/dla.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DLA Cluster — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="DLA Cluster — a shape that grows by chance: a speck wanders about at random until it touches the cluster, and stays there. Then the next one comes. T. A. Witten and L. M.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/dla.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"DLA Cluster — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/dla.html",
+"description":"DLA Cluster — a shape that grows by chance: a speck wanders about at random until it touches the cluster, and stays there. Then the next one comes. T. A. Witten and L. M.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/dla.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Fractals</nav></header>
+<h1>DLA Cluster</h1>
+<div class="class">parametric · <code>#dla</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#dla&amp;lw=2"><img src="../docs/img/model/dla.jpg" alt="DLA Cluster drawn by chaosrack" loading="lazy"></a><figcaption>DLA Cluster</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#dla&amp;lw=2"><img src="../docs/img/model/dla.gif" alt="DLA Cluster, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/dla-params.jpg" alt="The parameter knobs for DLA Cluster" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>DLA Cluster — a shape that grows by chance: a speck wanders about at random until it touches the cluster, and stays there. Then the next one comes. T. A. Witten and L. M. Sander found in 1981 that this makes branches, as in soot, in metal that settles from a solution, and in sparks. DLA is for diffusion-limited aggregation.
+A branch that is ahead catches more specks than the gaps behind it, which few ever get into, and so it stays ahead.</p>
+<p>GROW is how many specks there are. It shows the cluster as it was at that count, so turning it up is watching it grow, and turning it back undoes it. It does not grow by itself. Put a clock or a wander on GROW to have it do so.
+FEED lets the sound do it: the louder it is, the more of the specks above GROW come, up to all 10000 at FEED 1, and in silence they go again. At 0 sound adds none.
+SEED is what it grows from: a dot, a line, a ring, or a ring that is grown into from its middle, in space a ball. STICK is how likely a speck stays where it touches. Below 1 it gets deeper into the gaps, and the branches are thick and close.
+WIND blows the specks down, or up below 0, and the cluster grows against it. CHANCE is another cluster of the same kind for each number. The same knobs always give the same cluster, on the page and in the native rack.
+DIM 3-D grows it in space. That is a cluster of its own, and its far side is dimmer. It ends at the edge of the picture, for some kinds before all specks are used.
+PTS under the knobs is how many specks there are. FILL is its dimension, how the cluster gets wider with more of them, measured from a dot only: 2 would fill the plane.</p>
+<p>A note lights a twelfth of the specks by their age, C the first that came.
+COLOR says what the color goes by: when each speck came, which arm it is on, counted from the seed, or how many hang on it, as a river is wider downstream.</p>
+<p>The sound: Model Out goes out along every branch and back, across on X, up on Y and in space its depth on Z, 55 times a second at the default SPD. It takes the first 1000 specks, so GROW changes it below that alone. The Keys play it with SHP on outline.</p>
+<p>What is known: in the plane the dimension is about 1.71, and in space 2.50.
+What we checked by computer: both, to 0.05 and 0.08 for the mean of five clusters; that every speck touches the one it is on and lies in no other; and that specks that wander far out come back as often, and where, as they must.
+A speck is not moved in tiny steps. It goes at once as far as nothing can be in its way, to any place around that is as likely.
+What is only our picture: the colors, that the specks are drawn as the lines between them, and the sound.</p>
+<p>Sources: T. A. Witten and L. M. Sander, Physical Review Letters 47, 1400, 1981. Wikipedia, Diffusion-limited aggregation. Paul Bourke, DLA, https://paulbourke.net/fractals/dla/, for the seeds and the stickiness. N. E. Bowler and R. C. Ball, https://arxiv.org/abs/cond-mat/0404650, for space.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#dla">Open DLA Cluster in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="circlepacking.html">Circle Packing</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="kleinian.html">Kleinian Groups</a> →</span>
+</div>
+</div>
+</body>
+</html>

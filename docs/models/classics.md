@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Lorenz](#lorenz) · [Rossler](#rossler) · [Chen](#chen) · [Lü](#lü) · [Tigan](#tigan) · [Liu](#liu) · [Zhou-Chen](#zhou-chen) · [Arneodo-Coullet-Tresser](#arneodo-coullet-tresser) · [Yu-Wang](#yu-wang) · [Yu-Wang Cosh](#yu-wang-cosh) · [Thin Butterfly](#thin-butterfly) · [Four Wings](#four-wings) · [Qi-Chen](#qi-chen) · [Lü-Chen-Cheng](#lü-chen-cheng) · [Dong Four-Wing](#dong-four-wing) · [Wang Four-Wing](#wang-four-wing) · [Lorenz Mod 2](#lorenz-mod-2) · [Shimizu-Morioka](#shimizu-morioka) · [Burke-Shaw](#burke-shaw) · [Chen-Lee](#chen-lee) · [Newton-Leipnik](#newton-leipnik) · [Dadras](#dadras) · [Aizawa](#aizawa) · [Thomas](#thomas) · [Halvorsen](#halvorsen) · [Three-Scroll](#three-scroll) · [Dequan Li](#dequan-li) · [Wang-Sun](#wang-sun) · [Simone](#simone) · [Bouali](#bouali) · [Liu Xing-Yun](#liu-xing-yun) · [Custom equation](#custom-equation)
+[Lorenz](#lorenz) · [Rossler](#rossler) · [Chen](#chen) · [Lü](#lü) · [Tigan](#tigan) · [Liu](#liu) · [Zhou-Chen](#zhou-chen) · [Arneodo-Coullet-Tresser](#arneodo-coullet-tresser) · [Yu-Wang](#yu-wang) · [Yu-Wang Cosh](#yu-wang-cosh) · [Thin Butterfly](#thin-butterfly) · [Four Wings](#four-wings) · [Qi-Chen](#qi-chen) · [Lü-Chen-Cheng](#lü-chen-cheng) · [Dong Four-Wing](#dong-four-wing) · [Wang Four-Wing](#wang-four-wing) · [Sundarapandian](#sundarapandian) · [Vaidyanathan Cosh](#vaidyanathan-cosh) · [Li-Ou](#li-ou) · [Elhadj-Sprott Flow](#elhadj-sprott-flow) · [Pehlivan](#pehlivan) · [Akgul-Hussain-Pehlivan](#akgul-hussain-pehlivan) · [Liu 2009](#liu-2009) · [Lorenz Mod 2](#lorenz-mod-2) · [Shimizu-Morioka](#shimizu-morioka) · [Burke-Shaw](#burke-shaw) · [Chen-Lee](#chen-lee) · [Newton-Leipnik](#newton-leipnik) · [Dadras](#dadras) · [Aizawa](#aizawa) · [Thomas](#thomas) · [Halvorsen](#halvorsen) · [Three-Scroll](#three-scroll) · [Dequan Li](#dequan-li) · [Wang-Sun](#wang-sun) · [Simone](#simone) · [Bouali](#bouali) · [Liu Xing-Yun](#liu-xing-yun) · [Deng](#deng) · [Custom equation](#custom-equation)
 
 ## Lorenz
 
@@ -316,6 +316,147 @@ dz/dt = −cz + dx + xy
 
 `#wangwings` · 3-D flow
 
+## Sundarapandian
+
+[![Sundarapandian parameters](../img/model/sundarapandian-params.jpg)](https://chaosrack.magnetosphere.net/#sundarapandian)
+
+| Sundarapandian | moving |
+| --- | --- |
+| [![Sundarapandian](../img/model/sundarapandian.jpg)](https://chaosrack.magnetosphere.net/#sundarapandian) | [![Sundarapandian, moving](https://chaosrack.magnetosphere.net/docs/img/model/sundarapandian.gif)](https://chaosrack.magnetosphere.net/#sundarapandian) |
+
+Sundarapandian — V. Sundarapandian, 2013: Lorenz's three lines with a product more in the first, y growing by itself, and the square of x in the last.
+Two tall wings, whose paths part more than five times as fast as Lorenz's.
+Below a = 19 the path closes into a loop.
+Source: Journal of Engineering Science and Technology Review 6(4) (2013), pages 45 to 52, https://doi.org/10.25103/jestr.064.06.
+
+```
+dx/dt = a(y − x) + yz
+dy/dt = bx + cy − xz
+dz/dt = −dz + x²
+```
+
+`#sundarapandian` · 3-D flow
+
+## Vaidyanathan Cosh
+
+[![Vaidyanathan Cosh parameters](../img/model/vaidyanathancosh-params.jpg)](https://chaosrack.magnetosphere.net/#vaidyanathancosh)
+
+| Vaidyanathan Cosh | moving |
+| --- | --- |
+| [![Vaidyanathan Cosh](../img/model/vaidyanathancosh.jpg)](https://chaosrack.magnetosphere.net/#vaidyanathancosh) | [![Vaidyanathan Cosh, moving](https://chaosrack.magnetosphere.net/docs/img/model/vaidyanathancosh.gif)](https://chaosrack.magnetosphere.net/#vaidyanathancosh) |
+
+Vaidyanathan Cosh — S. Vaidyanathan, 2013: Yu and Wang's flow with cosh, and a product more in its first line.
+The cosh of xy is small for long and then enormous, so z leaps up to more than a hundred while x and y stay small. The rack counts z in tens, or the figure would be a needle, and that changes nothing else.
+Source: Journal of Engineering Science and Technology Review 6(4) (2013), pages 53 to 65, https://doi.org/10.25103/jestr.064.07.
+
+```
+dx/dt = a(y − x) + 10yz
+dy/dt = bx − 10cxz
+dz/dt = −dz + cosh(xy)/10
+```
+
+`#vaidyanathancosh` · 3-D flow
+
+## Li-Ou
+
+[![Li-Ou parameters](../img/model/liou-params.jpg)](https://chaosrack.magnetosphere.net/#liou)
+
+| Li-Ou | moving |
+| --- | --- |
+| [![Li-Ou](../img/model/liou.jpg)](https://chaosrack.magnetosphere.net/#liou) | [![Li-Ou, moving](https://chaosrack.magnetosphere.net/docs/img/model/liou.gif)](https://chaosrack.magnetosphere.net/#liou) |
+
+Li-Ou — X. Li and Q. Ou, 2010: a flow like Lorenz's whose y grows by itself. d and h say how much of the last line is the square of x and how much the product xy.
+It opens with h at 0. Below a = 9 and above c = 6.5 the path closes into a loop.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1007/s11071-010-9887-z, was not free to read.
+
+```
+dx/dt = a(y − x)
+dy/dt = cy − xz
+dz/dt = −bz + dx² + hxy
+```
+
+`#liou` · 3-D flow
+
+## Elhadj-Sprott Flow
+
+[![Elhadj-Sprott Flow parameters](../img/model/elhadjsprottflow-params.jpg)](https://chaosrack.magnetosphere.net/#elhadjsprottflow)
+
+| Elhadj-Sprott Flow | moving |
+| --- | --- |
+| [![Elhadj-Sprott Flow](../img/model/elhadjsprottflow.jpg)](https://chaosrack.magnetosphere.net/#elhadjsprottflow) | [![Elhadj-Sprott Flow, moving](https://chaosrack.magnetosphere.net/docs/img/model/elhadjsprottflow.gif)](https://chaosrack.magnetosphere.net/#elhadjsprottflow) |
+
+Elhadj-Sprott Flow — Z. Elhadj and J. C. Sprott's example, 2012, of chaos in which no path can leave a point of rest and come back to one: z falls no faster than c.
+Two slanted rings, one up and one down, that cross in the middle. With b or c at either end the path closes into a loop.
+Source: Applied Mathematics and Mechanics 33 (2012), pages 371 to 374, https://sprott.physics.wisc.edu/pubs/paper357.pdf.
+
+```
+dx/dt = a(y − x)
+dy/dt = −ax − byz
+dz/dt = −c + y²
+```
+
+`#elhadjsprottflow` · 3-D flow
+
+## Pehlivan
+
+[![Pehlivan parameters](../img/model/pehlivan-params.jpg)](https://chaosrack.magnetosphere.net/#pehlivan)
+
+| Pehlivan | moving |
+| --- | --- |
+| [![Pehlivan](../img/model/pehlivan.jpg)](https://chaosrack.magnetosphere.net/#pehlivan) | [![Pehlivan, moving](https://chaosrack.magnetosphere.net/docs/img/model/pehlivan.gif)](https://chaosrack.magnetosphere.net/#pehlivan) |
+
+Pehlivan — I. Pehlivan, 2011, who named it four-scroll stellate: four scrolls that make a star.
+Its terms are those of Newton-Leipnik and of Qi-Chen, with signs that no change of scale turns into theirs.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, in Optoelectronics and Advanced Materials, was not read.
+
+```
+dx/dt = −ax + y + yz
+dy/dt = x − ay + bxz
+dz/dt = cz − bxy
+```
+
+`#pehlivan` · 3-D flow
+
+## Akgul-Hussain-Pehlivan
+
+[![Akgul-Hussain-Pehlivan parameters](../img/model/akgul-params.jpg)](https://chaosrack.magnetosphere.net/#akgul)
+
+| Akgul-Hussain-Pehlivan | moving |
+| --- | --- |
+| [![Akgul-Hussain-Pehlivan](../img/model/akgul.jpg)](https://chaosrack.magnetosphere.net/#akgul) | [![Akgul-Hussain-Pehlivan, moving](https://chaosrack.magnetosphere.net/docs/img/model/akgul.gif)](https://chaosrack.magnetosphere.net/#akgul) |
+
+Akgul-Hussain-Pehlivan — A. Akgul, S. Hussain and I. Pehlivan, 2016: the flow of Arneodo, Coullet and Tresser with x³y where that has xy.
+It stands on its foot at z = 0 and flings itself up.
+The equations are those of the program in whydenyscry's collection (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1). Its page prints the last line's first sign the other way, and that flow isn't chaotic. The paper, https://doi.org/10.1016/j.ijleo.2016.05.010, was not free to read.
+
+```
+dx/dt = a(x − y)
+dy/dt = −4ay + xz + cx³
+dz/dt = −adz + x³y + bz²
+```
+
+`#akgul` · 3-D flow
+
+## Liu 2009
+
+[![Liu 2009 parameters](../img/model/liu2009-params.jpg)](https://chaosrack.magnetosphere.net/#liu2009)
+
+| Liu 2009 | moving |
+| --- | --- |
+| [![Liu 2009](../img/model/liu2009.jpg)](https://chaosrack.magnetosphere.net/#liu2009) | [![Liu 2009, moving](https://chaosrack.magnetosphere.net/docs/img/model/liu2009.gif)](https://chaosrack.magnetosphere.net/#liu2009) |
+
+Liu 2009 — C. Liu, 2009, five years after the flow called Liu, and another one: a wide wing with a small one folded over it.
+From b = 2.9 up and from d = 3.6 down the path closes into a loop.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1016/j.chaos.2007.04.025, was not free to read.
+
+```
+dx/dt = a(y − x + yz)
+dy/dt = by − hxz
+dz/dt = cy − dz
+```
+
+`#liu2009` · 3-D flow
+
 ## Lorenz Mod 2
 
 [![Lorenz Mod 2 parameters](../img/model/lorenzmod2-params.jpg)](https://chaosrack.magnetosphere.net/#lorenzmod2)
@@ -597,6 +738,26 @@ dz/dt = −cz + dy + xyz
 ```
 
 `#xingyun` · 3-D flow
+
+## Deng
+
+[![Deng parameters](../img/model/deng-params.jpg)](https://chaosrack.magnetosphere.net/#deng)
+
+| Deng | moving |
+| --- | --- |
+| [![Deng](../img/model/deng.jpg)](https://chaosrack.magnetosphere.net/#deng) | [![Deng, moving](https://chaosrack.magnetosphere.net/docs/img/model/deng.gif)](https://chaosrack.magnetosphere.net/#deng) |
+
+Deng — B. Deng, 1994, who built it out of pieces to have chaos round a doughnut. Near z = 2 the path winds outward, near z = 0 it falls in to the middle, and ε makes it jump from one to the other.
+Along μ chaos and closed loops take turns.
+Source: International Journal of Bifurcation and Chaos 4 (1994), pages 823 to 841, https://doi.org/10.1142/s0218127494000599, as C. Mosto and others print it in https://arxiv.org/abs/2602.01575. The numbers are those of whydenyscry's collection (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1).
+
+```
+dx/dt = z(λx − μy) + (2 − z)(ax(1 − r²/100) − by),  r² = x² + y²
+dy/dt = z(μx + λy) + (2 − z)(ay(1 − r²/100) + bx)
+dz/dt = z((2 − z)(3(z − 2)² + 0.8) − dx)(z + r²/20 − h)/ε − z + 1
+```
+
+`#deng` · 3-D flow
 
 ## Custom equation
 

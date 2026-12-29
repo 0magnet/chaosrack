@@ -24,6 +24,13 @@ The attractors stand under their kinds now.
 - <a name="lü-chen-cheng"></a>[Lü-Chen-Cheng](classics.md#lü-chen-cheng)
 - <a name="dong-four-wing"></a>[Dong Four-Wing](classics.md#dong-four-wing)
 - <a name="wang-four-wing"></a>[Wang Four-Wing](classics.md#wang-four-wing)
+- <a name="sundarapandian"></a>[Sundarapandian](classics.md#sundarapandian)
+- <a name="vaidyanathan-cosh"></a>[Vaidyanathan Cosh](classics.md#vaidyanathan-cosh)
+- <a name="li-ou"></a>[Li-Ou](classics.md#li-ou)
+- <a name="elhadj-sprott-flow"></a>[Elhadj-Sprott Flow](classics.md#elhadj-sprott-flow)
+- <a name="pehlivan"></a>[Pehlivan](classics.md#pehlivan)
+- <a name="akgul-hussain-pehlivan"></a>[Akgul-Hussain-Pehlivan](classics.md#akgul-hussain-pehlivan)
+- <a name="liu-2009"></a>[Liu 2009](classics.md#liu-2009)
 - <a name="lorenz-mod-2"></a>[Lorenz Mod 2](classics.md#lorenz-mod-2)
 - <a name="shimizu-morioka"></a>[Shimizu-Morioka](classics.md#shimizu-morioka)
 - <a name="burke-shaw"></a>[Burke-Shaw](classics.md#burke-shaw)
@@ -39,6 +46,7 @@ The attractors stand under their kinds now.
 - <a name="simone"></a>[Simone](classics.md#simone)
 - <a name="bouali"></a>[Bouali](classics.md#bouali)
 - <a name="liu-xing-yun"></a>[Liu Xing-Yun](classics.md#liu-xing-yun)
+- <a name="deng"></a>[Deng](classics.md#deng)
 - <a name="custom-equation"></a>[Custom equation](classics.md#custom-equation)
 
 ## [Sprott](sprott.md)
@@ -102,6 +110,8 @@ The attractors stand under their kinds now.
 - <a name="chua-cubic"></a>[Chua (Cubic)](sprott.md#chua-cubic)
 - <a name="chua-many-scrolls"></a>[Chua (Many Scrolls)](sprott.md#chua-many-scrolls)
 - <a name="strizhak-kawczynski"></a>[Strizhak-Kawczynski](sprott.md#strizhak-kawczynski)
+- <a name="sundarapandian-pehlivan"></a>[Sundarapandian-Pehlivan](sprott.md#sundarapandian-pehlivan)
+- <a name="qiu-xu-jiang"></a>[Qiu-Xu-Jiang](sprott.md#qiu-xu-jiang)
 - <a name="casas-garcía-m1"></a>[Casas-García M1](sprott.md#casas-garcía-m1)
 - <a name="casas-garcía-m2"></a>[Casas-García M2](sprott.md#casas-garcía-m2)
 - <a name="casas-garcía-m3"></a>[Casas-García M3](sprott.md#casas-garcía-m3)
@@ -169,6 +179,11 @@ The attractors stand under their kinds now.
 - <a name="faghani-ie5"></a>[Faghani IE5](sprott.md#faghani-ie5)
 - <a name="faghani-ie7"></a>[Faghani IE7](sprott.md#faghani-ie7)
 - <a name="wei-no-equilibrium"></a>[Wei (no equilibrium)](sprott.md#wei-no-equilibrium)
+- <a name="sprott-jafari"></a>[Sprott-Jafari](sprott.md#sprott-jafari)
+- <a name="kingni-jafari-simo"></a>[Kingni-Jafari-Simo](sprott.md#kingni-jafari-simo)
+- <a name="vaidyanathan-volos"></a>[Vaidyanathan-Volos](sprott.md#vaidyanathan-volos)
+- <a name="neamah-shukur"></a>[Neamah-Shukur](sprott.md#neamah-shukur)
+- <a name="sambas-vaidyanathan-zhang"></a>[Sambas-Vaidyanathan-Zhang](sprott.md#sambas-vaidyanathan-zhang)
 
 ## [Jerk](jerk.md)
 
@@ -244,6 +259,9 @@ The attractors stand under their kinds now.
 - <a name="hyperchaos-circuit-4d"></a>[Hyperchaos Circuit (4D)](circuits.md#hyperchaos-circuit-4d)
 - <a name="cellular-neural-network"></a>[Cellular Neural Network](circuits.md#cellular-neural-network)
 - <a name="rf-squid"></a>[RF SQUID](circuits.md#rf-squid)
+- <a name="wang-hu-tian"></a>[Wang-Hu-Tian](circuits.md#wang-hu-tian)
+- <a name="zhang-liao"></a>[Zhang-Liao](circuits.md#zhang-liao)
+- <a name="kountchou-louodop"></a>[Kountchou-Louodop](circuits.md#kountchou-louodop)
 
 ## [Physics](physics.md)
 

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kleinian Groups — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Kleinian Groups — the limit sets of groups made by two maps, as in the book Indra&#39;s Pearls. A Möbius map takes circles to circles.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/kleinian.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Kleinian Groups — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Kleinian Groups — the limit sets of groups made by two maps, as in the book Indra&#39;s Pearls. A Möbius map takes circles to circles.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/kleinian.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/kleinian.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kleinian Groups — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Kleinian Groups — the limit sets of groups made by two maps, as in the book Indra&#39;s Pearls. A Möbius map takes circles to circles.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/kleinian.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Kleinian Groups — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/kleinian.html",
+"description":"Kleinian Groups — the limit sets of groups made by two maps, as in the book Indra's Pearls. A Möbius map takes circles to circles.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/kleinian.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Fractals</nav></header>
+<h1>Kleinian Groups</h1>
+<div class="class">parametric · <code>#kleinian</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#kleinian&amp;lw=2"><img src="../docs/img/model/kleinian.jpg" alt="Kleinian Groups drawn by chaosrack" loading="lazy"></a><figcaption>Kleinian Groups</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#kleinian&amp;lw=2"><img src="../docs/img/model/kleinian.gif" alt="Kleinian Groups, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/kleinian-params.jpg" alt="The parameter knobs for Kleinian Groups" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Kleinian Groups — the limit sets of groups made by two maps, as in the book Indra&#39;s Pearls. A Möbius map takes circles to circles. Take two of them, a and b, and do them and their inverses one after another in every order. Wherever you begin you are drawn to the same set, which is what is shown.
+Every word in the letters a, b, A and B (the inverses) leads to a place of it, and words that begin alike lead to places that are near. A search through the words in order goes along the whole set as one line, which the beam draws.</p>
+<p>GROUP picks one of 15. A map&#39;s trace is a number that says what it does, and the traces of a, of b and of both one after the other say which group it is.
+1 is the Apollonian gasket. 2 to 4 are cusps: at 1/15 the word of fifteen a and one B leaves one place alone, and the set pinches there into circles that wind round in spirals. 5, by the golden mean, is what such cusps come to that never end, and one side of it has closed up altogether.
+6 and 7 are pinched on both sides. 8 to 11 are single closed lines, from wild to almost a circle. 12 is the group of the figure-eight knot, whose line goes to every place of the sphere. 13 to 15 are of the Riley slice, where a and b leave one place each and the sets are packings of circles too.</p>
+<p>A RE and A IM go from the group&#39;s trace of a to others, and B RE and B IM from that of b. The trace of both follows so that the line stays closed. AB RE and AB IM move it away from there, and the line breaks into dust.
+A small step inward from a cusp opens its pinches. A step outward leaves the groups that have such a set: the line then runs over itself or fills the picture, which is what the search finds and no limit set.
+DETAIL is how often the line is made finer, up to some 22000 places. DIM 3-D shows the set on the sphere, where it lies by nature: the plane is that sphere seen from its top. The far side is dimmer.
+WORD under the knobs is how many letters the longest word has. FILL is the dimension of the line, how much the line grows as it is made finer: 1 for a plain line, 2 for one that fills the plane.</p>
+<p>A note lights a twelfth of the set, C those whose words begin with a, and so on in the order of the words.
+COLOR says what the color goes by: where the word stands in their order, its first letter, or how many letters it has. The first letters show which quarter of the set each map makes of the rest.
+Nothing here moves by itself. The line gets finer for a moment after a knob is turned.</p>
+<p>The sound: Model Out goes once along the line and round, across on X, up on Y and on the sphere its height on Z, 55 times a second at the default SPD. It takes a coarse line, so DETAIL does not change it. The Keys play it with SHP on outline.</p>
+<p>What we checked by computer: that group 1 lies on the first nine circles of the gasket and in none of them; that the word of every cusp has the trace 2 or -2, as it must to leave one place; that the commutator has the trace -2 where the line is to be closed; and that the cusps 5/13, 8/21 and on go to our golden mean.
+The gasket&#39;s dimension comes out within 0.03 of the known 1.306.
+What to be careful with: the search stops after 1500 letters, so the tightest spirals are cut short. For groups 12 to 15 the places where parts of the line meet are not all joined.
+What is only our picture: the colors, and that some groups are turned on the sphere so that none of the set is far out.</p>
+<p>Sources: D. Mumford, C. Series and D. Wright, Indra&#39;s Pearls, Cambridge 2002, https://en.wikipedia.org/wiki/Indra%27s_Pearls_(book), which we know by the recipes that others took from it. H. Apfelmus, Quasifuchsian, https://diagrams.github.io/gallery/Quasifuchsian.html, for the recipe and how to stop the search. Wikipedia, Riley slice.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#kleinian">Open Kleinian Groups in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="dla.html">DLA Cluster</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="mandelbrot.html">Mandelbrot Loop</a> →</span>
+</div>
+</div>
+</body>
+</html>

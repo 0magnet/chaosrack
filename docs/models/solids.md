@@ -15,7 +15,7 @@ model running in the browser.
 
 | STL File | moving |
 | --- | --- |
-| [![STL File](../img/model/stlfile.jpg)](https://chaosrack.magnetosphere.net/#stlfile&gc=4&rot=20,30,0&p.builtin=module-2slot) | [![STL File, moving](https://chaosrack.magnetosphere.net/docs/img/model/stlfile.gif)](https://chaosrack.magnetosphere.net/#stlfile&gc=4&rot=20,30,0&p.builtin=module-2slot) |
+| [![STL File](../img/model/stlfile.jpg)](https://chaosrack.magnetosphere.net/#stlfile&gs=1&gc=4&rot=20,30,0&p.builtin=module-2slot) | [![STL File, moving](https://chaosrack.magnetosphere.net/docs/img/model/stlfile.gif)](https://chaosrack.magnetosphere.net/#stlfile&gs=1&gc=4&rot=20,30,0&p.builtin=module-2slot) |
 
 STL File — Load a stereolithograph (.stl, binary or ASCII) from disk with the load switch under the monitor and it renders as a rotating wireframe.
 Very large files are decimated to fit the 16-bit index pipeline.

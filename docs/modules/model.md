@@ -13,7 +13,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Visual
 
-<img src="../img/module/cat-visual-module-0.jpg" alt="The Visual module" width="282" height="499" align="left">
+<a href="../img/module/cat-visual-module-0.jpg"><img src="../img/module/cat-visual-module-0.jpg" alt="The Visual module" width="147" height="259" align="left"></a>
 
 1.1 · Visual — every model, in one bay: flows, maps, fractals, solids, geometry and sequences drawn in three dimensions, and the scope pictures, embeddings and audio displays drawn from a signal. The large knob of the MODEL cell picks which kind, the small one which model, and the bank beside it is reprogrammed to that model's constants  The head of the bay: the monitor, the switches under it, and the readouts of the model playing. The MODEL knob and the model's step head the bank beside it, which the MODEL knob reprograms.
 
@@ -28,7 +28,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Visual · Model
 
-![The Visual · Model module](../img/module/bank-visual.jpg)
+<a href="../img/module/bank-visual.jpg"><img src="../img/module/bank-visual.jpg" alt="The Visual · Model module" width="713" height="259"></a>
 
 1.3 · Visual · Model — a bank of 30 programmable controls: the MODEL knob, its step, then every constant, pot and selector of the model it is set to, and the groups the model brings into play: the section's plane, the Turtle's weight, the water lens and the spectrogram's analysis, dark until switched on. Each display names what the control under it does for that model; turning the MODEL knob reprograms them, and each model keeps its own settings while another is showing. With Back on (Layers · Colors) they are the backdrop's.
 

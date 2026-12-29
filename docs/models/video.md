@@ -42,6 +42,16 @@ LINE is how many lines, DISP how far the brightest point stands out, THR the dar
 SRC in the Colors module colors the lines, as on every model. On VIDEO each point has the color of the picture under it.
 The lines are drawn as a wireframe is, so they turn, persist and export as the globe's do.
 
+HEIGHT is what lifts the lines. On bright it is how bright the picture is, whatever the colors do.
+On color each point stands as high as its color is up the ramp, after MAP, PERIOD, SHIFT, DRIFT and REVERSE, so that the relief and the colors are one thing and move together.
+In a rainbow, which has no top, red is the lowest and the cyan opposite it the highest. DISP is still how far, CONT how steep, and THR still leaves out the dark of the picture.
+With SRC on X or Y the picture is a ramp or a wave across it or down it, which SHIFT and DRIFT roll along. On Z the color is that of the brightness, so MAP and PERIOD fold bright's relief. TRAIL goes down the picture as Y does, along the scan.
+On AUDIO, LEVEL, DB, CORRELATION, BALANCE, NOTE and the other sources of sound each line is one moment. The lowest is now, and what the source says moves up a line every STEP, so correlation is a landscape that rolls away from you.
+On VIDEO the colors are the picture's own and have no ramp, so the lines are lifted by how bright they are, as on bright. With SRC off there is one color and the lines lie flat.
+On depth the lines are a true relief of the model that the Inside module has in the picture, as the face on a coin is: each point stands as near as that part of the model does. At DISP 2 it is as deep as the model, and less makes it shallower.
+CONT makes it steeper too, and it is still the brightness that THR leaves lines out by, so THR 0 shows the flat ground round the model.
+The effects of the Picture module change the colors and not the relief. A native rack sees the model with no perspective. With any other picture there is no depth to follow, and the lines are lifted by brightness.
+
 SRC on sound draws what the rack hears instead, with no camera: each line is the wave of one moment, WIN milliseconds of it across, and a new one comes in at the bottom every STEP and moves up.
 Each is held in step with the one before, so a note is a row of even ridges, and a chord is ridges that cross and lean where its notes slide past one another.
 DISP is how high the wave stands, CONT steepens it, THR cuts its deepest troughs away, and the Colors module's SRC on NOTE gives each line the color of its lowest note.
@@ -84,7 +94,7 @@ It is a beam's path, so PNG and GIF take it as it looks.
 
 | Atari Video Music | moving |
 | --- | --- |
-| [![Atari Video Music](../img/model/videomusic.jpg)](https://chaosrack.magnetosphere.net/#videomusic&lw=4&gs=3&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) | [![Atari Video Music, moving](https://chaosrack.magnetosphere.net/docs/img/model/videomusic.gif)](https://chaosrack.magnetosphere.net/#videomusic&lw=4&gs=3&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) |
+| [![Atari Video Music](../img/model/videomusic.jpg)](https://chaosrack.magnetosphere.net/#videomusic&lw=4&gs=0&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) | [![Atari Video Music, moving](https://chaosrack.magnetosphere.net/docs/img/model/videomusic.gif)](https://chaosrack.magnetosphere.net/#videomusic&lw=4&gs=0&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8) |
 
 The pictures are of a test sound. The page shows whatever it hears.
 

@@ -15,7 +15,7 @@ model running in the browser.
 
 | Number Tree | moving |
 | --- | --- |
-| [![Number Tree](../img/model/padic.jpg)](https://chaosrack.magnetosphere.net/#padic&lw=2&rot=12,25,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) | [![Number Tree, moving](https://chaosrack.magnetosphere.net/docs/img/model/padic.gif)](https://chaosrack.magnetosphere.net/#padic&lw=2&rot=12,25,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) |
+| [![Number Tree](../img/model/padic.jpg)](https://chaosrack.magnetosphere.net/#padic&lw=2&gs=3&gc=4&rot=12,25,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) | [![Number Tree, moving](https://chaosrack.magnetosphere.net/docs/img/model/padic.gif)](https://chaosrack.magnetosphere.net/#padic&lw=2&gs=3&gc=4&rot=12,25,0&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAOACQPGSSTIA8ABSQSGSSTIBIABSQVGSSTIBUABSQPEAAkEBAAJBDQJJMgDwAAIBAAACAQwAA_y8A) |
 
 The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
 
@@ -50,7 +50,7 @@ The tree of the 2-adic numbers is figure 6 of D. Harlow, S. Shenker, D. Stanford
 
 | Rubber Bands | moving |
 | --- | --- |
-| [![Rubber Bands](../img/model/bands.jpg)](https://chaosrack.magnetosphere.net/#bands&lw=2&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) | [![Rubber Bands, moving](https://chaosrack.magnetosphere.net/docs/img/model/bands.gif)](https://chaosrack.magnetosphere.net/#bands&lw=2&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) |
+| [![Rubber Bands](../img/model/bands.jpg)](https://chaosrack.magnetosphere.net/#bands&lw=2&gs=3&gc=4&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) | [![Rubber Bands, moving](https://chaosrack.magnetosphere.net/docs/img/model/bands.gif)](https://chaosrack.magnetosphere.net/#bands&lw=2&gs=3&gc=4&yz=sine&mx=rl.cl:0,rr.cr:0,rl.ky,rr.ky&midi=TVRoZAAAAAYAAAABAeBNVHJrAAAAYZJgkDxQAJBDUJJMgDwAAIBDABSQPEAAkENAAJBKQJJMgDwAAIBDAACASgAUkDxAAJBAQACQQ0CSTIA8AACAQAAAgEMAFJA8QACQPUAAkD5AkkyAPAAAgD0AAIA-AAD_LwA) |
 
 The pictures are of notes played on the Keys, and the link on them carries the notes: press Play on the Player to hear them.
 
@@ -183,7 +183,7 @@ NIST Digital Library of Mathematical Functions, sections 25.2 and 25.10. A. Odly
 
 | Elliptic Curve | moving |
 | --- | --- |
-| [![Elliptic Curve](../img/model/elliptic.jpg)](https://chaosrack.magnetosphere.net/#elliptic&lw=2&p.elliptic-names=1) | [![Elliptic Curve, moving](https://chaosrack.magnetosphere.net/docs/img/model/elliptic.gif)](https://chaosrack.magnetosphere.net/#elliptic&lw=2&p.elliptic-names=1) |
+| [![Elliptic Curve](../img/model/elliptic.jpg)](https://chaosrack.magnetosphere.net/#elliptic&lw=2&gs=3&gc=4&p.elliptic-names=1) | [![Elliptic Curve, moving](https://chaosrack.magnetosphere.net/docs/img/model/elliptic.gif)](https://chaosrack.magnetosphere.net/#elliptic&lw=2&gs=3&gc=4&p.elliptic-names=1) |
 
 Elliptic Curve — the curve y² = x³ + ax + b, and how its points are added. Many of the keys that sign messages and payments are made this way.
 To add two points, draw the line through them. It meets the curve in a third place. Go straight across the mirror line from there, and that is the sum. To add a point to itself, take the line that just touches the curve.
@@ -485,7 +485,7 @@ Sources: Wikipedia, Weierstrass function, Blancmange curve and Cantor function. 
 
 | Coupled Pair | moving |
 | --- | --- |
-| [![Coupled Pair](../img/model/coupled.jpg)](https://chaosrack.magnetosphere.net/#coupled&lw=2&rot=10,25,0) | [![Coupled Pair, moving](https://chaosrack.magnetosphere.net/docs/img/model/coupled.gif)](https://chaosrack.magnetosphere.net/#coupled&lw=2&rot=10,25,0) |
+| [![Coupled Pair](../img/model/coupled.jpg)](https://chaosrack.magnetosphere.net/#coupled&lw=2&gs=3&gc=4&rot=10,25,0) | [![Coupled Pair, moving](https://chaosrack.magnetosphere.net/docs/img/model/coupled.gif)](https://chaosrack.magnetosphere.net/#coupled&lw=2&gs=3&gc=4&rot=10,25,0) |
 
 Coupled Pair — two copies of one chaotic flow that listen to each other, and fall into step when they listen closely enough.
 Both have the same equations and start in different places. With COUPLE at 0 each goes its own way: chaos takes the smallest difference and makes it large. Turn COUPLE up and each is drawn toward the other, and past the middle of the knob the two figures become one. It is one chaotic path then, and still as hard to foretell as before.
