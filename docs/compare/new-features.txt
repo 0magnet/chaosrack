@@ -131,6 +131,11 @@ link | https://chaosrack.magnetosphere.net/#pointfractal
 what | 44 figures drawn by a point that jumps by chance, among them a fern, a sponge to turn in 3-D and tiles that curl up
 like | [IFS Construction Kit](https://larryriddle.agnesscott.org/ifskit/): lets you make the copies yourself, by hand or in numbers.
 
+Symmetric Icons and Symmetric Quilts
+link | https://chaosrack.magnetosphere.net/#symmetricicon
+what | Chaos in the shape of flowers and tiled floors: 37 figures of the book Symmetry in Chaos, with knobs to go on from each, in 3-D and heard
+like | [symmetryinchaos](https://github.com/sophonet/symmetryinchaos): draws 27 of the book's icons with its colors, on the desktop and in the browser. [Quilts](https://github.com/metawops/quilts): the book's quilts, those of hexagons too, very fast and very large.
+
 Escape Map
 link | https://chaosrack.magnetosphere.net/#escape
 what | The Mandelbrot set and nineteen relatives, each with its Julia sets and everything between the two, and the way of any point to see and hear

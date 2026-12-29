@@ -1,7 +1,6 @@
 # What the projects of topic.txt have that chaosrack does not.
 # G | heading, then one line for each thing: name | text, with links as [name](address)
 G | Figures
-Symmetric icons | Maps whose figures are symmetric like a flower or a snow crystal, after the book Symmetry in Chaos: [symmetryinchaos](https://github.com/sophonet/symmetryinchaos) with 27 settings of the book, [Strange-Attractor](https://github.com/smice-art/Strange-Attractor) and [Python_BMP](https://github.com/TechnoTanuki/Python_BMP).
 Quadratic maps by their letters | Sprott wrote the twelve constants of such a map as a word. [strange_attractor_vivarium](https://github.com/voich2014/strange_attractor_vivarium) shows about 700 chosen ones, and [AttractorSimulator](https://github.com/dgudim/AttractorSimulator) takes any word.
 Systems with a memory | The next step depends on where the point was some time ago. [NUMINOSUM](https://github.com/OstellaDesign/numinosum) has the Mackey-Glass equation, and such equations can be typed in.
 More named flows | Sakarya, which has the lines of Newton-Leipnik with other constants, is in [Strange-Attractors](https://github.com/simon-chen-tacos/Strange-Attractors) and others of the table. [Dynamics of Chaotic Attractors](https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1) had eighteen more, which chaosrack has since taken up.

@@ -3,7 +3,7 @@
 #   flows and maps are how many named ones it has in all, by its own list. Left empty, nobody has counted.
 #   The number in the head of a column is counted from the rows.
 # G | heading, then one row for each system: system | program; program
-P | chaosrack | 270 | 86 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either. Wimol-Banlue is its San-Um-Srisuchinwong, and Sakarya its Newton-Leipnik with other constants.
+P | chaosrack | 270 | 88 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either. Wimol-Banlue is its San-Um-Srisuchinwong, and Sakarya its Newton-Leipnik with other constants.
 P | dysts | 222 | 26 | A Python library with equations, constants and measurements, for research. Each system comes with a published source. It draws no live picture. Blasius and BlasiusHuppertStone are the same equations, and its Torus isn't chaotic. Its Clifford is called Pickover. Its Blinking Vortex is among its maps.
 P | Meier | 105 | over 100 | German pages on attractors (3d-meier.de), with pictures and plugins for Cinema 4D. Counted from the lists of their three parts. Four flows in two dimensions, which can't be chaotic, and Lotka-Volterra are left out. Lorenz-84 is his Hadley, Three-Scroll is his TSUCS 1, Dequan Li his TSUCS 2, Lü his Chen-Celikovsky, Four Wings his Four Wing 3 and Tigan his Zhou at another scale. Sakarya leaves for a loop far out, Lorenz Mod 1 runs away, and his Robinson, Liu-Chen, Tamari and Mathieu-van der Pol are not chaotic with his constants.
 P | Gallery of Strange Attractors | 62 | 0 | A page of analyticphysics.com that draws each in 3-D and in a VR headset. Read from its source. It took the equations from Meier's pages. Lorenz-84 is its Hadley.
@@ -393,4 +393,6 @@ Elhadj-Sprott | chaosrack; Meier
 Cubic Hénon | chaosrack; Meier
 Separatrix | chaosrack; Meier
 Modified Mira | chaosrack; Meier
+Symmetric Icons | chaosrack
+Symmetric Quilts | chaosrack
 Fractal Dream | attractors (beyarkay)

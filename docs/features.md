@@ -49,6 +49,8 @@ What the rack can do, how it does it, and where the methods come from.
 - **Remainder Circle** joins the remainders of a sequence, or *n* to *kn*, as
   chords of a circle, and the **Curlicues** are a path whose turn grows by the
   same amount at every step.
+- **Symmetric Icons** and **Symmetric Quilts** are chaos with the symmetry of a
+  flower or of a tiled floor, after Field and Golubitsky, best seen with POINTS at D.
 - **Fractals**: 21 **Fractal Curves**, **Rough Waves** after Weierstrass and
   Takagi, **Fractal Trees** and **Circle Packings** are drawn by the beam and are
   waveforms for Model Out and the Keys. The **Chaos Game** draws 44 figures as

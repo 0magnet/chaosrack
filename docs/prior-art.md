@@ -51,6 +51,12 @@ Collections of chaotic systems, which also lead to the paper of each:
 - [Paul Bourke's pages on fractals](http://paulbourke.net/fractals/) — formulas and pictures
   of maps such as [Svensson's](https://paulbourke.net/fractals/peterdejong/), of ferns and of
   most rules of the Escape Map
+- [symmetryinchaos](https://github.com/sophonet/symmetryinchaos), a
+  [set of scripts for MATLAB](https://github.com/Nicetouuuu/symmetry-in-chaos-matlab) and
+  [Quilts](https://github.com/metawops/quilts), which goes back to a program of 1996 — each
+  draws the figures of Field and Golubitsky's book Symmetry in Chaos. chaosrack has the
+  settings of its Symmetric Icons and Quilts from them and no code, and the icons' equation
+  from [Paul Bourke's page](https://paulbourke.net/fractals/symmetryinchaos/) on the book
 - [Kalles Fraktaler's manual](https://mathr.co.uk/kf/manual.html) and
   [Ultra Fractal's](https://ultrafractal.com/help/formulas/standard/magnet.html) — many more
   rules like the Escape Map's, for programs that zoom far deeper: its Buffalo and Magnet II

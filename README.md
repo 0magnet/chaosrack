@@ -1,7 +1,7 @@
 # chaosrack
 
 A rack of synthesizers, oscilloscopes and video gear that runs in your web browser.
-It draws the sound it hears and plays the shapes it draws, with **442 models** to choose from, from chaotic attractors to live video.
+It draws the sound it hears and plays the shapes it draws, with **444 models** to choose from, from chaotic attractors to live video.
 
 **[Open chaosrack](https://chaosrack.magnetosphere.net/)**. There is nothing to install.
 
