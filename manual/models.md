@@ -5430,7 +5430,8 @@ What we checked by computer: that the slice is the plain Julia set, against comp
 What to be careful with: the solid is drawn as DETAIL steps see it, a little fatter than it is.
 What is only our picture: the colors, the light, and the sound's speed.
 
-Sources: Paul Bourke, Quaternion Julia Fractals, https://paulbourke.net/fractals/quatjulia/, for the constants. Keenan Crane, Ray Tracing Quaternion Julia Sets on the GPU, https://www.cs.cmu.edu/~kmcrane/Projects/QuaternionJulia/, who drew them so. Hart, Sandin and Kauffman, Ray tracing deterministic 3-D fractals, 1989, had the estimate of the distance, which we know from others.
+Sources: Paul Bourke, Quaternion Julia Fractals, https://paulbourke.net/fractals/quatjulia/, for the constants.
+Keenan Crane, Ray Tracing Quaternion Julia Sets on the GPU, https://www.cs.cmu.edu/~kmcrane/Projects/QuaternionJulia/, who drew them so. Hart, Sandin and Kauffman, Ray tracing deterministic 3-D fractals, 1989, had the estimate of the distance, which we know from others.
 
 ### Terminal
 
