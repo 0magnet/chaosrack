@@ -205,7 +205,11 @@ func (s *surfaceMode) drawSurface(surface *rasterview.Surface) {
 	case surface.Paint != nil:
 		s.upload(surface.Paint(surfaceGradient()))
 	case surface.Pic != nil:
-		s.upload(surface.Pic, surface.PicChange)
+		rows := surface.PicRows
+		if rows == [2]int{} || s.picChange != surface.PicChange-1 {
+			rows = [2]int{0, surface.Pic.Rect.Dy()}
+		}
+		s.uploadRows(surface.Pic, surface.PicChange, rows)
 	case surface.Painting != nil:
 		s.paintingPaint(surface.Painting)
 	default:

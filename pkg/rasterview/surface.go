@@ -24,6 +24,9 @@ type Surface struct {
 	Painting *Painting
 	// PicChange is another number whenever Pic has been painted again.
 	PicChange int
+	// PicRows, from one of its rows to before another, are all that has changed since
+	// PicChange was one less. With none any may have.
+	PicRows [2]int
 	// Paint makes the picture in the colors of the gradient the surface is drawn
 	// in, for one that goes on being made: Pic and PicChange, as they are now.
 	Paint func(Gradient) (*image.RGBA, int)
