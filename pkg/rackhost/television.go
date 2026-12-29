@@ -73,7 +73,7 @@ func (r *Rack) televisionAsk() {
 	v.asked, v.trouble = true, ""
 	fetch := v.fetch
 	if fetch == nil {
-		fetch = radioGet
+		fetch = r.tuner.get
 	}
 	ctx, stop := context.WithTimeout(r.tunerContext(), televisionLists)
 	go func() {

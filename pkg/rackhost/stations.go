@@ -60,7 +60,7 @@ func (r *Rack) StationsSet(p StationPlayer) {
 	s.stations.open = func(address string, _ float64) SongPlaying { return p.Open(address, false) }
 	s.tv.open = func(address string, _ float64) SongPlaying { return p.Open(address, true) }
 	s.mu.Unlock()
-	r.tuner.player, r.tuner.playing, r.tuner.missing = p, -1, p.Missing()
+	r.tuner.player, r.tuner.get, r.tuner.playing, r.tuner.missing = p, radioGet, -1, p.Missing()
 	r.stationKeysMark()
 	r.tunerKnobs()
 	r.televisionKnobs()

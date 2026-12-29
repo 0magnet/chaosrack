@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -50,6 +51,9 @@ type radioTuner struct {
 	// ctx is that of RadioLookup, once the directory may be asked.
 	ctx   context.Context //nolint:containedctx // a knob turned later asks under it
 	fetch func(ctx context.Context, path string) ([]byte, error)
+	// get asks the web, nil until StationsSet: a page that can play none then
+	// leaves the web client out of its download.
+	get   func(ctx context.Context, address string) ([]byte, error)
 	names map[string]string // the countries', by code
 	found []radiobrowser.Station
 	// playing is where on the dial the station on air is, or the one TUNE stands
@@ -174,7 +178,10 @@ func (r *Rack) directoryFetch(ctx context.Context, path string) ([]byte, error) 
 	if r.tuner.fetch != nil {
 		return r.tuner.fetch(ctx, path)
 	}
-	return radioFetch(ctx, path)
+	if r.tuner.get == nil {
+		return nil, errors.New(stationsNone)
+	}
+	return radioFetch(ctx, r.tuner.get, path)
 }
 
 // tunerContext is what a search goes on under. Called with r.mu held.
@@ -735,10 +742,13 @@ func (r *Rack) tunerIdle() string {
 func (r *Rack) stationCount(uuid string) {
 	ctx := r.tunerContext()
 	fetch := r.tuner.fetch
-	if fetch == nil {
+	if get := r.tuner.get; fetch == nil && get != nil {
 		fetch = func(ctx context.Context, path string) ([]byte, error) {
-			return radioGet(ctx, radiobrowser.Servers[0]+path)
+			return get(ctx, radiobrowser.Servers[0]+path)
 		}
+	}
+	if fetch == nil {
+		return
 	}
 	go fetch(ctx, radiobrowser.ClickPath(uuid)) //nolint:errcheck // uncounted, which costs the listener nothing
 }

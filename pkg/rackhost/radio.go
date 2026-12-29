@@ -59,7 +59,7 @@ func (r *Rack) RadioLookup(ctx context.Context) error {
 		return r.tunerLook(ctx)
 	}
 	q := radiobrowser.Query{CountryCode: radioCountryCode, Limit: 200}
-	b, err := radioFetch(ctx, radiobrowser.SearchPath(q))
+	b, err := radioFetch(ctx, radioGet, radiobrowser.SearchPath(q))
 	if err != nil {
 		return err
 	}
@@ -78,7 +78,7 @@ func (r *Rack) RadioLookup(ctx context.Context) error {
 
 // radioFetch asks the mirrors for path in turn, round after round while
 // they are busy, as the page does.
-func radioFetch(ctx context.Context, path string) ([]byte, error) {
+func radioFetch(ctx context.Context, get func(context.Context, string) ([]byte, error), path string) ([]byte, error) {
 	err := fmt.Errorf("no server")
 	for round := 0; round <= len(radioRetries); round++ {
 		if round > 0 {
@@ -90,7 +90,7 @@ func radioFetch(ctx context.Context, path string) ([]byte, error) {
 		}
 		for _, s := range radiobrowser.Servers {
 			var b []byte
-			if b, err = radioGet(ctx, s+path); err == nil {
+			if b, err = get(ctx, s+path); err == nil {
 				return b, nil
 			}
 		}
