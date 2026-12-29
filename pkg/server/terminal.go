@@ -37,7 +37,6 @@ import (
 	"github.com/0magnet/chaosrack/pkg/songplay"
 	"github.com/0magnet/chaosrack/pkg/stationplay"
 	"github.com/0magnet/chaosrack/pkg/subcmds"
-	"github.com/0magnet/chaosrack/pkg/videodeck"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
@@ -399,6 +398,8 @@ func stationsStart(r *rackhost.Rack) error {
 		p.Pages = pages.media
 	}
 	r.StationsSet(rackStations{p, pages})
+	r.LoaderSet(rackLoader{r.SampleRate()})
+	r.ScreenSet(rackScreen{})
 	return nil
 }
 
@@ -432,17 +433,8 @@ func videosStart(r *rackhost.Rack) error {
 	if err != nil {
 		return fmt.Errorf("--videos: %w", err)
 	}
-	r.VideosSet(videos, func(name string, percent float64) rackhost.SongPlaying { return folder.Open(name, percent) },
-		func(name string, seconds float64) (videoin.Source, error) {
-			path, err := folder.Path(name)
-			if err != nil {
-				return nil, err
-			}
-			if videodeck.Picture(name, "") {
-				return videoin.OpenStill(path)
-			}
-			return videoin.OpenOnce(path, seconds)
-		})
+	list := fileList(folder, videos)
+	r.VideosSet(list.Names, list.Sound, list.Picture)
 	return nil
 }
 
