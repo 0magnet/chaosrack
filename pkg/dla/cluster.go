@@ -73,7 +73,7 @@ const (
 	// touching is how near two specks' middles are when they touch, and sure how much
 	// nearer than that a wandering one is taken to be there.
 	touching = 1.0
-	sure     = 0.04
+	sure     = 0.06
 	// bounced is how far one is put back that does not stay.
 	bounced = 1.0
 	// windMost is how much of the wind there is a step of 1, at Wind 1.

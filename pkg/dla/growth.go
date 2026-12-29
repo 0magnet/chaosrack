@@ -33,12 +33,13 @@ type Growth struct {
 
 	bench piecework.Bench[Settings, *tree]
 	heard float64
+	sound beampath.Cycle
 }
 
 // NewGrowth is a Growth that has heard nothing.
 func NewGrowth() *Growth {
 	return &Growth{Listener: harmony.NewListener(), Of: Settings{Stick: 1}, Grow: CountMax, bench: piecework.Bench[Settings, *tree]{
-		Budget: 5 * time.Millisecond, Make: func() *tree { return &tree{} },
+		Budget: 7 * time.Millisecond, Make: func() *tree { return &tree{} },
 	}}
 }
 
@@ -98,10 +99,14 @@ const (
 	seedLight = 0.12
 	// crowd is how many specks halve the light, for a close cluster not to glare.
 	crowd = 30000
+	// repaintPart is the part of itself a cluster grows by from picture to picture.
+	repaintPart = 40
 	// backLight is the light on the far side of one in space.
 	backLight = 0.35
-	hueFrom   = 0.03
-	hueWide   = 0.9
+	// spaceLight is how much more light one in space has, as most of it is not in front.
+	spaceLight = 1.35
+	hueFrom    = 0.03
+	hueWide    = 0.9
 	// timeBend has the colors go with the cluster's radius rather than its count.
 	timeBend   = 0.6
 	goldenPart = 0.6180339887
@@ -112,8 +117,10 @@ func (s *Growth) Beam(path *beampath.Path) {
 	t := s.bench.Kept(s.Of)
 	t.Want = max(s.want(), s.fed())
 	t = s.bench.Shown(s.Of)
-	t.listen(s.want())
 	n := min(s.fed(), len(t.specks))
+	if grown := n - t.shown; n < s.fed() && !t.round && t.shown > 0 && grown >= 0 && grown < n/repaintPart {
+		n = t.shown // the time is better spent on growing
+	}
 	t.paint(n, s.Color)
 	path.Put(t.vertices, t.lights)
 	if s.Of.Space {
@@ -132,5 +139,22 @@ func (s *Growth) Beam(path *beampath.Path) {
 }
 
 // Cycle is the sound: out along every branch and back, across on X, up on Y and in
-// space its depth on Z. It is that of the knob's count, whatever the signal brings.
-func (s *Growth) Cycle() beampath.Cycle { return s.bench.Kept(s.Of).cycle }
+// space its depth on Z. It is that of the first specks of the knob's count, whatever
+// the signal brings. While those of new settings grow the last sound goes on.
+func (s *Growth) Cycle() beampath.Cycle {
+	t := s.bench.Kept(s.Of)
+	c, there := t.listen(s.want())
+	if !there && (len(s.sound.Places) == 0 || len(t.specks) == 0) {
+		budget := s.bench.Budget // perhaps nothing draws it, and so nobody else does
+		if len(s.sound.Places) == 0 {
+			budget = math.MaxInt64
+		}
+		t.Want = min(s.want(), soundSpecks)
+		t.Work(budget)
+		c, there = t.listen(s.want())
+	}
+	if there {
+		s.sound = c
+	}
+	return s.sound
+}

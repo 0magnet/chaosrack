@@ -21,12 +21,12 @@ type tree struct {
 	forks        []int32
 
 	cycle beampath.Cycle
-	heard int // how many specks are in the sound
+	heard int // how many specks are in it
 }
 
 func (t *tree) Begin(of Settings) {
 	t.Cluster.Begin(of)
-	t.shown, t.heard, t.cycle = -1, 0, beampath.Cycle{}
+	t.shown, t.heard = -1, 0
 }
 
 func (t *tree) Work(budget time.Duration) bool { return t.Cluster.Work(budget) }
@@ -71,6 +71,9 @@ func (t *tree) paint(n, color int) {
 	}
 	most := math.Log(float64(max(n, 2)))
 	rest := restLight / (1 + float64(n)/crowd)
+	if t.of.Space {
+		rest *= spaceLight
+	}
 	for root := range n {
 		if t.specks[root].on >= 0 {
 			continue
@@ -93,6 +96,11 @@ func (t *tree) paint(n, color int) {
 				}
 				hue = hueFrom + hueWide*hue
 				if first {
+					// Dark before the way there too, or it would be seen fading.
+					if n := len(t.vertices); n > 0 {
+						t.vertices = append(t.vertices, t.vertices[n-4:n]...)
+						t.lights, t.places = append(t.lights, 0), append(t.places, -1)
+					}
 					add(s.from, hue, 0, i)
 				}
 				add(s.at, hue, rest*(twigLight+(1-twigLight)*share), i)
@@ -147,23 +155,22 @@ const (
 	// a second it goes round at SPD 0.
 	soundPlaces = 2048
 	soundHz     = 55
-	// soundFirst is how many specks are heard at first while the cluster grows.
-	soundFirst = 64
+	// soundSpecks is how many specks are heard at most, for there to be a place for
+	// each on the way out and on the way back.
+	soundSpecks = 1000
 )
 
-// listen has the sound be of the first want specks, or while it grows of as many as
-// there are each time they have doubled.
-func (t *tree) listen(want int) {
-	n := min(want, len(t.specks))
-	if n < want && !t.round {
-		if n < soundFirst || n < 2*t.heard {
-			return
-		}
-	} else if n == t.heard {
-		return
+// listen is the sound of the first want specks, if they are there.
+func (t *tree) listen(want int) (beampath.Cycle, bool) {
+	want = min(want, soundSpecks)
+	if len(t.specks) < want && !t.round {
+		return beampath.Cycle{}, false
 	}
-	t.heard = n
-	t.cycle = t.sound(n)
+	if t.heard != want {
+		t.heard = want
+		t.cycle = t.sound(min(want, len(t.specks)))
+	}
+	return t.cycle, true
 }
 
 // sound is the way out along every branch and back, from the seed to the seed.

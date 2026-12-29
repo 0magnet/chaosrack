@@ -63,7 +63,7 @@ const (
 	FineMax = 7
 	// placesMost is how many places a line has at most, and wordsMost how many
 	// words are looked at for one. Where a pass needs more the last one stays.
-	placesMost = 40000
+	placesMost = 28000
 	// placesAim is how many the last pass is to have where half the step is too many.
 	placesAim = 0.8 * placesMost
 	wordsMost = 300000
@@ -73,6 +73,9 @@ const (
 	wordsAtOnce = 64
 	// thinned is how near a place may be to the last, against a step.
 	thinned = 0.5
+	// sphereWide is how large the circle round the set is for a sphere of 1, whose
+	// middle is where the set's is: most of the sphere is in it.
+	sphereWide = 2.2
 	// farOff is how far from the middle a place is left out, in the picture.
 	farOff = Extent * 1.1
 )
@@ -99,7 +102,10 @@ func (l *Line) Begin(s Settings) {
 
 // Work goes on with the line for about so long, and reports whether it is as fine
 // as it gets.
-func (l *Line) Work(budget time.Duration) bool {
+func (l *Line) Work(budget time.Duration) bool { return l.workTo(FineMax+1, budget) }
+
+// workTo is Work that stops after so many passes too.
+func (l *Line) workTo(passes int, budget time.Duration) bool {
 	for began := time.Now(); ; {
 		if l.look() {
 			l.begun = false
@@ -112,7 +118,7 @@ func (l *Line) Work(budget time.Duration) bool {
 			return true
 		}
 		// The first pass is always made whole, for there to be something to show.
-		if len(l.counts) > 0 && time.Since(began) >= budget {
+		if n := len(l.counts); n >= passes || n > 0 && time.Since(began) >= budget {
 			return false
 		}
 	}
@@ -191,6 +197,10 @@ func (l *Line) look() bool {
 
 // locate is where a place is in the picture. In the plane those far out are not.
 func (l *Line) locate(r ratio) (at [3]float64, there bool) {
+	if l.of.Sphere {
+		k := complex(sphereWide*l.size/reach, 0)
+		r.p = (r.p - l.middle*r.q) * k
+	}
 	p, q := square(r.p), square(r.q)
 	if l.of.Sphere {
 		k := reach / (p + q)

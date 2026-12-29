@@ -205,3 +205,15 @@ func BenchmarkLine(b *testing.B) {
 		})
 	}
 }
+
+func BenchmarkSound(b *testing.B) {
+	for i := range Groups {
+		b.Run(Groups[i].Ring, func(b *testing.B) {
+			for range b.N {
+				s := NewLimitSet()
+				s.Group = i
+				s.Cycle()
+			}
+		})
+	}
+}

@@ -20,7 +20,7 @@ func clusterOf(s Settings, want int) *Cluster {
 }
 
 // Clusters from a point have the dimension that is known, 1.71 in the plane and 2.5
-// in space (P. Meakin, Physical Review A 27, 1983, page 1495).
+// in space (N. E. Bowler and R. C. Ball, https://arxiv.org/abs/cond-mat/0404650).
 func TestDimension(t *testing.T) {
 	for _, c := range []struct {
 		space      bool
@@ -108,7 +108,7 @@ func TestSameClusterEverywhere(t *testing.T) {
 			}
 		}
 	})
-	const want = uint64(0xb1880a803e0fa7b9)
+	const want = uint64(0x9133ec04571af61)
 	if got := sum.Sum64(); got != want {
 		t.Errorf("the clusters are others than they were: %#x", got)
 	}

@@ -34,12 +34,13 @@ type LimitSet struct {
 
 	bench piecework.Bench[Settings, *drawing]
 	heard float64
+	sound beampath.Cycle
 }
 
 // NewLimitSet is a LimitSet that has heard nothing.
 func NewLimitSet() *LimitSet {
 	return &LimitSet{Listener: harmony.NewListener(), Fine: FineMax, bench: piecework.Bench[Settings, *drawing]{
-		Budget: 5 * time.Millisecond, Make: func() *drawing { return &drawing{} },
+		Budget: 7 * time.Millisecond, Make: func() *drawing { return &drawing{} },
 	}}
 }
 
@@ -97,8 +98,10 @@ const (
 	crowd = 90000
 	// backLight is the light on the sphere's far side.
 	backLight = 0.3
-	hueFrom   = 0.03
-	hueWide   = 0.9
+	// sphereLight is how much more light it has there, as most of it is not in front.
+	sphereLight = 1.2
+	hueFrom     = 0.03
+	hueWide     = 0.9
 )
 
 // Beam puts the line now in path.
@@ -125,7 +128,21 @@ func (s *LimitSet) Beam(path *beampath.Path) {
 
 // Cycle is the sound: once along the line and round, across on X, up on Y and on
 // the sphere its height on Z.
-func (s *LimitSet) Cycle() beampath.Cycle { return s.bench.Kept(s.settings()).cycle }
+// While that of new settings is being made the last one goes on.
+func (s *LimitSet) Cycle() beampath.Cycle {
+	d := s.bench.Kept(s.settings())
+	if len(s.sound.Places) == 0 {
+		for !d.heard {
+			d.Work(math.MaxInt64)
+		}
+	} else if d.changes == 0 {
+		d.Work(s.bench.Budget) // perhaps nothing draws it, and so nobody else does
+	}
+	if d.heard {
+		s.sound = d.cycle
+	}
+	return s.sound
+}
 
 // drawing is a line as a beam draws it.
 type drawing struct {
@@ -134,20 +151,28 @@ type drawing struct {
 	notes            []uint8 // which note lights each
 	color, painted   int     // the color and the change they are of
 	cycle            beampath.Cycle
+	heard            bool // cycle is this line's
 }
 
 func (d *drawing) Begin(of Settings) {
 	d.Line.Begin(of)
-	d.painted = -1
+	d.painted, d.changes, d.heard = -1, 0, false
 }
 
+// Work takes the sound from an early pass, which has more places than are heard, so
+// that it is there soon and the same however fine the picture is.
 func (d *drawing) Work(budget time.Duration) bool {
-	was := d.changes
-	done := d.Line.Work(budget)
-	if d.changes != was {
-		d.cycle = d.shown.sound()
+	began := time.Now()
+	if !d.heard {
+		done := d.workTo(soundFine, budget)
+		if d.heard = done || len(d.counts) >= soundFine; d.heard {
+			d.cycle = d.shown.sound()
+		}
+		if budget -= time.Since(began); done || budget <= 0 {
+			return done
+		}
 	}
-	return done
+	return d.Line.Work(budget)
 }
 
 // paint makes the path of the line, if that is not the one there is.
@@ -159,6 +184,9 @@ func (d *drawing) paint(color int) {
 	d.vertices, d.lights, d.notes = d.vertices[:0], d.lights[:0], d.notes[:0]
 	p := &d.shown
 	rest := float32(restLight / (1 + float64(len(p.places))/crowd))
+	if d.of.Sphere {
+		rest *= sphereLight
+	}
 	deepest := math.Log(float64(max(p.deep, 2)))
 	add := func(at [3]float32, hue, light float32, note uint8) {
 		d.vertices = append(d.vertices, at[0], at[1], at[2], hue)
@@ -185,6 +213,8 @@ func (d *drawing) paint(color int) {
 }
 
 const (
+	// soundFine is how many passes the line that is heard has.
+	soundFine = 2
 	// soundPlaces is how many places a round of the sound has, and soundHz how often
 	// a second it goes round at SPD 0.
 	soundPlaces = 2048

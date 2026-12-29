@@ -17,3 +17,15 @@ func BenchmarkCluster(b *testing.B) {
 		})
 	}
 }
+
+func BenchmarkSound(b *testing.B) {
+	for _, s := range []Settings{{Stick: 1}, {Stick: 0.1, Space: true}} {
+		b.Run("", func(b *testing.B) {
+			for range b.N {
+				g := NewGrowth()
+				g.Of = s
+				g.Cycle()
+			}
+		})
+	}
+}
