@@ -65,6 +65,7 @@ func (r *Rack) displayLight(c *racktui.Control) {
 	if old := r.pic.Items[ro.item]; !eqInt(old.Ink, it.Ink) || !eqInt(old.TextGlow, it.TextGlow) {
 		r.setItem(ro.item, &it)
 	}
+	r.stepLight(c, light > 0)
 }
 
 // cellsLight shows every cell whose light changes as it is now: after a switch,

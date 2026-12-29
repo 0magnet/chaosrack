@@ -168,7 +168,8 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 				name = "none" // as the page's display has it
 			}
 			label := dotsName(it, name)
-			byValue := value != "" && !r.settingNumbered(c) && strings.EqualFold(t, value)
+			// By its value only where that is its name: "1" may be another display's.
+			byValue := value != "" && strings.EqualFold(t, value) && strings.EqualFold(labelOf(c, value), optionName(value))
 			if t != "" && (model || byValue || strings.EqualFold(t, strings.TrimSpace(label)) || strings.EqualFold(t, labelOf(c, value))) && !r.onButton(it) {
 				best, bestLen = readout{item: i}, len(it.Text)
 			}

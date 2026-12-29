@@ -649,10 +649,7 @@ func (r *Rack) set(id, value string) error {
 		r.showModelSwitches(m)
 		return nil
 	}
-	r.turn(c)
-	if slices.Contains(cellSwitches, id) {
-		r.cellsLight()
-	}
+	r.turnCells(c)
 	return nil
 }
 
@@ -917,6 +914,14 @@ func (r *Rack) turn(c *racktui.Control) {
 		return
 	}
 	r.point(p.item, p.angle(c, v))
+}
+
+// turnCells is turn, and the cells that c switches on or off with it.
+func (r *Rack) turnCells(c *racktui.Control) {
+	r.turn(c)
+	if slices.Contains(cellSwitches, c.ID) {
+		r.cellsLight()
+	}
 }
 
 // write sets a text item to s, as the next patch's.

@@ -8,6 +8,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlhand"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -139,13 +140,9 @@ func (r *Rack) stepTo(c *racktui.Control, v float64) {
 // among items lo to hi in its box. A step the page was captured with is
 // already drawn.
 func (r *Rack) stepShow(c *racktui.Control, box [4]float64, lo, hi int) {
-	base, ok := r.stepBase(c.ID)
-	if !ok || !stepped(c) {
+	text, ok := r.stepText(c)
+	if !ok {
 		return
-	}
-	text := strconv.FormatFloat(c.Step, 'g', 3, 64)
-	if c.Step == base {
-		text = strconv.FormatFloat(base, 'f', -1, 64)
 	}
 	angle := controlhand.StepKnobDeg(c.Step, c.Min, c.Max)
 	for i := lo; i < hi; i++ {
@@ -160,6 +157,44 @@ func (r *Rack) stepShow(c *racktui.Control, box [4]float64, lo, hi int) {
 			r.point(i, angle)
 		}
 	}
+}
+
+// stepText is what c's step display says, and whether c has a step.
+func (r *Rack) stepText(c *racktui.Control) (string, bool) {
+	base, ok := r.stepBase(c.ID)
+	switch {
+	case !ok || !stepped(c):
+		return "", false
+	case c.Step == base:
+		return strconv.FormatFloat(base, 'f', -1, 64), true
+	}
+	return strconv.FormatFloat(c.Step, 'g', 3, 64), true
+}
+
+// stepLight writes c's step on its display with its cell in play, and nothing
+// with it out: the page had a blank one there, with no type to print in.
+func (r *Rack) stepLight(c *racktui.Control, lit bool) {
+	text, ok := r.stepText(c)
+	box, shown := r.pic.Ctls[c.ID]
+	if !ok || !shown {
+		return
+	}
+	step := func(it *rackpic.Item) bool { return it != nil && it.Mark == "ustep" }
+	at := slices.IndexFunc(r.pic.Items, func(it *rackpic.Item) bool { return step(it) && inside(it, box) })
+	if at < 0 {
+		return
+	}
+	if r.pic.Items[at].FontFace == "" {
+		like := slices.IndexFunc(r.pic.Items, func(it *rackpic.Item) bool { return step(it) && it.Text != "" && it.FontFace != "" })
+		if like < 0 {
+			return
+		}
+		r.setItem(at, dotsLike(*r.pic.Items[at], r.pic.Items[like]))
+	}
+	if !lit {
+		text = ""
+	}
+	r.write(at, text)
 }
 
 // stepKnobUnder is the widest a step knob's pointer box is, in the

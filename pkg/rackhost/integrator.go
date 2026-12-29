@@ -25,13 +25,18 @@ func (r *Rack) mirrorIntegrator(id, v string) {
 		return
 	}
 	for other, i := range r.byID {
+		c := &r.ctls[i]
 		switch {
 		case other == id:
+			continue
 		case other == customIntID:
-			r.ctls[i].Value = map[bool]string{true: "0", false: "1"}[euler]
+			c.Value = map[bool]string{true: "0", false: "1"}[euler]
 		case strings.HasSuffix(other, dynamics.IntegratorSuffix):
-			r.ctls[i].Value = map[bool]string{true: "1", false: "0"}[euler]
+			c.Value = map[bool]string{true: "1", false: "0"}[euler]
+		default:
+			continue
 		}
+		r.turn(c)
 	}
 	if euler {
 		r.params.IntegratorSet(dynamics.EulerIntegrator)

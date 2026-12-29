@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/0magnet/chaosrack/pkg/controlspec"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -240,6 +242,55 @@ func TestACellInPlayLightsUp(t *testing.T) {
 		}
 		if l := r.cellLooks(c); l.text == "" || q.reads != "" && l.text != q.reads || !strings.Contains(l.leds, "*") {
 			t.Errorf("%s shows %+v with %s at %s, want %q", q.id, l, q.set, q.on, q.reads)
+		}
+		if step, ok := r.stepText(c); ok && !strings.Contains(r.pic.Looks(r.pic.Ctls[q.id]), step+`"`) {
+			t.Errorf("%s's step display shows none of %s: %s", q.id, step, r.pic.Looks(r.pic.Ctls[q.id]))
+		}
+	}
+}
+
+// A control that turns others with it leaves none of them showing what it was
+// before.
+func TestNoDisplayIsLeftBehind(t *testing.T) {
+	r := newRack(t)
+	left := map[string]bool{}
+	for _, id := range slices.Sorted(maps.Keys(r.pic.Ctls)) {
+		i, ok := r.byID[id]
+		if !ok || r.ctls[i].IsText || id == r.selector || id == controlspec.PowerID {
+			continue
+		}
+		c := r.ctls[i]
+		to := []string{strconv.FormatFloat(c.Max, 'f', -1, 64), strconv.FormatFloat(c.Min, 'f', -1, 64)}
+		if c.IsSwitch {
+			to = []string{"1", "0"}
+		} else if c.IsSelect {
+			to = c.Options[:min(len(c.Options), 4)]
+		}
+		for _, v := range append(slices.Clone(to), c.Value) {
+			if r.Set(id, v) != nil {
+				continue
+			}
+			r.mu.Lock()
+			for other, ro := range r.reads {
+				o := &r.ctls[r.byID[other]]
+				if got, want := r.pic.Items[ro.item].Text, r.reading(ro, o); got != want && !left[other] {
+					left[other] = true
+					t.Errorf("%s = %s: %s says %q and is at %s, which is %q", id, v, other, got, o.Value, want)
+				}
+			}
+			r.mu.Unlock()
+		}
+	}
+}
+
+// Every flow's INTG is the one setting: turned from another's, it shows it.
+func TestAnotherFlowsIntegratorShows(t *testing.T) {
+	r := newRack(t)
+	set(t, r, r.selector, "lorenz")
+	for _, want := range []string{"euler", "rk4"} {
+		set(t, r, "aizawa"+dynamics.IntegratorSuffix, strconv.Itoa(slices.Index(dynamics.IntegratorNames, want)))
+		if got := r.cellLooks(&r.ctls[r.byID["lorenz"+dynamics.IntegratorSuffix]]).text; got != want {
+			t.Errorf("the Lorenz's INTG says %q for %s", got, want)
 		}
 	}
 }
