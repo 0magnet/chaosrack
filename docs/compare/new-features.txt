@@ -332,6 +332,11 @@ link | https://chaosrack.magnetosphere.net/#colorcloud&z=-60&rot=18,30,0
 what | The two video scopes with a depth: every color of a moving picture at its own place in space, and its brightness line by line
 like | [Autodesk Flame](https://help.autodesk.com/cloudhelp/2017/ENU/Flame/files/GUID-5ABE825B-326F-4267-A3DA-74EB5802F57A.htm) has a 3D vectorscope that shows the colors of a clip as cubes in space, for color correction.
 
+Whitney's Dots
+link | https://chaosrack.magnetosphere.net/#whitney&gs=3&gc=4&lw=2&p.whitney-play=4&p.whitney-run=0.33
+what | Dots of which the second goes round twice as often as the first, the third three times, and so on, so that stars form and dissolve. Each can play a note as it comes to the line
+like | [Whitney Music Box](https://whitneymusicbox.org/) had the notes first, with many tunings. [Its author's examples](https://github.com/jbum/Whitney-Music-Box-Examples) do it in a dozen languages. Both go at a set pace and are flat.
+
 Remainder Circle
 link | https://chaosrack.magnetosphere.net/#remainder&lw=2&p.remainder-seq=5&p.remainder-mod=200
 what | Remainders of the Fibonacci numbers, or of a times table, joined up round a circle

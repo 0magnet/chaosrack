@@ -316,6 +316,15 @@ Number sequences drawn as paths and circles:
   cover the same with many figures, and [Oliver Knill's page](https://people.math.harvard.edu/~knill/teaching/math154_2026/exhibits/curlicue/index.html)
   draws a new one each time it is opened
 
+Differential motion, where each dot goes round once more than the last:
+
+- John Whitney, [Digital Harmony](https://archive.org/details/DigitalHarmony_201611) (1980) —
+  the pattern, its rose curves and the listing that Whitney's Dots is checked against
+- Jim Bumgardner's [Whitney Music Box](https://whitneymusicbox.org/)
+  ([paper](https://jbum.com/papers/whitney_paper.pdf),
+  [examples in many languages](https://github.com/jbum/Whitney-Music-Box-Examples)) — has
+  each dot play a note as it comes to the line. chaosrack has the idea from it, and no code
+
 Synthesizers, free to play in the browser or to download:
 
 - [Ableton Learning Synths](https://learningsynths.ableton.com/) (browser) — a guided

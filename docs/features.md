@@ -51,6 +51,8 @@ What the rack can do, how it does it, and where the methods come from.
   same amount at every step.
 - **Symmetric Icons** and **Symmetric Quilts** are chaos with the symmetry of a
   flower or of a tiled floor, after Field and Golubitsky, best seen with POINTS at D.
+- **Whitney's Dots** go round once, twice, three times and so on, after John Whitney's
+  Digital Harmony. Stars form and dissolve, and each dot can play a note as it passes.
 - **Fractals**: 21 **Fractal Curves**, **Rough Waves** after Weierstrass and
   Takagi, **Fractal Trees** and **Circle Packings** are drawn by the beam and are
   waveforms for Model Out and the Keys. The **Chaos Game** draws 44 figures as
