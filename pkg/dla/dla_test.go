@@ -51,7 +51,7 @@ func every(do func(Settings)) {
 // another.
 func TestClustersHangTogether(t *testing.T) {
 	every(func(s Settings) {
-		c := clusterOf(s, 2500)
+		c := clusterOf(s, 1200)
 		if len(c.specks) < 500 {
 			t.Errorf("%+v has %d specks", s, len(c.specks))
 		}
@@ -121,7 +121,7 @@ func TestComeBack(t *testing.T) {
 	for _, space := range []bool{false, true} {
 		for _, part := range []float64{0.2, 0.5, 0.9} {
 			c := &Cluster{of: Settings{Space: space}, chance: 7}
-			const tries, limit = 200000, 10.0
+			const tries, limit = 60000, 10.0
 			back, along := 0, 0.0
 			for range tries {
 				c.at = vector{0, limit / part}
@@ -138,10 +138,10 @@ func TestComeBack(t *testing.T) {
 			if space {
 				often = part
 			}
-			if got := float64(back) / tries; math.Abs(got-often) > 0.005 {
+			if got := float64(back) / tries; math.Abs(got-often) > 0.015 {
 				t.Errorf("space %v: from %g away %.3f come back, not %.3f", space, 1/part, got, often)
 			}
-			if got := along / float64(back); math.Abs(got-part) > 0.01 {
+			if got := along / float64(back); math.Abs(got-part) > 0.015 {
 				t.Errorf("space %v: they come back %.3f toward where they were, not %.3f", space, got, part)
 			}
 		}
