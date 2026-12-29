@@ -137,27 +137,8 @@ func SchroederDecay(ir []float64) []float64 {
 // common case on a short or noisy measurement — and reporting a reverberation
 // time extrapolated from three decibels of decay would be inventing one.
 //
-// WHAT THIS DOES NOT DO, stated because it is a real limitation rather than an
-// oversight: it does not find the noise floor. A Schroeder integral of a
-// TRUNCATED response always falls away at its end, because the energy remaining
-// after the last sample is zero however loud the signal was — so a recording
-// that stops before the reverberation has, or one whose tail is buried in noise,
-// shows a decay that is partly the recording's edge rather than the room's. Even
-// a signal that does not decay at all produces a curve here, and a line fitted
-// to it returns a number.
-//
-// The usual answer is Lundeby's method: find where the response meets the noise
-// floor, truncate there, and compensate for the energy beyond. That is worth
-// having and is not here.
-//
-// AND THE OBVIOUS CHECK DOES NOT CATCH IT. A T20 and a T30 that disagree are
-// usually taken as the sign that a fit has run into the noise floor, and
-// measured against a pure truncation ramp they agree to within 6% — both
-// returning about 1.5 seconds from a signal with no decay whatsoever. So the
-// two fits being consistent is NOT evidence that the number is real. What is:
-// a response whose tail is well above its noise floor for the whole fitted
-// range, which is what Lundeby's method establishes and what nothing here
-// currently does.
+// It does not find the noise floor: a recording that stops before the reverberation has,
+// or whose tail is noise, still gives a number. ReverbTimeOverNoise finds it.
 func ReverbTime(decay []float64, sampleRate int, from, to float64) (float64, bool) {
 	// from is the SHALLOWER point and to the deeper one, both negative: a T20
 	// runs from −5 to −25. The pair the wrong way round is a caller asking for a
