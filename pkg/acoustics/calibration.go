@@ -40,8 +40,8 @@ func CalibrationParse(text string) (c Calibration, err error) {
 		}
 		row, ok := calibrationRow(line)
 		if !ok {
-			if columns == 0 && !strings.ContainsRune("0123456789.+-", rune(line[0])) {
-				continue // a heading
+			if !strings.ContainsRune("0123456789.+-", rune(line[0])) {
+				continue // words, as Room EQ Wizard passes over
 			}
 			return Calibration{}, fmt.Errorf("line %d is not numbers", i+1)
 		}

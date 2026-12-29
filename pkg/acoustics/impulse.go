@@ -215,6 +215,12 @@ type CSDSlice struct {
 // since a hard cut would put energy at every frequency.
 func CSD(ir []float64, sampleRate int, slices int, sliceMS float64, fftLen int,
 	freqs []float64) []CSDSlice {
+	return CSDResting(ir, sampleRate, slices, sliceMS, fftLen, freqs, func() {})
+}
+
+// CSDResting is CSD calling rest after each slice, for a page to go on drawing.
+func CSDResting(ir []float64, sampleRate int, slices int, sliceMS float64, fftLen int,
+	freqs []float64, rest func()) []CSDSlice {
 	if len(ir) == 0 || sampleRate <= 0 || slices < 1 || fftLen <= 0 || fftLen&(fftLen-1) != 0 {
 		return nil
 	}
@@ -271,6 +277,7 @@ func CSD(ir []float64, sampleRate int, slices int, sliceMS float64, fftLen int,
 			TimeMS: float64(s*step) / float64(sampleRate) * 1000,
 			DB:     db,
 		})
+		rest()
 	}
 	// Normalized to the loudest point of the whole surface, so the front slice
 	// sits at 0 dB and everything is read as decay from it.
