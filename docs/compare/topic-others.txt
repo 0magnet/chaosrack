@@ -1,0 +1,30 @@
+# What the projects of topic.txt have that chaosrack does not.
+# G | heading, then one line for each thing: name | text, with links as [name](address)
+G | Figures
+Symmetric icons | Maps whose figures are symmetric like a flower or a snow crystal, after the book Symmetry in Chaos: [symmetryinchaos](https://github.com/sophonet/symmetryinchaos) with 27 settings of the book, [Strange-Attractor](https://github.com/smice-art/Strange-Attractor) and [Python_BMP](https://github.com/TechnoTanuki/Python_BMP).
+Quadratic maps by their letters | Sprott wrote the twelve constants of such a map as a word. [strange_attractor_vivarium](https://github.com/voich2014/strange_attractor_vivarium) shows about 700 chosen ones, and [AttractorSimulator](https://github.com/dgudim/AttractorSimulator) takes any word.
+Systems with a memory | The next step depends on where the point was some time ago. [NUMINOSUM](https://github.com/OstellaDesign/numinosum) has the Mackey-Glass equation, and such equations can be typed in.
+More named flows | [Dynamics of Chaotic Attractors](https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1) has more than a dozen that chaosrack lacks, most with their paper. Sakarya and Wimol-Banlue are also in [Strange-Attractors](https://github.com/simon-chen-tacos/Strange-Attractors) and others of the table.
+Pendulums and planets | The double pendulum is in [ChaosVision](https://github.com/Sheng254/ChaosVision), [fractal](https://github.com/ksanrelay/fractal) and [double-pendulum-chaos-map](https://github.com/NightMio/double-pendulum-chaos-map), three bodies in [ghost-attractors](https://github.com/j01741520-coder/ghost-attractors).
+Many maps coupled in a row | [chaos-atlas](https://github.com/openfluids/chaos-atlas) has three kinds of them, and Arnold's cat map.
+More than four numbers | [strange-attractors by Kypaku](https://github.com/Kypaku/strange-attractors) runs flows of six and more dimensions.
+G | Exploring
+A map of two constants | Each place is a pair of constants, colored by how chaotic the system is there, and a click goes to it: [ChaosVision](https://github.com/Sheng254/ChaosVision) and [NUMINOSUM](https://github.com/OstellaDesign/numinosum). chaosrack has such a map of one system, the Lyapunov Map.
+Color by how fast neighbors part | [Attractors by Zambrzyckii](https://github.com/Zambrzyckii/Attractors) colors a cloud of particles by it, [spectrometry_public](https://github.com/ec175/spectrometry_public) pairs of twins.
+A search for new systems | [StrangeAttractorSearcher](https://github.com/RainAfterDark/StrangeAttractorSearcher) tries random flows and [attractors by wrong-nebula](https://github.com/wrong-nebula/attractors) shows 244 maps found by trying 66,384. chaosrack's Random changes the constants of the systems it has.
+Cobweb diagrams | [chaos-atlas](https://github.com/openfluids/chaos-atlas) draws the steps of a map between its curve and the diagonal.
+A region of uncertainty | [bounty](https://github.com/namvdo/bounty) follows a whole ball of possible places through a map or a flow.
+An attractor from a name | A typed word gives the constants in [engines](https://github.com/sykosyber/engines) and, by its letters, in [AttractorSimulator](https://github.com/dgudim/AttractorSimulator).
+A system as a small file | A flow is added by writing a text file, without building the program: [fractal](https://github.com/ksanrelay/fractal), [strange-attractor-screensaver](https://github.com/xekchansky/strange-attractor-screensaver) and [AttractorSimulator](https://github.com/dgudim/AttractorSimulator).
+G | Pictures
+Density pictures of flows | How often each spot is visited, over tens of millions of points: [strange-attractors by evoluteur](https://github.com/evoluteur/strange-attractors) and [Strange-Attractors](https://github.com/simon-chen-tacos/Strange-Attractors). chaosrack draws them of maps.
+Particles by the million | [glChAoS.P](https://github.com/BrutPitt/glChAoS.P) draws hundreds of millions of lit points, and its camera can ride along with the point.
+Sheets of paths | [strange-attractors by lAvArt](https://github.com/lAvArt/strange-attractors) draws neighboring paths as one sheet that folds.
+Density as a solid | [NUMINOSUM](https://github.com/OstellaDesign/numinosum) makes a solid of the dense parts, with materials and cuts.
+Two flows blended | One field turns into another while particles run in it: [Colourful-Attraction](https://github.com/QC20/Colourful-Attraction) and [spectrometry_public](https://github.com/ec175/spectrometry_public).
+Files that carry more | [NUMINOSUM](https://github.com/OstellaDesign/numinosum) stores the scene inside the saved picture, and [my-avatar](https://github.com/aaronpiipponen/my-avatar) saves smooth curves as SVG.
+G | Where it runs
+Headset and hands | [immersive-attractor](https://github.com/ShapeShading/immersive-attractor) stands in the room with Apple's headset, and [attractormediapipe](https://github.com/yuazi/attractormediapipe) is steered with both hands before a camera.
+Wallpaper and screen saver | [strange-attractor-screensaver](https://github.com/xekchansky/strange-attractor-screensaver) for macOS, Windows, Linux and Android, [strange-attractors by lAvArt](https://github.com/lAvArt/strange-attractors) for a Linux desktop and [attractor-wallpaper](https://github.com/Rodrigodd/attractor-wallpaper) for Android.
+Inside music programs | [attractor-m4l](https://github.com/adriank1410/attractor-m4l) and [strange-attractor-synth](https://github.com/tmhglnd/strange-attractor-synth) are instruments for Ableton Live, and [StrangePulseToolkit](https://github.com/MaxWorgan/StrangePulseToolkit) is a set of parts for Max.
+Inside Blender | [chaos-attractors](https://github.com/Zhangyanbo/chaos-attractors) makes an attractor as a tube to light and render there.

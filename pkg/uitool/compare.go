@@ -1,7 +1,7 @@
 // Subcommand compare: write the page that compares chaosrack with other
 // software, and the list of sources behind its answers.
 //
-//	chaosrack uitool compare            # rewrite docs/compare.html and docs/compare/evidence.md
+//	chaosrack uitool compare            # rewrite docs/compare.html and the lists of sources
 //	chaosrack uitool compare --check    # exit 1 if one is out of date, changing nothing
 //
 // Everything it says stands in the text files of docs/compare, each with a note
@@ -61,6 +61,7 @@ type compareProgram struct {
 	answers                 map[string]compareAnswer
 	sources                 []compareSource
 	restColumns             []string // the columns its `rest` line answers
+	facts                   compareProjectFacts
 }
 
 // compareSystem is an attractor or a map, and the programs that ship it.
@@ -74,7 +75,7 @@ type compareSystemProgram struct{ name, flows, maps, note string }
 
 type compareNovelty struct{ name, url, what, like string }
 
-type compareText struct{ name, text string }
+type compareText struct{ group, name, text string }
 
 // comparison is everything the page says.
 type comparison struct {
@@ -87,6 +88,9 @@ type comparison struct {
 	systems        []compareSystem
 	novelties      []compareNovelty
 	outside        []compareText
+	unlisted       []compareUnlisted
+	others         []compareText
+	topic          *comparison // the projects of a topic on GitHub (comparetopic.go)
 }
 
 func runCompare() {
@@ -126,11 +130,15 @@ func comparePages(root string) (map[string]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]string{comparePagePath: c.page(), compareEvidencePath: c.evidence()}, nil
+	return map[string]string{
+		comparePagePath:          c.page(),
+		compareEvidencePath:      c.evidence(),
+		compareTopicEvidencePath: c.topic.topicEvidence(),
+	}, nil
 }
 
 func comparisonRead(dir string) (*comparison, error) {
-	c := &comparison{}
+	c := &comparison{topic: &comparison{}}
 	for _, part := range []struct {
 		file string
 		read func(lines []string) error
@@ -140,6 +148,9 @@ func comparisonRead(dir string) (*comparison, error) {
 		{"attractors.txt", c.readSystems},
 		{"new-features.txt", c.readNovelties},
 		{"outside.txt", c.readOutside},
+		{"topic-columns.txt", c.topic.readColumns},
+		{"topic.txt", c.topic.readPrograms},
+		{"topic-others.txt", c.topic.readOthers},
 	} {
 		text, err := os.ReadFile(filepath.Join(dir, part.file)) //nolint:gosec // the repository's own files
 		if err != nil {
@@ -207,7 +218,7 @@ func (c *comparison) columnKnown(id string) bool {
 
 var (
 	comparePlainLine = regexp.MustCompile(`^([ypbxdnq-]): (.+)$`)
-	compareNoteLine  = regexp.MustCompile(`^([a-z0-9]+) ([ypbxdnq-]): (.+)$`)
+	compareNoteLine  = regexp.MustCompile(`^([a-z0-9_]+) ([ypbxdnq-]): (.+)$`)
 	compareRestLine  = regexp.MustCompile(`^rest ([n-])$`)
 )
 
@@ -229,6 +240,11 @@ func (c *comparison) readPrograms(lines []string) error {
 			rest = ""
 			c.programs = append(c.programs, &compareProgram{genre: genre, name: f[1], url: f[2],
 				language: f[3], license: f[4], mark: f[5], answers: map[string]compareAnswer{}})
+			continue
+		}
+		if read, err := c.projectLine(line); err != nil {
+			return err
+		} else if read {
 			continue
 		}
 		if len(c.programs) == 0 {

@@ -44,8 +44,8 @@ var (
 
 func TestCompareRowsAreEquallyWide(t *testing.T) {
 	tables := compareTestTable.FindAllString(compareTestPages(t)[comparePagePath], -1)
-	if len(tables) != 4 {
-		t.Fatalf("%d tables, want 4", len(tables))
+	if len(tables) != 7 {
+		t.Fatalf("%d tables, want 7", len(tables))
 	}
 	for i, table := range tables {
 		want := 0

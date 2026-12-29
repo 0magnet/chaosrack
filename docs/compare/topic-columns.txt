@@ -1,0 +1,42 @@
+# The features of the table of the GitHub topic strange-attractors.
+# G | heading of a group of columns, then its columns: id | heading
+G | Where it runs
+browser | In a browser
+desktop | On the desktop
+mobile_or_wallpaper | On a phone, or as wallpaper
+vr_or_hands | In a headset, or by hand gestures
+G | Seeing
+three_d | In three dimensions
+rotate_zoom | Turn and zoom
+many_trajectories | Many paths at once
+particles_gpu | Particles on the graphics card
+density_picture | Density picture
+trails | Trails
+color_modes | Ways to color
+bloom_or_glow | Bloom or glow
+two_or_more_views | Views side by side
+morphing | Morphing
+G | Exploring
+live_parameters | Constants changed while it runs
+custom_equations | Your own equations
+random_search | Random settings or a search
+presets_or_gallery | Presets or a gallery
+G | Analysis
+lyapunov | Lyapunov exponent
+bifurcation | Bifurcation diagram
+poincare_section | Poincaré section
+basins | Basins of attraction
+recurrence_or_embedding | Recurrence or embedding
+integrator_choice | Choice of integrator
+G | Sound
+sound_out | Makes sound
+reacts_to_sound | Reacts to sound
+G | Output and use
+export_image | Saves a picture
+export_video | Saves a video
+export_3d_print | Saves a 3-D model
+export_data | Saves the numbers
+share_link | A link holds the settings
+hires_offline_render | Large renders, offline
+scripting_or_api | Scripts, commands or an API
+education_text | Explains the systems

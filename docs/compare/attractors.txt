@@ -18,60 +18,69 @@ P | Cardinal | | | Read from its list of modules and from the modules' pages in 
 P | SuperCollider | | |
 P | TISEAN | | |
 P | JWildfire | | | Its own formulas, used to bend a flame. Some are a step of the flow, not the whole path. Its Duffing is a map, so it isn't marked.
+P | glChAoS.P | 35 | 40 | Read from its list of names and its steps on 2026-12-29. Its King's Dream and fifteen more of its maps are versions in three or four numbers of maps of the plane, and eleven more bear the name Rampe; they aren't marked. Its Coullet is Arneodo at other constants and its Liu-Chen is Dadras. Its Rayleigh-Benard is Lorenz.
+P | Dynamics of Chaotic Attractors | 101 | 0 | MATLAB scripts and a page of equations, constants and papers (whydenyscry on GitHub). It has about thirty that the list doesn't show, as dysts and Meier do. Its Zhou is Tigan and its Huang-Yang is Willamowski-Rössler, at other constants or the same.
+P | Strange-Attractors (tacos) | 34 | 0 | A page by simon-chen-tacos, read from its source. Its Coullet is Arneodo, its Liu-Chen is Dadras, its Hadley is Lorenz-84 and its Chen-Celikovsky is Chen.
+P | StrangeAttractorZoo | 28 | 0 | A catalog by richmit with the paper of each, drawn with ParaView. It has two of Bouali's flows; the one marked is the second.
+P | attractors (vdesmond) | 27 | 0 | A Python package that draws with matplotlib. It has two of Bouali's flows, and Lotka-Volterra, which was not chaotic when we measured it at its constants.
+P | ChaosVision | 16 | 11 | Its logistic map uses two values of its constant by turns.
+P | NUMINOSUM | 29 | 1 | Read from its source. Its Rössler hyperchaos and its Chen hyperchaos have three numbers instead of four, so they aren't marked. Its own Cosmopoiesis is a ring of Clifford-like maps.
+P | strange-attractor-screensaver | 22 | 0 | By xekchansky, read from its list of equations. Its Liu Chen is Dadras at other constants.
+P | attractors (beyarkay) | 9 | 13 | Read from its source. The thirteenth map is Sprott's quadratic one with random numbers, which has no one figure.
 
 G | Flows (differential equations)
-Rossler | chaosrack; SoundVisualizer; strange_attractor_visualizer; ibiblio e-notes; Fosfora; Cardinal; DynamicalSystems.jl; dysts; Meier
-Lorenz | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; ibiblio e-notes; KinnyTools; Fosfora; Cardinal; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire; dysts; Meier; Gallery of Strange Attractors
-Chua | chaosrack; SoundVisualizer; strange_attractor_visualizer; DynamicalSystems.jl; dysts; Meier
-Aizawa | chaosrack; SoundVisualizer; strange_attractor_visualizer; Cardinal; Meier; Gallery of Strange Attractors
+Rossler | chaosrack; SoundVisualizer; strange_attractor_visualizer; ibiblio e-notes; Fosfora; Cardinal; DynamicalSystems.jl; dysts; Meier; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); ChaosVision; NUMINOSUM; strange-attractor-screensaver; attractors (beyarkay)
+Lorenz | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; ibiblio e-notes; KinnyTools; Fosfora; Cardinal; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); ChaosVision; NUMINOSUM; strange-attractor-screensaver; attractors (beyarkay)
+Chua | chaosrack; SoundVisualizer; strange_attractor_visualizer; DynamicalSystems.jl; dysts; Meier; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; ChaosVision; NUMINOSUM; strange-attractor-screensaver
+Aizawa | chaosrack; SoundVisualizer; strange_attractor_visualizer; Cardinal; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); ChaosVision; NUMINOSUM; strange-attractor-screensaver; attractors (beyarkay)
 Sprott | chaosrack; dysts
-Thomas | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; Fosfora; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
-Halvorsen | chaosrack; SoundVisualizer; Fosfora; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
-Chen | chaosrack; SoundVisualizer; Fosfora; dysts; Meier
-Dadras | chaosrack; SoundVisualizer; strange_attractor_visualizer; dysts; Meier; Gallery of Strange Attractors
-Rabinovich-Fabrikant | chaosrack; SoundVisualizer; dysts; Meier
-Burke-Shaw | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Lü | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Newton-Leipnik | chaosrack; strange_attractor_visualizer; dysts; Meier; Gallery of Strange Attractors
-Arneodo | chaosrack; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
-Chen-Lee | chaosrack; strange_attractor_visualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
-Dequan Li | chaosrack; Shashank Tomar's post; Cardinal; dysts; Meier; Gallery of Strange Attractors
-Three-Scroll | chaosrack; strange_attractor_visualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
-Wang-Sun | chaosrack; SoundVisualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
-Lorenz Mod 2 | chaosrack; Shashank Tomar's post; Meier; Gallery of Strange Attractors
+Thomas | chaosrack; SoundVisualizer; strange_attractor_visualizer; Shashank Tomar's post; Fosfora; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); ChaosVision; NUMINOSUM; strange-attractor-screensaver; attractors (beyarkay)
+Halvorsen | chaosrack; SoundVisualizer; Fosfora; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); ChaosVision; NUMINOSUM; strange-attractor-screensaver; attractors (beyarkay)
+Chen | chaosrack; SoundVisualizer; Fosfora; dysts; Meier; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); ChaosVision; NUMINOSUM; strange-attractor-screensaver; attractors (beyarkay)
+Dadras | chaosrack; SoundVisualizer; strange_attractor_visualizer; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); ChaosVision; NUMINOSUM; strange-attractor-screensaver
+Rabinovich-Fabrikant | chaosrack; SoundVisualizer; dysts; Meier; StrangeAttractorZoo; attractors (vdesmond); NUMINOSUM
+Burke-Shaw | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); NUMINOSUM; attractors (beyarkay)
+Lü | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; StrangeAttractorZoo; attractors (vdesmond); strange-attractor-screensaver
+Newton-Leipnik | chaosrack; strange_attractor_visualizer; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond)
+Arneodo | chaosrack; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; NUMINOSUM; strange-attractor-screensaver; attractors (beyarkay)
+Chen-Lee | chaosrack; strange_attractor_visualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); strange-attractor-screensaver
+Dequan Li | chaosrack; Shashank Tomar's post; Cardinal; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); NUMINOSUM; strange-attractor-screensaver
+Three-Scroll | chaosrack; strange_attractor_visualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; strange-attractor-screensaver
+Wang-Sun | chaosrack; SoundVisualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond)
+Lorenz Mod 2 | chaosrack; Shashank Tomar's post; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; Strange-Attractors (tacos)
 Simone | chaosrack; Shashank Tomar's post
-Rucklidge | chaosrack; Cardinal; dysts; Meier; Gallery of Strange Attractors
-Genesio-Tesi | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Shimizu-Morioka | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Rikitake Dynamo | chaosrack; SoundVisualizer; DynamicalSystems.jl; dysts; Meier
-Moore-Spiegel | chaosrack; dysts; Meier
-Bouali | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Lorenz-84 | chaosrack; SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
-Finance | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Hindmarsh-Rose | chaosrack; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
+Rucklidge | chaosrack; Cardinal; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); strange-attractor-screensaver
+Genesio-Tesi | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos)
+Shimizu-Morioka | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond)
+Rikitake Dynamo | chaosrack; SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Dynamics of Chaotic Attractors; StrangeAttractorZoo; attractors (vdesmond); ChaosVision
+Moore-Spiegel | chaosrack; dysts; Meier; Dynamics of Chaotic Attractors; attractors (vdesmond); strange-attractor-screensaver
+Bouali | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; StrangeAttractorZoo; attractors (vdesmond); strange-attractor-screensaver
+Lorenz-84 | chaosrack; SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); attractors (vdesmond); strange-attractor-screensaver
+Finance | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; StrangeAttractorZoo; attractors (vdesmond)
+Hindmarsh-Rose | chaosrack; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; ChaosVision; NUMINOSUM
 Wei (no equilibrium) | chaosrack; dysts
-Sprott Jerk | chaosrack; dysts
+Sprott Jerk | chaosrack; dysts; ChaosVision
 Hyper-Rössler (4D) | chaosrack; DynamicalSystems.jl; dysts
-Sprott A | chaosrack; SoundVisualizer; dysts; Meier; Gallery of Strange Attractors
-Sprott B | chaosrack; SoundVisualizer; dysts; Meier; Gallery of Strange Attractors
-Sprott C | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott D | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott E | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott F | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott G | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott H | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott I | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott J | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott K | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott L | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott M | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott N | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott O | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott P | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott Q | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott R | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott S | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Duffing | chaosrack; SoundVisualizer; ibiblio e-notes; DynamicalSystems.jl; dysts; Meier
+Sprott A | chaosrack; SoundVisualizer; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; NUMINOSUM; strange-attractor-screensaver
+Sprott B | chaosrack; SoundVisualizer; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; NUMINOSUM; strange-attractor-screensaver
+Sprott C | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; NUMINOSUM; strange-attractor-screensaver
+Sprott D | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; NUMINOSUM
+Sprott E | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; NUMINOSUM
+Sprott F | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors
+Sprott G | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
+Sprott H | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
+Sprott I | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
+Sprott J | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
+Sprott K | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; NUMINOSUM
+Sprott L | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; NUMINOSUM
+Sprott M | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; NUMINOSUM
+Sprott N | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; NUMINOSUM
+Sprott O | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
+Sprott P | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
+Sprott Q | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; NUMINOSUM
+Sprott R | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
+Sprott S | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
+Duffing | chaosrack; SoundVisualizer; ibiblio e-notes; DynamicalSystems.jl; dysts; Meier; ChaosVision
 Malasoma | chaosrack; dysts
 WINDMI | chaosrack
 Absolute Jerk | chaosrack
@@ -89,12 +98,12 @@ Sprott HJ6 | chaosrack
 Sprott HJ7 | chaosrack
 Sprott HJ8 | chaosrack
 Colpitts Oscillator | chaosrack; dysts
-Muthuswamy-Chua | chaosrack; Meier; Gallery of Strange Attractors
+Muthuswamy-Chua | chaosrack; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
 Noise Generator | chaosrack; dysts
 RF SQUID | chaosrack; dysts
-Anishchenko-Astakhov | chaosrack; dysts; Meier
-Cellular Neural Network | chaosrack; dysts; Meier
-Liu Xing-Yun | chaosrack; Meier; Gallery of Strange Attractors
+Anishchenko-Astakhov | chaosrack; dysts; Meier; Strange-Attractors (tacos)
+Cellular Neural Network | chaosrack; dysts; Meier; Dynamics of Chaotic Attractors; attractors (vdesmond)
+Liu Xing-Yun | chaosrack; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
 Casas-García M1 | chaosrack; Meier
 Casas-García M2 | chaosrack; Meier
 Casas-García M3 | chaosrack; Meier
@@ -105,30 +114,30 @@ Casas-García M7 | chaosrack; Meier
 Casas-García M8 | chaosrack; Meier
 Casas-García M9 | chaosrack; Meier
 Casas-García M10 | chaosrack; Meier
-Sprott SL1 | chaosrack
-Sprott SL2 | chaosrack
-Sprott SL3 | chaosrack
-Sprott SL4 | chaosrack
-Sprott SL5 | chaosrack
-Sprott SL6 | chaosrack
-Sprott SL7 | chaosrack
-Sprott SL8 | chaosrack
-Sprott SL9 | chaosrack
-Sprott SL10 | chaosrack
-Sprott SL11 | chaosrack
-Sprott SL12 | chaosrack
-Tigan | chaosrack; dysts; Meier
+Sprott SL1 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL2 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL3 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL4 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL5 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL6 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL7 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL8 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL9 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL10 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL11 | chaosrack; Dynamics of Chaotic Attractors
+Sprott SL12 | chaosrack; Dynamics of Chaotic Attractors
+Tigan | chaosrack; dysts; Meier; Dynamics of Chaotic Attractors
 Liu | chaosrack; dysts; Meier
-Zhou-Chen | chaosrack; dysts; Meier
-Arneodo-Coullet-Tresser | chaosrack; dysts; Meier
-Yu-Wang | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Zhou-Chen | chaosrack; dysts; Meier; glChAoS.P; Dynamics of Chaotic Attractors
+Arneodo-Coullet-Tresser | chaosrack; dysts; Meier; Dynamics of Chaotic Attractors
+Yu-Wang | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); attractors (vdesmond); attractors (beyarkay)
 Yu-Wang Cosh | chaosrack; dysts
 Thin Butterfly | chaosrack
-Four Wings | chaosrack; Meier
-Qi-Chen | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Lü-Chen-Cheng | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Dong Four-Wing | chaosrack; Meier; Gallery of Strange Attractors
-Wang Four-Wing | chaosrack; Meier; Gallery of Strange Attractors
+Four Wings | chaosrack; Meier; glChAoS.P; Dynamics of Chaotic Attractors
+Qi-Chen | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Strange-Attractors (tacos); StrangeAttractorZoo
+Lü-Chen-Cheng | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); NUMINOSUM
+Dong Four-Wing | chaosrack; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos)
+Wang Four-Wing | chaosrack; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
 Sprott VB5 | chaosrack
 Sprott VB6 | chaosrack
 Sprott VB14 | chaosrack
@@ -207,8 +216,8 @@ Faghani IE7 | chaosrack
 Rössler Prototype 4 | chaosrack; dysts
 Wang-Chen | chaosrack; dysts
 San-Um-Srisuchinwong | chaosrack; dysts; Meier
-Chua (Cubic) | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Chua (Many Scrolls) | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Chua (Cubic) | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
+Chua (Many Scrolls) | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Strange-Attractors (tacos)
 Strizhak-Kawczynski | chaosrack; dysts; Meier; Gallery of Strange Attractors
 Sprott 2020 | chaosrack; dysts
 Circle of Rest | chaosrack
@@ -235,13 +244,13 @@ Adapting Neurons | chaosrack
 Tumor and Immunity | chaosrack; dysts
 Three Genes | chaosrack; dysts
 Canard Spikes | chaosrack; dysts
-Willamowski-Rössler | chaosrack; dysts
+Willamowski-Rössler | chaosrack; dysts; Dynamics of Chaotic Attractors
 Hyper-Xu (4D) | chaosrack; DynamicalSystems.jl; dysts; Meier
 Hyper-Lü (4D) | chaosrack; DynamicalSystems.jl; dysts; Meier
 Hyperjerk (4D) | chaosrack
 Hyperchaos Circuit (4D) | chaosrack; Meier
 Lorenz-96 (4D) | chaosrack; DynamicalSystems.jl; dysts
-Hénon-Heiles (4D) | chaosrack; DynamicalSystems.jl; dysts
+Hénon-Heiles (4D) | chaosrack; DynamicalSystems.jl; dysts; ChaosVision
 Hyperjerk 7 (4D) | chaosrack
 Hyperjerk 10a (4D) | chaosrack
 Hyperjerk 12 (4D) | chaosrack
@@ -261,7 +270,7 @@ Hyper-Pang (4D) | chaosrack; dysts; Meier
 Hyper-Bao (4D) | chaosrack; dysts; Meier
 Hyper-Cai (4D) | chaosrack; dysts; Meier
 Hyper-Qi (4D) | chaosrack; dysts; Meier
-Qi (4D) | chaosrack; dysts; Meier
+Qi (4D) | chaosrack; dysts; Meier; Strange-Attractors (tacos)
 Lorenz-Stenflo (4D) | chaosrack; dysts; Meier
 Nuclear Quadrupole (4D) | chaosrack; dysts
 Hyper-Yan (4D) | chaosrack; dysts; Meier
@@ -272,38 +281,44 @@ Blinking Rotlet | chaosrack; dysts
 Double Gyre | chaosrack; dysts
 Interior Squirmer | chaosrack; dysts
 Lid-Driven Cavity | chaosrack; dysts
-Nosé-Hoover | SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
-Langford | SoundVisualizer; dysts
+Nosé-Hoover | SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); ChaosVision; NUMINOSUM; strange-attractor-screensaver
+Langford | SoundVisualizer; dysts; StrangeAttractorZoo; attractors (vdesmond)
+Sakarya | DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond)
+Wimol-Banlue | Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo
+Coupled Lorenz | dysts; Meier; Strange-Attractors (tacos)
+Van der Pol, driven | DynamicalSystems.jl; dysts; ChaosVision; NUMINOSUM
+Double pendulum (4D) | DynamicalSystems.jl; dysts; ChaosVision
+Mackey-Glass | NUMINOSUM
 
 G | Maps
-Henon | chaosrack; SoundVisualizer; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire; dysts; Meier
-Ikeda | chaosrack; SoundVisualizer; TISEAN; DynamicalSystems.jl; JWildfire; dysts; Meier
-Clifford | chaosrack; SoundVisualizer; Cardinal; JWildfire; dysts; Meier
-Peter de Jong | chaosrack; SoundVisualizer; Cardinal; JWildfire; dysts; Meier
-Gumowski-Mira | chaosrack; SoundVisualizer; JWildfire; dysts; Meier
-Tinkerbell | chaosrack; SoundVisualizer; Cardinal; JWildfire; dysts; Meier
-Hopalong | chaosrack; SoundVisualizer; JWildfire; dysts; Meier
-Chirikov Standard Map | chaosrack; SoundVisualizer; SuperCollider; DynamicalSystems.jl; dysts; Meier
-Bedhead | chaosrack; SoundVisualizer; JWildfire; dysts
-Svensson | chaosrack; SoundVisualizer; JWildfire; dysts; Meier
-Logistic | chaosrack; SuperCollider; TISEAN; DynamicalSystems.jl; dysts; Meier
+Henon | chaosrack; SoundVisualizer; SuperCollider; TISEAN; DynamicalSystems.jl; JWildfire; dysts; Meier; ChaosVision; attractors (beyarkay)
+Ikeda | chaosrack; SoundVisualizer; TISEAN; DynamicalSystems.jl; JWildfire; dysts; Meier; ChaosVision; attractors (beyarkay)
+Clifford | chaosrack; SoundVisualizer; Cardinal; JWildfire; dysts; Meier; ChaosVision; attractors (beyarkay)
+Peter de Jong | chaosrack; SoundVisualizer; Cardinal; JWildfire; dysts; Meier; ChaosVision; attractors (beyarkay)
+Gumowski-Mira | chaosrack; SoundVisualizer; JWildfire; dysts; Meier; ChaosVision; attractors (beyarkay)
+Tinkerbell | chaosrack; SoundVisualizer; Cardinal; JWildfire; dysts; Meier; ChaosVision; attractors (beyarkay)
+Hopalong | chaosrack; SoundVisualizer; JWildfire; dysts; Meier; attractors (beyarkay)
+Chirikov Standard Map | chaosrack; SoundVisualizer; SuperCollider; DynamicalSystems.jl; dysts; Meier; ChaosVision
+Bedhead | chaosrack; SoundVisualizer; JWildfire; dysts; attractors (beyarkay)
+Svensson | chaosrack; SoundVisualizer; JWildfire; dysts; Meier; attractors (beyarkay)
+Logistic | chaosrack; SuperCollider; TISEAN; DynamicalSystems.jl; dysts; Meier; ChaosVision
 Tent | chaosrack; DynamicalSystems.jl; dysts; Meier
 Ricker | chaosrack; dysts; Meier
-Mouse (Gauss) | chaosrack; dysts; Meier
+Mouse (Gauss) | chaosrack; dysts; Meier; ChaosVision
 Chebyshev | chaosrack; dysts; Meier
-Circle Map | chaosrack; dysts; Meier
+Circle Map | chaosrack; dysts; Meier; ChaosVision
 Cubic | chaosrack; Meier
 Pinchers | chaosrack; Meier
 Rational Map (1D) | chaosrack; Meier
-Lozi | chaosrack; JWildfire
+Lozi | chaosrack; JWildfire; ChaosVision; attractors (beyarkay)
 Multifold Hénon | chaosrack; Meier
 Minimal Quadratic Map | chaosrack; Meier
-Duffing Map | chaosrack; JWildfire; dysts; Meier
+Duffing Map | chaosrack; JWildfire; dysts; Meier; attractors (beyarkay)
 Maynard Smith | chaosrack; dysts; Meier
 Forced Hénon | chaosrack; Meier
 Popcorn | chaosrack; JWildfire; Meier
 Martin's Sine Map | chaosrack; Meier
-Pickover (3D) | chaosrack; Meier
+Pickover (3D) | chaosrack; Meier; glChAoS.P
 Burgers | chaosrack; Meier
 Rational Map (2D) | chaosrack; dysts
 Sinai | chaosrack; Meier
@@ -361,3 +376,4 @@ Elhadj-Sprott | chaosrack; Meier
 Cubic Hénon | chaosrack; Meier
 Separatrix | chaosrack; Meier
 Modified Mira | chaosrack; Meier
+Fractal Dream | attractors (beyarkay)

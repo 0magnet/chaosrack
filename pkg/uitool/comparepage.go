@@ -69,11 +69,12 @@ func (c *comparison) page() string {
 		c.style + "</style></head><body>\n<h1>chaosrack compared with related software</h1>\n")
 	fmt.Fprintf(&b, `<p class="lead">Checked on %s. Each program's documents, source code and release notes were read and searched. The programs themselves were not run. Every answer other than – and ? has <a href="%s">a source</a>. If something here is wrong or out of date, please <a href="%s">open an issue</a>, or <a href="%s">talk about it</a>.</p>`+"\n",
 		c.checked, compareEvidenceURL, compareIssuesURL, compareTalkURL)
-	b.WriteString(`<p class="lead">Programs stand in rows, grouped by what they are for, and features in columns, grouped too. The table is wide: scroll it sideways or zoom out. The names at the left and the top stay in view. Hover a dot or square to see its name. Below the table are its notes, then <a href="#outside">programs outside the table</a>, <a href="#s2">2. the attractors built in</a> and <a href="#s3">3. what is new in chaosrack</a>.</p>` + "\n<h2>1. Features</h2>")
+	b.WriteString(`<p class="lead">Programs stand in rows, grouped by what they are for, and features in columns, grouped too. The table is wide: scroll it sideways or zoom out. The names at the left and the top stay in view. Hover a dot or square to see its name. Below the table are its notes, then <a href="#outside">programs outside the table</a>, <a href="#topic">2. the projects of the GitHub topic strange-attractors</a>, <a href="#s2">3. the attractors built in</a> and <a href="#s3">4. what is new in chaosrack</a>.</p>` + "\n" + `<h2 id="s1">1. Features</h2>`)
 	b.WriteString(compareLegend())
 	c.writeFeatures(&b)
 	b.WriteString(`<p class="small">Blender has no row. It is made for modeling, animating and rendering scenes, and isn't played live. It overlaps with chaosrack in 3D shapes, STL export and rendered video.</p>` + "\n")
 	c.writeOutside(&b)
+	c.topic.writeTopic(&b)
 	c.writeSystems(&b)
 	c.writeNovelties(&b)
 	b.WriteString("</body></html>\n")
@@ -169,7 +170,7 @@ const compareNoteLetters = "abcdefghijklmnopqrstuvwxyz"
 
 // writeSystems is the table of the attractors and maps each program ships.
 func (c *comparison) writeSystems(b *strings.Builder) {
-	b.WriteString(`<h2 id="s2">2. Attractors and maps built in</h2><p class="small">Only programs that ship named attractors. TouchDesigner, Max and the shader tools can show any attractor you build or code, but include none by name. VCV Rack has them through add-ons; Cardinal, which has those add-ons built in, stands for it here. The list holds what chaosrack and the live programs have, and the number behind a program counts those only. The first two rows say how many each has in all: of the flows, chaosrack has the most and <a href="https://github.com/williamgilpin/dysts">dysts</a> the second most. dysts has more maps, and <a href="http://www.3d-meier.de/tut19/Seite0.html">Meier's pages</a> have by far the most of those. A question mark means that nobody has counted.</p>` +
+	b.WriteString(`<h2 id="s2">3. Attractors and maps built in</h2><p class="small">Only programs that ship named attractors. TouchDesigner, Max and the shader tools can show any attractor you build or code, but include none by name. VCV Rack has them through add-ons; Cardinal, which has those add-ons built in, stands for it here. The list holds what chaosrack and the live programs have, and the number behind a program counts those only. The catalogs (dysts, Meier, Dynamics of Chaotic Attractors) hold more than it shows. The first two rows say how many each has in all: of the flows, chaosrack has the most and <a href="https://github.com/williamgilpin/dysts">dysts</a> the second most. dysts has more maps, and <a href="http://www.3d-meier.de/tut19/Seite0.html">Meier's pages</a> have by far the most of those. A question mark means that nobody has counted.</p>` +
 		"\n" + `<div class="wrap"><table class="att"><thead><tr><th class="sw">System</th>`)
 	var notes []string
 	for _, p := range c.systemPrograms {
@@ -224,7 +225,7 @@ func (c *comparison) writeSystems(b *strings.Builder) {
 }
 
 func (c *comparison) writeNovelties(b *strings.Builder) {
-	fmt.Fprintf(b, `<h2 id="s3">3. New in chaosrack since 15 December 2026</h2><p class="small">The last column names one thing elsewhere that is like it. “Nothing found” means that a web search on %s turned up nothing, not that nothing exists.</p>`+"\n", c.checked)
+	fmt.Fprintf(b, `<h2 id="s3">4. New in chaosrack since 15 December 2026</h2><p class="small">The last column names one thing elsewhere that is like it. “Nothing found” means that a web search on %s turned up nothing, not that nothing exists.</p>`+"\n", c.checked)
 	b.WriteString(`<div class="wrap"><table class="new"><thead><tr><th class="sw">New</th><th>What it is</th><th>Something comparable elsewhere</th></tr></thead><tbody>` + "\n")
 	for _, n := range c.novelties {
 		name := html.EscapeString(n.name)
@@ -250,12 +251,18 @@ func (c *comparison) evidence() string {
 		"The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/compare.html), checked on " + c.checked + ". " +
 		"Text in quotation marks is the source's own. For ⚒ the source is that of the parts it is built from. " +
 		"A line for – or ? says what was looked at. Mistakes can be reported as [an issue](" + compareIssuesURL + ").\n")
+	c.writeSources(&b)
+	return b.String()
+}
+
+// writeSources lists for each program the source of every answer.
+func (c *comparison) writeSources(b *strings.Builder) {
 	names := map[string]string{"license": "License", "rest": "The other columns"}
 	for _, col := range c.columns {
 		names[col.id] = col.name
 	}
 	for _, p := range c.programs {
-		fmt.Fprintf(&b, "\n## %s\n\n| Feature | Where | What it says |\n| --- | --- | --- |\n", p.name)
+		fmt.Fprintf(b, "\n## %s\n\n%s| Feature | Where | What it says |\n| --- | --- | --- |\n", p.name, p.facts.heading(p.url))
 		for _, source := range p.sources {
 			var features []string
 			for _, id := range source.columns {
@@ -266,20 +273,39 @@ func (c *comparison) evidence() string {
 				features = append(features, feature)
 			}
 			where := source.where
-			if strings.HasPrefix(where, "docs/") || strings.HasPrefix(where, "manual/") {
-				where = fmt.Sprintf("[%s](%s)", where, fromPage(compareDir, where))
+			if p.name == "chaosrack" {
+				where = compareOwnFileLinks(where)
 			}
-			fmt.Fprintf(&b, "| %s | %s | %s |\n", strings.Join(features, "<br>"), where, source.says)
+			fmt.Fprintf(b, "| %s | %s | %s |\n", strings.Join(features, "<br>"), where, strings.ReplaceAll(source.says, "<", "&lt;"))
 		}
-		var unfound []string
-		for _, col := range c.columns {
-			if p.answers[col.id].code == answerNotFound {
-				unfound = append(unfound, strings.ToLower(col.name[:1])+col.name[1:])
-			}
+		if p.facts.summary != "" {
+			c.writeColumnsAnswered(b, p, answerUnclear, "Unknown (?)")
+			continue
 		}
-		if len(unfound) > 0 {
-			fmt.Fprintf(&b, "\nNothing found (–): %s.\n", strings.Join(unfound, "; "))
+		c.writeColumnsAnswered(b, p, answerNotFound, "Nothing found (–)")
+	}
+}
+
+// writeColumnsAnswered lists the columns to which p has the answer code, if any.
+func (c *comparison) writeColumnsAnswered(b *strings.Builder, p *compareProgram, code, heading string) {
+	var names []string
+	for _, col := range c.columns {
+		if p.answers[col.id].code == code {
+			names = append(names, strings.ToLower(col.name[:1])+col.name[1:])
 		}
 	}
-	return b.String()
+	if len(names) > 0 {
+		fmt.Fprintf(b, "\n%s: %s.\n", heading, strings.Join(names, "; "))
+	}
+}
+
+// compareOwnFileLinks has the pages of this repository in where as links.
+func compareOwnFileLinks(where string) string {
+	files := strings.Split(where, "; ")
+	for i, file := range files {
+		if strings.HasPrefix(file, "docs/") || strings.HasPrefix(file, "manual/") {
+			files[i] = fmt.Sprintf("[%s](%s)", file, fromPage(compareDir, file))
+		}
+	}
+	return strings.Join(files, "; ")
 }
