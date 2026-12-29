@@ -611,13 +611,8 @@ func (r *Rack) set(id, value string) error {
 		r.refigure.Store(true)
 	}
 	if id == "lattice-src" {
-		// One of the lattice's own solids is its shape; a model is played.
-		if name, ok := strings.CutPrefix(v, latticeSolid); ok {
-			if i := slices.Index(lattice.ShapeNames(), name); i >= 0 {
-				if err := r.set("lattice-shape", strconv.Itoa(i)); err != nil {
-					return err
-				}
-			}
+		if err := r.latticeShapeSet(v); err != nil {
+			return err
 		}
 	}
 	if id == r.selector || isFamily(id) || id == "lattice-src" {
@@ -647,6 +642,17 @@ func (r *Rack) set(id, value string) error {
 		r.cellsLight()
 	}
 	return nil
+}
+
+// latticeShapeSet turns SHAPE to the lattice's own solid that SRC is on; a model
+// there is played.
+func (r *Rack) latticeShapeSet(source string) error {
+	name, solid := strings.CutPrefix(source, latticeSolid)
+	i := slices.Index(lattice.ShapeNames(), name)
+	if !solid || i < 0 {
+		return nil
+	}
+	return r.set("lattice-shape", strconv.Itoa(i))
 }
 
 // settle is value as control c holds it, or why it cannot be.

@@ -388,20 +388,13 @@ func (r *Rack) showVideo() {
 	}
 	r.cam.mu.Unlock()
 
-	v.showing = true
-	if power := map[bool]string{true: "1", false: "0"}[on || camera || test || tv || inside]; r.value(videoPower) != power {
-		_ = r.set(videoPower, power) //nolint:errcheck // the switch is the rack's own
-	}
-	if !hand && n > 0 {
-		_ = r.set(videoPos, strconv.Itoa(int(math.Round(share)))) //nolint:errcheck // the knob is the rack's own
-	}
 	if !inside {
 		model = attractor.InsideOff
 	}
-	if _, ok := r.byID[attractor.InsideModel]; ok && r.value(attractor.InsideModel) != model {
-		_ = r.set(attractor.InsideModel, model) //nolint:errcheck // a position it has
+	if hand || n == 0 {
+		share = -1
 	}
-	v.showing = false
+	r.videoControlsTurn(on || camera || test || tv || inside, share, model)
 
 	band := r.value(videoBand)
 	said := r.videoIdle(band, n)
@@ -428,15 +421,12 @@ func (r *Rack) showVideo() {
 	}
 	count := 0
 	switch band {
-	case videodeck.BandTV:
-		count, i = len(r.television.shown), r.televisionStood()
 	case videodeck.BandHost:
 		count = n
 	case videodeck.BandTest:
 		count, i = int(testpattern.Count), int(pattern)
-	case videodeck.BandModel:
-		models := r.insideModels()
-		count, i = len(models), max(slices.Index(models, model), 0)
+	case videodeck.BandTV, videodeck.BandModel:
+		count, i = r.videoStands(band, model)
 	}
 	r.videoTuneFollow(band, count, i)
 	if shown := fmt.Sprint(on, i, count, title, said, note, lamp, band, test, inside); shown != v.shown {
@@ -444,13 +434,7 @@ func (r *Rack) showVideo() {
 		r.receiverSay(receiverVideo, attractor.ReceiverNameChars, title)
 		r.receiverTell(receiverVideo, said, note)
 		if count > 0 {
-			tune := strconv.Itoa(i + 1)
-			switch band {
-			case videodeck.BandTest:
-				tune = pattern.Name()
-			case videodeck.BandTV:
-				tune = r.television.shown[min(i, count-1)].Name
-			}
+			tune := r.videoTuneName(band, min(i, count-1), pattern)
 			if band == videodeck.BandModel && inside {
 				tune = title
 			}
@@ -462,6 +446,44 @@ func (r *Rack) showVideo() {
 		r.receiverLamp("Video", lamp)
 		r.receiverKnobText("Video", "pos", songdeck.Clock(at))
 		r.receiverCount("Video", count)
+	}
+}
+
+// videoStands is how many TUNE has on the bands TV and MODEL, and where it is.
+// Called with r.mu held.
+func (r *Rack) videoStands(band, model string) (count, at int) {
+	if band == videodeck.BandTV {
+		return len(r.television.shown), r.televisionStood()
+	}
+	models := r.insideModels()
+	return len(models), max(slices.Index(models, model), 0)
+}
+
+// videoTuneName is what TUNE says on band, at place i: a name, or its number.
+// Called with r.mu held.
+func (r *Rack) videoTuneName(band string, i int, pattern testpattern.Pattern) string {
+	switch band {
+	case videodeck.BandTest:
+		return pattern.Name()
+	case videodeck.BandTV:
+		return r.television.shown[i].Name
+	}
+	return strconv.Itoa(i + 1)
+}
+
+// videoControlsTurn turns the bay's own controls to what is on it: POWER, POS to
+// share percent unless that is under 0, and the model inside. Called with r.mu held.
+func (r *Rack) videoControlsTurn(on bool, share float64, model string) {
+	r.videoIn.showing = true
+	defer func() { r.videoIn.showing = false }()
+	if power := map[bool]string{true: "1", false: "0"}[on]; r.value(videoPower) != power {
+		_ = r.set(videoPower, power) //nolint:errcheck // the switch is the rack's own
+	}
+	if share >= 0 {
+		_ = r.set(videoPos, strconv.Itoa(int(math.Round(share)))) //nolint:errcheck // the knob is the rack's own
+	}
+	if _, ok := r.byID[attractor.InsideModel]; ok && r.value(attractor.InsideModel) != model {
+		_ = r.set(attractor.InsideModel, model) //nolint:errcheck // a position it has
 	}
 }
 
