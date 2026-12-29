@@ -83,6 +83,7 @@ All four come from the same Go code. The program also [draws pictures and videos
 - <a name="physical-dimensions"></a><a name="solid-models-stl"></a>[Sizes in millimeters](docs/dimensions.md), and the rack as solid models.
 - <a name="build"></a><a name="the-wasm-and-the-host-binary"></a><a name="layout"></a><a name="testing--tooling"></a>[Build it and test it](docs/developing.md).
 - <a name="related--prior-art"></a>[Related work](docs/prior-art.md), and [a table that compares chaosrack with other software](https://chaosrack.magnetosphere.net/docs/compare.html).
+- [Ideas not built yet](docs/ideas.md).
 
 ## <a name="whole-rack"></a>The whole rack
 
