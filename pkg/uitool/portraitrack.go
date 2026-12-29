@@ -124,6 +124,11 @@ func rackFrames(key string, p *rackPortrait, w, h, n, line int, each func(i int,
 			return err
 		}
 	}
+	if p.back > 0 {
+		if err := o.Set("camera-zoom", strconv.FormatFloat(linkNumber(p.link, "z", 0)-p.back, 'f', -1, 64)); err != nil {
+			return err
+		}
+	}
 	if line > 0 {
 		if err := o.Set("line-width", strconv.Itoa(line)); err != nil {
 			return err
@@ -223,6 +228,7 @@ func renderRackPortrait(key, suffix string, p *rackPortrait) error {
 	}
 	const probe = 300
 	frame := image.Rectangle{}
+	looped := *portWantGi && !p.stillOnly && !p.figureLoop
 	stillAt := min(int(p.still*rackPortraitFPS), n-1)
 	stillBox := image.Rectangle{}
 	pw, ph := probe, probe
@@ -239,7 +245,7 @@ func renderRackPortrait(key, suffix string, p *rackPortrait) error {
 			if i == stillAt {
 				stillBox = b
 			}
-			return true
+			return looped || i < stillAt // a still alone need not be framed with its loop
 		})
 	}
 	if err != nil {
@@ -263,6 +269,11 @@ func renderRackPortrait(key, suffix string, p *rackPortrait) error {
 		return w, h, crop
 	}
 	if !p.whole && (frame.Min.X == 0 || frame.Min.Y == 0 || frame.Max.X == pw || frame.Max.Y == ph) {
+		if p.back < backMost {
+			further := *p
+			further.back += backStep
+			return renderRackPortrait(key, suffix, &further)
+		}
 		return fmt.Errorf("the figure leaves the picture (%v of %dx%d): zoom out in its link", frame, pw, ph)
 	}
 	px := *portStillP
@@ -270,20 +281,35 @@ func renderRackPortrait(key, suffix string, p *rackPortrait) error {
 		px = px * 5 / 4
 	}
 	w, h, crop := fit(stillBox, px)
-	var pic *image.RGBA
-	if err := rackFrames(key, p, w, h, n, pageLine(p.link, w, crop.Dx()), func(i int, img *image.RGBA) bool {
-		if i == stillAt {
-			pic = blackCrop(img, crop)
-		}
-		return i < stillAt
-	}); err != nil {
+	drawn := func(wide int) (image.Image, error) {
+		var pic *image.RGBA
+		err := rackFrames(key, p, w, h, n, rackLine(wide, w), func(i int, img *image.RGBA) bool {
+			if i == stillAt {
+				pic = blackCrop(img, crop)
+			}
+			return i < stillAt
+		})
+		return pic, err
+	}
+	least := pageLine(p.link, crop.Dx())
+	var pic image.Image
+	if p.whole && fullFrame[key] || p.realTime {
+		pic, err = drawn(least)
+	} else {
+		pic, _, err = stillWidened(least, drawn)
+	}
+	if err != nil {
 		return err
 	}
-	saveJPEG(filepath.Join(*portDir, key+suffix+".jpg"), pic, 88)
+	still := filepath.Join(*portDir, key+suffix+".jpg")
+	saveJPEG(still, pic, 88)
 	if err := pictureFault(pic, fullFrame[key]); err != nil {
 		return fmt.Errorf("the still is %w", err)
 	}
-	if !*portWantGi || p.stillOnly || p.figureLoop {
+	if err := stillFileFault(key+suffix, still); err != nil {
+		return err
+	}
+	if !looped {
 		return nil
 	}
 	if err := loopTurnFault(key, p, n); err != nil {
@@ -295,7 +321,7 @@ func renderRackPortrait(key, suffix string, p *rackPortrait) error {
 	}
 	w, h, crop = fit(frame, gp)
 	frames := make([]*image.RGBA, 0, n)
-	if err := rackFrames(key, p, w, h, n, pageLine(p.link, w, crop.Dx()), func(i int, img *image.RGBA) bool {
+	if err := rackFrames(key, p, w, h, n, rackLine(pageLine(p.link, crop.Dx()), w), func(i int, img *image.RGBA) bool {
 		c := blackCrop(img, crop)
 		if p.caption != nil {
 			c = captioned(c, p.caption(float64(i)/rackPortraitFPS+p.warm))
@@ -395,6 +421,10 @@ func portraitFilesFault(key string) error {
 	return nil
 }
 
+// backStep is one step back of the camera (rackPortrait.back), and backMost the
+// furthest it goes.
+const backStep, backMost = 20, 60
+
 // pageFigure is about how many pixels a figure takes of a full-screen page,
 // and pageFrame how wide a frame rackhost's lineWidth takes the page's for.
 const (
@@ -402,18 +432,16 @@ const (
 	pageFrame  = 1000
 )
 
-// pageLine is the Line setting that draws the line of a link's lw as wide
-// against the figure, in a picture out wide cut from a drawing w wide, as
-// the page draws it.
-func pageLine(link string, w, out int) int {
-	lw := 1.0
-	for _, f := range strings.Split(link, "&") {
-		if v, ok := strings.CutPrefix(f, "lw="); ok {
-			lw, _ = strconv.ParseFloat(v, 64) //nolint:errcheck // the link is this table's
-		}
-	}
-	px := max(1, math.Round(lw*float64(out)/pageFigure))
-	return min(10, int(math.Ceil(px*pageFrame/float64(w))))
+// pageLine is how many pixels wide the line of a link's lw is in a picture out
+// wide, against the figure as on the page.
+func pageLine(link string, out int) int {
+	return max(1, int(math.Round(linkNumber(link, "lw", 1)*float64(out)/pageFigure)))
+}
+
+// rackLine is the Line setting that draws a line px pixels wide in a drawing w
+// wide.
+func rackLine(px, w int) int {
+	return min(10, int(math.Ceil(float64(px)*pageFrame/float64(w))))
 }
 
 // portraitFlat reports whether link shows model key as a drawing on a plane.

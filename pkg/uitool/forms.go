@@ -110,9 +110,9 @@ func formLink(key string, f formPreset) string {
 	return appLink(key, strings.Join(parts, "&"))
 }
 
-// renderForms draws each of key's figures with chaosrack render, posed and
-// colored as the model's own still.
-func renderForms(key string, idx int) error {
+// renderForms draws each of key's figures with chaosrack render, posed as the
+// model's own still, in the rainbow that shows the figure best.
+func renderForms(key string) error {
 	forms := modelForms[key]
 	if len(forms) == 0 {
 		return nil
@@ -121,22 +121,28 @@ func renderForms(key string, idx int) error {
 	if err != nil {
 		return err
 	}
-	vars := portraitVariations(idx)
-	walk := fmt.Sprintf("%d/%s", vars[0].gc, [...]string{"x", "y", "z", "trail"}[vars[0].gs])
 	for _, f := range forms {
-		args := []string{"render", "--model", key, "--crop", "--angle", formAngle(key, f),
-			"-o", formStill(*portDir, key, f.name), "--width", "300", "--height", "300"}
-		if *portColors {
-			args = append(args, "--walk", walk)
-		}
+		args := []string{"render", "--model", key, "--crop", "--angle", formAngle(key, f), "--width", "300", "--height", "300"}
 		for _, s := range portraitSets[key] {
 			args = append(args, "--set", s)
 		}
 		for _, s := range f.set {
 			args = append(args, "--set", s[0]+"="+s[1])
 		}
+		if *portColors {
+			coloring, line, err := stillRender(args)
+			if err != nil {
+				return fmt.Errorf("%s form %s: %w", key, f.name, err)
+			}
+			args = append(args, "--walk", coloring.walkStep(), "--line", strconv.Itoa(line))
+		}
+		still := formStill(*portDir, key, f.name)
+		args = append(args, "-o", still)
 		if out, err := exec.Command(self, args...).CombinedOutput(); err != nil { //nolint:gosec // this binary, with arguments built here
 			return fmt.Errorf("%s form %s: %w: %s", key, f.name, err, strings.TrimSpace(string(out)))
+		}
+		if err := stillFileFault(key+"-form-"+f.name, still); err != nil {
+			return err
 		}
 		fmt.Printf("  +%s", f.name)
 	}

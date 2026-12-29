@@ -3,6 +3,7 @@ package uitool
 import (
 	"image"
 	"image/color"
+	"math"
 	"path/filepath"
 	"testing"
 
@@ -28,6 +29,52 @@ func TestPicturesOfModels(t *testing.T) {
 			if err := pictureFault(img, fullFrame[key]); err != nil {
 				t.Errorf("%s.jpg is %v", name, err)
 			}
+			if err := stillColorFault(name, img); err != nil {
+				t.Errorf("%s.jpg is %v", name, err)
+			}
+		}
+		for _, f := range modelForms[key] {
+			if err := stillFileFault(key+"-form-"+f.name, formStill(dir, key, f.name)); err != nil {
+				t.Error(err)
+			}
+		}
+	}
+}
+
+// TestStillColorsOwnAreStills asks that every still excused from the rainbow
+// is there, and says why.
+func TestStillColorsOwnAreStills(t *testing.T) {
+	for name, why := range stillColorsOwn {
+		if why == "" || !fileExists(filepath.Join("..", "..", "docs", "img", "model", name+".jpg")) {
+			t.Errorf("%s: no such still, or no reason given", name)
+		}
+	}
+}
+
+// TestStillColorFault draws a rainbow, two colors blended into each other and
+// one color, of which only the first will do.
+func TestStillColorFault(t *testing.T) {
+	bars := func(at func(part float64) color.RGBA) *image.RGBA {
+		img := image.NewRGBA(image.Rect(0, 0, 260, 260))
+		for y := range 260 {
+			for x := range 260 {
+				img.SetRGBA(x, y, at(float64(x)/260))
+			}
+		}
+		return img
+	}
+	wave := func(part, from float64) uint8 { return uint8(127 + 127*math.Cos(2*math.Pi*(part-from))) }
+	for _, c := range []struct {
+		name string
+		img  *image.RGBA
+		good bool
+	}{
+		{"rainbow", bars(func(p float64) color.RGBA { return color.RGBA{wave(p, 0), wave(p, 1.0/3), wave(p, 2.0/3), 255} }), true},
+		{"two colors", bars(func(p float64) color.RGBA { return color.RGBA{uint8(255 * (1 - p)), 0, uint8(255 * p), 255} }), false},
+		{"red", bars(func(float64) color.RGBA { return color.RGBA{255, 0, 0, 255} }), false},
+	} {
+		if err := stillColorFault(c.name, c.img); (err == nil) != c.good {
+			t.Errorf("%s: %v", c.name, err)
 		}
 	}
 }

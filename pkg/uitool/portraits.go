@@ -23,7 +23,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -49,20 +48,12 @@ var (
 // gradient SOURCE ring (0 X, 1 Y, 2 Z, 3 trail).
 type colorVariation struct{ gc, gs int }
 
-// portraitVariations is what a portrait walks: all four positions of the
-// palette ring, each on a different position of the source ring, so one loop
-// shows both knobs rather than one model's default coloring fifty-seven times.
-// Mono is last because it ignores the source entirely.
-//
-// The starting rotation follows the model's index, so consecutive entries in
-// the pages are not all photographed in the same color for their still.
-func portraitVariations(idx int) []colorVariation {
-	all := []colorVariation{{4, 3}, {3, 2}, {2, 0}, {1, 2}}
-	out := make([]colorVariation, len(all))
-	for i := range all {
-		out[i] = all[(i+idx)%len(all)]
-	}
-	return out
+// portraitVariations is what a loop walks: its still's coloring, then the other
+// positions of the palette ring, each on a different position of the source
+// ring, so one loop shows both knobs. Mono is last because it ignores the
+// source entirely.
+func portraitVariations(still colorVariation) []colorVariation {
+	return []colorVariation{still, {3, 2}, {2, 0}, {1, 2}}
 }
 
 func runPortraits() {
@@ -84,17 +75,14 @@ func runPortraits() {
 			fmt.Printf("[%2d/%2d] %s — have it\n", i+1, len(models), m)
 			continue
 		}
-		// Its colors by its place in the catalog, not in this run's list, so
-		// a model looks the same however it is asked for.
 		if why, ok := pagePictures[m]; ok {
 			fmt.Printf("[%2d/%2d] %s  left as it is: %s\n", i+1, len(models), m, why)
 			continue
 		}
-		idx := max(slices.Index(attractor.CatalogKeys(), m), 0)
-		err := renderPortrait(m, idx)
+		err := renderPortrait(m)
 		if err == nil {
 			// A model that is many figures behind one knob: a still of each.
-			err = renderForms(m, idx)
+			err = renderForms(m)
 		}
 		if err != nil {
 			faults = append(faults, m+": "+err.Error())
@@ -162,8 +150,8 @@ func gotoModel(c *cdp.Client, hash string) {
 // across every frame (--crop) — and the colors walk the palette knob's
 // positions (portraitVariations), one to a turn, each change falling where
 // the camera is settled. The still is the whole figure, in the walk's first
-// position.
-func renderPortrait(key string, idx int) error {
+// position and in lines wide enough for the page (stillRender).
+func renderPortrait(key string) error {
 	for _, v := range modelVariants[key] {
 		v.stillOnly = true
 		if err := renderRackPortrait(key, "-"+v.suffix, &v.rackPortrait); err != nil {
@@ -179,16 +167,6 @@ func renderPortrait(key string, idx int) error {
 	self, err := os.Executable()
 	if err != nil {
 		return err
-	}
-	var steps []string
-	if *portColors {
-		// One coloring a turn, so each change falls while the figure is
-		// settled between turns.
-		vars := portraitVariations(idx)
-		for k := range portraitTurns {
-			v := vars[k%len(vars)]
-			steps = append(steps, fmt.Sprintf("%d/%s", v.gc, [...]string{"x", "y", "z", "trail"}[v.gs]))
-		}
 	}
 	base := []string{"render", "--model", key, "--crop"}
 	for _, s := range portraitSets[key] {
@@ -214,13 +192,32 @@ func renderPortrait(key string, idx int) error {
 		}
 		return nil
 	}
-	still := []string{"-o", filepath.Join(*portDir, key+".jpg"),
-		"--width", strconv.Itoa(*portStillP), "--height", strconv.Itoa(*portStillP)}
-	if len(steps) > 0 {
-		still = append(still, "--walk", steps[0])
+	var steps []string
+	coloring, line := rackStillColoring(key, rack), 1
+	still := []string{"--width", strconv.Itoa(*portStillP), "--height", strconv.Itoa(*portStillP)}
+	if *portColors && !racked {
+		if coloring, line, err = stillRender(append(base[:len(base):len(base)], still...)); err != nil {
+			return err
+		}
+	}
+	if *portColors {
+		// One coloring a turn, so each change falls while the figure is
+		// settled between turns.
+		vars := portraitVariations(coloring)
+		for k := range portraitTurns {
+			steps = append(steps, vars[k%len(vars)].walkStep())
+		}
 	}
 	if !racked { // or the rack drew it
+		name := filepath.Join(*portDir, key+".jpg")
+		still = append(still, "-o", name, "--line", strconv.Itoa(line))
+		if len(steps) > 0 {
+			still = append(still, "--walk", steps[0])
+		}
 		if err := run(still...); err != nil {
+			return err
+		}
+		if err := stillFileFault(key, name); err != nil {
 			return err
 		}
 	}

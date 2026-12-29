@@ -90,6 +90,18 @@ func pictureFault(img image.Image, fills bool) error {
 	return nil
 }
 
+// stillFileFault is what is wrong with the colors of the still name in path.
+func stillFileFault(name, path string) error {
+	img, err := pictureRead(path)
+	if err != nil {
+		return err
+	}
+	if err := stillColorFault(name, img); err != nil {
+		return fmt.Errorf("the still %s is %w", name, err)
+	}
+	return nil
+}
+
 // framesMoving is the share of the lit pixels that change from frame to
 // frame, averaged over the loop.
 func framesMoving(frames []*image.RGBA) float64 {

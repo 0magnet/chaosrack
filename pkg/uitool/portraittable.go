@@ -51,6 +51,9 @@ type rackPortrait struct {
 	figureLoop bool
 	// stillOnly makes no loop.
 	stillOnly bool
+	// back is how far the camera moves back for a figure that runs out of the
+	// frame. The picture is cut to the figure, so it is as large in it as before.
+	back float64 //nolint:unused // a page draws no stills
 }
 
 // knobs is a control and value list from pairs of an id and a number.
@@ -236,7 +239,7 @@ var rackPortraits = map[string]rackPortrait{
 		whole: true, caption: chordNames(songChords),
 	},
 	"songsphere": {
-		link: played("lw=2&rot=12,0,0&ytn=1&yz=tri"+strings.TrimPrefix(keysHeard, "&yz=sine"), songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
+		link: played("lw=2&gs=3&gc=4&rot=12,0,0&ytn=1&yz=tri"+strings.TrimPrefix(keysHeard, "&yz=sine"), songChords), warm: chordLead, seconds: 12, still: 10.5, loopPx: 360,
 		caption: chordNames(songChords),
 	},
 	"string": {
@@ -247,12 +250,12 @@ var rackPortraits = map[string]rackPortrait{
 	"pitchspiral": {link: "lw=3&gc=4&rot=25,0,0", sound: bandSound, warm: 2, seconds: 8, still: 3.1, turn: wholeTurn},
 	// Ideas from mathematics.
 	"padic": {
-		link: played("lw=2&rot=12,25,0"+keysHeard, numberChords), warm: chordLead, seconds: 10, still: 8.3, loopPx: 360,
+		link: played("lw=2&gs=3&gc=4&rot=12,25,0"+keysHeard, numberChords), warm: chordLead, seconds: 10, still: 8.3, loopPx: 360,
 		turn: wholeTurn, move: swingKnob("padic-slide", 1, 0.1),
 		caption: chordNames(numberChords),
 	},
 	"bands": {
-		link: played("lw=2"+keysHeard, costChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
+		link: played("lw=2&gs=3&gc=4"+keysHeard, costChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
 		whole: true, caption: chordNames(costChords),
 	},
 	"unitdist": {
@@ -260,7 +263,7 @@ var rackPortraits = map[string]rackPortrait{
 		whole: true, caption: chordNames(wayChords),
 	},
 	"coupled": {
-		link: "lw=2&rot=10,25,0", warm: 1, seconds: 12, still: 2, loopPx: 360,
+		link: "lw=2&gs=3&gc=4&rot=10,25,0", warm: 1, seconds: 12, still: 2, loopPx: 360,
 		move: func(s float64) [][2]string {
 			if s < 0.3 {
 				return knobs("coupled-couple", 0)
@@ -278,7 +281,7 @@ var rackPortraits = map[string]rackPortrait{
 		turn: wholeTurn,
 	},
 	"elliptic": {
-		link: "lw=2&p.elliptic-names=1", seconds: 10, loopPx: 360, whole: true,
+		link: "lw=2&gs=3&gc=4&p.elliptic-names=1", seconds: 10, loopPx: 360, whole: true,
 		move: swingKnob("elliptic-b", 1, 7),
 	},
 	"foldless": {
@@ -303,7 +306,7 @@ var rackPortraits = map[string]rackPortrait{
 		whole: true, caption: chordNames(songChords),
 	},
 	"mandelbrot": {
-		link: "lw=2&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8", seconds: 12, still: 6.5, loopPx: 360, whole: true,
+		link: "lw=2&gs=3&gc=4&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8", seconds: 12, still: 6.5, loopPx: 360, whole: true,
 		move: func(s float64) [][2]string { // two seconds in each bulb, once round its middle
 			at, round := math.Modf(6 * min(s, 0.9999))
 			return knobs("mandelbrot-bulb", 2+int(at), "mandelbrot-round", int(360*round))
@@ -351,7 +354,7 @@ var rackPortraits = map[string]rackPortrait{
 	"roughwave":     {link: "z=20&lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("roughwave-rough", 0.7, 0.2)},
 	"fractaltree":   {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractaltree-angle", 45, 20)},
 	"circlepacking": {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("circlepacking-size", 0.5, 0.25)},
-	"pointfractal":  {link: "gc=4&rot=0,0,0", seconds: 12, still: 0, loopPx: 360, move: swingKnob("pointfractal-turn", 0, 30)},
+	"pointfractal":  {link: "gs=1&gc=4&rot=0,0,0", seconds: 12, still: 0, loopPx: 360, move: swingKnob("pointfractal-turn", 0, 30)},
 	"flame": {
 		link: "gs=3&gc=4", seconds: 6, still: 0.05, loopPx: 360, whole: true, aspect: 16.0 / 9,
 		move: func(s float64) [][2]string { // its maps turn a little there and back
@@ -408,7 +411,7 @@ var rackPortraits = map[string]rackPortrait{
 		move: swingKnob("chestahedron-morph", 1, 0)},
 	"sacred": {link: "lw=2&gc=4&gs=0&rot=0,0,0", seconds: 6, still: 5.8,
 		move: func(s float64) [][2]string { return knobs("sacred-morph", math.Min(1, 0.06+s*1.2)) }},
-	"nestedcube": {link: "lw=3&gc=4&rot=20,30,0", turn: wholeTurn, seconds: 5},
+	"nestedcube": {link: "lw=3&gs=3&gc=4&rot=20,30,0", turn: wholeTurn, seconds: 5},
 	"globe":      {link: "lw=2&gc=4&rot=30,20,0", turn: wholeTurn, seconds: 6, move: swingKnob("globe-twist", 0, 2)},
 	"torus": {link: "lw=2&gc=4&rot=50,0,0", seconds: 6,
 		move: func(s float64) [][2]string {
@@ -424,12 +427,12 @@ var rackPortraits = map[string]rackPortrait{
 		move: swingKnob("curlicue-fine", 0.1, 0.4),
 	},
 	"turtle":     {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
-	"stlfile":    {link: "gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
+	"stlfile":    {link: "gs=1&gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
 	"video":      {link: "rot=-18,28,0", turn: [3]float64{0.15, 0.45, 0}, rock: true, seconds: 5, aspect: 1.5},
 	"ruttetra":   {link: "gc=8&lw=2&rot=-40,0,0", turn: [3]float64{0.2, 0.4, 0}, rock: true, seconds: 5, aspect: 1.2},
 	"scanimate":  {link: "tx=SCAN+IMATE&p.scanimate-sect=2&p.scanimate-rate=0.35", turn: [3]float64{0.15, 0.35, 0}, rock: true, seconds: 5, aspect: 1.5},
 	"slowscan":   {link: "rot=-18,28,0&mx=rl.cl:0,rr.cr:0,rl.fx,rr.fx&svs=robot36", turn: [3]float64{0.15, 0.45, 0}, rock: true, warm: 37, seconds: 5, aspect: 1.5},
-	"videomusic": {link: "lw=4&gs=3&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8", sound: bandSound, warm: 1, seconds: 8, still: 3.1, aspect: 1.3},
+	"videomusic": {link: "lw=4&gs=0&gc=4&rot=0,0,0&p.shape=2&p.horiz=1&p.vert=1&p.gainl=0.75&p.gainr=0.4&p.contl=0.8&p.contr=0.8", sound: bandSound, warm: 1, seconds: 8, still: 3.1, aspect: 1.3},
 	"colorcloud": {link: "z=-60&rot=18,30,0", turn: wholeTurn, seconds: 6},
 	"waveform3d": {link: "rot=22,32,0", turn: [3]float64{0.15, 0.6, 0}, rock: true, seconds: 5, aspect: 1.4},
 	"shader":     {link: "p.pick=2", gpu: true, whole: true, sound: bandSound, warm: 1, seconds: 5, still: 2.1},
@@ -515,8 +518,8 @@ type portraitVariant struct {
 var modelVariants = map[string][]portraitVariant{
 	"turtle": {
 		{"2d", "in 2-D (mod 30, closed)", rackPortrait{link: "z=-30&p.dim=2&p.mod=30&lw=3&gs=3&gc=4&rot=0,0,0", warm: 20}},
-		{"dragon", "folding paper: the dragon curve", rackPortrait{link: "p.turtle-seq=5&p.turtle-dim=2&p.turtle-tint=6&p.turtle-turn=1&lw=2&gs=3&gc=8&z=-30&rot=0,0,0", warm: 4}},
-		{"koch", "the Thue-Morse sequence at 60 degrees: the Koch curve", rackPortrait{link: "p.turtle-seq=6&p.turtle-dim=2&p.turtle-angle=60&p.turtle-tint=6&lw=2&gs=3&gc=8&z=-30&rot=0,0,0", warm: 4}},
+		{"dragon", "folding paper: the dragon curve", rackPortrait{link: "p.turtle-seq=5&p.turtle-dim=2&p.turtle-tint=6&p.turtle-turn=1&lw=2&gs=3&gc=4&z=-30&rot=0,0,0", warm: 4}},
+		{"koch", "the Thue-Morse sequence at 60 degrees: the Koch curve", rackPortrait{link: "p.turtle-seq=6&p.turtle-dim=2&p.turtle-angle=60&p.turtle-tint=6&lw=2&gs=3&gc=4&z=-30&rot=0,0,0", warm: 4}},
 	},
 	"remainder":    {{"order", "the Fibonacci numbers, MOD 25", rackPortrait{link: "lw=2"}}},
 	"curlicue":     {{"golden", "the turn growing by the golden ratio", rackPortrait{link: "lw=2&p.curlicue-turn=0.618&p.curlicue-fine=0.034&p.curlicue-steps=2000"}}},
@@ -528,7 +531,7 @@ var modelVariants = map[string][]portraitVariant{
 	"polyhedron":   {{"2d", "dim 2: the pentagon, kis −0.43: a pentagram", rackPortrait{link: dimTwoLink("p.p=5&p.kis=-0.43")}}},
 	"globe":        {{"2d", "dim 2: the circle", rackPortrait{link: dimTwoLink("")}}},
 	"torus":        {{"2d", "dim 2: the annulus, 6 stacks", rackPortrait{link: dimTwoLink("p.stacks=6&p.slices=6")}}},
-	"nestedcube":   {{"2d", "dim 2: the squares", rackPortrait{link: dimTwoLink("")}}},
+	"nestedcube":   {{"2d", "dim 2: the squares", rackPortrait{link: strings.Replace(dimTwoLink(""), "gs=0", "gs=3", 1)}}},
 }
 
 // chestSphereTop is the link fields of the Chestahedron's sphere from above:
@@ -581,13 +584,22 @@ var flowLinks = map[string]string{
 	"wangsun": "z=-30&lw=2&gs=0&gc=4&rot=90,0,0",
 }
 
+// pictureSources are the gradient sources of the models pictured as their own
+// Picture says, where the rack's, Z, does not run across the figure: a flat one,
+// or one whose corners are all at its ends.
+var pictureSources = map[string]int{"quasicrystal": 1, "polychora": 3}
+
 // rackPortraitOf is how the rack pictures key, and whether it does.
 func rackPortraitOf(key string) (rackPortrait, bool) {
 	if p, ok := rackPortraits[key]; ok {
 		return p, true
 	}
 	if p := attractor.ModelOf(key).Picture; p.Knob != "" {
-		return rackPortrait{link: "gc=4&rot=" + poseLink(p.Pose), turn: wholeTurn, seconds: 6, move: swingKnob(p.Knob, p.From, p.To)}, true
+		source := ""
+		if gs, ok := pictureSources[key]; ok {
+			source = "gs=" + strconv.Itoa(gs) + "&"
+		}
+		return rackPortrait{link: source + "gc=4&rot=" + poseLink(p.Pose), turn: wholeTurn, seconds: 6, move: swingKnob(p.Knob, p.From, p.To)}, true
 	}
 	if slices.Contains(openingStills, key) {
 		return rackPortrait{link: openingLink, warm: 8, figureLoop: true}, true
