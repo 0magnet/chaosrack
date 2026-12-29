@@ -1802,6 +1802,51 @@ times — how many times faster each wave is than the last. In the staircase it 
 <!-- key: p.roughwave-terms -->
 terms — how many waves are added up, or how often the staircase is cut. What is too fast for the picture is left out.
 
+### Whitney's Dots dots
+
+<!-- key: p.whitney-dots -->
+dots — how many dots there are. The last goes round that many times while the first goes round once.
+
+### Whitney's Dots phase
+
+<!-- key: p.whitney-phase -->
+phase — how far round the first dot is, from 0 to a whole round. The simple fractions are the stars. Turn it, or route a sound to it.
+
+### Whitney's Dots run
+
+<!-- key: p.whitney-run -->
+run — has the first dot go round by itself, in rounds a minute, on from PHASE. At 0 it stands at PHASE.
+
+### Whitney's Dots spread
+
+<!-- key: p.whitney-spread -->
+sprd — how the dots are spread from the middle to the rim. At 1 the fastest is outermost, at -1 the slowest, and at 0 all are on one circle.
+
+### Whitney's Dots lobes
+
+<!-- key: p.whitney-lobes -->
+lobes — has the distance from the middle swing that many times in a round, so that the dots are on a flower. 0 is off.
+
+### Whitney's Dots lift
+
+<!-- key: p.whitney-lift -->
+lift — raises each dot by its speed, so that all of them are on one screw. 0 is flat.
+
+### Whitney's Dots join
+
+<!-- key: p.whitney-join -->
+join — draws the dots alone, lines from each to the next, or the curve that all of them are on.
+
+### Whitney's Dots play
+
+<!-- key: p.whitney-play -->
+play — has each dot play a key of the Keys when it comes to the line, in this scale. Off is silent.
+
+### Whitney's Dots lowest note
+
+<!-- key: p.whitney-low -->
+low — the key the slowest dot plays, as a MIDI number: 36 is the C two octaves below middle C.
+
 ### Fractal Tree type
 
 <!-- key: p.fractaltree-type -->

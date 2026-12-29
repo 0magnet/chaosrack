@@ -229,6 +229,9 @@ func (s *surfaceMode) drawPath(b BeamFigure, dt float64) {
 		opening.flatFollow(s.key)
 	}
 	b.Advance(dt)
+	if n, ok := b.(NotingFigure); ok && !s.layer && !s.cell {
+		keys.figurePlay(n.NotesStruck())
+	}
 	b.SeenFrom(viewBeam())
 	FigureCell(s.figure, viewPass+1)
 	b.Beam(&s.path)

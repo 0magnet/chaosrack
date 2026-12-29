@@ -78,6 +78,7 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"curlicue", 4001, 10296.10},
 		{"fractalcurve", 3073, 11145.25},
 		{"roughwave", 4097, 9875.94},
+		{"whitney", 892, 2732.52},
 		{"fractaltree", 1532, 4840.88},
 		{"circlepacking", 7952, 27519.80},
 	} {

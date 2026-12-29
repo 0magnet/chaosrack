@@ -121,7 +121,7 @@ Audio — displays of the live signal: the spectrogram, the recurrence plot, the
 
 <!-- key: cat.Math -->
 Math — ideas from mathematics, drawn: the Number Tree, the Rubber Bands, the Unit Distances, the Chair Tiling, the Zeta Path, the Elliptic Curve, the Foldless Map, the Billiards, the Billiard Room,
-the Flat Chords, the Double Cover, the Basins of Attraction, the Hopf Rings, the Hilbert Curve, the Rough Wave and the Coupled Pair. Notes light all but the last
+the Flat Chords, the Double Cover, the Basins of Attraction, the Hopf Rings, the Hilbert Curve, the Rough Wave, Whitney's Dots and the Coupled Pair. Notes light all but the last
 
 <!-- key: cat.Video -->
 Video — what the Video bay has on, or the camera (CAM, on the Console): Video, the picture itself on a plane, and Rutt-Etra, the picture scanned into lines that stand out as far as it is bright;

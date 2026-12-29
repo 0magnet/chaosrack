@@ -7,6 +7,7 @@ import (
 	"strings"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/differentialmotion"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
@@ -281,6 +282,21 @@ func (k *keyboard) passNote(midi int, t0, dur, level float64) {
 		el.Call("animate", js.ValueOf([]any{lit, lit}), js.ValueOf(map[string]any{
 			"delay": max(lead, 0), "duration": max(dur*1000, 60),
 		}))
+	}
+}
+
+// figurePlay sounds the notes a figure on show has struck (NotingFigure).
+func (k *keyboard) figurePlay(notes []differentialmotion.Strike) {
+	if len(notes) == 0 {
+		return
+	}
+	ctx := k.ensureGraph()
+	if !ctx.Truthy() {
+		return
+	}
+	now := ctx.Get("currentTime").Float()
+	for _, n := range notes {
+		k.passNote(n.Key, now+n.Wait, differentialmotion.StrikeSeconds, n.Level)
 	}
 }
 

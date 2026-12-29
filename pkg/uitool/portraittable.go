@@ -367,6 +367,10 @@ var rackPortraits = map[string]rackPortrait{
 		link: "lw=2&rot=30,25,0&p.hopf-ring=0", seconds: 12, loopPx: 360,
 		move: func(s float64) [][2]string { return knobs("hopf-turn", int(360*s+0.5)) },
 	},
+	"whitney": {
+		link: "gs=3&gc=4&lw=2&p.whitney-join=2", seconds: 12, still: 0, loopPx: 360, whole: true,
+		move: swingKnob("whitney-phase", 0.32, 0.42),
+	},
 	"hilbert": {
 		link: played("lw=2&yz=tri"+strings.TrimPrefix(keysHeard, "&yz=sine"), songChords), warm: chordLead, seconds: 12, still: 1.5, loopPx: 360,
 		whole: true, caption: chordNames(songChords),

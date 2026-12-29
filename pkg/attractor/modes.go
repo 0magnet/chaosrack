@@ -98,7 +98,7 @@ var modelGroups = []modelGroup{
 	}},
 	// Ideas from mathematics, drawn. The notes light all but the last
 	// (mathfigures.go, coupledpair.go).
-	{"Math", []Model{modelNumberTree, modelRubberBands, modelUnitDistances, modelChairTiling, modelZetaPath, modelEllipticCurve, modelFoldlessMap, modelBilliards, modelBilliardRoom, modelFlatChord, modelDoubleCover, modelBasins, modelHopfRings, modelHilbertCurve, modelRoughWave, modelCoupledPair}},
+	{"Math", []Model{modelNumberTree, modelRubberBands, modelUnitDistances, modelChairTiling, modelZetaPath, modelEllipticCurve, modelFoldlessMap, modelBilliards, modelBilliardRoom, modelFlatChord, modelDoubleCover, modelBasins, modelHopfRings, modelHilbertCurve, modelRoughWave, modelWhitneyDots, modelCoupledPair}},
 	// What the Video bay or the camera shows (docs/camera.md).
 	{"Video", []Model{modelVideo, modelRuttEtra, modelScanimate, modelVideoMusic, modelColorCloud, modelWaveform3D, modelSlowScan}},
 }

@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/differentialmotion"
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
@@ -146,5 +147,18 @@ func (r *Rack) figureSound(f attractor.PlayedFigure) {
 		r.sound.mu.Lock()
 		r.sound.games.strokePlay(f.Stroke())
 		r.sound.mu.Unlock()
+	}
+}
+
+// figureNotes sounds the notes a figure on show has struck
+// (attractor.NotingFigure). Called with r.mu held.
+func (r *Rack) figureNotes(notes []differentialmotion.Strike) {
+	if len(notes) == 0 || !r.powered() {
+		return
+	}
+	r.sound.mu.Lock()
+	defer r.sound.mu.Unlock()
+	for _, n := range notes {
+		r.sound.keys.pass(n.Key, int(n.Wait*sampleRate), int(differentialmotion.StrikeSeconds*sampleRate), n.Level)
 	}
 }
