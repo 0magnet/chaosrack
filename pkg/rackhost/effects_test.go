@@ -143,8 +143,8 @@ func TestTheWobbulatorIsOnTheModMatrix(t *testing.T) {
 // chainSwitches are the switches of the effects of pkg/effectchain.
 func chainSwitches() (out []string) {
 	for _, e := range attractor.EffectsRoutes()[1:] {
-		if strings.HasPrefix(e.Switch, attractor.PictureEffectControls) || e.On != "" {
-			continue // of the picture
+		if strings.HasPrefix(e.Switch, attractor.PictureEffectControls) || e.On != "" || e.Switch == "" {
+			continue // of the picture, or the magnet, which has no switch
 		}
 		out = append(out, e.Switch)
 	}
