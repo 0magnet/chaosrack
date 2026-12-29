@@ -521,8 +521,8 @@ func handSpots(pic *rackpic.Picture, ctls map[string]racktui.Control) []handSpot
 			if len(ids) > 1 || len(knobs) > 1 {
 				one.name = fmt.Sprintf("%s#%d", ids[0], i+1)
 			}
-			if axis, turns := strings.CutPrefix(ids[0], "rotation-controls-"); turns && i == 0 {
-				one.watch = append(slices.Clone(ids), "view-angle-"+axis) // the outer knob's
+			if axis, turns := strings.CutPrefix(ids[0], "rotation-controls-"); turns {
+				one.watch = append(slices.Clone(ids), "view-angle-"+axis) // the outer knob's, which the ↺ puts back too
 			}
 			one.kind = handKind(ids, ctls, pic, box, len(knobs), i)
 			one.detents = slices.ContainsFunc(ids, func(id string) bool { c := ctls[id]; return !c.IsSelect && c.PUnit }) || strings.Contains(one.kind, "ring ")
@@ -951,12 +951,20 @@ func handCompared(p, w handDone, ctls map[string]racktui.Control, m *handMove) (
 	if w.list || p.list {
 		says = append(says, fmt.Sprintf("a list on the page %v, in the window %v", p.list, w.list))
 	}
-	if maps.Equal(p.moved, w.moved) && !handLooksSame(p.looks, w.looks) {
+	pageLooks, windowLooks := p.looks, w.looks
+	for id := range p.moved {
+		if strings.HasPrefix(id, "rotation-controls-") { // the angle runs on, and is read a moment apart
+			pageLooks, windowLooks = handAngle.ReplaceAllString(pageLooks, ""), handAngle.ReplaceAllString(windowLooks, "")
+		}
+	}
+	if maps.Equal(p.moved, w.moved) && !handLooksSame(pageLooks, windowLooks) {
 		same = false
 		says = append(says, fmt.Sprintf("the page shows %s, the window %s", p.looks, w.looks))
 	}
 	return same, says
 }
+
+var handAngle = regexp.MustCompile(`\d+°`)
 
 // handLooksSame compares displays and lamps, a number by its worth and an angle
 // to a few degrees. The page leaves out the minus of a value below a range from 0.
