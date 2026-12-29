@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -121,6 +122,19 @@ func TestLapColorsGoRoundTheList(t *testing.T) {
 	} {
 		if got := lapColor(c.base, c.lap, 6); got != c.want {
 			t.Errorf("lapColor(%d, %d, 6) = %d, want %d", c.base, c.lap, got, c.want)
+		}
+	}
+}
+
+// The model's name in a knob's id does not say what kind of knob it is.
+func TestParamTurnsNotOfTheModelsName(t *testing.T) {
+	for key, m := range modelsByKey {
+		for _, k := range m.Knobs {
+			lo, hi, step, named := float64(k.Min), float64(k.Max), float64(k.Step), k.Names != nil
+			own := strings.TrimPrefix(k.ID, key+"-")
+			if got, want := paramTurns(k.ID, k.Label, lo, hi, step, named), paramTurns(own, k.Label, lo, hi, step, named); got != want {
+				t.Errorf("%s: kind %d, and %s alone %d", k.ID, got, own, want)
+			}
 		}
 	}
 }

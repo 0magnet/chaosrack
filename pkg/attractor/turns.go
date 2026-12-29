@@ -59,8 +59,12 @@ const maxLogLaps = 3
 
 // paramTurns is the kind of knob a parameter gets, from what the parameter
 // declares: a named setting or a count is bounded, a step or a scale is
-// logarithmic, a circle wraps, and a constant is linear.
+// logarithmic, a circle wraps, and a constant is linear. The name of the model in
+// a knob's id says nothing of the knob: "buddhabrot-x" is no rotation.
 func paramTurns(id, label string, lo, hi, step float64, named bool) turnKind {
+	if key, own, cut := strings.Cut(id, "-"); cut && ModelOf(key).Key != "" {
+		id = own
+	}
 	l := strings.ToLower(label)
 	has := func(words ...string) bool {
 		for _, w := range words {
