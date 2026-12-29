@@ -47,6 +47,8 @@ Then open http://127.0.0.1:8080/ in a browser.
 With `--audio` the rack hears what your machine is playing.
 Nobody has tested that part on Windows yet. On macOS it needs [another build](docs/install.md#--audio-on-windows-and-macos).
 
+**Flashing light:** some pictures flash or flicker, above all with Feedback, tuning snow, looks that change on the beat, and loud music. If you have photosensitive epilepsy, take care.
+
 ## Four versions
 
 - **The page** is the one in the picture at the top, with everything in it. [Open it](https://chaosrack.magnetosphere.net/#lorenz), or the [smaller TinyGo build](https://chaosrack.magnetosphere.net/tinygo/) of it.
