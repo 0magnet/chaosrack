@@ -19,6 +19,8 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/mediaaddress"
 	"github.com/0magnet/chaosrack/pkg/pagelink"
+	"github.com/0magnet/chaosrack/pkg/rackhost"
+	"github.com/0magnet/chaosrack/pkg/stationplay"
 )
 
 // pageLinks is --page-links: FIND takes the address of a web page with a sound or a
@@ -292,4 +294,59 @@ func pageHeaders(headers map[string]string) map[string]string {
 		}
 	}
 	return told
+}
+
+// rackPages reads web pages for the Radio and the Video bay of a rack run here, with
+// the same yt-dlp and the same limits.
+type rackPages struct{ pages *pageReader }
+
+// rackPagesOpen is that reader, nil without --page-links.
+func rackPagesOpen() (*rackPages, error) {
+	if !pageLinks {
+		return nil, nil
+	}
+	path, err := exec.LookPath("yt-dlp")
+	if err != nil {
+		return nil, fmt.Errorf("--page-links needs yt-dlp (https://github.com/yt-dlp/yt-dlp): %w", err)
+	}
+	return &rackPages{newPageReader(ytdlpRead(path))}, nil
+}
+
+// media is what of the page at address to play.
+func (p *rackPages) media(ctx context.Context, address string, picture bool) (stationplay.PageMedia, error) {
+	k, err := p.pages.page(ctx, address)
+	kind := pagelink.KindSound
+	if picture {
+		kind = pagelink.KindVideo
+	}
+	var c pagelink.Choice
+	if err == nil {
+		c, err = k.extract.Choose(kind, true)
+	}
+	if err != nil {
+		return stationplay.PageMedia{}, pageRefusalSaid(err)
+	}
+	return stationplay.PageMedia{Address: c.At.URL, Sound: c.Sound.URL, Headers: pageHeaders(c.At.Headers)}, nil
+}
+
+// tracks are those on the page at address.
+func (p *rackPages) tracks(ctx context.Context, address string) ([]rackhost.StationTrack, error) {
+	k, err := p.pages.page(ctx, address)
+	if err != nil {
+		return nil, pageRefusalSaid(err)
+	}
+	about := k.extract.About(address)
+	if len(about.Tracks) == 0 {
+		return nil, pageRefusalSaid(pagelink.ErrNothing)
+	}
+	out := make([]rackhost.StationTrack, len(about.Tracks))
+	for i, t := range about.Tracks {
+		out[i] = rackhost.StationTrack{Title: t.Title, Address: t.URL}
+	}
+	return out, nil
+}
+
+// pageRefusalSaid is err in the words of the status line.
+func pageRefusalSaid(err error) error {
+	return errors.New(mediaaddress.Refused(pageRefusalWord(err)).Short)
 }

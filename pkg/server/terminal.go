@@ -29,11 +29,13 @@ import (
 
 	"github.com/0magnet/chaosrack/internal/rackcable"
 	"github.com/0magnet/chaosrack/pkg/hostaudio"
+	"github.com/0magnet/chaosrack/pkg/mediaaddress"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/shader"
 	"github.com/0magnet/chaosrack/pkg/songplay"
+	"github.com/0magnet/chaosrack/pkg/stationplay"
 	"github.com/0magnet/chaosrack/pkg/subcmds"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 	"github.com/0magnet/chaosrack/pkg/videoin"
@@ -118,6 +120,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	rackMusic = nil // a window's tab may start one rack after another
 	fs.Var(&rackMusic, "music", "a folder whose songs stand on the Radio's FILE band, again for more: WAV files play by themselves, others through ffmpeg, which must be installed (docs/audio.md)")
 	fs.Var(&rackVideos, "videos", "a folder whose videos and pictures stand on the Video bay's HOST band, a video through ffmpeg, which must be installed (docs/camera.md)")
+	fs.BoolVar(&pageLinks, "page-links", false, "let FIND of the Radio and of the Video bay play the page of a track or a video, as SoundCloud, Bandcamp and YouTube have them, found by yt-dlp, which has to be installed (docs/audio.md)")
 	fs.StringVar(&rackRecordings, "recordings", "", "the directory RECORD's takes and PERSIST's exports are written to (default: the working directory)")
 	fs.StringVar(&rackScenes, "scenes", "", "the directory the MCP tool scene_write keeps scenes in (default: scenes inside --recordings)")
 }
@@ -280,6 +283,9 @@ func controlsStart(r *rackhost.Rack) error {
 	if s, err := rackStoreOpen(); err == nil {
 		r.StoreSet(s)
 	}
+	if err := stationsStart(r); err != nil {
+		return err
+	}
 	if rackPose != "" {
 		var deg [3]float64
 		parts := strings.Split(rackPose, ",")
@@ -375,6 +381,40 @@ func musicStart(r *rackhost.Rack) error {
 	r.SongsSet(songs, func(name string, percent float64) rackhost.SongPlaying { return folders.Open(name, percent) })
 	return nil
 }
+
+// rackStations is what plays the stations of a rack run here.
+type rackStations struct {
+	player *stationplay.Player
+	pages  *rackPages // nil without --page-links
+}
+
+// stationsStart has r's Radio and TV play stations, and pages with --page-links.
+func stationsStart(r *rackhost.Rack) error {
+	pages, err := rackPagesOpen()
+	if err != nil {
+		return err
+	}
+	p := stationplay.PlayerNew(r.SampleRate())
+	if pages != nil {
+		p.Pages = pages.media
+	}
+	r.StationsSet(rackStations{p, pages})
+	return nil
+}
+
+func (p rackStations) Tracks(ctx context.Context, address string) ([]rackhost.StationTrack, error) {
+	at, trouble := mediaaddress.Read(address)
+	if p.pages == nil || !trouble.None() || !at.Page() {
+		return nil, nil
+	}
+	return p.pages.tracks(ctx, address)
+}
+
+func (p rackStations) Open(address string, picture bool) rackhost.StationPlaying {
+	return p.player.Open(address, picture)
+}
+
+func (p rackStations) Missing() error { return p.player.Missing() }
 
 // rackVideos is --videos of a rack run here: a folder of videos and pictures for the Video bay.
 var rackVideos folderPath
