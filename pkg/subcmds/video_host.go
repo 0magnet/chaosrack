@@ -442,6 +442,7 @@ var figureOnly = map[string]string{
 	"colors":    "gradient-colors",
 	"gradient":  "gradient-source",
 	"crop":      "camera-zoom, pan-x, pan-y",
+	"line":      "line-width",
 	"fit-trim":  "camera-zoom",
 	"sweep":     "",
 	"live":      "",

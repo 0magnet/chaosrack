@@ -59,6 +59,7 @@ var (
 	renderSweep  = true // the flag's default, for callers that never parse flags (the tests)
 	renderWalk   string
 	renderCrop   bool
+	renderLine   int
 	renderRock   bool
 	renderTumble int
 	renderLive   bool
@@ -89,6 +90,7 @@ func renderFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().StringVar(&renderGrad, "gradient", "z", "what the palette follows: x, y, z, or trail (position along the path)")
 	renderCmd.Flags().StringVar(&renderBG, "background", "#000000", "background color, #rrggbb (the page's canvas is black)")
 	renderCmd.Flags().BoolVar(&renderSweep, "sweep", true, "in an animation, sweep a trail along the path; false draws the whole figure every frame, so only --turn moves it")
+	renderCmd.Flags().IntVar(&renderLine, "line", 0, "how many pixels wide a line or a point is, before --crop enlarges the picture (0 = as thin as it can be); not for .svg")
 	renderCmd.Flags().BoolVar(&renderCrop, "crop", false, "frame the picture to what is drawn (across all frames of an animation) rather than to the figure's extent")
 	renderCmd.Flags().BoolVar(&renderRock, "rock", false, "in an animation, swing the --turn out and back on a sine, centered on --angle, instead of turning steadily; a loop without a seam that need not be a whole turn")
 	renderCmd.Flags().IntVar(&renderTumble, "tumble", 0, "in an animation, make this many eased quarter turns, alternately right and down, instead of --turn; 6 comes back to the start")
@@ -512,6 +514,7 @@ func drawOptions() attractor.DrawOptions {
 		Height: h,
 		View: rasterview.View{
 			AngleX: a[0], AngleY: a[1], AngleZ: a[2],
+			LineWidth: renderLine * w / max(renderW, 1),
 		},
 		Gradient:   gradientFor(),
 		Background: background(),
