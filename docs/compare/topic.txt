@@ -15,7 +15,7 @@ checked | 2026-12-29
 
 G | The topic
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | none stated |
-R | https://chaosrack.magnetosphere.net/ | 252 | 86 | 2 | 2026-12-29
+R | https://chaosrack.magnetosphere.net/ | 270 | 86 | 2 | 2026-12-29
 W | A rack of instruments in which attractors, shapes, sound and video are signals on a tube.
 y: browser desktop mobile_or_wallpaper three_d rotate_zoom many_trajectories trails color_modes two_or_more_views live_parameters custom_equations random_search presets_or_gallery lyapunov bifurcation poincare_section basins recurrence_or_embedding integrator_choice sound_out reacts_to_sound export_image export_video export_3d_print share_link scripting_or_api education_text
 vr_or_hands n: a page, a window, an Android app and a terminal panel; no headset

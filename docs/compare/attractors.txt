@@ -3,7 +3,7 @@
 #   flows and maps are how many named ones it has in all, by its own list. Left empty, nobody has counted.
 #   The number in the head of a column is counted from the rows.
 # G | heading, then one row for each system: system | program; program
-P | chaosrack | 252 | 86 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either.
+P | chaosrack | 270 | 86 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either. Wimol-Banlue is its San-Um-Srisuchinwong, and Sakarya its Newton-Leipnik with other constants.
 P | dysts | 222 | 26 | A Python library with equations, constants and measurements, for research. Each system comes with a published source. It draws no live picture. Blasius and BlasiusHuppertStone are the same equations, and its Torus isn't chaotic. Its Clifford is called Pickover. Its Blinking Vortex is among its maps.
 P | Meier | 105 | over 100 | German pages on attractors (3d-meier.de), with pictures and plugins for Cinema 4D. Counted from the lists of their three parts. Four flows in two dimensions, which can't be chaotic, and Lotka-Volterra are left out. Lorenz-84 is his Hadley, Three-Scroll is his TSUCS 1, Dequan Li his TSUCS 2, Lü his Chen-Celikovsky, Four Wings his Four Wing 3 and Tigan his Zhou at another scale. Sakarya leaves for a loop far out, Lorenz Mod 1 runs away, and his Robinson, Liu-Chen, Tamari and Mathieu-van der Pol are not chaotic with his constants.
 P | Gallery of Strange Attractors | 62 | 0 | A page of analyticphysics.com that draws each in 3-D and in a VR headset. Read from its source. It took the equations from Meier's pages. Lorenz-84 is its Hadley.
@@ -19,7 +19,7 @@ P | SuperCollider | | |
 P | TISEAN | | |
 P | JWildfire | | | Its own formulas, used to bend a flame. Some are a step of the flow, not the whole path. Its Duffing is a map, so it isn't marked.
 P | glChAoS.P | 35 | 40 | Read from its list of names and its steps on 2026-12-29. Its King's Dream and fifteen more of its maps are versions in three or four numbers of maps of the plane, and eleven more bear the name Rampe; they aren't marked. Its Coullet is Arneodo at other constants and its Liu-Chen is Dadras. Its Rayleigh-Benard is Lorenz.
-P | Dynamics of Chaotic Attractors | 101 | 0 | MATLAB scripts and a page of equations, constants and papers (whydenyscry on GitHub). It has about thirty that the list doesn't show, as dysts and Meier do. Its Zhou is Tigan and its Huang-Yang is Willamowski-Rössler, at other constants or the same.
+P | Dynamics of Chaotic Attractors | 101 | 0 | MATLAB scripts and a page of equations, constants and papers (whydenyscry on GitHub). It has others that the list doesn't show, as dysts and Meier do. Its Zhou is Tigan and its Huang-Yang is Willamowski-Rössler, at other constants or the same.
 P | Strange-Attractors (tacos) | 34 | 0 | A page by simon-chen-tacos, read from its source. Its Coullet is Arneodo, its Liu-Chen is Dadras, its Hadley is Lorenz-84 and its Chen-Celikovsky is Chen.
 P | StrangeAttractorZoo | 28 | 0 | A catalog by richmit with the paper of each, drawn with ParaView. It has two of Bouali's flows; the one marked is the second.
 P | attractors (vdesmond) | 27 | 0 | A Python package that draws with matplotlib. It has two of Bouali's flows, and Lotka-Volterra, which was not chaotic when we measured it at its constants.
@@ -215,14 +215,32 @@ Faghani IE5 | chaosrack
 Faghani IE7 | chaosrack
 Rössler Prototype 4 | chaosrack; dysts
 Wang-Chen | chaosrack; dysts
-San-Um-Srisuchinwong | chaosrack; dysts; Meier
+San-Um-Srisuchinwong | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo
 Chua (Cubic) | chaosrack; dysts; Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors
 Chua (Many Scrolls) | chaosrack; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Strange-Attractors (tacos)
 Strizhak-Kawczynski | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Sprott 2020 | chaosrack; dysts
+Sprott 2020 | chaosrack; dysts; Dynamics of Chaotic Attractors
 Circle of Rest | chaosrack
 Square of Rest | chaosrack
 Crossed Lines | chaosrack
+Sundarapandian | chaosrack; Dynamics of Chaotic Attractors
+Vaidyanathan Cosh | chaosrack; Dynamics of Chaotic Attractors
+Li-Ou | chaosrack; Dynamics of Chaotic Attractors
+Elhadj-Sprott Flow | chaosrack; Dynamics of Chaotic Attractors
+Pehlivan | chaosrack; Dynamics of Chaotic Attractors
+Akgul-Hussain-Pehlivan | chaosrack; Dynamics of Chaotic Attractors
+Liu 2009 | chaosrack; Dynamics of Chaotic Attractors
+Sundarapandian-Pehlivan | chaosrack; Dynamics of Chaotic Attractors
+Qiu-Xu-Jiang | chaosrack; Dynamics of Chaotic Attractors
+Sprott-Jafari | chaosrack; Dynamics of Chaotic Attractors
+Kingni-Jafari-Simo | chaosrack; Dynamics of Chaotic Attractors
+Vaidyanathan-Volos | chaosrack; Dynamics of Chaotic Attractors
+Neamah-Shukur | chaosrack; Dynamics of Chaotic Attractors
+Sambas-Vaidyanathan-Zhang | chaosrack; Dynamics of Chaotic Attractors
+Deng | chaosrack; Dynamics of Chaotic Attractors
+Wang-Hu-Tian | chaosrack; Dynamics of Chaotic Attractors
+Zhang-Liao | chaosrack; Dynamics of Chaotic Attractors
+Kountchou-Louodop | chaosrack; Dynamics of Chaotic Attractors
 Kissing Pair | chaosrack
 One Point of Rest | chaosrack
 Hidden Symmetry | chaosrack
@@ -284,7 +302,6 @@ Lid-Driven Cavity | chaosrack; dysts
 Nosé-Hoover | SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond); ChaosVision; NUMINOSUM; strange-attractor-screensaver
 Langford | SoundVisualizer; dysts; StrangeAttractorZoo; attractors (vdesmond)
 Sakarya | DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors; glChAoS.P; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo; attractors (vdesmond)
-Wimol-Banlue | Meier; Gallery of Strange Attractors; Dynamics of Chaotic Attractors; Strange-Attractors (tacos); StrangeAttractorZoo
 Coupled Lorenz | dysts; Meier; Strange-Attractors (tacos)
 Van der Pol, driven | DynamicalSystems.jl; dysts; ChaosVision; NUMINOSUM
 Double pendulum (4D) | DynamicalSystems.jl; dysts; ChaosVision

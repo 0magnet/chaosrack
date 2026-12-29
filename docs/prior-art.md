@@ -96,6 +96,13 @@ Collections of chaotic systems, which also lead to the paper of each:
 - [J. C. Sprott's papers](https://sprott.physics.wisc.edu/pubs.htm) — free to read, and
   the source of chaosrack's Sprott A to S and of its twelve other sets of simple flows,
   such as [seventeen without any equilibrium](https://sprott.physics.wisc.edu/pubs/paper392.pdf)
+- [Dynamics of Chaotic Attractors](https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1)
+  by whydenyscry — 101 flows in MATLAB, each with its paper. Eighteen of chaosrack's flows were found
+  there, and eight of them checked in the papers, such as
+  [Sundarapandian's](https://doi.org/10.25103/jestr.064.06) and
+  [Vaidyanathan's](https://doi.org/10.25103/jestr.064.07) of 2013,
+  [Neamah and Shukur's](https://doi.org/10.3390/sym15081511) of 2023 and
+  [Qiu, Xu and others'](https://doi.org/10.1038/s41598-023-28509-z) of 2023
 - [PredefinedDynamicalSystems.jl](https://github.com/JuliaDynamics/PredefinedDynamicalSystems.jl)
   — about 60 systems in Julia, for DynamicalSystems.jl
 - [Strange Attractors for Blender](https://extensions.blender.org/add-ons/strange-attractors/)
