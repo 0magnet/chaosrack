@@ -39,6 +39,7 @@ const (
 
 	secEffects = "effects" // what is done to the rack's sound on its way out
 	secVideo   = "video"   // the receiver: pictures and stations to play into the rack
+	secRoom    = "room"    // what measures a room or a loudspeaker
 )
 
 // The rack opens with the instrument: the model rows, with the running
@@ -71,7 +72,9 @@ const (
 // EFFECTS, at the head of the auditory half.
 //
 // VIDEO, the Video and the Radio as one receiver, at the foot of the visual half.
-var bayOpeningSections = map[string]bool{secLooks: true, secGen: true, secConsole: true, secMod: true, secEffects: true, secVideo: true}
+//
+// MEASURE, last, so that no other bay moves for it.
+var bayOpeningSections = map[string]bool{secLooks: true, secGen: true, secConsole: true, secMod: true, secEffects: true, secVideo: true, secRoom: true}
 
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
 // somebody moves one by its screws (bayorder.go):
@@ -84,6 +87,7 @@ var bayOpeningSections = map[string]bool{secLooks: true, secGen: true, secConsol
 //	beside it, and what is done to the picture
 //	EFFECTS, what is done to the Radio's sound and to the rest of the rack's
 //	GENERATORS (the scope's bay, with two of the meters), then ROUTING,
+//	MEASURE,
 //	UTILITY
 //
 // Computed rather than written out, so a category added to modeGroups gets
@@ -95,7 +99,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
-	return append(out, secModel, secDisplay, secLooks, secConsole, secVideo, secEffects, secGen, secMod, secUtility)
+	return append(out, secModel, secDisplay, secLooks, secConsole, secVideo, secEffects, secGen, secMod, secRoom, secUtility)
 }
 
 // sectionTitleOf is what is silkscreened on a bay, including the model
@@ -121,6 +125,7 @@ var sectionTitle = map[string]string{
 	secModel:   "MODEL",
 	secDisplay: "DISPLAY",
 	secLooks:   "LOOKS",
+	secRoom:    "MEASURE",
 	secGen:     "GENERATORS",
 	secUtility: "UTILITY",
 

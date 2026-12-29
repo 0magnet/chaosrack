@@ -119,7 +119,7 @@ func TestTheBaysAreStackedFromTheInstrumentOut(t *testing.T) {
 			fixed = append(fixed, s)
 		}
 	}
-	want := []string{secModel, secDisplay, secLooks, secConsole, secVideo, secEffects, secGen, secMod, secUtility}
+	want := []string{secModel, secDisplay, secLooks, secConsole, secVideo, secEffects, secGen, secMod, secRoom, secUtility}
 	if !slices.Equal(fixed, want) {
 		t.Fatalf("fixed bays are %v, want %v", fixed, want)
 	}

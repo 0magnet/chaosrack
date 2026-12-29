@@ -38,7 +38,7 @@ const (
 )
 
 var moduleMeasure = RackModule{
-	Title: "Measure", Section: secConsole, Page: "record-and-measure", ID: "measure-module", Doc: "room", Standard: true,
+	Title: "Measure", Section: secRoom, Page: "record-and-measure", ID: "measure-module", Doc: "room", Standard: true,
 	Screens: []ModuleScreen{{ID: RoomScreen}},
 	Cells: []ControlDesc{
 		// None goes into a link, which would have somebody else's speakers be loud.

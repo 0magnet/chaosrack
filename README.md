@@ -88,7 +88,7 @@ All four come from the same Go code. The program also [draws pictures and videos
 
 Every bay from top to bottom, with a test pattern on the Video bay and two generators on the scopes. Click it for full size.
 
-[![All 17 bays of the rack, one under the other](docs/img/ui/rack.jpg)](docs/img/ui/rack.jpg)
+[![All 18 bays of the rack, one under the other](docs/img/ui/rack.jpg)](docs/img/ui/rack.jpg)
 
 Questions, ideas and things you have made with it are welcome in the [discussions](https://github.com/0magnet/chaosrack/discussions).
 

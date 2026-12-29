@@ -44,7 +44,4 @@ func buildInstruments() {
 		modulesBuild("matrix", "", matrix.Get("parentNode"), matrix.Get("nextSibling"))
 		modulesBuild("console", "record", matrix.Get("parentNode"), matrix.Get("nextSibling"))
 	}
-	if timing := dom.Doc.Call("getElementById", "timing-module"); timing.Truthy() {
-		modulesBuild("timing", "scope 1", timing.Get("parentNode"), timing.Get("nextSibling"))
-	}
 }

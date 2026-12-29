@@ -59,7 +59,7 @@ func lookSectionPart(section string) LookPart {
 	switch section {
 	case secGen, secMod, secEffects:
 		return LookPartSound
-	case secConsole, secLooks:
+	case secConsole, secLooks, secRoom:
 		return LookPartRack
 	}
 	return LookPartPicture
