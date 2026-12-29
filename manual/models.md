@@ -5724,7 +5724,8 @@ Nothing here moves by itself. The line gets finer for a moment after a knob is t
 
 The sound: Model Out goes once along the line and round, across on X, up on Y and on the sphere its height on Z, 55 times a second at the default SPD. It takes a coarse line, so DETAIL does not change it. The Keys play it with SHP on outline.
 
-What we checked by computer: that group 1 lies on the first nine circles of the gasket and in none of them; that the word of every cusp has the trace 2 or -2, as it must to leave one place; that the commutator has the trace -2 where the line is to be closed; and that the cusps 5/13, 8/21 and on go to our golden mean. The gasket's dimension comes out within 0.03 of the known 1.306.
+What we checked by computer: that group 1 lies on the first nine circles of the gasket and in none of them; that the word of every cusp has the trace 2 or -2, as it must to leave one place; that the commutator has the trace -2 where the line is to be closed; and that the cusps 5/13, 8/21 and on go to our golden mean.
+The gasket's dimension comes out within 0.03 of the known 1.306.
 What to be careful with: the search stops after 1500 letters, so the tightest spirals are cut short. For groups 12 to 15 the places where parts of the line meet are not all joined.
 What is only our picture: the colors, and that some groups are turned on the sphere so that none of the set is far out.
 
