@@ -10,6 +10,9 @@ import (
 // The receiver is the bay the Video and the Radio share. Its parts are found by
 // what they are titled after their address, which changes with a moved bay.
 
+// receiverKnobChars is how many characters a knob's display has.
+const receiverKnobChars = 8
+
 // receiverMonitorTitle begins the title of the monitor's cell, which holds the lines
 // under it too, and receiverCountTitle what is titled as a half's count.
 const (

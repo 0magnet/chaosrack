@@ -137,6 +137,9 @@ func (r *Rack) camFrame() *videoin.Frame {
 // camRaw is the frame as it came. Called with the camera's lock held.
 func (r *Rack) camRaw() *videoin.Frame {
 	c := &r.cam
+	if tv := r.television.playing; tv != nil {
+		return tv.Frame()
+	}
 	if f := r.videoIn.test.frame(); f != nil {
 		return f
 	}

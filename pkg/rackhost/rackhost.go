@@ -209,6 +209,8 @@ type Rack struct {
 	// cam is CAM's camera (camera.go).
 	cam         camFeed
 	videoIn     videoFeed        // the Video bay's picture (video.go)
+	tuner       radioTuner       // the Radio's stations (tuner.go)
+	television  television       // the Video bay's (television.go)
 	videoScopes videoScopeBank   // the scopes on it (videoscopes.go)
 	slow        slowScanReceiver // what the Slow scan receives (slowscan.go)
 	scanimate   scanimateView
@@ -584,6 +586,8 @@ func (r *Rack) set(id, value string) error {
 		r.powerSet()
 	case "led-color", "knob-style":
 		r.lookSet(id)
+	case radioBand:
+		r.tunerBandSet()
 	case attractor.OutlineShapeID, attractor.OutlineFrozenID:
 		if err := r.outlineSet(); err != nil {
 			return err
@@ -1022,9 +1026,19 @@ func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 		r.mu.Unlock()
 		return nil
 	}
+	if kind == "wheel" && r.dialAct(x, y, kind, delta) {
+		r.mu.Unlock()
+		r.sound.tell()
+		return nil
+	}
 	if kind == "click" {
 		if r.modPressAt(x, y) {
 			r.mu.Unlock()
+			return nil
+		}
+		if r.dialAct(x, y, kind, delta) {
+			r.mu.Unlock()
+			r.sound.tell()
 			return nil
 		}
 		// The Matrix's pads, tabs and Clear, which are not controls.

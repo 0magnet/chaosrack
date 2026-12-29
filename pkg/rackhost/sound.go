@@ -106,16 +106,19 @@ type sound struct {
 	drums  drumBank
 	dr     []float32
 	player player
-	songs  songBank   // the Radio's FILE band (songs.go)
-	video  songBank   // the Video bay's HOST band (video.go)
-	air    *songBank  // which of the two was made last
-	loop   *loopBank  // the Looper (looper.go)
-	wander wanderBank // Wander (wander.go)
-	games  games
-	fx     []float32       // the games' blips, a buffer's worth
-	slow   slowScanVoice   // the Slow scan's, on the same column (slowscan.go)
-	drawn  drawnSoundVoice // the Drawn sound, there too (drawnsound.go)
-	sweep  *roomSweep      // the Measure module's, past the effects (room.go)
+	songs  songBank // the Radio's FILE band (songs.go)
+	video  songBank // the Video bay's HOST band (video.go)
+	// stations is the Radio's other bands (tuner.go) and tv the Video bay's TV
+	// (television.go), a bank of one station each.
+	stations, tv songBank
+	air          *songBank  // which of the two was made last
+	loop         *loopBank  // the Looper (looper.go)
+	wander       wanderBank // Wander (wander.go)
+	games        games
+	fx           []float32       // the games' blips, a buffer's worth
+	slow         slowScanVoice   // the Slow scan's, on the same column (slowscan.go)
+	drawn        drawnSoundVoice // the Drawn sound, there too (drawnsound.go)
+	sweep        *roomSweep      // the Measure module's, past the effects (room.go)
 	// touched is a hand having been on the rack, which lets the ball's
 	// blips be heard, as a gesture lets the page's audio start.
 	touched bool
@@ -162,6 +165,8 @@ func newSound(c *chance) *sound {
 	s := &sound{power: 1, fg: fg, mat: newMatrix(), keys: newKeyBank(), drums: newDrumBank(), games: newGames(c), effects: newEffectsBank(), wander: newWanderBank(), now: time.Now}
 	s.songs = songBank{way: 1, effects: s.effects.songs}
 	s.video = songBank{way: 1, effects: s.effects.songs, round: true}
+	s.stations = songBank{way: 1, effects: s.effects.songs, live: true}
+	s.tv = songBank{way: 1, effects: s.effects.songs, live: true}
 	s.air = &s.songs
 	s.wireGames()
 	s.loopWire()
@@ -237,7 +242,7 @@ func (r *Rack) soundSet(id string) (more [][2]string) {
 		r.drumSet(id)
 	case isPlayerControl(id):
 		more = r.playerSet(id)
-	case id == radioPower || id == radioLoop || id == radioShuffle || id == radioPos || id == radioBand || id == radioTune:
+	case slices.Contains(radioControls, id):
 		more = r.songsSet(id)
 	case strings.HasPrefix(id, attractor.BroadcastControls):
 		// Read as each picture is made (pictureeffects.go).
@@ -416,7 +421,7 @@ func (s *sound) heardPowered() bool {
 	if s.loop.sounding() {
 		return true
 	}
-	if s.effects.ringing() || s.video.on || s.songs.playing() {
+	if s.effects.ringing() || s.bankPlaying() {
 		return true
 	}
 	if s.drums.flow.On() && s.drums.p.Level > 0 && s.pinned(srcDR) && s.model.plays() {

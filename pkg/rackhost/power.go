@@ -134,6 +134,8 @@ func (s *sound) powerCut() {
 	}
 	s.video.stop()
 	s.songs.stop()
+	s.stations.stop()
+	s.tv.stop()
 }
 
 // modelOnSet has the model drawn or not, as MODEL's OFF and back do.

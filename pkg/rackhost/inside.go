@@ -58,6 +58,7 @@ func (r *Rack) insideModels() []string {
 func (r *Rack) insideStart(model string) {
 	r.sound.video.stop()
 	r.videoTestStop()
+	r.sound.tv.stop()
 	c := &r.cam
 	c.mu.Lock()
 	defer c.mu.Unlock()

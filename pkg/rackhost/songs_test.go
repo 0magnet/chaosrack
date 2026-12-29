@@ -425,12 +425,12 @@ func TestTUNEPicksTheSong(t *testing.T) {
 	}
 }
 
-func TestBANDSaysThatOnlyFILEPlays(t *testing.T) {
+func TestBANDSaysWhatPlaysWithNothingToPlayStations(t *testing.T) {
 	r, _ := songsOn(t)
 	now := time.Unix(1000, 0)
 	r.sound.now = func() time.Time { return now }
 	radioTurned(t, r, "Radio / Band / selector knob", 1)
-	if said := radioStatus(t, r); !strings.Contains(said, "only FILE") || r.value(radioBand) != "FILE" {
+	if said := radioStatus(t, r); !strings.Contains(said, "they play on the page") || r.value(radioBand) != "FILE" {
 		t.Errorf("BAND at %s, and the dial says %q", r.value(radioBand), said)
 	}
 	now = now.Add(radioTold + time.Second)

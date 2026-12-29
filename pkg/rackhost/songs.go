@@ -2,14 +2,11 @@ package rackhost
 
 import (
 	"fmt"
-	"maps"
 	"math"
 	"strconv"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
-	"github.com/0magnet/chaosrack/pkg/controlspec"
-	"github.com/0magnet/chaosrack/pkg/racktui"
 	"github.com/0magnet/chaosrack/pkg/radiobrowser"
 	"github.com/0magnet/chaosrack/pkg/songdeck"
 )
@@ -70,6 +67,11 @@ type songBank struct {
 	tuned   songdeck.SeekHand
 	seek    songdeck.SeekHand
 	effects *attractor.EffectsSound
+	// live is a bank of one station, without an end: came is that it has played,
+	// over that it is not asked for again yet, finished that it came to its end, and
+	// againAt when it was last asked for again.
+	live, came, over, finished bool
+	againAt                    float64
 	// l and r are the samples made last, and heard whether there are any.
 	l, r  []float32
 	heard bool
@@ -90,7 +92,14 @@ func (r *Rack) SongsSet(names []string, open func(name string, percent float64) 
 	s.songs.order.Fresh(len(names), -1)
 	s.mu.Unlock()
 	r.radio.band, r.radio.filing = radiobrowser.BandFile, true
-	r.radioKnobs(len(names))
+	if r.tuner.player != nil {
+		r.radio.showing = true
+		_ = r.set(radioBand, r.radio.band.String()) //nolint:errcheck // a position it has
+		r.radio.showing = false
+		r.tunerDial()
+	} else {
+		r.radioKnobs(len(names))
+	}
 	r.receiverKnobText("Radio", "band", r.radio.band.String())
 	r.receiverCount("Radio", len(names))
 	r.showSongs()
@@ -106,42 +115,10 @@ func (r *Rack) radioKnobs(n int) {
 	for i := range songs {
 		songs[i] = strconv.Itoa(i + 1)
 	}
-	r.radioKnob(radioBand, "band", "Band", bands, radiobrowser.BandFile.String())
+	r.receiverKnob("Radio", radioBand, "band", "Band", bands, nil, radiobrowser.BandFile.String(), bands[0])
 	if n > 0 {
-		r.radioKnob(radioTune, "tune", "Tune", songs, songs[0])
+		r.receiverKnob("Radio", radioTune, "tune", "Tune", songs, nil, songs[0], songs[0])
 	}
-}
-
-// radioKnob makes the Radio's cell under label, titled title, the selector id, at
-// value.
-func (r *Rack) radioKnob(id, label, title string, options []string, value string) {
-	reset := r.itemNamed("Radio / " + label + " / reset")
-	if reset < 0 {
-		return
-	}
-	loc := r.itemPlace(reset)
-	at := r.itemTitled(loc + " · " + title + " — ")
-	if at < 0 {
-		return
-	}
-	i, ok := r.byID[id]
-	if !ok {
-		i = len(r.ctls)
-		r.byID[id] = i
-		r.ctls = append(r.ctls, racktui.Control{Loc: loc, PUnit: true})
-	}
-	r.ctls[i].ControlInfo = controlspec.ControlInfo{ID: id, Label: label, IsSelect: true, SelectDef: value, Module: "radio"}
-	r.ctls[i].Options, r.ctls[i].Value = options, value
-	it := r.pic.Items[at]
-	r.outsideBox[id] = [4]float64{it.X, it.Y, it.W, it.H}
-	r.pic.Ctls = maps.Clone(r.pic.Ctls)
-	r.pic.Ctls[id] = r.outsideBox[id]
-	// The page was captured with each at its first position.
-	r.calib[id] = options[0]
-	r.calibrate(0, r.outside, func(c string) bool { return c == id }, func(*racktui.Control) string { return options[0] })
-	r.turn(&r.ctls[i])
-	r.pic.Gen++
-	r.full = r.pic.Gen
 }
 
 // songsClose takes the song off air and the songs off the rack.
@@ -149,7 +126,7 @@ func (r *Rack) songsClose() {
 	s := r.sound
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for _, b := range []*songBank{&s.songs, &s.video} {
+	for _, b := range []*songBank{&s.songs, &s.video, &s.stations, &s.tv} {
 		b.stop()
 		b.names, b.open = nil, nil
 		b.order.Fresh(0, -1)
@@ -166,7 +143,7 @@ func (b *songBank) start(i int, percent float64) {
 	}
 	b.on, b.at, b.from, b.taken = true, i, percent, 0
 	b.starts++
-	b.failed, b.failing, b.tuning = nil, 0, false
+	b.failed, b.failing, b.tuning, b.over = nil, 0, false, false
 	b.order.On(i)
 }
 
@@ -236,9 +213,7 @@ func (b *songBank) step(by int) {
 // take reads the next n samples of the song at now, in milliseconds, and reports
 // whether there are any: with none on air, only until the effects e ring out.
 func (b *songBank) take(e *attractor.Effects, now float64, n int) bool {
-	if _, rested := b.tuned.Rested(now); rested && b.tuning {
-		b.start(b.at, 0)
-	}
+	b.rest(now)
 	on := e.On(attractor.EffectsRadio)
 	b.heard = b.playing() || !b.effects.Resting(on) && b.effects.Ringing(e)
 	if !b.heard {
@@ -252,7 +227,7 @@ func (b *songBank) take(e *attractor.Effects, now float64, n int) bool {
 	if b.on {
 		// A file read from that has not said how long it is has nowhere to go to.
 		_, length := b.place()
-		if share, rested := b.seek.Rested(now); rested && (length > 0 || b.taken == 0) {
+		if share, rested := b.seek.Rested(now); rested && !b.live && (length > 0 || b.taken == 0) {
 			b.start(b.at, share)
 		}
 		got = b.song.Take(b.l, b.r)
@@ -260,7 +235,11 @@ func (b *songBank) take(e *attractor.Effects, now float64, n int) bool {
 		if got > 0 {
 			b.order.Heard()
 		}
-		b.next(n)
+		if b.live {
+			b.stationNext(now)
+		} else {
+			b.next(n)
+		}
 	}
 	if b.mute {
 		got = 0
@@ -332,8 +311,15 @@ func (b *songBank) after(way int, dead bool) (i int, ok bool) {
 // sound's lock held.
 func (r *Rack) songsSet(id string) (more [][2]string) {
 	b := &r.sound.songs
+	if r.radio.showing {
+		return nil
+	}
+	if r.tuner.player != nil {
+		if more, done := r.tunerSet(id); done {
+			return more
+		}
+	}
 	switch {
-	case r.radio.showing:
 	case id == radioBand:
 		if r.value(id) != radiobrowser.BandFile.String() {
 			r.radioTell(radioFileOnly)
@@ -342,6 +328,7 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 	case id == radioTune:
 		if i, err := strconv.Atoi(r.value(id)); err == nil && i <= len(b.names) {
 			r.videoQuiet()
+			r.sound.stations.stop()
 			if r.sound.unpowered {
 				b.at, b.from = i-1, 0 // on the air as the power comes
 				b.order.On(b.at)
@@ -351,6 +338,7 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 		}
 	case id == radioLoop:
 		b.loop = r.value(id) == "1"
+		r.sound.stations.loop = b.loop
 	case id == radioShuffle:
 		on := r.value(id) == "1"
 		if on && !b.shuffled {
@@ -367,6 +355,7 @@ func (r *Rack) songsSet(id string) (more [][2]string) {
 			b.stop()
 		} else if !b.on && !r.sound.unpowered {
 			r.videoQuiet()
+			r.sound.stations.stop()
 			b.powerOn()
 		}
 	case id == radioPos && len(b.names) > 0:
@@ -394,12 +383,15 @@ func (s *sound) nowMS() float64 { return float64(s.now().UnixNano()) / float64(t
 // radioNoSongs is what the dial says with no songs, wherever they would start.
 const radioNoSongs = "start the rack with --music FOLDER"
 
-// radioFileOnly is what it says of what only the page plays.
-const radioFileOnly = "a native rack plays only FILE"
+// radioFileOnly is what it says of the other bands with nothing to play stations with.
+const radioFileOnly = stationsNone
 
 // radioPress is key id of the Radio pressed, and whether it is one. Called with
 // r.mu held.
 func (r *Rack) radioPress(id string) bool {
+	if r.tuner.player != nil && r.tunerPress(id) {
+		return true
+	}
 	by := map[string]int{radioPrev: -1, radioNext: 1}[id]
 	switch id {
 	case radioLoadSongs, radioLoadFolder:
@@ -417,6 +409,7 @@ func (r *Rack) radioPress(id string) bool {
 	defer s.mu.Unlock()
 	if len(s.songs.names) > 0 {
 		r.videoQuiet()
+		s.stations.stop()
 		s.songs.step(by)
 	}
 	return true
@@ -425,10 +418,17 @@ func (r *Rack) radioPress(id string) bool {
 // showSongs writes where the song on air is on the Radio, and turns POS and
 // Power there. Called with r.mu held, each time the panel looks.
 func (r *Rack) showSongs() {
-	if !r.radio.filing {
+	s := r.sound
+	s.mu.Lock()
+	stations := r.tuner.player != nil && (!r.radio.filing || s.stations.playing())
+	song := s.songs.playing()
+	s.mu.Unlock()
+	if stations {
+		r.showStations()
+	}
+	if !r.radio.filing && !(song && stations) || stations && !song {
 		return
 	}
-	s := r.sound
 	s.mu.Lock()
 	b := &s.songs
 	on, tuning, i, n, failed := b.playing(), b.tuning, b.at, len(b.names), b.failed
@@ -451,7 +451,7 @@ func (r *Rack) showSongs() {
 	if _, ok := r.byID[radioPos]; ok && !hand {
 		_ = r.set(radioPos, strconv.Itoa(int(math.Round(share)))) //nolint:errcheck // the knob is the rack's own
 	}
-	if _, ok := r.byID[radioTune]; ok && n > 0 {
+	if _, ok := r.byID[radioTune]; ok && n > 0 && r.radio.filing {
 		_ = r.set(radioTune, strconv.Itoa(i+1)) //nolint:errcheck // the knob is the rack's own
 	}
 	r.radio.showing = false
@@ -473,14 +473,23 @@ func (r *Rack) showSongs() {
 		r.radio.shown = shown
 		r.receiverSay(receiverRadio, attractor.ReceiverNameChars, title)
 		r.radioSay(said)
-		if n > 0 {
+		if n > 0 && r.radio.filing {
 			r.receiverKnobText("Radio", "tune", strconv.Itoa(i+1))
+		} else if !r.radio.filing {
+			dialed, _ := strconv.Atoi(r.value(radioTune)) //nolint:errcheck // 0 is none
+			r.receiverKnobText("Radio", "tune", r.tunerDialed(dialed-1))
+			r.receiverCount("Radio", len(r.radio.stations))
 		}
 		r.receiverKnobText("Radio", "pos", songdeck.Clock(at))
 	}
 	if needle := fmt.Sprint(on, tuning, i, n); needle != r.radio.needle {
 		r.radio.needle = needle
 		r.receiverLamp("Radio", on && !tuning && failed == nil)
-		r.radioDial(radiobrowser.DialSongs(n, radiobrowser.DialLabelGap), i, on)
+		if r.radio.filing {
+			r.receiverCount("Radio", n)
+			r.radioDial(radiobrowser.DialSongs(n, radiobrowser.DialLabelGap), i, on)
+		} else {
+			r.radioDial(r.stationsLayout(), -1, false)
+		}
 	}
 }

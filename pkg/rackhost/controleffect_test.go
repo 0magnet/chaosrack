@@ -183,7 +183,7 @@ var unfelt = []struct{ ids, why string }{
 	{"radio-pos radio-loop radio-shuffle", "plays the songs of --music, and there are none"},
 	{"video-pos video-loop video-sound video-power", "plays the videos of --videos, and there are none"},
 	{"video-monitor", "shows what the Video has on, and nothing is"},
-	{"video-all video-country video-kind", "chooses among the TV stations, which only the page has"},
+	{"video-all video-country video-kind", "chooses among the TV stations, whose list is not asked for here (stations_test.go)"},
 	{"rec-mon-on rec-gif-sw rec-region-sw rec-sw", "records what is there"},
 	{"room-level room-cal room-do-measure room-do-load", "is for a press of MEASURE and its microphone (room_test.go)"},
 	{"persist-model persist-sweep persist-fade", "the GPU keeps the lines, and this picture is drawn without one"},

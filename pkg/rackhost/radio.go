@@ -52,6 +52,12 @@ type radioShown struct {
 // puts them on the Radio's dial and readouts, as the page does once it has
 // loaded. The front ends call it; New does not, so a rack can run offline.
 func (r *Rack) RadioLookup(ctx context.Context) error {
+	r.mu.Lock()
+	tuner := r.tuner.player != nil
+	r.mu.Unlock()
+	if tuner {
+		return r.tunerLook(ctx)
+	}
 	q := radiobrowser.Query{CountryCode: radioCountryCode, Limit: 200}
 	b, err := radioFetch(ctx, radiobrowser.SearchPath(q))
 	if err != nil {

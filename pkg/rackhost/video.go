@@ -49,6 +49,8 @@ type videoFeed struct {
 	// inside is the model that is the picture (inside.go).
 	inside insideFeed
 	shown  string
+	// listed is what TUNE was last filled from.
+	listed string
 }
 
 // VideosSet puts videos, and still pictures by their endings, on the Video bay's HOST
@@ -84,18 +86,73 @@ func (r *Rack) videoIdle(band string, videos int) string {
 	return band + " is on the page alone"
 }
 
+// videoTuneFollow has TUNE list what the band has, i the one on: names of n things.
+func (r *Rack) videoTuneFollow(band string, n, i int) {
+	if band == videodeck.BandTV || r.tuner.player == nil {
+		r.videoIn.listed = ""
+		return
+	}
+	if listed := fmt.Sprint(band, n); listed != r.videoIn.listed {
+		r.videoIn.listed = listed
+		labels := make([]string, 0, n)
+		if band == videodeck.BandTest {
+			for p := range testpattern.Count {
+				labels = append(labels, p.Name())
+			}
+		} else if n > 0 {
+			r.sound.mu.Lock()
+			for k, name := range r.sound.video.names {
+				labels = append(labels, strconv.Itoa(k+1)+"  "+songdeck.Title(name))
+			}
+			r.sound.mu.Unlock()
+		}
+		r.videoTuneFill(labels, i)
+	}
+	r.videoIn.showing = true
+	_ = r.set(videoTune, strconv.Itoa(i+1)) //nolint:errcheck // the knob is the rack's own
+	r.videoIn.showing = false
+}
+
+// videoTuneFill puts labels on TUNE, standing at i.
+func (r *Rack) videoTuneFill(labels []string, i int) {
+	options := make([]string, max(len(labels), 1))
+	for k := range options {
+		options[k] = strconv.Itoa(k + 1)
+	}
+	if len(labels) == 0 {
+		labels = []string{""}
+	}
+	r.receiverKnob("Video", videoTune, "tune", "Tune", options, labels, options[min(max(i, 0), len(options)-1)], "1")
+	r.videoIn.shown = ""
+}
+
 // videoSet puts control id of the bay into it. Called with r.mu and the sound's
 // lock held.
 func (r *Rack) videoSet(id string) (more [][2]string) {
 	b := &r.sound.video
+	if r.videoIn.showing {
+		return nil
+	}
+	if more, done := r.televisionSet(id); done {
+		return more
+	}
 	switch {
-	case r.videoIn.showing:
+	case id == videoTune:
+		i, err := strconv.Atoi(r.value(id))
+		switch band := r.value(videoBand); {
+		case err != nil:
+		case band == videodeck.BandTest && i <= int(testpattern.Count):
+			r.videoTestStart(testpattern.Pattern(i - 1))
+		case band == videodeck.BandHost && i <= len(b.names):
+			r.videoStart(func() { b.tune(i-1, r.sound.nowMS()) })
+		}
 	case id == videoLoop:
 		b.loop = r.value(id) == "1"
+		r.sound.tv.loop = b.loop
 	case id == videoSound:
 		b.mute = r.value(id) != "1"
 		if b.on && !b.mute && !b.pictureOn() {
-			r.sound.songs.stop()
+			r.radioQuiet()
 		}
 	case id == videoPos && len(b.names) > 0 && !b.pictureOn():
 		share := r.number(id)
@@ -114,6 +171,7 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 		switch band := r.value(videoBand); {
 		case band == videodeck.BandCamera:
 			b.stop()
+			r.sound.tv.stop()
 			r.videoTestStop()
 			r.insideStop()
 			return [][2]string{{CameraSwitch, "1"}}
@@ -141,18 +199,21 @@ func (r *Rack) videoStart(start func()) {
 	r.videoIn.failed = nil
 	r.videoTestStop()
 	r.insideStop()
+	r.sound.tv.stop()
 	start()
 	if b := &r.sound.video; !b.mute && !b.pictureOn() {
-		r.sound.songs.stop()
+		r.radioQuiet()
 	}
 }
 
 // videoQuiet is a song starting: a video that is on goes on unheard, and its
 // SOUND says so.
 func (r *Rack) videoQuiet() {
-	if b := &r.sound.video; b.on && !b.mute && !b.pictureOn() {
-		b.mute = true
-		r.switchOffQuiet(videoSound)
+	for _, b := range []*songBank{&r.sound.video, &r.sound.tv} {
+		if b.playing() && !b.mute && !b.pictureOn() {
+			b.mute = true
+			r.switchOffQuiet(videoSound)
+		}
 	}
 }
 
@@ -161,6 +222,9 @@ func (r *Rack) videoQuiet() {
 func (r *Rack) videoPress(id string) bool {
 	if !strings.HasPrefix(id, attractor.VideoControls) {
 		return false
+	}
+	if r.televisionPress(id) {
+		return true
 	}
 	by := map[string]int{"video-prev": -1, "video-next": 1}[id]
 	s := r.sound
@@ -182,11 +246,15 @@ func (r *Rack) videoPress(id string) bool {
 // and reports whether there are any. Called with the sound's lock held.
 func (s *sound) airTake(n int) bool {
 	s.air = &s.songs
-	if s.video.on {
-		if !s.video.mute && !s.video.pictureOn() {
-			s.air = &s.video
-		} else {
-			s.video.pass(s.nowMS(), n)
+	if s.stations.playing() {
+		s.air = &s.stations
+	}
+	for _, b := range []*songBank{&s.video, &s.tv} {
+		switch {
+		case b.playing() && !b.mute && !b.pictureOn():
+			s.air = b
+		case b.on:
+			b.pass(s.nowMS(), n)
 		}
 	}
 	return s.air.take(s.effects.Effects, s.nowMS(), n)
@@ -194,11 +262,15 @@ func (s *sound) airTake(n int) bool {
 
 // pass is n samples of a muted video going by.
 func (b *songBank) pass(now float64, n int) {
-	if share, rested := b.seek.Rested(now); rested {
+	if share, rested := b.seek.Rested(now); rested && !b.live {
 		b.start(b.at, share)
 	}
 	b.l, b.r = grown(b.l, n), grown(b.r, n)
 	b.taken += b.song.Take(b.l, b.r)
+	if b.live {
+		b.stationNext(now)
+		return
+	}
 	b.next(n)
 }
 
@@ -207,9 +279,11 @@ func (b *songBank) pass(now float64, n int) {
 // turns CAM off turns the video off. Called with r.mu held, once a frame.
 func (r *Rack) videoSync() {
 	test := r.videoTestSync() || r.insideSync()
+	test = r.televisionSync() || test
 	s, v := r.sound, &r.videoIn
 	s.mu.Lock()
 	b := &s.video
+	b.rest(s.nowMS())
 	if v.camera && b.on && r.value(CameraSwitch) == "0" {
 		b.stop()
 	}
@@ -291,13 +365,14 @@ func (r *Rack) showVideo() {
 	s, v := r.sound, &r.videoIn
 	s.mu.Lock()
 	b := &s.video
-	on, i, n, failed := b.on, b.at, len(b.names), b.failed
+	on, i, n, failed := b.playing(), b.at, len(b.names), b.failed
 	at, length := b.place()
 	hand := b.seek.On(s.nowMS())
 	share := b.from
 	if on {
 		share = songdeck.Share(at, length)
 	}
+	tv := s.tv.playing()
 	test, pattern := v.test.on, v.test.pattern // written under r.mu alone
 	inside, model := v.inside.on, v.inside.model
 	title, still := "", b.pictureOn()
@@ -314,7 +389,7 @@ func (r *Rack) showVideo() {
 	r.cam.mu.Unlock()
 
 	v.showing = true
-	if power := map[bool]string{true: "1", false: "0"}[on || camera || test || inside]; r.value(videoPower) != power {
+	if power := map[bool]string{true: "1", false: "0"}[on || camera || test || tv || inside]; r.value(videoPower) != power {
 		_ = r.set(videoPower, power) //nolint:errcheck // the switch is the rack's own
 	}
 	if !hand && n > 0 {
@@ -346,8 +421,15 @@ func (r *Rack) showVideo() {
 	case band == videodeck.BandCamera && camErr != nil:
 		said = camErr.Error()
 	}
+	note, lamp := "", camera || test || inside || on && failed == nil
+	name, tells, under, lit, has := r.televisionSaid()
+	if has && !on && !test && !camera && r.tuner.player != nil {
+		title, said, note, lamp = name, tells, under, lit
+	}
 	count := 0
 	switch band {
+	case videodeck.BandTV:
+		count, i = len(r.television.shown), r.televisionStood()
 	case videodeck.BandHost:
 		count = n
 	case videodeck.BandTest:
@@ -356,22 +438,28 @@ func (r *Rack) showVideo() {
 		models := r.insideModels()
 		count, i = len(models), max(slices.Index(models, model), 0)
 	}
-	if shown := fmt.Sprint(on, i, count, title, said, band, test, inside); shown != v.shown {
+	r.videoTuneFollow(band, count, i)
+	if shown := fmt.Sprint(on, i, count, title, said, note, lamp, band, test, inside); shown != v.shown {
 		v.shown = shown
 		r.receiverSay(receiverVideo, attractor.ReceiverNameChars, title)
-		r.receiverSay(receiverVideo, attractor.ReceiverStatusChars, said)
+		r.receiverTell(receiverVideo, said, note)
 		if count > 0 {
 			tune := strconv.Itoa(i + 1)
-			if band == videodeck.BandTest {
+			switch band {
+			case videodeck.BandTest:
 				tune = pattern.Name()
+			case videodeck.BandTV:
+				tune = r.television.shown[min(i, count-1)].Name
 			}
 			if band == videodeck.BandModel && inside {
 				tune = title
 			}
 			r.receiverKnobText("Video", "tune", tune)
+		} else if r.tuner.player != nil {
+			r.receiverKnobText("Video", "tune", "")
 		}
 		r.receiverKnobText("Video", "band", band)
-		r.receiverLamp("Video", camera || test || inside || on && failed == nil)
+		r.receiverLamp("Video", lamp)
 		r.receiverKnobText("Video", "pos", songdeck.Clock(at))
 		r.receiverCount("Video", count)
 	}

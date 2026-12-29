@@ -51,6 +51,12 @@ func (r *Rack) textSet(id, v string) {
 		r.params.Use(r.custom.Compile)
 		r.customControls()
 		r.refigure.Store(true)
+	case id == radioFind:
+		r.findShow("Radio", v)
+		r.tunerFind()
+	case id == videoFind:
+		r.findShow("Video", v)
+		r.televisionFind()
 	case id == stlPath:
 		if v == "" {
 			return
