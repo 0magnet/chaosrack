@@ -47,9 +47,11 @@ func smallSelectorBench(t *testing.T) (b *fingerBench, i int, knob, name [2]floa
 		t.Fatal("HARMONY has no small knob in the catalog")
 	}
 	if _, drawn := pic.Ctls[attractor.HarmonySourceID]; !drawn {
+		// The page has the display's place with the mark, and the display after it.
 		it := *pic.Items[show]
-		it.Text, it.FontFace, it.DotPitch, it.DotChars = "pitch", "dmd", 1.44, 8
-		pic.Items[show] = &it
+		pic.Items[show] = &rackpic.Item{X: it.X, Y: it.Y, W: it.W, H: it.H, Mark: it.Mark}
+		it.Text, it.FontFace, it.DotPitch, it.DotChars, it.Mark = "pitch", "dmd", 1.44, 8, ""
+		pic.Items = append(pic.Items, &it)
 		pointer, angle := *pic.Items[small+1], controlhand.StopDeg(0, 2)
 		pointer.Angle = &angle
 		pic.Items[small+1] = &pointer
@@ -102,7 +104,7 @@ func harmonyShown(b *fingerBench) (text string, angle float64) {
 		if it == nil || !itemIn(it.X+it.W/2, it.Y+it.H/2, box) {
 			continue
 		}
-		if it.Mark == "ustep" {
+		if it.DotChars > 0 && it.Vertical == 0 && it.Y > box[1]+box[3]/2 {
 			text = strings.TrimSpace(it.Text)
 		}
 		if it.Mark == "stepknob" && items[k+1].Angle != nil {

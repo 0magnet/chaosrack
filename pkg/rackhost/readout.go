@@ -259,8 +259,13 @@ func (r *Rack) smallReadout(c *racktui.Control, lo, hi int) (readout, bool) {
 		if attractor.SmallSelectorIn(id) != c.ID {
 			continue
 		}
+		place := box
 		for i := lo; i < hi; i++ {
-			if it := r.pic.Items[i]; it != nil && it.Mark == "ustep" && it.DotChars > 0 && inside(it, box) {
+			switch it := r.pic.Items[i]; {
+			case it == nil:
+			case it.Mark == "ustep" && inside(it, box): // the display's place, drawn before it
+				place = [4]float64{it.X, it.Y, it.W, it.H}
+			case place != box && it.DotChars > 0 && inside(it, place):
 				return readout{item: i}, true
 			}
 		}
