@@ -3898,7 +3898,7 @@ FEED lets the sound do it: the louder it is, the more of the specks above GROW c
 SEED is what it grows from: a dot, a line, a ring, or a ring that is grown into from its middle, in space a ball. STICK is how likely a speck stays where it touches. Below 1 it gets deeper into the gaps, and the branches are thick and close.
 WIND blows the specks down, or up below 0, and the cluster grows against it. CHANCE is another cluster of the same kind for each number. The same knobs always give the same cluster, on the page and in the native rack.
 DIM 3-D grows it in space. That is a cluster of its own, and its far side is dimmer. It ends at the edge of the picture, for some kinds before all specks are used.
-SPECKS under the knobs is how many there are. DIMENSION is how the cluster gets wider with more of them, measured from a dot only: 2 would fill the plane.
+SPECKS under the knobs is how many there are. FILL is its dimension, how the cluster gets wider with more of them, measured from a dot only: 2 would fill the plane.
 
 A note lights a twelfth of the specks by their age, C the first that came.
 COLOR says what the color goes by: when each speck came, which arm it is on, counted from the seed, or how many hang on it, as a river is wider downstream.
@@ -5471,7 +5471,7 @@ GROUP picks one of 15. A map's trace is a number that says what it does, and the
 A RE and A IM go from the group's trace of a to others, and B RE and B IM from that of b. The trace of both follows so that the line stays closed. AB RE and AB IM move it away from there, and the line breaks into dust.
 A small step inward from a cusp opens its pinches. A step outward leaves the groups that have such a set: the line then runs over itself or fills the picture, which is what the search finds and no limit set.
 DETAIL is how often the line is made finer, up to some 22000 places. DIM 3-D shows the set on the sphere, where it lies by nature: the plane is that sphere seen from its top. The far side is dimmer.
-LETTERS under the knobs is how many letters the longest word has. DIMENSION is how much the line grows as it is made finer: 1 for a plain line, 2 for one that fills the plane.
+WORD under the knobs is how many letters the longest word has. FILL is the dimension of the line, how much the line grows as it is made finer: 1 for a plain line, 2 for one that fills the plane.
 
 A note lights a twelfth of the set, C those whose words begin with a, and so on in the order of the words.
 COLOR says what the color goes by: where the word stands in their order, its first letter, or how many letters it has. The first letters show which quarter of the set each map makes of the rest.

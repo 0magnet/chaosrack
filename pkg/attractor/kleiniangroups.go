@@ -19,7 +19,7 @@ var modelKleinianGroups = mathModel("kleinian", "Kleinian Groups", soundFigureOf
 	modelKnob("kleinian-detail", "detail", kleinian.FineMax, 1, kleinian.FineMax, 1),
 	modelDial("kleinian-color", "color", 0, []string{"word", "letter", "depth"}, []string{"word", "abAB", "deep"}),
 	modelDial("kleinian-dim", "dim", 0, flatOrSolid, nil),
-).reads("letters", "dimension")
+).reads("word", "fill")
 
 func kleinianGroupDial() ModelKnob {
 	names, ring := kleinian.GroupNames()
