@@ -154,11 +154,30 @@ func ffmpegOpen(path string, how ...string) (Source, error) {
 	if _, err := os.Stat(path); err != nil {
 		return nil, err
 	}
-	args := slices.Concat(how, []string{"-i", ffmpeg.Name(path), "-vf", FitFilter, "-an", "-f", "yuv4mpegpipe", "-pix_fmt", "yuv420p", ffmpeg.Out(0)})
-	run, err := ffmpeg.Start(context.Background(), 1, args...)
+	p, err := ffmpegPlay(path, slices.Concat(how, []string{"-i", ffmpeg.Name(path)}))
 	if errors.Is(err, ffmpeg.ErrMissing) {
 		return nil, fmt.Errorf("%s: only y4m files and stills are read without ffmpeg, which is not on the PATH", path)
 	}
+	return p, err
+}
+
+// screenRate is how many frames a second a screen is read at.
+const screenRate = "30"
+
+// OpenScreen reads window id of the X server display, or with 0 its whole screen,
+// through ffmpeg.
+func OpenScreen(display string, id uint32) (Source, error) {
+	how := []string{"-f", "x11grab", "-framerate", screenRate}
+	if id != 0 {
+		how = append(how, "-window_id", strconv.FormatUint(uint64(id), 10))
+	}
+	return ffmpegPlay("the screen", append(how, "-i", display))
+}
+
+// ffmpegPlay plays what ffmpeg reads with the options and the input in, called name.
+func ffmpegPlay(name string, in []string) (Source, error) {
+	args := slices.Concat(in, []string{"-vf", FitFilter, "-an", "-f", "yuv4mpegpipe", "-pix_fmt", "yuv420p", ffmpeg.Out(0)})
+	run, err := ffmpeg.Start(context.Background(), 1, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -168,7 +187,7 @@ func ffmpegOpen(path string, how ...string) (Source, error) {
 		if why := run.Wait(); why != nil && why.Error() != "signal: killed" {
 			return nil, fmt.Errorf("ffmpeg: %w", why)
 		}
-		return nil, fmt.Errorf("%s through ffmpeg: %w", path, err)
+		return nil, fmt.Errorf("%s through ffmpeg: %w", name, err)
 	}
 	p := &player{stop: make(chan struct{}), done: make(chan struct{})}
 	p.close = func() error {
