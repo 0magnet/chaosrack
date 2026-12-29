@@ -297,7 +297,8 @@ func writeBuiltControls(b *strings.Builder) {
 			if ctl.sel.Get("id").String() == "grid-focus" {
 				continue // cellsLink
 			}
-			if v := ctl.sel.Get("value").String(); v != ctl.selDef {
+			said := ctl.sel.Get("id").String() == HarmonySourceID && effects.panel.HarmonyOnPitch()
+			if v := ctl.sel.Get("value").String(); said || v != ctl.selDef {
 				b.WriteString("&" + ctl.permaKey + "=" + jsEncodeURI(v))
 			}
 			continue

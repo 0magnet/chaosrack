@@ -238,6 +238,13 @@ func (p modulePage) standard(m *RackModule, mod js.Value) {
 			trioPrograms[d.ID] = trioNone
 		}
 		standardCell(cell, standardLabelChars)
+		if d.Inner != nil {
+			small := smallSelectorOf(d.Inner)
+			knob := small.mount(cell)
+			knob.Call("appendChild", small.sel)
+			knob.Call("setAttribute", "data-ctl-part", "")
+			p.adopt(d.Inner, d.Inner.ID)
+		}
 	}
 	holder := moduleHolder(mod)
 	if len(m.Presses) > 0 {

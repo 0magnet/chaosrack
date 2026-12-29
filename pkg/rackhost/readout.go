@@ -249,6 +249,25 @@ func (r *Rack) besideReadout(c *racktui.Control, value string, box [4]float64, l
 	return readout{}, false
 }
 
+// smallReadout is the display beside the small knob of selector c, which is in the
+// place of the step's in its cell, among items lo to hi.
+func (r *Rack) smallReadout(c *racktui.Control, lo, hi int) (readout, bool) {
+	if !c.IsSelect {
+		return readout{}, false
+	}
+	for id, box := range r.pic.Ctls {
+		if attractor.SmallSelectorIn(id) != c.ID {
+			continue
+		}
+		for i := lo; i < hi; i++ {
+			if it := r.pic.Items[i]; it != nil && it.Mark == "ustep" && it.DotChars > 0 && inside(it, box) {
+				return readout{item: i}, true
+			}
+		}
+	}
+	return readout{}, false
+}
+
 // markedReadout is the display the page says shows c (rackpic collect.js
 // "read" marks), among items lo to hi: Fore's, which is in Zoom's cell, not
 // in the box of Fore's own knob.

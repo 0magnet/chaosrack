@@ -299,6 +299,21 @@ func ModuleReadoutText(id, text string) string {
 	return text
 }
 
+// SmallSelectorIn is the selector on the small knob of control id's standard cell,
+// where the others have a step, or "".
+func SmallSelectorIn(id string) string {
+	d := ModuleControl(id)
+	if d == nil || d.Inner == nil || !d.Inner.IsSelect {
+		return ""
+	}
+	for i := range rackModules {
+		if rackModules[i].Standard && rackModules[i].control(id) != nil {
+			return d.Inner.ID
+		}
+	}
+	return ""
+}
+
 // moduleSwitches are the modules' switches, in rack order.
 func moduleSwitches() (out []ModuleSwitch) {
 	for i := range rackModules {

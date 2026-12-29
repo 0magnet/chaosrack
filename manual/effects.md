@@ -288,7 +288,15 @@ Pitch — plays the sound higher or lower at the same speed, by so many semitone
 ### Harmony
 
 <!-- key: fx-pit-harm -->
-Harmony — a second note beside the sound, so many semitones from it: 7 is a fifth, 12 an octave. It is counted from the note PITCH gives, so the two stay the same distance apart when PITCH turns. In the middle, at 0, there is none. It is heard with PITCH off as well.
+Harmony — a second note beside the sound, so many semitones from it: 7 is a fifth, 12 an octave. The small knob says what it is counted from. In the middle, at 0, there is none. It is heard with PITCH off as well.
+
+### Harmony from
+
+<!-- key: fx-pit-from -->
+Harmony from — the small knob of HARMONY: what the second note is counted from. Say a C comes in and HARMONY is at 7, so C and G are heard. Now turn PITCH up to 2, which makes the C a D. With PITCH or HARMONY off, both places sound the same.
+
+- <!-- key: fx-pit-from=0 --> pitch — from the note PITCH gives: the G goes up to A, and the two stay a fifth apart
+- <!-- key: fx-pit-from=1 --> sound — from the sound as it comes in: the G stays where it is while the other moves, so turning PITCH changes the chord
 
 ## Freeze
 

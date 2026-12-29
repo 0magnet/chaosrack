@@ -35,7 +35,7 @@ var chainControls = [effectchain.KnobCount]string{
 
 	effectchain.StringsOn: "fx-str-on", effectchain.StringsRing: "fx-str-ring", effectchain.StringsTone: "fx-str-tone",
 
-	effectchain.PitchOn: "fx-pit-on", effectchain.PitchTune: "fx-pit-tune", effectchain.PitchHarmony: "fx-pit-harm",
+	effectchain.PitchOn: "fx-pit-on", effectchain.PitchTune: "fx-pit-tune", effectchain.PitchHarmony: "fx-pit-harm", effectchain.PitchHarmonySource: HarmonySourceID,
 
 	effectchain.FreezeOn: "fx-frz-on", effectchain.FreezeEvery: "fx-frz-evry", effectchain.FreezeMix: "fx-frz-mix",
 

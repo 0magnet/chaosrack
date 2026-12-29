@@ -81,6 +81,7 @@ type Rack struct {
 	rings       map[string]ledRing     // each knob's LED ring, by control id
 	modelAt     modelCell              // the MODEL cell's parts
 	optRings    map[string]optionRing  // each selector's ring of option words, by control id
+	smallKnobs  map[string]int         // the pointer of each selector on a small knob, by control id
 	ladders     featureLadders         // the Features module's ladders
 	changed     map[int]int            // item index → the generation it last changed in
 	full        int                    // the generation the picture was last rebuilt in
@@ -250,6 +251,11 @@ func New() (*Rack, error) {
 	if err != nil {
 		return nil, err
 	}
+	return NewOf(cat)
+}
+
+// NewOf is a rack at the defaults of catalog cat, which it leaves as it is.
+func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 	c := newChance()
 	r := &Rack{
 		chance:      c,
@@ -262,6 +268,7 @@ func New() (*Rack, error) {
 		lamps:       map[string]int{},
 		rings:       map[string]ledRing{},
 		optRings:    map[string]optionRing{},
+		smallKnobs:  map[string]int{},
 		changed:     map[int]int{},
 		audioSource: "monitor",
 		stereo:      stereoView{scope: attractor.NewStereoScope()},
@@ -789,6 +796,7 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 			r.reads[c.ID] = ro
 		}
 		r.stepShow(c, box, lo, hi)
+		r.smallKnobFind(c, box, lo, hi)
 		if rg, ok := r.findRing(box, lo, hi); ok {
 			rg.dormant = r.ringDormant(rg, c, v)
 			r.rings[c.ID] = rg
@@ -805,6 +813,9 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 // findDisplay is the display that says c's value v.
 func (r *Rack) findDisplay(c *racktui.Control, v string, box [4]float64, lo, hi int) (readout, bool) {
 	if ro, ok := r.markedReadout(c, lo, hi); ok {
+		return ro, true
+	}
+	if ro, ok := r.smallReadout(c, lo, hi); ok {
 		return ro, true
 	}
 	if ro, ok := r.findReadout(c, v, box, lo, hi); ok {
@@ -916,6 +927,9 @@ func (r *Rack) turn(c *racktui.Control) {
 	}
 	if rg, ok := r.rings[c.ID]; ok {
 		r.paintRing(rg, c)
+	}
+	if i, ok := r.smallKnobs[c.ID]; ok {
+		r.point(i, controlhand.StopDeg(slices.Index(c.Options, c.Value), len(c.Options)))
 	}
 	p, ok := r.ptrs[c.ID]
 	if !ok || isRotationKnob(c.ID) {

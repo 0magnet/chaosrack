@@ -127,13 +127,37 @@ func (c *Canvas) headedPress(x, y float64) bool {
 	if mark, _ := c.pageHandAt(x, y); mark != "stepknob" && (!c.finger || int(x) >= lower.Min.X) {
 		return false // on the display
 	}
-	ctl := &c.surf.Controls[i]
-	if !racktui.HandTakes(c.surf.Rack(), ctl.ID) {
-		return true
-	}
-	c.drag = dragState{active: true, step: true, cell: -1, control: i, start: [2]float64{x, y},
-		finger: &fingerDrag{value: ctl.Value, was: ctl.Value}}
+	c.smallKnobHold(i, x, y)
 	return true
+}
+
+// smallKnobHold has a drag up or down from x, y turn selector i by its small knob.
+func (c *Canvas) smallKnobHold(i int, x, y float64) {
+	ctl := &c.surf.Controls[i]
+	if racktui.HandTakes(c.surf.Rack(), ctl.ID) {
+		c.drag = dragState{active: true, step: true, cell: -1, control: i, start: [2]float64{x, y},
+			finger: &fingerDrag{value: ctl.Value, was: ctl.Value}}
+	}
+}
+
+// smallKnobPress is a finger down on the small knob of a selector in the place of a
+// step, or a little beside it, as the page's (.smallsel .knobtap). A mouse has the
+// knob itself, as a step's (handPress).
+func (c *Canvas) smallKnobPress(x, y float64) bool {
+	if !c.finger || !c.pageOn() {
+		return false
+	}
+	px, py := c.deviceToPage(x, y)
+	for _, it := range c.surf.Picture.Items {
+		if it == nil || it.Mark != "stepknob" || px < it.X-7 || px > it.X+20 || py < it.Y-11 || py > it.Y+19 {
+			continue
+		}
+		if i := c.pageControlAt(it.X+it.W/2, it.Y+it.H/2); i >= 0 && !c.headed(i) && c.surf.Controls[i].IsSelect {
+			c.smallKnobHold(i, x, y)
+			return true
+		}
+	}
+	return false
 }
 
 // headedDragTo steps the options a notch each controlhand.StepDragPx down, or
@@ -149,7 +173,7 @@ func (c *Canvas) headedDragTo(y float64) {
 		c.drag.start[1] += float64(dir) * notch
 		c.drag.moved = true
 		ctl.Value = f.value
-		f.value = controlsurface.OptionStepped(&ctl, dir, true)
+		f.value = controlsurface.OptionStepped(&ctl, dir, c.headed(c.drag.control))
 		f.settleAt = c.now().Add(controlhand.FingerSettle)
 		c.optionShow(c.drag.control, f.value)
 	}

@@ -3,12 +3,10 @@
 package attractor
 
 import (
-	"math"
 	"strconv"
 	"strings"
 	"syscall/js"
 
-	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dom"
 )
 
@@ -66,7 +64,15 @@ func buildBayRotary(label string, bay int, modes []string) js.Value {
 	cell.Call("appendChild", sel)
 	cell.Call("appendChild", picker)
 	displayTapAdd(cell.Call("querySelector", ".punit-top .ledpickwrap"), catSel)
-	modelSmallKnobMount(cell, sel)
+	small := smallSelector{sel: sel, help: doc("bay-model-knob"), resetHelp: doc("bay-model-first")}
+	small.reset = func() { stepSelect(sel.Get("id").String(), 0) }
+	small.turn = func() smallKnobTurn {
+		if t := bayTurnOf(sel); t != nil {
+			return t
+		}
+		return nil
+	}
+	small.mount(cell)
 	everyModelListMount(cell, picker)
 
 	selOverflow[baySelectID(label, bay)] = func(dir int) { onBayModelOverflow(label, bay, dir) }
@@ -119,102 +125,6 @@ func modelTrio(label string, bay int) trioProgram {
 			return -1
 		},
 		drive: []string{id},
-	}
-}
-
-// modelSmallKnobMount gives cell its lower row: the small knob, which turns
-// through sel's models, their name and the reset to the first of them.
-func modelSmallKnobMount(cell, sel js.Value) {
-	for _, dark := range []string{".u-step", ".stepknob", ".steprst"} {
-		cell.Call("querySelector", dark).Call("remove")
-	}
-	name := dom.Doc.Call("createElement", "span")
-	name.Set("className", "u-step u-name")
-	win := dotDisplayN("", false, bankValChars)
-	name.Call("appendChild", win)
-	cell.Call("appendChild", name)
-	ledPick(win, sel)
-	displayTapAdd(win.Get("parentNode"), sel)
-	nameScroll(win, sel)
-
-	knob := dom.Doc.Call("createElement", "span")
-	knob.Set("className", "stepknob")
-	knob.Set("title", doc("bay-model-knob"))
-	knob.Call("setAttribute", "data-no-drag", "")
-	ptr := dom.Doc.Call("createElement", "i")
-	knob.Call("appendChild", ptr)
-	knob.Set("knobSel", sel) // whose list a finger's tap on it opens (knobTapAdd)
-	knobTapAdd(knob)
-	cell.Call("appendChild", knob)
-	point := func() {
-		turnPtr(ptr, controlhand.StopDeg(sel.Get("selectedIndex").Int(), sel.Get("options").Length()))
-	}
-	point()
-	onShown(sel, "smallknob", point)
-	modelSmallKnobTurns(knob, sel)
-
-	rst := dom.Doc.Call("createElement", "button")
-	rst.Set("className", "rst steprst")
-	rst.Set("title", doc("bay-model-first"))
-	rst.Set("textContent", "↺")
-	dom.On(rst, "click", func(js.Value, []js.Value) any {
-		stepSelect(sel.Get("id").String(), 0)
-		return nil
-	})
-	cell.Call("appendChild", rst)
-}
-
-// modelSmallKnobTurns has the wheel, the arrow keys and a drag up or down turn
-// knob, down and on through the list. A drag names each model it passes and
-// draws the one it rests on.
-func modelSmallKnobTurns(knob, sel js.Value) {
-	step := func(up bool) { selStep(sel, controlhand.SelectorWheelStep(up), false) }
-	knob.Call("addEventListener", "wheel", dom.FuncOf(func(_ js.Value, a []js.Value) any {
-		a[0].Call("preventDefault")
-		a[0].Call("stopPropagation")
-		step(a[0].Get("deltaY").Float() < 0)
-		return nil
-	}), map[string]any{"passive": false})
-	registerKnobHover(knob, step)
-
-	var turn *bayTurn
-	var from float64
-	moved := false
-	dom.On(knob, "pointerdown", func(_ js.Value, a []js.Value) any {
-		e := a[0]
-		if !onKnobTap(e) {
-			e.Call("preventDefault")
-		}
-		e.Call("stopPropagation")
-		turn, from, moved = bayTurnOf(sel), e.Get("clientY").Float(), false
-		return nil
-	})
-	onPointerMove(func(e js.Value) {
-		if turn == nil {
-			return
-		}
-		y := e.Get("clientY").Float()
-		for ; math.Abs(y-from) >= controlhand.StepDragPx; moved = true {
-			dir := 1
-			if y < from {
-				dir = -1
-			}
-			turn.step(dir)
-			from += float64(dir) * controlhand.StepDragPx
-		}
-		if moved {
-			turn.settleSoon()
-		}
-	})
-	for _, ev := range []string{"pointerup", "pointercancel"} {
-		dom.Doc.Call("addEventListener", ev, dom.FuncOf(func(_ js.Value, a []js.Value) any {
-			if turn != nil {
-				touchTurned = touchTurned || moved && fingerOf(a[0])
-				turn.lifted(ev == "pointercancel")
-				turn = nil
-			}
-			return nil
-		}))
 	}
 }
 

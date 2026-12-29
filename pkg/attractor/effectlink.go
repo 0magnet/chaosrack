@@ -13,6 +13,33 @@ import (
 // effect being off.
 const EffectLinkRemembered = "~"
 
+// HarmonySourceID is what HARMONY counts from, the note PITCH gives or the sound.
+const HarmonySourceID = "fx-pit-from"
+
+// harmonyOfTheSound is its place for the sound, which a link made before it had one
+// means.
+const harmonyOfTheSound = "1"
+
+// HarmonyOnPitch reports whether HARMONY and PITCH are both on, where a link always
+// says what HARMONY counts from.
+func (p *EffectPanel) HarmonyOnPitch() bool { return p.On("fx-pit-harm") && p.On("fx-pit-tune") }
+
+// harmonyLinkOld reports whether a link that has the effects on, with their leads at
+// values, was made before HARMONY could count from the pitch and is heard as it was.
+func harmonyLinkOld(parts []string, on map[string]bool, values map[string]string) bool {
+	up := func(id string) bool {
+		d := leadControl(id)
+		v, said := values[id]
+		if !said {
+			v = d.First
+		}
+		return !d.OffValue(strings.TrimPrefix(v, EffectLinkRemembered))
+	}
+	key := ModuleControl(HarmonySourceID).PermaKey + "="
+	return on["fx-pit-on"] && up("fx-pit-harm") && up("fx-pit-tune") &&
+		!slices.ContainsFunc(parts, func(part string) bool { return strings.HasPrefix(part, key) })
+}
+
 // effectSwitchKeys are the names by their link keys, and effectLeadKeys the leads.
 var effectSwitchKeys, effectLeadKeys = func() (names, leads map[string]string) {
 	names, leads = map[string]string{}, map[string]string{}
@@ -103,6 +130,9 @@ func effectLinkRead(parts []string) []string {
 			v = d.OnNearest
 		}
 		out = append(out, key+"="+v)
+	}
+	if harmonyLinkOld(parts, on, values) {
+		out = append(out, ModuleControl(HarmonySourceID).PermaKey+"="+harmonyOfTheSound)
 	}
 	if source == EffectOff {
 		out = append(out, sourceKey+"="+EffectOff)

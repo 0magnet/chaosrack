@@ -32,7 +32,8 @@ func (r *Rack) LinkNow() string {
 			(key == "gs" || key == "gc") && !r.analyzers.colors.Chosen() {
 			continue
 		}
-		if v := r.value(id); !linkSame(v, r.calib[id]) {
+		said := id == attractor.HarmonySourceID && r.effectPanel.HarmonyOnPitch()
+		if v := r.value(id); said || !linkSame(v, r.calib[id]) {
 			say(key, url.QueryEscape(v))
 		}
 	}

@@ -224,6 +224,8 @@ func (c *Canvas) fingerLift(x, y float64) {
 		if c.finger { // a click on the small knob does nothing
 			c.headedClick(i, at[0], at[1])
 		}
+	case c.drag.step:
+		c.listOpen(i, listAll)
 	case len(ctl.Options) == 2 && !image.Pt(int(x), int(y)).In(c.selectorReadout(i)):
 		c.set(i, controlsurface.Toggled(ctl))
 	default:

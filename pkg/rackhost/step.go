@@ -66,7 +66,18 @@ func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool
 		return true, r.reset(c)
 	case id == r.selector && (word == "steprst" || word == "stepknob"):
 		return r.modelCellHand(c, word, kind, delta < 0)
-	case (word == "steprst" || word == "stepknob") && !stepped(c):
+	case word == "steprst" && r.smallSelector(c) != nil:
+		if kind != "click" {
+			return true, nil
+		}
+		return true, r.reset(r.smallSelector(c))
+	case word == "stepknob" && c.IsSelect && kind == "wheel":
+		way := attractor.SelectNext
+		if delta < 0 {
+			way = attractor.SelectPrevious
+		}
+		return true, r.set(id, selectorTurned(c, way))
+	case (word == "steprst" || word == "stepknob") && !r.stepped(c):
 		return true, nil // dark, and turning nothing
 	case word == "steprst" && kind == "click":
 		if base, ok := r.stepBase(id); ok {
@@ -113,8 +124,30 @@ func (r *Rack) reset(c *racktui.Control) error {
 
 // stepped reports whether c has a step to set: a quantity, not a setting. The
 // place in a song has none on the page either (bankStepNone).
-func stepped(c *racktui.Control) bool {
-	return c.ID != radioPos && !c.IsSelect && !c.IsSwitch && !c.IsText && c.Max > c.Min && c.Step > 0
+func (r *Rack) stepped(c *racktui.Control) bool {
+	return c.ID != radioPos && !c.IsSelect && !c.IsSwitch && !c.IsText && c.Max > c.Min && c.Step > 0 && r.smallSelector(c) == nil
+}
+
+// smallSelector is the selector on the small knob of c's cell, in the place of a
+// step, or nil.
+func (r *Rack) smallSelector(c *racktui.Control) *racktui.Control {
+	if i, ok := r.byID[attractor.SmallSelectorIn(c.ID)]; ok {
+		return &r.ctls[i]
+	}
+	return nil
+}
+
+// smallKnobFind notes the pointer in box, among items lo to hi, of selector c that is
+// on a small knob: a selector's knob has no value to find its pointer by.
+func (r *Rack) smallKnobFind(c *racktui.Control, box [4]float64, lo, hi int) {
+	if !c.IsSelect || c.ID == r.selector || box[2] >= stepKnobUnder {
+		return
+	}
+	for i := lo; i < hi; i++ {
+		if it := r.pic.Items[i]; it != nil && it.Pointer() && it.W < stepKnobUnder && inside(it, box) && i > 0 && r.pic.Items[i-1] != nil && r.pic.Items[i-1].Mark == "stepknob" {
+			r.smallKnobs[c.ID] = i
+		}
+	}
 }
 
 // stepBase is the step control id was built with.
@@ -163,7 +196,7 @@ func (r *Rack) stepShow(c *racktui.Control, box [4]float64, lo, hi int) {
 func (r *Rack) stepText(c *racktui.Control) (string, bool) {
 	base, ok := r.stepBase(c.ID)
 	switch {
-	case !ok || !stepped(c):
+	case !ok || !r.stepped(c):
 		return "", false
 	case c.Step == base:
 		return strconv.FormatFloat(base, 'f', -1, 64), true
