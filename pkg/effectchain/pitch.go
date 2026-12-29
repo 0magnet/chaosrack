@@ -12,8 +12,8 @@ const (
 )
 
 // pitch plays the sound higher or lower as it goes, with a second voice at an
-// interval from the first. A voice reads the past faster or slower than it comes,
-// and jumps to where the past is most like what it was reading.
+// interval from the first or from the sound. A voice reads the past faster or slower
+// than it comes, and jumps to where the past is most like what it was reading.
 type pitch struct {
 	l, r, both    *line
 	voices        [2]pitchVoice
@@ -57,7 +57,7 @@ func (p *pitch) start(_ *block) {
 
 func (p *pitch) run(b *block) {
 	tune := semitones(b.now[PitchTune])
-	harmony := semitones(b.now[PitchTune] + b.now[PitchHarmony])
+	harmony := semitones(b.now[PitchTune]*(1-b.now[PitchHarmonySource]) + b.now[PitchHarmony])
 	for i := range b.n {
 		p.l.put(b.l[i])
 		p.r.put(b.r[i])

@@ -308,6 +308,45 @@ func TestTheHarmonyFollowsThePitch(t *testing.T) {
 	}
 }
 
+// Counted from the sound, the harmony stays where it is as PITCH turns, and is
+// sample for sample what it was before it could be counted from the pitch.
+func TestTheHarmonyOfTheSoundStays(t *testing.T) {
+	for _, rate := range testRates {
+		for _, k := range []struct{ tune, harmony float64 }{{5, 7}, {-5, 7}, {7, -5}, {12, 4}} {
+			const hz = 440.0
+			x := settled("pitch", map[int]float64{PitchTune: k.tune, PitchHarmony: k.harmony, PitchHarmonySource: 1}, hz, rate)
+			for _, at := range []float64{k.tune, k.harmony} {
+				if loud, cents := pitchHeard(x, hz*semitones(at), rate); loud < 0.17 || math.Abs(cents) > 4 {
+					t.Errorf("PITCH %g HARMONY %g at %g: %+g semitones is at %.3f, %+.0f cents off", k.tune, k.harmony, rate, at, loud, cents)
+				}
+			}
+		}
+	}
+	// The way it was: a voice at each ratio, neither held back further than one
+	// within an octave of the sound's own speed needs.
+	for _, ratio := range []float64{0.5, 0.75, 1, 1.5, 2} {
+		p := newPitch(48000)
+		if near, far := p.near(ratio), p.far(ratio); near != float64(p.join)+4 || far != near+pitchRunSeconds*48000 {
+			t.Errorf("a voice at %g stays between %g and %g samples behind", ratio, near, far)
+		}
+	}
+}
+
+// With PITCH or HARMONY alone the two ways are the same sound.
+func TestTheHarmonysSourceIsHeardOnlyWithBoth(t *testing.T) {
+	for _, k := range []struct{ tune, harmony float64 }{{0, 7}, {5, 0}} {
+		sets := map[int]float64{PitchTune: k.tune, PitchHarmony: k.harmony}
+		one := settled("pitch", sets, 440, 48000)
+		sets[PitchHarmonySource] = 1
+		for i, v := range settled("pitch", sets, 440, 48000) {
+			if math.Abs(float64(v-one[i])) > 1e-6 {
+				t.Errorf("PITCH %g HARMONY %g: sample %d is %g from the pitch and %g from the sound", k.tune, k.harmony, i, one[i], v)
+				break
+			}
+		}
+	}
+}
+
 // A frozen moment goes on, at its pitch and its loudness, once the sound is
 // another or over.
 func TestTheFreezeHolds(t *testing.T) {

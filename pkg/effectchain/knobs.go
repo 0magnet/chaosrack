@@ -52,6 +52,7 @@ const (
 	PitchOn
 	PitchTune
 	PitchHarmony
+	PitchHarmonySource // 0 has the harmony counted from the note PITCH gives, 1 from the sound
 
 	FreezeOn
 	FreezeEvery

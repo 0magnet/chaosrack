@@ -294,7 +294,7 @@ func TestNothingClicks(t *testing.T) {
 		"model":   {{ModelSignals: 1}, {ModelSignals: 2}, {ModelSignals: 0}, {ModelDepth: 0.3}},
 		"vocoder": {{VocoderFormant: 3}, {VocoderResponse: 0.2}, {VocoderMix: 0.5}},
 		"strings": {{StringsRing: 0.3}, {StringsTone: 0}, {StringsTone: 1}},
-		"pitch":   {{PitchTune: 5}, {PitchTune: -7}, {PitchHarmony: 0}, {PitchHarmony: -5}},
+		"pitch":   {{PitchTune: 5}, {PitchTune: -7}, {PitchHarmonySource: 1}, {PitchHarmonySource: 0}, {PitchHarmony: 0}, {PitchHarmony: -5}},
 		"freeze":  {{FreezeEvery: 0.2}, {FreezeMix: 0.2}, {FreezeEvery: 0}},
 		"grains":  {{GrainsSize: 40}, {GrainsTune: 7}, {GrainsMix: 0.1}, {GrainsDensity: 60}, {GrainsWidth: 1}},
 		"tape":    {{TapeStop: 1}, {TapeStop: 0}, {TapeBackwards: 1}, {TapeBackwards: 0}, {TapeWobble: 1}},
