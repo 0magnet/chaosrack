@@ -12,6 +12,7 @@ The analyzers: what each reads, how it is computed, and how it was checked.
 | Loudness | momentary, short-term, integrated LUFS; LRA; true peak (BS.1770) | program |
 | Wow & flutter | speed error, wow, flutter, DIN-weighted W&F | 3150 Hz |
 | Waterfall | cumulative spectral decay, T20/T30, as a 3-D surface | log sweep |
+| Measure | a room or a loudspeaker by one press: magnitude, phase, decay, RT60 | its own sweep, one microphone |
 
 The stimuli are positions of each generator's waveform knob.
 
@@ -302,13 +303,60 @@ at sample 0 of height 1, delays of 1, 17, 240 and 1000 samples put the spike at
 exactly those samples, gains scale it, and an exponential decay built to fall
 60 dB in a known time is recovered by both the T20 and T30 fits to within 8%.
 
-**One limitation, stated because it is real.** The reverberation time does not
-find the noise floor. A Schroeder integral of a *truncated* response always falls
+**One limitation, stated because it is real.** The reverberation time that DCAY
+measures off a generator's repeating sweep does not find the noise floor. [One
+press of MEASURE](#measure--a-room-by-one-press) does, and shows no time where the
+decay does not stand clear of the noise. A Schroeder integral of a *truncated* response always falls
 away at its end — the energy remaining after the last sample is zero however loud
 the signal was — so a recording that stops before the reverberation has shows a
 decay that is partly its own edge. Worse, the obvious check does not catch it: a
 T20 and a T30 that disagree are usually taken as the sign that a fit has run into
 the floor, and measured against a pure truncation ramp they **agree** to within
-6%, both returning about 1.5 s from a signal with no decay whatsoever. The usual
-answer is Lundeby's method; it is not here yet.
+6%, both returning about 1.5 s from a signal with no decay whatsoever. SRC at LAST
+shows the decay of the last MEASURE instead, and its time.
+
+## Measure — a room by one press
+
+The other instruments here compare two channels, so the sweep has to be patched to
+one and the microphone to the other. The Console's Measure module knows the sweep
+that it plays, so one microphone is enough. A press plays an exponential sweep of
+five seconds, from 20 Hz to 20 kHz or to 0.45 of the lower of the two sample rates,
+and listens for four seconds more: 1.5 s for a late return and 2.5 s for the room.
+It waits for a second after the input's first sound, because a browser's input may skip
+as it starts: one of six measurements in a row had its bass off by 8 dB without that.
+
+The recording is divided by the sweep in one long transform, so nothing wraps round.
+What is left is the impulse response. Harmonic distortion lands ahead of it, the
+second harmonic 0.5 s before, as [Farina](https://air.unipr.it/handle/11381/1453666)
+showed in 2000, and is left out. The arrival is the first peak at least half as high
+as the highest in the 30 ms up to it, found to a fraction of a sample. The response
+is taken from 125 ms before it to 500 ms after, and the phase counts from it. The
+sweep's rise and fall leave a wire not quite flat, by the figures below.
+
+RT60 is of the octaves of 500 Hz and 1 kHz together. The noise is found by
+Lundeby's method (*Acustica* 81, 1995): the decay is cut where it meets the noise,
+the noise is taken off and the missing end added. The line is fitted from −5 to
+−35 dB, or to −25 dB where the noise is higher, and needs the noise 10 dB under its
+end. A decay that is not straight has no time either.
+
+Checked against systems whose answer is known, at 24, 44.1, 48 and 96 kHz:
+
+| system | found |
+|---|---|
+| a wire, 12 ms and 1.1 s late | flat within 0.12 dB and 0.6° from 25 Hz up, 0.2 dB at 20 Hz; the delay within 0.05 of a sample |
+| a filter of one pole at 1 kHz | within 0.12 dB and 0.6° |
+| 10 % of the square and 5 % of the cube added | within 0.07 dB of the response without |
+| rooms that fall 60 dB in 0.2, 0.8 and 3 s | 0.20, 0.82 and 3.00 s |
+| the same with noise 41 to 35 dB under the arrival | 0.19 and 0.83 s, and none for 3 s |
+| the same with noise 20 to 31 dB under it | none |
+| silence, noise alone, a clipped recording | refused, with the reason |
+
+In a browser, with a loopback in the page in place of loudspeaker, room and microphone,
+six measurements in a row gave the same curve to 0.01 dB, and a room built to 0.6 s was
+read as 0.59 and 0.61 s. No real loudspeaker and microphone have been compared with
+another program yet.
+
+It does not measure sound pressure: 0 dB is what a wire would give, so a level is
+only good beside another one taken with the same gains. A room that rings for much
+longer than 3 s has its distortion's tail run into the arrival.
 

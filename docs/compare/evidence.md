@@ -15,7 +15,7 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Strange attractors ✓<br>3D geometry models ✓ | [docs/models/README.md](../models/README.md) | every model, by group |
 | Takens embedding of live sound ✓ | [docs/models/embeddings.md](../models/embeddings.md) | "Takens Embedding" |
 | Chaos measures (Lyapunov…) ✓<br>Recurrence plot ✓<br>Your own equation typed in ✓ | [docs/features.md](../features.md) | "Largest Lyapunov exponent, bifurcation, recurrence"; dx/dt, dy/dt and dz/dt typed in |
-| Octave bands (RTA) ✓<br>Transfer function ✓<br>Loudness (LUFS) ✓<br>Distortion (THD) ✓<br>Spectral decay waterfall ✓ | [docs/measurements.md](../measurements.md) | RTA from 1/1 to 1/12 octave, transfer function, BS.1770 loudness, THD and cumulative spectral decay |
+| Octave bands (RTA) ✓<br>Transfer function ✓<br>Loudness (LUFS) ✓<br>Distortion (THD) ✓<br>Spectral decay waterfall ✓ | [docs/measurements.md](../measurements.md) | RTA from 1/1 to 1/12 octave, transfer function, BS.1770 loudness, THD and cumulative spectral decay, and a room measured by one sweep |
 | 3D export (STL) ✓ | [docs/dimensions.md](../dimensions.md) | "chaosrack stlgen" writes the solid models |
 | Picture or live video as a model's skin ✓ | [docs/camera.md](../camera.md) | "wraps the picture round a model that has a surface" |
 | Sound synthesis ✓ | [manual/synth.md](../../manual/synth.md) | "Four layers make a note: String, Wave, FM and Noise" |

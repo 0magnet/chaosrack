@@ -14,7 +14,7 @@
 checked | 2026-12-27
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
-y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave xfer lufs thd decay shader isf grid midi rec flame random basin
+y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave lufs thd decay shader isf grid midi rec flame random basin
 ios n: There is no app. The page opens in Safari on an iPad, which counts under Runs in a browser.
 browser y: Two more pages draw the panel on canvas: one with the whole rack, and an experiment that keeps the rest of the page.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
@@ -41,6 +41,7 @@ timeline p: Scenes have keyframes, and a key editor sets them against the music.
 pitch p: Colors can follow the note being played, and the Song Sphere finds the notes of a chord. There is no tuner that names the note.
 big p: Renders pictures and videos offline at a chosen size. Nothing about pictures made in tiles.
 analogtv y: The picture is sent as a real NTSC signal and received again, with snow, ghosts, hold and tint.
+xfer y: Of two channels as they play, or of one microphone by a single sweep, with kept curves under it and the microphone's calibration file.
 sstv y: It sends its picture in fifteen modes and draws it again from the sound, after the effects. It draws real transmissions as well.
 picsound y: The Video bay's picture, a video too, each row a pure tone, in notes or in hertz.
 rest n
@@ -51,7 +52,7 @@ e link presets | docs/features.md | "permalinks carry the full state"; named pre
 e attract models3d | docs/models/README.md | every model, by group
 e takens | docs/models/embeddings.md | "Takens Embedding"
 e chaosm recur equation | docs/features.md | "Largest Lyapunov exponent, bifurcation, recurrence"; dx/dt, dy/dt and dz/dt typed in
-e octave xfer lufs thd decay | docs/measurements.md | RTA from 1/1 to 1/12 octave, transfer function, BS.1770 loudness, THD and cumulative spectral decay
+e octave xfer lufs thd decay | docs/measurements.md | RTA from 1/1 to 1/12 octave, transfer function, BS.1770 loudness, THD and cumulative spectral decay, and a room measured by one sweep
 e stl | docs/dimensions.md | "chaosrack stlgen" writes the solid models
 e skin | docs/camera.md | "wraps the picture round a model that has a surface"
 e synth | manual/synth.md | "Four layers make a note: String, Wave, FM and Noise"

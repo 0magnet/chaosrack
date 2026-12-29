@@ -18,7 +18,9 @@ What the rack can do, how it does it, and where the methods come from.
   this machine's audio streamed by the server (`--audio`). Any parameter can be
   driven by the signal; Model Out plays the model's own equations.
 - **Measurement.** Largest Lyapunov exponent, bifurcation, recurrence; THD+N,
-  RTA, transfer function, LUFS, wow & flutter, waterfall.
+  RTA, transfer function, LUFS, wow & flutter, waterfall. A room or a loudspeaker
+  by one press and one microphone: a sweep, its response and decay, RT60, six kept
+  curves and the microphone's calibration file.
 - **Custom systems** typed as derivatives, maps, surfaces or shapes; permalinks and presets;
   WebM/GIF recording.
 

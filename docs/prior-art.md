@@ -233,6 +233,19 @@ Delay embedding of sound:
 - [Bird-song attractors](https://sites.google.com/view/bird-song-attractors/home)
   — embedding dimension and lag explored in 3D
 
+Measuring rooms and loudspeakers (the Measure module):
+
+- [Farina, "Simultaneous measurement of impulse response and distortion with a
+  swept-sine technique"](https://air.unipr.it/handle/11381/1453666) (2000) — the
+  exponential sweep, after which a loudspeaker's harmonics land ahead of the response.
+- [Room EQ Wizard](https://www.roomeqwizard.com/features.html) — the program that most
+  people measure a room with. [Its calibration files](https://www.roomeqwizard.com/help/help/html/calfiles.html)
+  are the ones that LOAD CAL reads.
+- Lundeby, Vigran, Bietz and Vorländer, "Uncertainties of measurements in room
+  acoustics" (*Acustica* 81, 1995) — where a decay meets the noise, and how to make up
+  for what is cut. [Tronchin](https://cris.unibo.it/handle/11585/404563) (2013)
+  compares it with the other ways.
+
 Number sequences drawn as paths and circles:
 
 - [0magnet/pisano](https://github.com/0magnet/pisano)
