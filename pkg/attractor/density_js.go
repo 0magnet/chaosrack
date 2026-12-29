@@ -65,21 +65,22 @@ func generateDensity(mode string, m dynamics.MapSys) {
 	n := max(sim.steps, 2) * densityItersPerFrame
 	start := perfNowMS() // the counts gather within mapBudgetMS a frame, the rest next frame
 	per := max(n/orbits, 1)
-	for o := range orbits {
-		p := mapOrbits.At(o)
-		for k := range per {
-			if k%mapBudgetCheck == mapBudgetCheck-1 && perfNowMS()-start > mapBudgetMS {
-				break
+	// In whole rounds of all orbits, so that each is counted as often as the next.
+	round := max(mapBudgetCheck/orbits, 1)
+	for done := 0; done < per && (done == 0 || perfNowMS()-start <= mapBudgetMS); done += round {
+		for o := range orbits {
+			p := mapOrbits.At(o)
+			for range min(round, per-done) {
+				x, y, z := m.Step(p[0], p[1], p[2])
+				if !dynamics.Bounded(x, y, z) {
+					p = m.Start(o, orbits)
+					continue
+				}
+				p = [3]float64{x, y, z}
+				density.d.Add(x, y)
 			}
-			x, y, z := m.Step(p[0], p[1], p[2])
-			if !dynamics.Bounded(x, y, z) {
-				p = m.Start(o, orbits)
-				continue
-			}
-			p = [3]float64{x, y, z}
-			density.d.Add(x, y)
+			mapOrbits.Set(o, p)
 		}
-		mapOrbits.Set(o, p)
 	}
 
 	// The box's corners, for the camera's fit and centering; count 0 draws none.
