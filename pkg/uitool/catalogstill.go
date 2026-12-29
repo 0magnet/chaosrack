@@ -130,6 +130,9 @@ var (
 	digits = regexp.MustCompile(`[0-9]`)
 	// readingsLive are the titles of the displays whose digits never rest.
 	readingsLive = regexp.MustCompile(`^[0-9.a-z]+ · Timing / `)
+	// exponentLive is the exponent on the screen of the monitor, measured without end:
+	// it moves for as long as a flow runs, and the more so on a slow machine.
+	exponentLive = regexp.MustCompile(`^[+-][0-9]+\.[0-9]{2}$`)
 )
 
 func itemStill(it *rackpic.Item, model string, name [4]float64) *rackpic.Item {
@@ -139,6 +142,8 @@ func itemStill(it *rackpic.Item, model string, name [4]float64) *rackpic.Item {
 		return itemTexted(it, nameAtRest(it.Text, attractor.ModelLabel(model), it.DotChars))
 	case it.FontFace != "" && readingsLive.MatchString(it.Title):
 		return itemTexted(it, readingAtRest(it.Text))
+	case it.Title == "" && it.Mark == "" && it.DotChars == 0 && exponentLive.MatchString(it.Text):
+		return itemTexted(it, "--")
 	case model == "coupled" && strings.HasPrefix(it.Title, "How far apart the two are") && digits.MatchString(it.Text):
 		return itemTexted(it, "00.0")
 	case model == "custom" && it.Mark == "led lyap-led":

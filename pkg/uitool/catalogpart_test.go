@@ -401,3 +401,21 @@ func TestCatalogStillForgetsTheFlowSwept(t *testing.T) {
 		t.Errorf("the flow before Bifurcation is still told:\n%s\n%s", a, b)
 	}
 }
+
+// The exponent on the monitor kept a recording from ever coming to rest on a
+// loaded machine. A knob's reading of the same form is not live.
+func TestExponentOnTheMonitorIsAtRest(t *testing.T) {
+	for _, c := range []struct {
+		it   rackpic.Item
+		want string
+	}{
+		{rackpic.Item{Text: "+0.21"}, "--"},
+		{rackpic.Item{Text: "-12.05"}, "--"},
+		{rackpic.Item{Text: "+0.21", DotChars: 8}, "+0.21"},
+		{rackpic.Item{Text: "+0.21", Title: "1.2.1 · twist"}, "+0.21"},
+	} {
+		if got := itemStill(&c.it, "sprottmore", [4]float64{}).Text; got != c.want {
+			t.Errorf("%+v rests at %q, want %q", c.it, got, c.want)
+		}
+	}
+}
