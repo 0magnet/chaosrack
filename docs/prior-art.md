@@ -195,6 +195,9 @@ Analog oscillographics and scan processors:
 - Nam June Paik's Wobbulator — a television whose picture sound bends through
   extra coils: [how to build one](https://www.videohistoryproject.org/raster-manipulation-unit-operation-and-construction)
   (1980), and [the one at the Smithsonian](https://americanart.si.edu/blog/nam-june-paik-wobbulator)
+- Nam June Paik's [Magnet TV](https://whitney.org/collection/works/6139) (1965) — a large
+  magnet on a television, which the visitor moves. The Magnet module is after it. Paik's
+  set was black and white, so the colors a magnet makes on a color tube are added here
 - [Scan processors](https://www.videohistoryproject.org/node/7044) and
   [Rutt/Etra: notes on development](https://www.videohistoryproject.org/node/6910)
   — the Video History Project on the deflection-bending machines
@@ -203,6 +206,11 @@ Analog oscillographics and scan processors:
 
 Video synthesis and cameras:
 
+- James Crutchfield, [Space-time dynamics in video feedback](https://csc.ucdavis.edu/~cmg/papers/Crutchfield.PhysicaD1984)
+  (Physica D 10, 1984) — a camera at its own monitor as a system in space and time, with
+  the stripes, mazes, pinwheels and spirals it grows. FOCUS and NEGATIVE of the Feedback
+  module come from its list of controls. His inverted the whole picture; here a blurred
+  negative is laid over it, which grows the like and does not flash
 - [Hydra](https://hydra.ojack.xyz/) ([source](https://github.com/hydra-synth/hydra))
   — a live-coded video synth in the browser, with camera input
 - [ImWeb](https://github.com/imweb-project/ImWeb) — a browser video synth with

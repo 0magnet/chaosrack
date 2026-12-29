@@ -307,6 +307,16 @@ link | https://github.com/0magnet/chaosrack/blob/main/manual/video.md
 what | The waveform monitor and vectorscope of a television studio for whatever the Video bay plays, with test patterns to try them on
 like | [ScopeLab](https://dvp-website.pages.dev/scopelab/): the same scopes, and loudness, for a video on any web page. A free browser extension.
 
+Magnet on the tube
+link | https://chaosrack.magnetosphere.net/#video&ivm=globe&xgs=25&xgx=60&xgy=60
+what | A magnet to drag over the video, which bends the picture and mixes up its colors as one on a color television did
+like | Nothing found in software. [Magnet TV](https://whitney.org/collection/works/6139) by Nam June Paik, from 1965, is a real magnet on a real set.
+
+Feedback that grows
+link | https://chaosrack.magnetosphere.net/#video&ivm=lorenz&xfo=1&xfn=0.5&xff=0.4&xfz=-0.5&xft=180
+what | Video feedback with a blur and a negative in the loop, which grows cells, mazes and spirals out of any picture
+like | [Canvas Feedback](https://github.com/catseye/Canvas-Feedback): turns and scales a picture over itself on a web page, as a camera at its own monitor does. It has no blur and no negative.
+
 Rutt-Etra
 link | https://chaosrack.magnetosphere.net/#ruttetra&gc=8&lw=2&rot=-40,0,0
 what | A video, or the sound itself, as lines in space that rise where it is bright or loud, after a machine of the 1970s

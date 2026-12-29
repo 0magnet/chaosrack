@@ -107,6 +107,9 @@ What the rack can do, how it does it, and where the methods come from.
   place of it. The monitor turns off by itself. What is on is a model of its own, on a plane that
   turns, and goes behind a model, onto it or through a shader, and its sound through the Effects. The picture has effects of
   its own: mirror, key, color, edges, feedback and trails ([how](camera.md#the-video-bay)).
+  A focus and a negative in the feedback grow cells, stripes and spirals.
+- **Magnet**: a magnet to drag over the monitor, which bends the picture and throws its
+  colors onto the wrong dots, as one on a color television did.
 - **Inside**: any other model drawn out of sight as the Video bay's picture, for all that
   takes a video, turned and sized by knobs of its own. The Rutt-Etra can lift its lines by
   that model's true depth, as the face on a coin is raised, or by the rack's own spectrogram

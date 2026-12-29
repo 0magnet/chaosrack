@@ -28,7 +28,6 @@ An idea fits when a real signal could draw it on an XY tube, and when it moves b
 
 - **Patch your own analog computer.** Integrators, adders, multipliers and patch cords. The figure is what the patch does, and every flow in the rack can show its own patch.
 - **Drive a real oscilloscope.** Any model goes out through the sound card to a scope in XY mode, with a test figure to set size and shape by. A sound card cannot hold a steady voltage, so some figures need help.
-- **A magnet on the tube.** The hand holds a magnet to the screen and bends the beam, as Nam June Paik did with a television in 1965. It acts on the video picture, colors included, and so on everything that is shown through video.
 - **The tube itself.** Deflection by plates or by coils, focus, a spot whose light depends on its speed, two-colored afterglow for every model, and a storage tube that keeps what was written.
 - **Working copies of real oscilloscopes** in 3-D, with every control doing what it does on the instrument.
 

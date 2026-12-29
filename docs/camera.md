@@ -129,6 +129,21 @@ they stand while it is paused. On a still picture they go by the clock until the
 have come to rest. The knobs are on the Mod matrix while their effect
 is on. A picture that no page may read goes without them.
 
+FEEDBACK has three more knobs on the module Feedback, in the last bay. FOCUS blurs the
+picture that comes back, NEGATIVE lays a blurred negative of it over it, and UP moves it
+up. With NEGATIVE near the middle the feedback grows cells, stripes and spirals, which go
+on by themselves. No setting of it makes the whole picture flash. In links they are `xff`,
+`xfn` and `xfu`.
+
+**A magnet.** The module Magnet, beside it, holds a bar magnet to the tube and is the
+last of what is done to the picture. STRENGTH is above 0 with the north pole at the glass,
+and at 0 there is none. DISTANCE, TILT, X, Y and TURN say where it is and how it lies, and
+a drag on the monitor moves it. `pkg/tubemagnet` sums up what the field of its two poles
+does to an electron on its last way to the glass, which has a closed form. The three
+beams are thrown nearly alike, but over the dots of the shadow mask, so each color goes
+through the others the farther it is thrown. In links they are `xgs`, `xgd`, `xgt`, `xgx`,
+`xgy` and `xgr`.
+
 **Broadcast.** The module Broadcast sends the picture as NTSC television and receives
 it again, before the effects of Picture. Its knobs are what goes wrong on the way:
 SNOW, GHOST and its DELAY, CUTOFF, H HOLD, V HOLD, TINT and COLOR, and DECODER is how
