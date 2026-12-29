@@ -221,11 +221,15 @@ func (s *surfaceMode) reachFit() {
 // paintingPaint has the texture be p in the panel's palette.
 func (s *surfaceMode) paintingPaint(p *rasterview.Painting) {
 	pic := p.Picture(surfaceGradient(), true)
+	rows := [2]int{0, pic.Rect.Dy()}
 	if p != s.painting || p.Painted != s.paintingPainted {
+		if p == s.painting && p.Painted == s.paintingPainted+1 && s.picChange == s.gradientChange {
+			rows = p.Rows // the texture has all the others
+		}
 		s.painting, s.paintingPainted = p, p.Painted
 		s.gradientChange++
 	}
-	s.upload(pic, s.gradientChange)
+	s.uploadRows(pic, s.gradientChange, rows)
 }
 
 // surfaceGradient is the panel's palette, or that of the pass being drawn.
@@ -252,6 +256,11 @@ func (s *surfaceMode) gradientPaint(whitened bool) {
 
 // upload puts pic in the texture, its bottom row first, unless it is there.
 func (s *surfaceMode) upload(pic *image.RGBA, change int) {
+	s.uploadRows(pic, change, [2]int{0, pic.Rect.Dy()})
+}
+
+// uploadRows is upload where only the rows from one to before another have changed.
+func (s *surfaceMode) uploadRows(pic *image.RGBA, change int, rows [2]int) {
 	gl, t := glctx.GL, &glctx.Types
 	gl.Call("activeTexture", t.Texture0)
 	gl.Call("bindTexture", t.Texture2D, s.texture)
@@ -262,14 +271,18 @@ func (s *surfaceMode) upload(pic *image.RGBA, change int) {
 	}
 	s.picChange = change
 	if made {
-		s.size, s.bytes = size, js.Global().Get("Uint8Array").New(len(pic.Pix))
+		s.size, s.bytes, rows = size, js.Global().Get("Uint8Array").New(len(pic.Pix)), [2]int{0, size.Y}
 	}
-	js.CopyBytesToJS(s.bytes, pic.Pix)
+	bytes := s.bytes
+	if !made {
+		bytes = bytes.Call("subarray", rows[0]*pic.Stride, rows[1]*pic.Stride)
+	}
+	js.CopyBytesToJS(bytes, pic.Pix[rows[0]*pic.Stride:])
 	gl.Call("pixelStorei", t.UnpackFlipYWebGL, true)
 	if made {
 		gl.Call("texImage2D", t.Texture2D, 0, t.RGBA, size.X, size.Y, 0, t.RGBA, t.UnsignedByte, s.bytes)
 	} else {
-		gl.Call("texSubImage2D", t.Texture2D, 0, 0, 0, size.X, size.Y, t.RGBA, t.UnsignedByte, s.bytes)
+		gl.Call("texSubImage2D", t.Texture2D, 0, 0, size.Y-rows[1], size.X, rows[1]-rows[0], t.RGBA, t.UnsignedByte, bytes)
 	}
 	gl.Call("pixelStorei", t.UnpackFlipYWebGL, false)
 }

@@ -13,8 +13,11 @@ type Painting struct {
 	// PaintingGray for one in no color.
 	Places []uint8
 	Lit    []uint8 // how bright each is, 255 as the gradient has it
-	// Painted is another number whenever Picture has painted.
+	Own    []uint8 // or red, green and blue of each, whatever the gradient
+	// Painted is another number whenever Picture has painted, and Rows are those it
+	// did last, from and to.
 	Painted int
+	Rows    [2]int
 
 	pic    *image.RGBA
 	colors [256][3]float32 // what is painted at each place
@@ -58,6 +61,7 @@ func (p *Painting) Picture(g Gradient, again bool) *image.RGBA {
 	if !again {
 		p.pic = &image.RGBA{Pix: slices.Clone(p.pic.Pix), Stride: p.pic.Stride, Rect: p.pic.Rect}
 	}
+	p.Rows = p.fresh
 	from, to := p.fresh[0]*p.Wide, p.fresh[1]*p.Wide
 	p.fresh = [2]int{}
 	p.Painted++
@@ -68,6 +72,10 @@ func (p *Painting) Picture(g Gradient, again bool) *image.RGBA {
 	for i := from; i < to; i++ {
 		c, lit := &inks[p.Places[i]], uint32(p.Lit[i])
 		o := p.pic.Pix[4*i : 4*i+4 : 4*i+4]
+		if p.Own != nil {
+			o[0], o[1], o[2], o[3] = p.Own[3*i], p.Own[3*i+1], p.Own[3*i+2], 255
+			continue
+		}
 		o[0], o[1], o[2], o[3] = uint8(c[0]*lit/255), uint8(c[1]*lit/255), uint8(c[2]*lit/255), 255 //nolint:gosec // 255 at the most
 	}
 	return p.pic
