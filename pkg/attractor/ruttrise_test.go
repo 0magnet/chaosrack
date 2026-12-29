@@ -39,7 +39,7 @@ func TestRuttEtraHeightIsTheColor(t *testing.T) {
 			t.Fatalf("SRC %d is not lifted by color", src)
 		}
 		scan := RuttEtraOf(knob)
-		scan.Rise = RuttRise(knob, src, g, nil)
+		scan.Rise, scan.Placed = RuttRise(knob, src, g, nil), true
 		l := scan.Scan(pic, nil)
 		f, box := RuttEtraFigure(l, float64(scan.Displace), src, false)
 		if !f.Placed || len(f.Ages) != len(f.Points) || len(f.Points) == 0 {
@@ -93,7 +93,7 @@ func TestRuttEtraHeightRollsWithTheSound(t *testing.T) {
 	}
 	// The sound's own lines take it too, eased flat as their wave is.
 	scan := RuttEtraOf(knob)
-	scan.Rise = RuttRise(knob, gradientSourceCorr, rasterview.DefaultGradient(), &p)
+	scan.Rise, scan.Placed = RuttRise(knob, gradientSourceCorr, rasterview.DefaultGradient(), &p), true
 	r := soundraster.New()
 	l := r.Scan(scan, nil)
 	if len(l.Places) != len(l.Vertices)/3 || len(l.Places) == 0 {

@@ -196,6 +196,11 @@ Video synthesis and cameras:
   a Rutt-Etra generator
 - [Rutt/Etra Video Synthesizer](https://en.wikipedia.org/wiki/Rutt/Etra_Video_Synthesizer)
   — scan lines displaced by brightness
+- [Digital bas-relief from 3D scenes](https://history.siggraph.org/?p=115341)
+  (Weyrich and others, SIGGRAPH 2007) — a scene squeezed into a nearly flat relief.
+  HEIGHT on depth makes a plainer one, of the model inside's depth alone
+- [TouchDesigner's Depth TOP](https://docs.derivative.ca/Depth_TOP) — how deep a scene
+  drawn to a picture is, as a picture
 - [LZX Industries](https://lzxindustries.net/) — modular analog video synthesis
 
 Television as a signal (the Broadcast module) and as sound (the Slow scan module):

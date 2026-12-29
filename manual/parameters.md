@@ -3262,6 +3262,7 @@ Step size for {label} — turn for ten times finer or coarser
 
 - <!-- key: p.rutt-height=0 --> bright — how bright the picture is there, or how far the wave of a sound swings
 - <!-- key: p.rutt-height=1 --> color — how far up the ramp the line's color is, so the relief moves with the colors
+- <!-- key: p.rutt-height=2 --> depth — how near the model inside stands there, a true relief, with the Video bay's BAND on MODEL. On any other band there is no depth and it is as bright
 
 ### Scanimate ART positions
 

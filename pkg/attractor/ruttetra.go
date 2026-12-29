@@ -24,7 +24,7 @@ const (
 )
 
 // RuttHeightNames label RuttHeight's positions: what lifts the lines.
-var RuttHeightNames = []string{"bright", "color"}
+var RuttHeightNames = []string{"bright", "color", "depth"}
 
 // RuttSourceNames label RuttSource's positions.
 var RuttSourceNames = []string{"video", "sound"}

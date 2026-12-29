@@ -9,6 +9,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 	"github.com/go-gl/mathgl/mgl32"
@@ -23,13 +24,16 @@ type insideRack struct {
 	knobs map[string]*float32
 	frame string // where FRAME stands
 
-	on     bool
-	model  string
-	quiet  bool // the module moves its own selector
-	stages gridStages
-	stage  *gridStage
-	view   InsideView // as it was drawn last, and turn too
-	turn   Turn
+	on      bool
+	model   string
+	quiet   bool // the module moves its own selector
+	stages  gridStages
+	stage   *gridStage
+	view    InsideView // as it was drawn last, and turn too
+	turn    Turn
+	depth   *InsideDepth // of the picture depthOf, while something asks for it
+	depthOf int
+	points  [][3]float64 // depthNow's, kept
 	// read is the count of the pictures when one was last read back, at readAt.
 	read    int
 	readAt  float64
@@ -349,4 +353,53 @@ func (n *insideRack) readable(made int) int {
 		n.read, n.readAt = made, frameNowMs
 	}
 	return n.read
+}
+
+// depthNow is how far toward the viewer the model stands in the picture that was drawn
+// read last, or nil with none on.
+func (n *insideRack) depthNow() *InsideDepth {
+	if !n.on || n.made == 0 {
+		return nil
+	}
+	if n.depth == nil {
+		n.depth = &InsideDepth{}
+	}
+	if n.depthOf == n.read {
+		return n.depth
+	}
+	n.depthOf = n.read
+	d, s := n.depth, n.stage
+	d.Begin(n.turn, s.fit, InsideEye)
+	switch sheet := d.Model(s.run); {
+	case s.run == nil:
+		ring := &paths.cells[GridMax].ring
+		fig := Figure{Kind: FigurePath, Points: n.points[:0]}
+		if dynamics.IsMap(n.model) {
+			fig.Kind = FigurePoints
+		}
+		step := 1
+		if fig.Kind == FigurePath {
+			step = InsideTrailStep(ring.filled)
+		}
+		for k := 0; k < ring.filled; k += step {
+			p, _ := ring.newest(k)
+			fig.Points = append(fig.Points, paths.cells[GridMax].frame.Fit.Point([3]float64{float64(p[0]), float64(p[1]), float64(p[2])}))
+		}
+		n.points = fig.Points
+		d.Figure(fig)
+	case s.surface != nil:
+		if s.solid != nil && !sheet {
+			d.Surface(s.solid)
+		}
+		verts := s.surface.path.Vertices
+		fig := Figure{Kind: FigurePath, Lights: s.surface.path.Lights, Points: n.points[:0]}
+		for i := 3; i < len(verts); i += 4 {
+			fig.Points = append(fig.Points, [3]float64{float64(verts[i-3]), float64(verts[i-2]), float64(verts[i-1])})
+		}
+		n.points = fig.Points
+		d.Figure(fig)
+	default:
+		d.Figure(s.figure)
+	}
+	return d
 }

@@ -154,6 +154,8 @@ what it is turned against. On rack the thing inside stands still in the room whi
 plane or the relief turns round it, and the picture is the thing as seen straight from
 the plane's face. On picture it is fixed to the picture and turns with it.
 
+With the Rutt-Etra on the screen, HEIGHT on depth raises its lines by how near each
+part of that model stands. THR 0 shows the flat ground round it.
 
 In links the module is `ivm` (the model), `ivs`, `ivf`, `ivx`, `ivy` and `ivz`.
 

@@ -281,6 +281,22 @@ func (s *Solid) Surface() *rasterview.Surface {
 // nothing is the picture of a solid that is not there yet.
 var nothing = image.NewRGBA(image.Rect(0, 0, 1, 1))
 
+// SpotSeen is the place in the figure that is seen at x, y of the sheet it was drawn on
+// last, -1 to 1 each way, if one is.
+func (s *Solid) SpotSeen(x, y float64) (at beampath.Point, seen bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	l := s.places[s.place]
+	if l == nil || l.shown == nil {
+		return at, false
+	}
+	at, seen = l.shown.Spot(x, y)
+	for i := range at {
+		at[i] *= Extent
+	}
+	return at, seen
+}
+
 // Under is the place of the solid, in radii of the ball, that is seen at sx, sy of
 // the screen, where see puts the figure's points on it.
 func (s *Solid) Under(see func(p [3]float64) (sx, sy, near float64), sx, sy float64) (picked beampath.Point, found bool) {

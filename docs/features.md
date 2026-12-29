@@ -104,7 +104,8 @@ What the rack can do, how it does it, and where the methods come from.
   turns, and goes behind a model, onto it or through a shader, and its sound through the Effects. The picture has effects of
   its own: mirror, key, color, edges, feedback and trails ([how](camera.md#the-video-bay)).
 - **Inside**: any other model drawn out of sight as the Video bay's picture, for all that
-  takes a video, turned and sized by knobs of its own
+  takes a video, turned and sized by knobs of its own. The Rutt-Etra can lift its lines by
+  that model's true depth, as the face on a coin is raised
   ([how](camera.md#a-model-as-the-picture)).
 - **Broadcast**: the picture sent as a real NTSC television signal and received
   again, with snow, ghosts, a lost color and hold knobs to tear and roll it.

@@ -24,6 +24,8 @@ type RuttEtra struct {
 	// Rise, where there is one, is how far a point stands out in place of its
 	// brightness, 0 to 1, and the place on the ramp that colors it (Places).
 	Rise func(RuttEtraPoint) (height, place float32)
+	// Placed has Places be filled.
+	Placed bool
 }
 
 // RuttEtraPoint is a point of a scan: how far it is across and down the picture, 0 to 1,
@@ -42,7 +44,7 @@ type RuttEtraLines struct {
 	Ages []float32
 	// Hues is the note of each, C at 0 and round to C at 1, with Ages.
 	Hues []float32
-	// Places is each point's place on the color ramp, with a Rise.
+	// Places is each point's place on the color ramp, with a Rise that is Placed.
 	Places []float32
 	// Aspect is the picture's width over its height: x runs from -Aspect
 	// to Aspect and y from -1 to 1.
@@ -101,7 +103,9 @@ func (r RuttEtra) Scan(f *Frame, dst *RuttEtraLines) *RuttEtraLines {
 			if r.Rise != nil {
 				var place float32
 				height, place = r.Rise(RuttEtraPoint{U: u, V: v, Bright: l})
-				dst.Places = append(dst.Places, place)
+				if r.Placed {
+					dst.Places = append(dst.Places, place)
+				}
 			}
 			dst.Vertices = append(dst.Vertices, (2*u-1)*aspect, y, (height-0.5)*r.Displace)
 			dst.Colors = append(dst.Colors, c)

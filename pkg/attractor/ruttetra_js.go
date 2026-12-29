@@ -34,6 +34,7 @@ type ruttModel struct {
 	left, right []float32
 	pastAt      float64 // when it last heard
 	placed      bool    // the lines are colored by their places (RuttEtraLines.Places)
+	shown       ruttShown
 }
 
 var rutt = ruttModel{linesF: ruttLinesDef, dispF: ruttDispDef, threshF: ruttThreshDef, contrastF: ruttContrastDef,
@@ -77,8 +78,14 @@ func (m *ruttModel) scan() videoin.RuttEtra {
 	s := RuttEtraOf(m.knob)
 	m.placed = RuttColored(m.knob, style.gradientSource)
 	if !m.placed {
+		if RuttDeep(m.knob) {
+			if d := insides.depthNow(); d != nil {
+				s.Rise = RuttRelief(m.knob, d)
+			}
+		}
 		return s
 	}
+	s.Placed = true
 	if IsAudioSource(style.gradientSource) {
 		if m.left == nil {
 			m.left, m.right = make([]float32, RuttPastWindow), make([]float32, RuttPastWindow)
@@ -118,7 +125,13 @@ func (m *ruttModel) generate() {
 	if !live {
 		cam.offSay("Rutt-Etra")
 	}
-	l := m.scan().Scan(f, &m.lines)
+	l := &m.lines
+	if shown := (ruttShown{f, f.Seq, insides.depthOf, [5]float32{m.linesF, m.dispF, m.threshF, m.contrastF, m.heightF}}); m.placed ||
+		!live || RuttColored(m.knob, style.gradientSource) || shown != m.shown {
+		m.scan().Scan(f, l)
+		shown.relief = insides.depthOf
+		m.shown = shown
+	}
 	a, z := l.Aspect, max(m.dispF/2, 0.05)
 	gpu.setGradientRange(-a, a, -1, 1, -z, z)
 	m.colorsSet() // again, for the picture just scanned
@@ -134,6 +147,15 @@ func (m *ruttModel) generate() {
 		view.fitOverride = a
 		view.autoFitCamera()
 	}
+}
+
+// ruttShown is what the lines of a picture came from, and while it is the same they are
+// not scanned again.
+type ruttShown struct {
+	picture *videoin.Frame
+	seq     uint64
+	relief  int
+	knobs   [5]float32
 }
 
 // linesDraw draws the lines through the trails' pipeline, each point colored by its
@@ -169,6 +191,7 @@ func (m *ruttModel) soundLines() {
 	}
 	m.sound.Advance(max(frameNowMs-m.last, 0) / 1000)
 	m.last = frameNowMs
+	m.shown = ruttShown{}
 	l := m.sound.Scan(m.scan(), &m.lines)
 	places := l.Ages
 	if m.placed {

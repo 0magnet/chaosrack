@@ -37,8 +37,9 @@ type insideFeed struct {
 	run     *attractor.GridModel
 	path    gridPath
 	rainbow paletteDriftClock
-	last    float64 // when shown was made, in seconds
-	cost    float64 // how long that took
+	depth   attractor.InsideDepth // of shown, while the Rutt-Etra is a relief of it
+	last    float64               // when shown was made, in seconds
+	cost    float64               // how long that took
 }
 
 // insideShare is the most of the time that is spent on it.
@@ -146,6 +147,21 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 		return nil
 	}
 	fit = view.Fit(fit)
+
+	if attractor.RuttDeep(r.number) {
+		n.depth.Begin(turn, fit, 0)
+		of := fig
+		if n.depth.Model(n.run) {
+			of.Surface = nil
+		}
+		if step := attractor.InsideTrailStep(len(of.Points)); step > 1 && of.Kind == attractor.FigurePath && of.Lights == nil {
+			of.Points = nil
+			for i := 0; i < len(fig.Points); i += step {
+				of.Points = append(of.Points, fig.Points[i])
+			}
+		}
+		n.depth.Figure(of)
+	}
 
 	src, many := attractor.InsideColors(n.model)
 	g := rasterview.DefaultGradient()

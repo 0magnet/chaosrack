@@ -219,10 +219,12 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 func (r *Rack) ruttScan(src int) videoin.RuttEtra {
 	scan := attractor.RuttEtraOf(r.number)
 	if !attractor.RuttColored(r.number, src) {
-
+		if n := &r.videoIn.inside; attractor.RuttDeep(r.number) && n.on && n.shown != nil {
+			scan.Rise = attractor.RuttRelief(r.number, &n.depth)
+		}
 		return scan
 	}
-
+	scan.Placed = true
 	c := &r.cam
 	if attractor.IsAudioSource(src) {
 		m := attractor.RuttMoment{

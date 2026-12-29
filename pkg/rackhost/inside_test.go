@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"bytes"
+	"math"
 	"slices"
 	"testing"
 
@@ -26,6 +27,9 @@ func insideControls(r *Rack) {
 	put(controlspec.ControlInfo{ID: attractor.InsideModel}, attractor.InsideOff, append([]string{attractor.InsideOff}, attractor.InsideModels("")...)...)
 	put(controlspec.ControlInfo{ID: attractor.InsideFrame}, "rack", "rack", "picture")
 	put(controlspec.ControlInfo{ID: attractor.InsideSize, Min: 10, Max: 400, Step: 1, Def: 100}, "100")
+	if _, ok := r.byID[attractor.RuttHeight]; !ok {
+		put(controlspec.ControlInfo{ID: attractor.RuttHeight, Max: 2, Step: 1}, "0")
+	}
 	for _, id := range []string{attractor.InsideX, attractor.InsideY, attractor.InsideZ} {
 		put(controlspec.ControlInfo{ID: id, Min: -180, Max: 180, Step: 1}, "0")
 	}
@@ -98,6 +102,30 @@ func TestTheFrameOfTheModelInside(t *testing.T) {
 		if same := bytes.Equal(before, after); same != (frame == "picture") {
 			t.Errorf("on %s a turn of the plane leaves the picture as it was: %v", frame, same)
 		}
+	}
+}
+
+// With HEIGHT on depth the globe's middle stands out farthest.
+func TestTheReliefOfTheModelInside(t *testing.T) {
+	r := insideRack(t, "globe", "mode-select", "ruttetra")
+	set(t, r, attractor.RuttThresh, "0")
+	insidePicture(t, r)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.ctls[r.byID[attractor.RuttHeight]].Value = "2"
+	r.videoIn.inside.draw(r, 0.05)
+	fig, _ := r.ruttFigure()
+	middle, corner := math.Inf(-1), 0.0
+	for _, p := range fig.Points {
+		if math.Hypot(p[0], p[1]) < 0.1 {
+			middle = max(middle, p[2])
+		}
+		if p[0] < -1.2 && p[1] > 0.9 {
+			corner = max(corner, math.Abs(p[2]))
+		}
+	}
+	if corner > 1e-6 || middle < 0.2 {
+		t.Errorf("the ground is at %v and the middle at %v", corner, middle)
 	}
 }
 
