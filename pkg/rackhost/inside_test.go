@@ -12,9 +12,15 @@ import (
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
 
-// insideControls gives r the module's controls while the catalog is from before them.
+// insideControls gives r the module's controls, and all of its models, while the catalog is
+// from before them.
 func insideControls(r *Rack) {
-	if _, ok := r.byID[attractor.InsideModel]; ok {
+	if i, ok := r.byID[attractor.InsideModel]; ok {
+		for _, model := range attractor.InsideModels("") {
+			if !slices.Contains(r.ctls[i].Options, model) {
+				r.ctls[i].Options = append(slices.Clone(r.ctls[i].Options), model)
+			}
+		}
 		return
 	}
 	band := &r.ctls[r.byID[videoBand]]
@@ -152,7 +158,7 @@ func TestEveryModelInsideDraws(t *testing.T) {
 				}
 			}
 		}
-		if drawn < 20 && !attractor.GridModelHears(key) {
+		if drawn < 20 && !attractor.GridModelHears(key) && !attractor.ModelOf(key).Sound {
 			t.Errorf("%s lights %d pixels", key, drawn)
 		}
 	}
@@ -198,4 +204,45 @@ func TestAModelInsideAndTheScreenTakeTurns(t *testing.T) {
 		t.Errorf("a model over the screen: model %v, screen %v", v.inside.on, v.screen.on)
 	}
 	r.mu.Unlock()
+}
+
+// The spectrogram inside is dark in silence and has the rack's sound otherwise, at the
+// rack's own settings of it, and the Rutt-Etra's lines rise where it is loud.
+func TestTheSpectrogramInsideHearsTheRack(t *testing.T) {
+	played := func(pairs ...string) (rise float64, lit int, top int) {
+		r, c := toneRack(t, "ruttetra")
+		insideControls(r)
+		r.grid.offline = true // drawn each frame, however slow the machine is
+		set(t, r, append([]string{attractor.InsideModel, "spectrogram", attractor.RuttThresh, "0", attractor.RuttLines, "200"}, pairs...)...)
+		var picture []byte
+		for range 20 {
+			looks(t, r, c, 0.1)
+			picture = insidePicture(t, r)
+		}
+		top = attractor.InsideHigh
+		for i := 0; i < len(picture); i += 4 {
+			if picture[i] > 100 {
+				lit++
+				top = min(top, i/4/attractor.InsideWide)
+			}
+		}
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		fig, _ := r.ruttFigure()
+		low, high := math.Inf(1), math.Inf(-1)
+		for _, p := range fig.Points {
+			low, high = min(low, p[2]), max(high, p[2])
+		}
+		return high - low, lit, top
+	}
+	rise, lit, top := played()
+	if lit < 100 || rise < 0.3 {
+		t.Errorf("a tone lights %d pixels and lifts the lines by %.3f", lit, rise)
+	}
+	if rise, lit, _ := played("gen-x-wave", "off"); lit != 0 || rise > 0.01 {
+		t.Errorf("silence lights %d pixels and lifts the lines by %.3f", lit, rise)
+	}
+	if _, _, notes := played("spect-axis", "1"); notes == top {
+		t.Errorf("AXIS on notes leaves the tone at row %d", top)
+	}
 }

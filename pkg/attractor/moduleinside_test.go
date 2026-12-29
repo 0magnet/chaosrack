@@ -20,7 +20,7 @@ func TestInsideModelsAreSeveralAndNoneShowsThePicture(t *testing.T) {
 	if len(all) < 60 {
 		t.Errorf("only %d models can be the picture", len(all))
 	}
-	for _, key := range []string{"lorenz", "mandelbulb", "globe", "takens"} {
+	for _, key := range []string{"lorenz", "mandelbulb", "globe", "takens", "spectrogram", "recurrence", "rta", "xfer"} {
 		if !slices.Contains(all, key) {
 			t.Errorf("%s cannot be the picture", key)
 		}
@@ -50,6 +50,15 @@ func TestInsideStandsStillInTheRack(t *testing.T) {
 	v.ByRack = false
 	if got := v.Turn("globe", outer).Of(at); !insideNear(got, still) {
 		t.Errorf("on picture it is at %v in the picture, want %v", got, still)
+	}
+}
+
+// A flat analyzer fills the picture straight on, however what shows it is turned.
+func TestASheetInsideIsSeenStraightOn(t *testing.T) {
+	v := InsideView{Size: 100, ByRack: true}
+	at := [3]float64{0.3, -0.5, 0}
+	if got := v.Turn("spectrogram", TurnOf([3]float64{0.4, -0.9, 0.2})).Of(at); !insideNear(got, at) {
+		t.Errorf("%v of the sheet is at %v", at, got)
 	}
 }
 

@@ -67,10 +67,10 @@ var insideRouting = func() EffectRoutes {
 func InsideControl(id string) bool { return moduleInside.Has(id) }
 
 // InsideStands reports whether model can be the picture: those that a Grid cell can
-// have for its own, but not one that is drawn from that picture, nor Popcorn, which
-// walks out of any frame.
+// have for its own and the flat analyzers (insidesheet.go), but not one that is drawn
+// from that picture, nor Popcorn, which walks out of any frame.
 func InsideStands(model string) bool {
-	return GridModelStands(model) && !PictureClouded(model) && model != "popcorn"
+	return insideSheeted(model) || GridModelStands(model) && !PictureClouded(model) && model != "popcorn"
 }
 
 // InsideGroup is a category of the MODEL knob and those of its models that can be the
@@ -134,6 +134,10 @@ func InsideKnob(model string) func(id string) float64 {
 		return 0
 	}
 }
+
+// InsideKnobsShared reports whether model has the rack's own settings of it inside too:
+// the spectrogram, whose knobs are at hand under every model.
+func InsideKnobsShared(model string) bool { return model == modelSpectrogram.Key }
 
 // InsideColors are the positions of SRC and MAP that model opens with.
 func InsideColors(model string) (src, colors int) {
@@ -223,7 +227,8 @@ func InsideViewOf(number func(id string) float64, frame string) InsideView {
 
 // Turn is how model is turned in the picture. outer is how the plane or the relief that
 // shows the picture is turned in the rack, and the picture is then of the model as it
-// stands there, seen square to that plane.
+// stands there, seen square to that plane. A flat analyzer is a picture and no thing in
+// the rack, and stands so whatever FRAME is on.
 func (v InsideView) Turn(model string, outer Turn) Turn {
 	pose, _ := OpeningPose(model, GridModelFlat(model, InsideKnob(model)))
 	angles := v.Angles
@@ -231,7 +236,7 @@ func (v InsideView) Turn(model string, outer Turn) Turn {
 		angles[i] *= math.Pi / 180
 	}
 	t := TurnOf(angles).After(TurnOf(pose))
-	if v.ByRack {
+	if v.ByRack && !insideSheeted(model) {
 		t = outer.Back().After(t)
 	}
 	return t

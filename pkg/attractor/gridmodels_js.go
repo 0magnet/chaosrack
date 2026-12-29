@@ -47,6 +47,8 @@ type gridStages struct {
 	cursor  int
 	strikes int
 	fresh   [4][]float32
+	// inside has them be what the picture can have (NewInsideModel).
+	inside bool
 }
 
 var stages = gridStages{cursor: tapUnjoined}
@@ -133,10 +135,14 @@ func (s *gridStage) modelSet(model string) {
 		s.model, s.sent, s.run, s.surface = model, "", nil, nil
 		s.color, s.fit = NewAudioColor(), GridModelFit{}
 		s.figure, s.solid = Figure{}, nil
-		if !GridPathed(model) {
+		switch {
+		case GridPathed(model):
+		case s.of.inside:
+			s.run = NewInsideModel(model)
+		default:
 			s.run = NewGridModel(model)
 		}
-		if s.run != nil && s.run.Sound != nil && surfaceModes[model] != nil {
+		if s.run != nil && s.run.Sound != nil && (surfaceModes[model] != nil || insideSheeted(model)) {
 			figure, _ := s.run.Sound.(SoundSurface)
 			s.surface = &surfaceMode{key: model, figure: figure, cell: true}
 			s.of.strikes = keys.strikes.Count()

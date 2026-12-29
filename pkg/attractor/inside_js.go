@@ -56,7 +56,7 @@ type insideRack struct {
 }
 
 var insides = insideRack{
-	stages: gridStages{cursor: tapUnjoined}, frame: insideByRack,
+	stages: gridStages{cursor: tapUnjoined, inside: true}, frame: insideByRack,
 	knobs: func() map[string]*float32 {
 		out := map[string]*float32{}
 		for _, k := range insideRouting.Knobs {
@@ -169,6 +169,7 @@ func (n *insideRack) show(b *videoBay, model string) {
 	cam.givePattern(n.canvas)
 	n.selectorShow(model)
 	b.tellSay("a model of the rack", doc(insideDoc(model)), "on")
+	syncHomedModules(run.selectedMode)
 }
 
 // off is the model no longer being the picture.
@@ -176,6 +177,7 @@ func (n *insideRack) off() {
 	if n.on {
 		n.on = false
 		n.selectorShow(InsideOff)
+		syncHomedModules(run.selectedMode)
 	}
 }
 
@@ -325,14 +327,18 @@ func (n *insideRack) draw(wide, high int) {
 }
 
 // knobsApply puts the model's knobs where it has them at first, and is what puts them
-// back.
+// back. The spectrogram's are the rack's, and stay (InsideKnobsShared).
 func (n *insideRack) knobsApply() (undo func()) {
 	type kept struct {
 		at *float32
 		v  float32
 	}
 	var was []kept
-	for _, k := range ModelOf(n.model).Knobs {
+	knobs := ModelOf(n.model).Knobs
+	if InsideKnobsShared(n.model) {
+		knobs = nil
+	}
+	for _, k := range knobs {
 		if at := cellParam(n.model, k.ID); at != nil {
 			was = append(was, kept{at, *at})
 			*at = k.Def

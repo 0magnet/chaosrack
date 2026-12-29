@@ -143,7 +143,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	}
 	turn := view.Turn(n.model, outer)
 	angles := eulerOf(mat3(turn))
-	fig, fit, sound := n.figure(r, attractor.InsideKnob(n.model), turn, since)
+	fig, fit, sound := n.figure(r, n.knob(r), turn, since)
 	if len(fig.Points) == 0 || fit.Reach <= 0 {
 		return nil
 	}
@@ -196,6 +196,18 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	return &videoin.Frame{W: m.Rect.Dx(), H: m.Rect.Dy(), Pix: m.Pix}
 }
 
+// knob is where the model's knobs stand: where it opens, but for those it shares with the
+// rack's own and that the panel has.
+func (n *insideFeed) knob(r *Rack) func(id string) float64 {
+	opens := attractor.InsideKnob(n.model)
+	return func(id string) float64 {
+		if attractor.InsideKnobsShared(n.model) && r.value(id) != "" {
+			return r.number(id)
+		}
+		return opens(id)
+	}
+}
+
 // figure runs the model on, its knobs at knob, to be seen at turn. sound is what it was
 // drawn from.
 func (n *insideFeed) figure(r *Rack, knob func(id string) float64, turn attractor.Turn, since float64) (fig attractor.Figure, fit attractor.GridModelFit, sound [3][]float32) {
@@ -204,7 +216,7 @@ func (n *insideFeed) figure(r *Rack, knob func(id string) float64, turn attracto
 		return fig, fit, sound
 	}
 	if n.run == nil {
-		n.run = attractor.NewGridModel(n.model)
+		n.run = attractor.NewInsideModel(n.model)
 		r.color.tables[insideStage] = attractor.NewAudioColor()
 	}
 	s := &n.stages

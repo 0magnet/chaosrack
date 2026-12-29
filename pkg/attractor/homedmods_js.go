@@ -61,7 +61,8 @@ var homedModules = []homedModule{
 		true, func(string) bool { return waterActive() }},
 	{"spectro", "spectro", func() []paramDef { return attractorParams["spectrogram"] }, func(own []string) []string { return own },
 		true, func(mode string) bool {
-			return isSpectroSurface(mode) || (skin.source == "spectrogram" && skinnable(mode)) || bgVisual == "spectrogram"
+			return isSpectroSurface(mode) || (skin.source == "spectrogram" && skinnable(mode)) || bgVisual == "spectrogram" ||
+				insides.on && InsideKnobsShared(insides.model)
 		}},
 }
 

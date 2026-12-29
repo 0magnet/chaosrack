@@ -69,6 +69,9 @@ func GridModelFlat(model string, value func(id string) float64) bool {
 	case "globe", "torus", "nestedcube", "polyhedron":
 		return knobFlat(value(model + "-dim"))
 	}
+	if insideSheeted(model) {
+		return true
+	}
 	return isFlatScope(model) || OpeningFlat(model, value) || m.Window && m.Opens.Still && m.Opens.Pose == [3]float64{}
 }
 
