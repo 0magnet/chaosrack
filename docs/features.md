@@ -109,7 +109,7 @@ What the rack can do, how it does it, and where the methods come from.
   its own: mirror, key, color, edges, feedback and trails ([how](camera.md#the-video-bay)).
 - **Inside**: any other model drawn out of sight as the Video bay's picture, for all that
   takes a video, turned and sized by knobs of its own. The Rutt-Etra can lift its lines by
-  that model's true depth, as the face on a coin is raised
+  that model's true depth, as the face on a coin is raised, or by the rack's own spectrogram
   ([how](camera.md#a-model-as-the-picture)).
 - **Broadcast**: the picture sent as a real NTSC television signal and received
   again, with snow, ghosts, a lost color and hold knobs to tear and roll it.

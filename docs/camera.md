@@ -170,6 +170,15 @@ An embedding is a thin line, so give it more scan lines and a larger size:
 [the Takens embedding as a relief](https://chaosrack.magnetosphere.net/#ruttetra&ivm=takens&ivs=250&p.rutt-height=2&p.rutt-lines=220&p.rutt-step=10&lw=2&gc=8&ar=0&rot=-20,55,0),
 which needs a sound to draw. On bright the same line is a wall of spikes.
 
+The Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are among them as
+flat pictures of the rack's sound, brighter where it is louder whatever MAP is on. The
+Rutt-Etra makes a landscape of them:
+[the spectrogram as a relief](https://chaosrack.magnetosphere.net/#ruttetra&ivm=spectrogram&p.spect-axis=1&p.rutt-lines=200&p.rutt-disp=0.8&gc=8&lw=2&ar=0&rot=-50,0,20)
+with its pitch in notes. Time goes across and the newest is at the right. Play a sound for
+some seconds first. MIN and MAX of the spectrogram set which levels are flat and which are
+the peaks. With AXIS on hertz most of music is in the lowest lines, and with few LINES a
+thin tone can fall between two of them.
+
 ## Slow scan
 
 The module Slow scan sends the picture as sound, as radio amateurs send one to each
