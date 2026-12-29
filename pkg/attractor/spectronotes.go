@@ -20,6 +20,8 @@ const (
 	// shorter than this the last column is drawn again. The analyzer's
 	// shortest window but for the top octave's is longer.
 	noteColumnMin = 256
+	// noteReliefMin is that for SpectroFeed.Relief.
+	noteReliefMin = 1024
 	// noteColumnGain brings the analyzer's levels, 0 dB for a full-scale
 	// sine, to the magnitudes the 1024-point transform gives the same sine,
 	// so MIN and MAX read the same on both axes.
@@ -34,19 +36,24 @@ type noteColumns struct {
 	analyzer *acoustics.NoteAnalyzer
 	levels   []float64
 	last     []byte
-	since    int // samples taken in since last was made
-	made     int // columns handed out
+	since    int  // samples taken in since last was made
+	made     int  // columns handed out
+	relief   bool // SpectroFeed.Relief
 }
 
 // column takes in the hop x at rate sr and is the column after it, colored
 // by pixel, the lowest note first.
 func (n *noteColumns) column(x []float32, sr int, pixel func(float64) color.Color) []byte {
 	if n.analyzer == nil || n.analyzer.Rate() != sr {
-		*n = noteColumns{analyzer: acoustics.NewNoteAnalyzer(sr), levels: make([]float64, acoustics.NoteBins), since: noteColumnMin}
+		*n = noteColumns{relief: n.relief, analyzer: acoustics.NewNoteAnalyzer(sr), levels: make([]float64, acoustics.NoteBins), since: noteReliefMin}
 	}
 	n.analyzer.Push(x)
 	n.since += len(x)
-	if n.since >= noteColumnMin || n.last == nil {
+	least := noteColumnMin
+	if n.relief {
+		least = noteReliefMin
+	}
+	if n.since >= least || n.last == nil {
 		n.since = 0
 		n.analyzer.Levels(n.levels)
 		n.last = make([]byte, 4*noteRowsPer*len(n.levels))
@@ -64,7 +71,7 @@ func (n *noteColumns) column(x []float32, sr int, pixel func(float64) color.Colo
 		}
 	}
 	col := append([]byte(nil), n.last...)
-	if n.made%noteMarkEvery < noteMarkLong {
+	if !n.relief && n.made%noteMarkEvery < noteMarkLong {
 		for i := 0; i < len(n.levels); i += 12 * acoustics.NoteSteps {
 			for c := range 3 { // a quarter of the way to white
 				o := 4*i*noteRowsPer + c

@@ -38,11 +38,13 @@ type SpectroControls struct {
 	axisF float32
 	// notes is what axisF was at the last Apply.
 	notes bool
+	// size is what the transform was then: another copy of the knobs may have set it.
+	size int
 }
 
 // NewSpectroControls are the spectrogram's knobs at the page's defaults.
 func NewSpectroControls() *SpectroControls {
-	return &SpectroControls{dftf: 4, ovlF: 50, maxF: 45}
+	return &SpectroControls{dftf: 4, ovlF: 50, maxF: 45, size: sg.S.GetDFTSize()}
 }
 
 // SpectroKnobs are the spectrogram's knobs, by the page's ids.
@@ -145,7 +147,8 @@ func (s *SpectroControls) Apply() (resized bool) {
 
 	sg.S.SetOverlap(float64(s.ovlF) / 100.0)
 
-	if size := spectDFTSizes[pick(s.dftf, len(spectDFTSizes))]; size != sg.S.GetDFTSize() {
+	if size := spectDFTSizes[pick(s.dftf, len(spectDFTSizes))]; size != s.size || size != sg.S.GetDFTSize() {
+		s.size = size
 		sg.S.SetDFTSize(size)
 		resized = true
 	}
@@ -235,8 +238,11 @@ type SpectroFeed struct {
 	// the sound comes at: 0 is audioprism's own. A column of so many samples
 	// is then as long, and a row as many hertz, as audioprism's.
 	Rate int
-	from int // the rate to is from
-	to   *resample.Resampler
+	// Relief makes the notes ones to lift lines by: no dashes at each C, and read as often as
+	// a line has points.
+	Relief bool
+	from   int // the rate to is from
+	to     *resample.Resampler
 	// accum buffers samples until a full StepSize hop is available; overlap
 	// is the sliding window.
 	overlap []float32
@@ -297,6 +303,7 @@ func (f *SpectroFeed) Step(ctl *SpectroControls, pixel func(float64) color.Color
 	consumed := 0
 	for len(f.accum)-consumed >= step {
 		if notes {
+			f.notes.relief = f.Relief
 			f.queue = append(f.queue, f.notes.column(f.accum[consumed:consumed+step], f.rate(), pixel))
 			consumed += step
 			continue
