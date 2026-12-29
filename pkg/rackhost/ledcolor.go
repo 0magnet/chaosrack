@@ -59,4 +59,7 @@ func (r *Rack) colorLEDs() {
 			r.setItem(i, &c)
 		}
 	}
+	for id := range r.reads {
+		r.displayLight(&r.ctls[r.byID[id]])
+	}
 }

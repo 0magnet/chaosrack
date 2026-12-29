@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dotmatrix"
 	"github.com/0magnet/chaosrack/pkg/led"
 )
@@ -122,6 +123,18 @@ func readoutText(s string) string {
 	}
 	return s
 }
+
+// DotsReading is s, a readout's text, as a bank position's display writes it.
+func DotsReading(s string) string { return strings.TrimRight(readoutText(s), " ") }
+
+// BankReading is value v on the display of a bank position with this range and
+// step, for one that was dark in the page's picture.
+func BankReading(v, lo, hi, step float64) string {
+	return DotsReading(led.Format(v, led.IntDigits(lo, hi), led.Decimals(step, controlhand.FineRatio), lo < 0))
+}
+
+// DotsName is a setting's name as a character display writes it.
+func DotsName(s string) string { return displayText(s) }
 
 // displayText is s as a character display can write it: without the
 // characters its font has no dots for ("— none —" is "none"), and with the

@@ -142,7 +142,7 @@ func (r *Rack) sheetLinked(on bool) {
 // settled is value as control c holds it, or why it cannot be, a button of these
 // that does nothing to the model there is included. Called with r.mu held.
 func (r *Rack) settled(c *racktui.Control, value string) (string, error) {
-	v, err := settle(c, value)
+	v, err := r.settle(c, value)
 	if err == nil && v != "0" {
 		if why := attractor.MutateControlRefusal(c.ID, r.grid.model, &r.grid.hand.cells); why != "" {
 			return "", errors.New("not on this model: " + why)

@@ -176,7 +176,7 @@ func TestReadoutsWriteValuesAsThePageDid(t *testing.T) {
 	for id, ro := range r.reads {
 		c := r.ctls[r.byID[id]]
 		want := r.pic.Items[ro.item].Text
-		if got := ro.show(&c); strings.TrimSpace(got) != strings.TrimSpace(want) && !c.IsSelect {
+		if got := r.reading(ro, &c); strings.TrimSpace(got) != strings.TrimSpace(want) && !c.IsSelect {
 			t.Errorf("%s = %s: readout %q, the page wrote %q", id, c.Value, got, want)
 		}
 	}

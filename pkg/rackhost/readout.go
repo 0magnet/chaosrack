@@ -29,6 +29,8 @@ type readout struct {
 	width  int
 	dec    int
 	suffix string
+	// dots is a dot-matrix display, which has a plus and no zeros in front.
+	dots bool
 }
 
 // show is what the readout says for c's value now.
@@ -36,6 +38,13 @@ func (ro readout) show(c *racktui.Control) string {
 	if c.IsSelect {
 		return labelOf(c, c.Value)
 	}
+	if ro.dots {
+		return attractor.DotsReading(ro.written(c))
+	}
+	return ro.written(c)
+}
+
+func (ro readout) written(c *racktui.Control) string {
 	v, err := strconv.ParseFloat(shown(c.ID, c.Value), 64)
 	if err != nil {
 		return c.Value
@@ -139,32 +148,42 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 	}
 	want, numErr := strconv.ParseFloat(shown(c.ID, value), 64)
 	best, bestLen := readout{item: -1}, 0
+	display, off := -1, 0.0
+	if !c.IsSelect {
+		if display = r.valueDisplay(box, lo, hi); display >= 0 {
+			off = c.Step / 2 // the control's value is on its step, where the page's may not be
+		}
+	}
 	for i := lo; i < hi; i++ {
 		it := r.pic.Items[i]
-		if it == nil || it.Text == "" || !inside(it, box) || len(it.Text) <= bestLen {
+		if it == nil || it.Text == "" || !inside(it, box) || len(it.Text) <= bestLen || display >= 0 && i != display {
 			continue
 		}
 		if c.IsSelect {
 			// An empty value reads as its label ("off" for none), not as nothing.
 			t := strings.TrimSpace(it.Text)
-			label := labelOf(c, value)
-			if label == "—" {
-				label = "none" // as the page's display has it
+			model := c.ID == r.selector && value != "" && t == r.modelName(value)
+			name := r.displayed(c, value)
+			if name == "—" {
+				name = "none" // as the page's display has it
 			}
-			if t != "" && (value != "" && strings.EqualFold(t, value) || strings.EqualFold(t, label)) && !r.onButton(it) {
+			label := dotsName(it, name)
+			byValue := value != "" && !r.settingNumbered(c) && strings.EqualFold(t, value)
+			if t != "" && (model || byValue || strings.EqualFold(t, strings.TrimSpace(label)) || strings.EqualFold(t, labelOf(c, value))) && !r.onButton(it) {
 				best, bestLen = readout{item: i}, len(it.Text)
 			}
 			continue
 		}
 		if d := attractor.ModuleControl(c.ID); d != nil && (d.Off != "" || d.Words != nil) && numErr == nil && strings.TrimSpace(it.Text) == strings.TrimSpace(d.Reading(want)) {
-			best, bestLen = readout{item: i}, len(it.Text)
+			best, bestLen = readout{item: i, dots: i == display}, len(it.Text)
 			continue
 		}
 		v, ro, ok := parseReadout(it.Text)
-		if !ok || numErr != nil || math.Abs(v-want) > 0.5*math.Pow(10, -float64(ro.dec)) {
+		if !ok || numErr != nil || math.Abs(v-want) > max(off, 0.5*math.Pow(10, -float64(ro.dec)))+1e-9 || r.onButton(it) {
 			continue
 		}
-		ro.item = i
+		ro.item, ro.dots = i, i == display
+		ro.plus = ro.plus || ro.dots && c.Min < 0
 		best, bestLen = ro, len(it.Text)
 	}
 	return best, best.item >= 0
@@ -204,6 +223,24 @@ func labelOf(c *racktui.Control, v string) string {
 		}
 	}
 	return optionName(v)
+}
+
+// besideReadout is the display of c, a selector on a small knob: beside the knob
+// and not in its box, as OUT's of a generator is.
+func (r *Rack) besideReadout(c *racktui.Control, value string, box [4]float64, lo, hi int) (readout, bool) {
+	if !c.IsSelect {
+		return readout{}, false
+	}
+	for i := lo; i < hi; i++ {
+		it := r.pic.Items[i]
+		if it == nil || it.DotChars == 0 || it.Vertical != 0 || it.Mark != "" || it.X < box[0]+box[2] || it.X > box[0]+2*box[2] {
+			continue
+		}
+		if y := it.Y + it.H/2; y > box[1] && strings.EqualFold(strings.TrimSpace(it.Text), dotsName(it, r.displayed(c, value))) {
+			return readout{item: i}, true
+		}
+	}
+	return readout{}, false
 }
 
 // markedReadout is the display the page says shows c (rackpic collect.js

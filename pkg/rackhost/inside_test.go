@@ -165,9 +165,9 @@ func TestAModelInsideAndTheTVTakeTurns(t *testing.T) {
 	defer r.mu.Unlock()
 	r.sound.mu.Lock()
 	defer r.sound.mu.Unlock()
-	r.sound.tv.on = true
+	r.sound.tv.tuning = true
 	r.insideStart("lorenz")
-	if r.sound.tv.on || !r.videoIn.inside.on {
+	if r.sound.tv.tuning || !r.videoIn.inside.on {
 		t.Error("the station stays on under a model")
 	}
 	r.videoStart(func() {})

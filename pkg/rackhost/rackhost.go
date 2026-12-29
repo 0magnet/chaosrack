@@ -227,6 +227,9 @@ type Rack struct {
 	// viewAngle is the scene's pose as last drawn, for what turns with the view
 	// (the Lattice's programs).
 	viewAngle [3]float64
+	// settings are the names of the controls whose positions have them, where
+	// the catalog has none (settings.go).
+	settings map[string]attractor.Setting
 	// fed is a rack whose capture is handed to it (offline.go) rather than
 	// recorded from this machine.
 	fed bool
@@ -266,6 +269,7 @@ func New() (*Rack, error) {
 		r.byID[c.ID] = i
 	}
 	r.addFlowParams()
+	r.nameSettings()
 	r.addViewControls()
 	r.addLissajousKeys()
 	r.effectsSourceName()
@@ -382,6 +386,7 @@ func (r *Rack) useBank(model string) {
 			r.turn(c)
 		}
 	}
+	r.cellsLight()
 	for i := range r.changed {
 		if i >= r.outside {
 			delete(r.changed, i)
@@ -638,11 +643,14 @@ func (r *Rack) set(id, value string) error {
 		return nil
 	}
 	r.turn(c)
+	if slices.Contains(cellSwitches, id) {
+		r.cellsLight()
+	}
 	return nil
 }
 
 // settle is value as control c holds it, or why it cannot be.
-func settle(c *racktui.Control, value string) (string, error) {
+func (r *Rack) settle(c *racktui.Control, value string) (string, error) {
 	if mode, ok := dynamics.SteerParam(c.ID); ok && dynamics.HoldRefusal(mode) != "" {
 		return strconv.FormatFloat(c.Def, 'g', -1, 64), nil // disabled: its tooltip says why
 	}
@@ -660,6 +668,11 @@ func settle(c *racktui.Control, value string) (string, error) {
 		}
 		return "", fmt.Errorf("%q is not on or off", value)
 	case c.IsSelect:
+		if r.settingNumbered(c) {
+			if f, err := strconv.ParseFloat(value, 64); err == nil && !math.IsNaN(f) {
+				return settingAt(c, f), nil
+			}
+		}
 		for _, o := range c.Options {
 			if o == value {
 				return value, nil
@@ -756,6 +769,10 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 		} else if ro, ok := r.markedReadout(c, lo, hi); ok {
 			r.reads[c.ID] = ro
 		} else if ro, ok := r.findReadout(c, v, box, lo, hi); ok {
+			r.reads[c.ID] = ro
+		} else if ro, ok := r.besideReadout(c, v, box, lo, hi); ok {
+			r.reads[c.ID] = ro
+		} else if ro, ok := r.darkReadout(c, box, lo, hi); ok {
 			r.reads[c.ID] = ro
 		}
 		r.stepShow(c, box, lo, hi)
@@ -855,11 +872,8 @@ func (r *Rack) turn(c *racktui.Control) {
 		r.light(l, c)
 	}
 	if ro, ok := r.reads[c.ID]; ok {
-		s := ro.show(c)
-		if c.ID == r.selector && c.Value != "" {
-			s = r.modelName(r.familyShown(c.Value))
-		}
-		r.write(ro.item, s)
+		r.write(ro.item, r.reading(ro, c))
+		r.displayLight(c)
 	}
 	if isFamily(c.ID) {
 		// The MODEL display says which member the family's position plays.

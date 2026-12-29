@@ -90,7 +90,11 @@ func (r *Rack) paintRing(rg ledRing, c *racktui.Control) {
 	base := r.ledColorIndex()
 	dark := hexColor(attractor.LEDColors[base].BG)
 	lights := rg.spec.Lights(v, count, len(rg.leds), base)
-	if rg.dormant {
+	dormant := rg.dormant
+	if light, changes := r.cellLight(c.ID); changes {
+		dormant = light < 1
+	}
+	if dormant {
 		for i := range lights {
 			lights[i] = -1
 		}

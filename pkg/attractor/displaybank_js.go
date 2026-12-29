@@ -150,13 +150,3 @@ func init() {
 		drive:    []string{"color-lock-sw", "color-lock"},
 	}
 }
-
-// settingNames are what a P-unit's setting display says for each position,
-// by selector id, where an option's own name is longer than a display holds
-// (bankValChars). The list (ledPick) still has the full names. Not
-// paramRingLabels: those are printed round a dial, and held to its limits.
-var settingNames = map[string][]string{
-	"bg-visual":       {"off", "spectro", "xy scope", "terminal", "anim", "desk", "shader", "video", "water"},
-	"skin-visual":     {"off", "spectro", "terminal", "anim", "desk", "shader", "video"},
-	"gradient-colors": {"2-color", "3-color", "hue", "heat", "blue", "gray", "turbo", "viridis", "magma", "diverge"},
-}

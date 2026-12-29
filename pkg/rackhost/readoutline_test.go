@@ -119,7 +119,7 @@ func TestForesDisplayFollowsFore(t *testing.T) {
 }
 
 // A selector caught on its empty option ("off") still has its display: it
-// reads the option's label, and follows the selector.
+// reads the option as the page shortens it, and follows the selector.
 func TestASelectorOffStillHasItsDisplay(t *testing.T) {
 	r := newRack(t)
 	set(t, r, "bg-visual", "spectrogram")
@@ -127,7 +127,7 @@ func TestASelectorOffStillHasItsDisplay(t *testing.T) {
 	if !ok {
 		t.Fatal("Behind has no display")
 	}
-	if got := strings.TrimSpace(r.pic.Items[ro.item].Text); got != "spectrogram" {
+	if got := strings.TrimSpace(r.pic.Items[ro.item].Text); got != "spectro" {
 		t.Errorf("Behind's display says %q", got)
 	}
 }
