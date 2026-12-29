@@ -2,7 +2,6 @@ package basin
 
 import (
 	"math"
-	"slices"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/beampath"
@@ -320,7 +319,7 @@ func (e *Explorer) Beam(path *beampath.Path) {
 			}
 			continue
 		}
-		e.line(path, line, func(int) (float64, float64, float64) { return 0, hue, light })
+		e.line(path, line, 1, func(int, int) (float64, float64, float64) { return 0, hue, light })
 	}
 	hue := pointHue
 	if int(e.way.end) < len(known.List) {
@@ -337,8 +336,8 @@ func (e *Explorer) Beam(path *beampath.Path) {
 		light = longLight
 	}
 	count := len(e.way.states)
-	e.line(path, e.way.states, func(i int) (left, h, l float64) {
-		return e.way.settled - e.way.ticks[i], hue, light + wayNote*wayLevel(level, i, count)
+	e.line(path, e.way.states, wayPieces(count), func(i, piece int) (left, h, l float64) {
+		return e.way.settled - e.way.ticks[i], hue, light + wayNote*wayLevel(level, i, piece, count)
 	})
 	if system.Steps {
 		for i, v := range e.way.states {
@@ -350,38 +349,48 @@ func (e *Explorer) Beam(path *beampath.Path) {
 	e.point(path)
 }
 
-// wayLevel is how much the notes sound that light a way of count places from
-// the one before i to i. In a short way that is several of them.
-func wayLevel(level *[harmony.Classes]float64, i, count int) float64 {
-	if i == 0 || count > harmony.Classes {
-		return level[i*harmony.Classes/count]
-	}
-	from, to := (i-1)*harmony.Classes/(count-1), i*harmony.Classes/(count-1)
-	return slices.Max(level[from:to])
+// wayPieces is into how many pieces each hop of a way of count places is cut, so
+// that every note has at least one of its own.
+func wayPieces(count int) int {
+	return (harmony.Classes + max(count-1, 1) - 1) / max(count-1, 1)
 }
 
-// line draws the states joined, cut off at the edge of the map. look says of
-// each how many ticks it has left, its hue and its light.
-func (e *Explorer) line(path *beampath.Path, states []State, look func(i int) (left, hue, light float64)) {
+// wayLevel is how much the note sounds that lights a piece of the hop to place i
+// of a way of count places.
+func wayLevel(level *[harmony.Classes]float64, i, piece, count int) float64 {
+	if count > harmony.Classes || i == 0 {
+		return level[i*harmony.Classes/count]
+	}
+	pieces := wayPieces(count)
+	return level[((i-1)*pieces+piece)*harmony.Classes/((count-1)*pieces)]
+}
+
+// line draws the states joined, each hop in so many pieces, cut off at the edge
+// of the map. look says of each how many ticks it has left, its hue and its light.
+func (e *Explorer) line(path *beampath.Path, states []State, pieces int, look func(i, piece int) (left, hue, light float64)) {
 	var before beampath.Point
 	drawn := false
 	x0, y0 := 0.0, 0.0
 	for i, v := range states {
-		left, hue, light := look(i)
+		left, _, _ := look(i, 0)
 		x, y := e.spot(v)
 		at := e.lift(x, y, e.level(x, y, left))
 		if i > 0 {
 			from, to, inside := cut(x0, y0, x, y)
-			switch {
-			case !inside:
-				drawn = false
-			default:
-				if from > 0 || !drawn {
-					path.Begin(between(before, at, from), hue, light)
+			joined := drawn && from == 0
+			for piece := 0; inside && piece < pieces; piece++ {
+				a, b := max(from, float64(piece)/float64(pieces)), min(to, float64(piece+1)/float64(pieces))
+				if a >= b {
+					continue
 				}
-				path.To(between(before, at, to), hue, light)
-				drawn = to == 1
+				_, hue, light := look(i, piece)
+				if !joined {
+					path.Begin(between(before, at, a), hue, light)
+				}
+				path.To(between(before, at, b), hue, light)
+				joined = true
 			}
+			drawn = inside && to == 1
 		}
 		before, x0, y0 = at, x, y
 	}

@@ -106,17 +106,20 @@ func TestExponentWayIsARound(t *testing.T) {
 	}
 }
 
-// Each of the twelve notes lights something of a way, however short.
+// Each of the twelve notes lights a piece of a way, however short, that no other
+// note does.
 func TestEveryNoteLightsTheWay(t *testing.T) {
-	for _, count := range []int{2, 5, 11, 12, 13, 300} {
+	for _, count := range []int{2, 5, 6, 11, 12, 13, 300} {
 		for note := range harmony.Classes {
 			var level [harmony.Classes]float64
 			level[note] = 1
-			lit := false
+			alone := false
 			for i := 1; i < count; i++ {
-				lit = lit || wayLevel(&level, i, count) == 1
+				for piece := range wayPieces(count) {
+					alone = alone || wayLevel(&level, i, piece, count) == 1
+				}
 			}
-			if !lit {
+			if !alone {
 				t.Errorf("note %d lights nothing of %d places", note, count)
 			}
 		}

@@ -33,7 +33,7 @@ type ModeInfo struct {
 // too. A model is registered by standing in this list.
 var modelGroups = []modelGroup{
 	{"Attractors", slices.Concat(modelFlows, namedFlowModels())},
-	{"Maps", slices.Concat(modelMaps[:8], namedMapModels(), []Model{modelPointFractal}, modelMaps[8:])},
+	{"Maps", slices.Concat(modelMaps[:8], namedMapModels(), []Model{modelPointFractal}, modelMaps[8:], []Model{modelLyapunovMap, modelBuddhabrot})},
 	// Nor is the STL mode a shape. It is a model browser: a loader for a file
 	// off disk plus a catalog of built-in solids — the rack, the geometry and
 	// every attractor swept as a tube — generated in the browser.

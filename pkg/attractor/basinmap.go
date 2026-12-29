@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -22,30 +23,72 @@ var modelEscape = mathModel("escape", "Escape Map", soundFigureOf(newEscapeMap),
 	basinKnobs("escape-", modelDial("escape-type", "type", 0, escapeNames, []string{"mand", "cube", "ship", "celt", "tric", "spid", "magn", "lamb", "sine", "ring", "glyn", "phnx", "buff", "mag2", "nova", "coll", "drop", "rlet", "twin", "root"}), 0.38, 0.4, "julia")...,
 ).reads("a", "b")
 
+// The Lyapunov Map is one of numbers (pkg/basin's exponent.go).
+var modelLyapunovMap = mathModel("lyapunovmap", "Lyapunov Map", soundFigureOf(newLyapunovMap), modelColors(3, 8), ModelOpening{Pose: [3]float64{35, 25, 0}, Flat: "lyapunovmap-dim"},
+	mapKnobs("lyapunovmap-", modelDial("lyapunovmap-word", "word", 5, lyapunovWords, nil), 0.2, 0.4,
+		[]ModelKnob{modelKnob("lyapunovmap-x0", "x0", 0.5, 0.01, 0.99, 0.01)}, basin.ZoomMax)...,
+).reads("a", "b", "exp")
+
+// The Buddhabrot is a sum over all the ways of one (pkg/basin's density.go).
+var modelBuddhabrot = mathModel("buddhabrot", "Buddhabrot", soundFigureOf(newBuddhabrot), modelColors(3, 10), ModelOpening{Pose: [3]float64{35, 25, 0}, Flat: "buddhabrot-dim"},
+	mapKnobs("buddhabrot-", modelDial("buddhabrot-type", "type", 0, buddhabrotNames, []string{"budd", "anti", "nebu", "ship"}), 0.504, -0.224,
+		[]ModelKnob{modelDial("buddhabrot-limit", "limit", 5, buddhabrotLimits, nil)}, buddhabrotZoomMax)...,
+).reads("re", "im", "out")
+
+// buddhabrotZoomMax is as far in as its sum still fills.
+const buddhabrotZoomMax = 5
+
 // modelBasinsOwn begins the ids of the Basins of Attraction.
 const modelBasinsOwn = "basins-"
 
 // basinKnobs are the knobs of either, with ids that begin with own: which, the
 // point as it opens at x and y, and what its slice is called.
 func basinKnobs(own string, which ModelKnob, x, y float32, slice string) []ModelKnob {
-	knobs := []ModelKnob{
-		which,
-		modelKnob(own+"x", "x", x, -1, 1, 0.002),
-		modelKnob(own+"y", "y", y, -1, 1, 0.002),
+	knobs := mapKnobs(own, which, x, y, []ModelKnob{
 		modelKnob(own+"a", "a", 0, -1, 1, 0.005),
 		modelKnob(own+"b", "b", 0, -1, 1, 0.005),
 		modelKnob(own+"slice", slice, 0, -1, 1, 0.005),
+	}, basin.ZoomMax)
+	if own == modelBasinsOwn {
+		knobs = slices.Insert(knobs, len(knobs)-1, modelDial(own+"hear", "hear", 0, []string{"way", "end"}, nil))
+	}
+	return knobs
+}
+
+// mapKnobs are those of any of the maps, with its own in between.
+func mapKnobs(own string, which ModelKnob, x, y float32, between []ModelKnob, zoomMax float32) []ModelKnob {
+	return slices.Concat([]ModelKnob{
+		which,
+		modelKnob(own+"x", "x", x, -1, 1, 0.002),
+		modelKnob(own+"y", "y", y, -1, 1, 0.002),
+	}, between, []ModelKnob{
 		modelKnob(own+"midx", "mid x", 0, -1, 1, 0.001),
 		modelKnob(own+"midy", "mid y", 0, -1, 1, 0.001),
-		modelKnob(own+"zoom", "zoom", 0, basin.ZoomMin, basin.ZoomMax, 0.05),
+		modelKnob(own+"zoom", "zoom", 0, basin.ZoomMin, zoomMax, 0.05),
 		modelKnob(own+"shade", "shade", 0.7, 0, 1, 0.05),
 		modelDial(own+"dim", "dim", 0, flatOrSolid, nil),
-	}
-	if own == modelBasinsOwn {
-		knobs = append(knobs, modelDial(own+"hear", "hear", 0, []string{"way", "end"}, nil))
-	}
-	return append(knobs, unswept(modelDial(own+"hand", "hand", 0, []string{"pick", "turn"}, nil)))
+		unswept(modelDial(own+"hand", "hand", 0, []string{"pick", "turn"}, nil)),
+	})
 }
+
+// lyapunovWords are the words of the Lyapunov Map.
+var lyapunovWords = func() (out []string) {
+	for i := basin.ExponentFirst; i < basin.DensityFirst; i++ {
+		out = append(out, basin.Systems[i].Name)
+	}
+	return out
+}()
+
+// buddhabrotNames are what the Buddhabrot adds up.
+var buddhabrotNames = []string{"Buddhabrot", "Anti-Buddhabrot", "Nebulabrot", "Burning Ship"}
+
+// buddhabrotLimits are the most steps of a way.
+var buddhabrotLimits = func() (out []string) {
+	for _, n := range basin.DensityLimits {
+		out = append(out, strconv.Itoa(n))
+	}
+	return out
+}()
 
 // basinNames are the systems of the Basins of Attraction.
 var basinNames = []string{"magnets", "Newton's method", "Duffing", "Hénon", "Newton-Leipnik", "Lorenz", "Halley's method", "Chebyshev's method"}
@@ -81,6 +124,18 @@ func newEscapeMap() basinMap {
 	return m
 }
 
+func newLyapunovMap() basinMap {
+	m := newBasinMap()
+	m.id, m.View.System = "lyapunovmap-", basin.ExponentFirst
+	return m
+}
+
+func newBuddhabrot() basinMap {
+	m := newBasinMap()
+	m.id, m.View.System = "buddhabrot-", basin.DensityFirst
+	return m
+}
+
 // Settle has every picture drawn whole, however long that takes.
 func (m basinMap) Settle() { m.Budget = math.MaxInt64 }
 
@@ -94,7 +149,17 @@ func (m basinMap) Set(id string, v float32) bool {
 	case "system":
 		m.View.System = knobInt(float64(v))
 	case "type":
-		m.View.System = basin.EscapeFirst + knobInt(float64(v))
+		first := basin.EscapeFirst
+		if m.id == "buddhabrot-" {
+			first = basin.DensityFirst
+		}
+		m.View.System = first + knobInt(float64(v))
+	case "word":
+		m.View.System = basin.ExponentFirst + knobInt(float64(v))
+	case "x0":
+		m.View.Slice = (x - 0.5) / 0.49
+	case "limit":
+		m.View.A = float64(knobInt(float64(v)))
 	case "x":
 		m.X = x
 	case "y":
@@ -177,6 +242,18 @@ func (m basinMap) KnobsTouched() []KnobTouched {
 // than one point in a hundred has not settled in any.
 func (m basinMap) ReadoutTexts() []string {
 	system := basin.SystemOf(m.View)
+	x, y := m.View.Place(m.X, m.Y)
+	three := func(v float64) string { return strconv.FormatFloat(v, 'f', 3, 64) }
+	switch end, took := m.End(); {
+	case system.Exponent && end == basin.EndGone:
+		return []string{three(x), three(y), "-"}
+	case system.Exponent:
+		return []string{three(x), three(y), three(basin.ExponentOf(took))}
+	case system.Density != 0 && end == basin.EndGone:
+		return []string{three(-y), three(x), strconv.Itoa(knobInt(took))}
+	case system.Density != 0:
+		return []string{three(-y), three(x), "-"}
+	}
 	ends, open := m.Chart().Count()
 	text := strconv.Itoa(ends)
 	if open > 0.01 {

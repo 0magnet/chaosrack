@@ -67,6 +67,8 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"hilbert", 1168, 4322.73},
 		{"vibration", 4479, 14863.06},
 		{"basins", 708, 1762.46},
+		{"lyapunovmap", 242, 750.79},
+		{"buddhabrot", 1286, 3363.96},
 		{"remainder", 823, 3728.94},
 		{"curlicue", 4001, 10296.10},
 		{"fractalcurve", 3073, 11145.25},
