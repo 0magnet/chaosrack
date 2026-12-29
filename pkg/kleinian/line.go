@@ -187,8 +187,10 @@ func (l *Line) look() bool {
 		}
 		next := branch{before: top.before.times(l.maps[top.last]), last: l.ring.next(top.last, top.turn), deep: top.deep + 1, wide: top.wide / 3}
 		next.at = top.at + float64(top.turn)*next.wide
-		if top.turn++; top.turn == 3 {
+		if top.turn == 2 {
 			l.branch = l.branch[:n-1] // the last of them needs it no more
+		} else {
+			top.turn++
 		}
 		l.branch = append(l.branch, next)
 	}

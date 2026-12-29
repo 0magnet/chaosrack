@@ -47,7 +47,8 @@ func (b *Bench[K, P]) Frame() {
 			b.open++
 		}
 		h.served = false
-		if h.idle++; h.idle < idleDropped {
+		h.idle++
+		if h.idle < idleDropped {
 			kept = append(kept, h)
 		}
 	}

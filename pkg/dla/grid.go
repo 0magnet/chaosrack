@@ -126,7 +126,9 @@ func (c *Cluster) free(at vector) (far float64, on int, from vector) {
 			k++
 		}
 	} else {
-		for k--; k >= 0 && !empty(k); k-- {
+		k--
+		for k >= 0 && !empty(k) {
+			k--
 		}
 	}
 	c.level = max(k, 0)

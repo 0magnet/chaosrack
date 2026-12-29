@@ -13,9 +13,9 @@ import (
 
 const whole = time.Duration(math.MaxInt64)
 
-func lineOf(group, fine int, sphere bool) *Line {
+func lineOf(group int, sphere bool) *Line {
 	l := &Line{}
-	l.Begin(Settings{Group: group, Traces: Groups[group].Traces, Fine: fine, Sphere: sphere})
+	l.Begin(Settings{Group: group, Traces: Groups[group].Traces, Fine: FineMax, Sphere: sphere})
 	l.Work(whole)
 	return l
 }
@@ -93,7 +93,7 @@ func TestGoldenMeanIsWhereItsCuspsGo(t *testing.T) {
 // The set of 2 and 2 is the Apollonian gasket in a circle of 1, whose next circles
 // have the curvatures 2, 2, 3, 3, 6, 6, 6 and 6.
 func TestGasket(t *testing.T) {
-	l := lineOf(0, FineMax, false)
+	l := lineOf(0, false)
 	type circle struct{ x, y, r float64 }
 	circles := []circle{{0, 0, -1}, {0.5, 0, 0.5}, {-0.5, 0, 0.5}, {0, 2.0 / 3, 1.0 / 3}, {0, -2.0 / 3, 1.0 / 3}}
 	for _, x := range []float64{-0.5, 0.5} {
@@ -130,7 +130,7 @@ func TestGasket(t *testing.T) {
 func TestTheLineHangsTogether(t *testing.T) {
 	for i, g := range Groups {
 		for _, sphere := range []bool{false, true} {
-			l := lineOf(i, FineMax, sphere)
+			l := lineOf(i, sphere)
 			p := &l.shown
 			apart, last := 0, float32(0)
 			for k := range p.places {
@@ -154,10 +154,11 @@ func TestTheLineHangsTogether(t *testing.T) {
 
 // A line comes out the same however it is cut in pieces.
 func TestWorkInPieces(t *testing.T) {
-	whole := lineOf(5, FineMax, false)
+	whole := lineOf(5, false)
 	l := &Line{}
 	l.Begin(whole.of)
-	for !l.Work(0) {
+	for done := false; !done; {
+		done = l.Work(0)
 	}
 	if !slices.Equal(l.shown.places, whole.shown.places) {
 		t.Error("the line is another when made in pieces")
@@ -200,7 +201,7 @@ func BenchmarkLine(b *testing.B) {
 	for _, i := range []int{0, 1, 5, 7, 11} {
 		b.Run(Groups[i].Ring, func(b *testing.B) {
 			for range b.N {
-				lineOf(i, FineMax, false)
+				lineOf(i, false)
 			}
 		})
 	}
