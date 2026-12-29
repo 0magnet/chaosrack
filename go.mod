@@ -28,6 +28,7 @@ require (
 	github.com/gdamore/tcell/v3 v3.6.0
 	github.com/gin-gonic/gin v1.13.0
 	github.com/go-gl/mathgl v1.2.0
+	github.com/godbus/dbus/v5 v5.2.4
 	github.com/jezek/xgb v1.3.1
 	github.com/jfreymuth/pulse v0.1.3
 	github.com/modelcontextprotocol/go-sdk v1.9.1
@@ -90,7 +91,6 @@ require (
 	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/goccy/go-json v0.12.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
-	github.com/godbus/dbus/v5 v5.2.4 // indirect
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0 // indirect
 	github.com/google/jsonschema-go v0.4.4 // indirect
 	github.com/google/pprof v0.0.0-20261228195408-5a52a5d4ca5e // indirect
