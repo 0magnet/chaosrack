@@ -172,5 +172,7 @@ func viewBeam() beampath.View {
 	row := func(r int) beampath.Point {
 		return beampath.Point{float64(m.At(r, 0)) / size, float64(m.At(r, 1)) / size, float64(m.At(r, 2)) / size}
 	}
-	return beampath.View{Across: row(0), Up: row(1), Toward: row(2)}
+	e := view.viewMat.Mul4(m).Inv().Col(3)
+	eye := beampath.Point{float64(e[0] / e[3]), float64(e[1] / e[3]), float64(e[2] / e[3])}
+	return beampath.View{Across: row(0), Up: row(1), Toward: row(2), Eye: eye}
 }

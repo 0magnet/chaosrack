@@ -30,10 +30,9 @@ type surfaceMode struct {
 	layer   bool          // a layer of the looper's, which hears no keys but its own
 	cell    bool          // a Grid cell's own, which is framed and told of the sound there
 
-	mesh, vBuf, iBuf, texture js.Value
-	bytes                     js.Value // the picture on its way to the texture
-	size                      image.Point
-	picChange                 int
+	mesh, vBuf, iBuf js.Value
+	*surfaceTexture  // the one of the place that is drawn
+	textures         map[int]*surfaceTexture
 
 	// The palette of a surface with no picture of its own, and its picture.
 	gradient       rasterview.Gradient
@@ -43,6 +42,14 @@ type surfaceMode struct {
 	// The Painting in the texture, and as it was painted when.
 	painting        *rasterview.Painting
 	paintingPainted int
+}
+
+// surfaceTexture is a texture and what is in it.
+type surfaceTexture struct {
+	texture   js.Value
+	bytes     js.Value // the picture on its way there
+	size      image.Point
+	picChange int
 }
 
 // surfaceModes are the models drawn this way.
@@ -144,20 +151,43 @@ func (s *surfaceMode) frame(dt float64) {
 	s.drawSurface(surface)
 }
 
+// textureOf has the texture be the one of a place (rasterview.Surface.Place). Those of
+// a Grid's cells go when the model is seen alone.
+func (s *surfaceMode) textureOf(place int) {
+	gl, t := glctx.GL, &glctx.Types
+	if place == 0 && len(s.textures) > 1 {
+		for other, x := range s.textures {
+			if other != 0 {
+				gl.Call("deleteTexture", x.texture)
+				delete(s.textures, other)
+			}
+		}
+	}
+	s.surfaceTexture = s.textures[place]
+	if s.surfaceTexture != nil {
+		return
+	}
+	if s.textures == nil {
+		s.textures = map[int]*surfaceTexture{}
+	}
+	s.surfaceTexture = &surfaceTexture{texture: gl.Call("createTexture")}
+	s.textures[place] = s.surfaceTexture
+	gl.Call("bindTexture", t.Texture2D, s.texture)
+	gl.Call("texParameteri", t.Texture2D, t.TextureMinFilter, t.Linear)
+	gl.Call("texParameteri", t.Texture2D, t.TextureMagFilter, t.Linear)
+	gl.Call("texParameteri", t.Texture2D, t.TextureWrapS, t.ClampToEdge)
+	gl.Call("texParameteri", t.Texture2D, t.TextureWrapT, t.ClampToEdge)
+}
+
 // drawSurface draws surface through the skins' pipeline.
 func (s *surfaceMode) drawSurface(surface *rasterview.Surface) {
 	gl, t := glctx.GL, &glctx.Types
+	s.textureOf(surface.Place)
 	if s.mesh.IsUndefined() {
 		s.mesh, s.vBuf, s.iBuf = glctx.VertexArrayCreate(), gl.Call("createBuffer"), gl.Call("createBuffer")
 		glctx.VertexArrayBind(s.mesh)
 		gl.Call("bindBuffer", t.ArrayBuffer, s.vBuf)
 		texp.pointAttributes()
-		s.texture = gl.Call("createTexture")
-		gl.Call("bindTexture", t.Texture2D, s.texture)
-		gl.Call("texParameteri", t.Texture2D, t.TextureMinFilter, t.Linear)
-		gl.Call("texParameteri", t.Texture2D, t.TextureMagFilter, t.Linear)
-		gl.Call("texParameteri", t.Texture2D, t.TextureWrapS, t.ClampToEdge)
-		gl.Call("texParameteri", t.Texture2D, t.TextureWrapT, t.ClampToEdge)
 	}
 	glctx.VertexArrayBind(s.mesh)
 	gl.Call("bindBuffer", t.ArrayBuffer, s.vBuf)
@@ -180,7 +210,7 @@ func (s *surfaceMode) drawSurface(surface *rasterview.Surface) {
 		s.upload(s.gradientPic, s.gradientChange)
 	}
 	faces, over := surface.Layers()
-	texp.drawTexturedMesh(s.mesh, len(faces), s.texture, 0)
+	texp.holesDraw(surface.Clear, func() { texp.drawTexturedMesh(s.mesh, len(faces), s.texture, 0) })
 	if len(over) > 0 {
 		const bytesPerIndex = 2
 		gl.Call("disable", t.DepthTest)
@@ -197,6 +227,7 @@ func (s *surfaceMode) drawPath(b BeamFigure, dt float64) {
 	}
 	b.Advance(dt)
 	b.SeenFrom(viewBeam())
+	FigureCell(s.figure, viewPass+1)
 	b.Beam(&s.path)
 	if u, ok := b.(BackedBeam); ok {
 		s.drawSurface(u.UnderBeam())

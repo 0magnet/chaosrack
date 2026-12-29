@@ -101,7 +101,7 @@ func (r *Rack) soundFigureCell(key string, place int, over map[string]float64) a
 // under o.
 func surfaceRecord(c *sceneframe.Cell, fig attractor.Figure, o attractor.DrawOptions) {
 	if tris, pic := attractor.SurfaceTriangles(fig, o); len(tris) > 0 {
-		c.Quads = append(c.Quads, sceneframe.Quad{Pic: pic, Triangles: tris})
+		c.Quads = append(c.Quads, sceneframe.Quad{Pic: pic, Triangles: tris, Smooth: fig.Surface.Clear})
 	}
 }
 
