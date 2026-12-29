@@ -59,6 +59,13 @@ func (c *webcam) pixels() *videoin.Frame {
 		return nil
 	}
 	insides.wantedAt = frameNowMs
+	if insides.on {
+		insides.pixelsAt = frameNowMs
+		if f := insides.pixels.newest(c); f != nil {
+			c.frame, c.readOf = f, webcamShown{}
+			return f
+		}
+	}
 	if c.readAt == frameNowMs && c.frame != nil {
 		return c.frame
 	}

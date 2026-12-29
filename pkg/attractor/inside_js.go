@@ -42,6 +42,9 @@ type insideRack struct {
 	made    int // counts the pictures
 	// wantedAt is the frame in which something last read the picture.
 	wantedAt float64
+	// pixelsAt and reliefAt are when its pixels and its depth last were.
+	pixelsAt, reliefAt float64
+	pixels             insidePixels
 
 	canvas, ctx js.Value
 	under       js.Value // what was in the corner, as a texture
@@ -152,6 +155,7 @@ func (n *insideRack) kindsFill(b *videoBay) {
 func (n *insideRack) show(b *videoBay, model string) {
 	if !n.on {
 		b.player.shut(b)
+		n.pixels.frame, n.pixels.made = nil, false
 	}
 	if !n.canvas.Truthy() {
 		n.canvas = dom.Doc.Call("createElement", "canvas")
@@ -192,8 +196,9 @@ func (n *insideRack) advance() {
 	n.underKeep(wide, high)
 	n.draw(wide, high)
 	n.ctx.Call("drawImage", glctx.Canvas, 0, gpu.height-high, wide, high, 0, 0, InsideWide, InsideHigh)
-	n.underBack(wide, high)
 	n.made++
+	n.pixels.ask(n, wide, high)
+	n.underBack(wide, high)
 }
 
 // underKeep keeps what the corner has.
@@ -356,19 +361,28 @@ func (n *insideRack) readable(made int) int {
 }
 
 // depthNow is how far toward the viewer the model stands in the picture that was drawn
-// read last, or nil with none on.
+// taken last, or nil with none on.
 func (n *insideRack) depthNow() *InsideDepth {
 	if !n.on || n.made == 0 {
 		return nil
 	}
+	n.reliefAt = frameNowMs
+	if n.pixels.made {
+		return n.pixels.depth
+	}
 	if n.depth == nil {
 		n.depth = &InsideDepth{}
 	}
-	if n.depthOf == n.read {
-		return n.depth
+	if n.depthOf != n.made {
+		n.depthOf = n.made
+		n.depthTo(n.depth)
 	}
-	n.depthOf = n.read
-	d, s := n.depth, n.stage
+	return n.depth
+}
+
+// depthTo has d be the depth of the model as it was drawn last.
+func (n *insideRack) depthTo(d *InsideDepth) {
+	s := n.stage
 	d.Begin(n.turn, s.fit, InsideEye)
 	switch sheet := d.Model(s.run); {
 	case s.run == nil:
@@ -401,5 +415,4 @@ func (n *insideRack) depthNow() *InsideDepth {
 	default:
 		d.Figure(s.figure)
 	}
-	return d
 }
