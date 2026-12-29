@@ -1,0 +1,5 @@
+# What the page and the window do differently and are to: a control (its id, or its
+# kind as uitool hands prints it), a movement, and why. * is any.
+*	round with Shift	the window turns a tenth as far with Shift held, and the page does not know Shift (docs/native-window.md)
+*	a notch up with Shift	Shift makes the wheel sideways: the page steps down whichever way it went, and the window does nothing
+*	a click with Ctrl	the window puts the default back, and the page does nothing (docs/native-window.md)

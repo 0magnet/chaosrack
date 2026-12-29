@@ -14,11 +14,14 @@ type ProbeRequest struct {
 	Answer chan<- string
 }
 
+// ProbeNotShown begins the answer about a control the panel has no place for.
+const ProbeNotShown = "not shown: "
+
 // ProbePlace is the answer to "place ID": the control's box in the window's
-// device pixels, and how many of them the picture's pixel is.
+// device pixels, its width there, and how many of them the picture's pixel is.
 type ProbePlace struct {
-	X, Y, Scale float64
-	Err         string `json:",omitempty"`
+	X, Y, W, Scale float64
+	Err            string `json:",omitempty"`
 }
 
 // ProbeHeard counts the events the canvas has been told of since it began.
@@ -83,11 +86,11 @@ func probeText(v any) string {
 func (c *Canvas) probePlace(id string) ProbePlace {
 	box, ok := c.surf.Picture.Ctls[id]
 	if !ok || !c.pageOn() {
-		return ProbePlace{Err: "not shown: " + id}
+		return ProbePlace{Err: ProbeNotShown + id}
 	}
 	c.offset[1] = (box[1]+box[3]/2)*c.scale - float64(c.rack.Dy())/2
 	c.clampOffset()
-	return ProbePlace{X: float64(c.rack.Min.X) + box[0]*c.scale - c.offset[0], Y: float64(c.rack.Min.Y) + box[1]*c.scale - c.offset[1], Scale: c.scale}
+	return ProbePlace{X: float64(c.rack.Min.X) + box[0]*c.scale - c.offset[0], Y: float64(c.rack.Min.Y) + box[1]*c.scale - c.offset[1], W: box[2] * c.scale, Scale: c.scale}
 }
 
 func (h *ProbeHeard) count(e glterm.TabSurfaceEvent) {

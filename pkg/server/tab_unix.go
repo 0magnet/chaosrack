@@ -56,6 +56,7 @@ func TabRack(ctx context.Context) (bool, error) {
 	opt := rackcanvas.Options{
 		Scene:        func(w, h int) (*rackpic.Image, error) { return r.Scene(w, h, 1) },
 		RefreshEvery: r.RefreshEvery(),
+		Probe:        probeServe(ctx),
 	}
 	if frameStats {
 		opt.StatsOutput = os.Stderr

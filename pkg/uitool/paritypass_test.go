@@ -81,10 +81,10 @@ func TestParityPassWaitsForASlowPanel(t *testing.T) {
 // late that is, and never at the size before.
 func TestParityPageFitWaitsForTheTerminal(t *testing.T) {
 	asked := 0
-	if err := parityPageFit(func(string) any { asked++; return asked > 3 }, 10*time.Second); err != nil || asked != 4 {
+	if err := parityPageFit(func(string) any { asked++; return asked > 3 }, parityH, 10*time.Second); err != nil || asked != 4 {
 		t.Errorf("asked %d times: %v", asked, err)
 	}
-	if err := parityPageFit(func(string) any { return false }, 0); err == nil {
+	if err := parityPageFit(func(string) any { return false }, parityH, 0); err == nil {
 		t.Error("a page that never fits was measured")
 	}
 }

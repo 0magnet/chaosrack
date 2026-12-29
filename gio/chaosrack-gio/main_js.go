@@ -109,6 +109,7 @@ func rackInTab(ctx context.Context, t *glterm.TabStream, sets []string) error {
 			Scene:        sl.CanvasScene,
 			ScenePaneSet: sl.ScenePaneSet,
 			RefreshEvery: r.RefreshEvery(),
+			Probe:        probeServe(),
 		})
 	})
 }

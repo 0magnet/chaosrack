@@ -196,9 +196,9 @@ const parityFilledJS = `(function(){
 // parityPageFit waits for the page to have taken the window's new size. The
 // terminal refits a frame or more after the resize, which on a runner without
 // a GPU can be seconds, and until then the panel is 100 rows too high.
-func parityPageFit(eval func(string) any, wait time.Duration) error {
+func parityPageFit(eval func(string) any, height int, wait time.Duration) error {
 	for deadline := time.Now().Add(wait); ; time.Sleep(100 * time.Millisecond) {
-		if filled, _ := eval(fmt.Sprintf(parityFilledJS, parityH)).(bool); filled { //nolint:errcheck // anything else is not yet
+		if filled, _ := eval(fmt.Sprintf(parityFilledJS, height)).(bool); filled { //nolint:errcheck // anything else is not yet
 			return nil
 		}
 		if time.Now().After(deadline) {
@@ -218,7 +218,7 @@ func parityPageCapture() (*parityPage, error) {
 	if _, err := c.Call("Emulation.setDeviceMetricsOverride", map[string]any{"width": parityW, "height": parityH, "deviceScaleFactor": 1, "mobile": false}); err != nil {
 		return nil, err
 	}
-	if err := parityPageFit(c.Eval, 30*time.Second); err != nil {
+	if err := parityPageFit(c.Eval, parityH, 30*time.Second); err != nil {
 		return nil, err
 	}
 	c.Eval(`document.fonts.ready.then(function(){return 1})`)

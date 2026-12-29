@@ -124,6 +124,31 @@ on the right half was 2 pixels off.
 Locally, with a GPU: `go build -tags gio -o /tmp/cr . && /tmp/cr uitool
 parity --serve /tmp/cr --browser brave --parity-angle gl-egl`.
 
+## The hands check
+
+`chaosrack uitool hands` gives the page and the Gio window the same mouse,
+wheel and keys, and compares what each control stands at after, and what its
+cell shows: its display, the lamps of its ring and its buttons. It takes one
+control of every kind (`--hands-each 0` for all of them), and on it round and
+straight drags, slow and fast, begun off its middle, past the ends of its
+range and with Shift; notches of the wheel on the knob, the fine cap, the step
+knob and the readout; the arrow keys; and clicks on the ring, the readout, the
+names round it, the three buttons and the reset. Both racks are asked for the
+control's value, the page through its `rackctl` and the window through a probe
+that only a run with `CHAOSRACK_PROBE` set, or a page opened with `?probe`,
+has (pkg/rackcanvas/probe.go).
+
+The window is `chaosrack gio start` on an Xvfb of its own, with the pointer
+moved as an X client may (XTest). `--hands-window web` takes the build for a
+browser instead. `--hands-size 1366x768` makes both windows another size, and
+`--hands-part 2/3` tries a third of the controls, as CI does side by side in
+its hands job, with the few movements `--hands-moves` names there. A part with
+all of them takes 20 minutes. `--hands-pictures DIR` saves the cell on both after every
+movement. A difference fails the run unless
+`pkg/uitool/testdata/hands.tsv` names it and says why it stays. One in a drag
+counts only when it comes out three times, as an encoder steps further the
+faster it is turned and a slow window takes moves in bunches.
+
 ## Control behavior
 
 What a hand does to a control is pkg/controlhand, called by the page's
@@ -134,7 +159,10 @@ notch or arrow key, a color's hue ring (it points where the pointer is and
 a notch turns it 6 degrees), a selector's detents and its step at the ends
 (round on a drag, held on the wheel), and a quantity's step knob (a decade
 a notch or 12 pixels of a drag, held to its range, three figures). A reset
-puts back the controls the page noted on its button (data-resets).
+puts back the controls the page noted on its button (data-resets). A dial's
+laps, detents, OFF and fine cap are its controlhand.Knob, which both make with
+attractor.KnobHand. The outer ring of the X, Y and Z knobs is the model's angle
+(pkg/rackhost/angleknob.go).
 
 ## Inventory
 
