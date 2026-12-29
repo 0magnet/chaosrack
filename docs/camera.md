@@ -68,8 +68,12 @@ where the picture comes from.
   followed. `chaosrack gio start --videos ~/Videos`, the X11 window and
   `chaosrack tui` play them on the native rack, the videos through `ffmpeg`.
 
-The native rack has TV, HOST, CAM and TEST, and the same filter on TV. TV needs
-`ffmpeg` ([audio.md](audio.md#the-native-rack)). FILE and SCREEN are on the page alone.
+The native rack has the same bands, and the same filter on TV. TV needs `ffmpeg`
+([audio.md](audio.md#the-native-rack)), and so does SCREEN. There, TUNE chooses the
+whole screen or one of the windows and SHARE shows it. Only SHARE does, so neither a
+link nor an agent can. It works under X11: Wayland lets no program read the screen
+without its portal's video, which `ffmpeg` does not take. A window that changes its size
+or closes ends the picture, and SHARE shows it again.
 
 **Still pictures.** A picture on FILE or HOST stands in for a video in everything
 under "What reads it", in the effects and on the Video scopes. It stays until TUNE

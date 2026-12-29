@@ -101,7 +101,9 @@ so. WAV songs play without it.
 - TV is at most 640 by 480 and has the filter of the page: what the list
   marks as adult is out whatever ALL says ([camera.md](camera.md#the-video-bay)).
 - `--page-links` has FIND play web pages, as it does for `chaosrack serve`.
-- Files cannot be dropped on the window. `--music` and `--videos` name folders.
+- LOAD opens the desktop's own file chooser, through xdg-desktop-portal on Linux. Where
+  there is none, `--music` and `--videos` name folders. Files cannot be dropped on the
+  window.
 
 A rack that draws its own panel in a browser (`/canvas/`, `/gio/`) has no ffmpeg. Its
 dial shows the stations and says that they play on the page.

@@ -14,7 +14,7 @@ A still picture stands in for a video wherever one is used. It stays until TUNE 
 A photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown.
 What follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest.
 A native rack has TV through ffmpeg, which has to be installed, the folder given with --videos on HOST, videos by ffmpeg, the camera on CAM, the test patterns on TEST and the rack's models on MODEL. Pictures are at most 640 by 480 there, and AVIF needs ffmpeg too.
-FILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST and MODEL alone.
+Its LOAD opens the desktop's file chooser for FILE, and its SCREEN shows the whole screen or a window through ffmpeg, under X11 and not under Wayland. The page at /canvas/ has TEST and MODEL alone.
 
 ### Band
 
@@ -68,6 +68,7 @@ Sound — the video is heard, in place of the Radio. Off, it plays silently and 
 
 <!-- key: video-share -->
 Share — asks the browser for a screen, a window or a tab to show. The browser has you choose, and shows that it is shared until POWER is off. A tab's sound comes with it if the browser can silence the tab itself; the sound of a window or of the whole screen is left out, as the rack's own would be in it
+On a native rack SHARE turns BAND to SCREEN, TUNE chooses the whole screen or a window, and SHARE shows it without its sound
 
 ### Load
 
