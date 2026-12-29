@@ -1,5 +1,7 @@
 package dynamics
 
+import "math"
+
 // namedFlowsFour are the flows of four variables.
 var namedFlowsFour = []*NamedFlow{
 	{
@@ -222,5 +224,40 @@ var namedFlowsFour = []*NamedFlow{
 		},
 		Start: [4]float32{-1.36, -1.15, -0.862, 0.687}, Step: 0.01, Pose: [3]float64{0, 0, 0},
 		Source: "Baran, Raduta, Int. J. Mod. Phys. E 7 (1998) 527; as in DynamicalSystems.jl", Check: FlowCheckSecond,
+	},
+	{
+		Key: "hyperyan", Label: "Hyper-Yan (4D)", Family: FamilyFour, Set: "hyper", Ring: "Yan",
+		Constants: []FlowConstant{{"a", "a", 37, 26, 48, 0.1}, {"b", "b", 3, 2.1, 3.9, 0.005}, {"c", "c", 26, 18, 34, 0.1}, {"d", "d", 38, 27, 49, 0.1}},
+		Equations: [4]string{"a*(y - x)", "(c - a)*x - x*z + c*y", "-b*z + x*y - y*z + x*z - w", "-d*w + y*z - x*z"},
+		Field: func(k []float32, x, y, z, w float64) (float64, float64, float64, float64) {
+			a, c := float64(k[0]), float64(k[2])
+			return a * (y - x), (c-a)*x - x*z + c*y, -float64(k[1])*z + x*y - y*z + x*z - w, -float64(k[3])*w + y*z - x*z
+		},
+		Start: [4]float32{5, 8, 12, 21}, Step: 0.002, Pose: [3]float64{90, 0, 0},
+		Source: "Yan, Appl. Math. Comput. 168 (2005) 1239; as in Meier", Check: FlowCheckSecond,
+	},
+	{
+		Key: "hyperyang", Label: "Hyper-Yang-Chen (4D)", Family: FamilyFour, Set: "hyper", Ring: "YangCh",
+		Constants: []FlowConstant{{"a", "a", 35, 25, 45, 0.1}, {"b", "b", 3, 2.1, 3.9, 0.005}, {"c", "c", 35, 25, 45, 0.1}, {"d", "d", 8, 5.6, 10.4, 0.02}},
+		Equations: [4]string{"a*(y - x)", "c*x - x*z + w", "-b*z + x*y", "-d*x"},
+		Field: func(k []float32, x, y, z, w float64) (float64, float64, float64, float64) {
+			return float64(k[0]) * (y - x), float64(k[2])*x - x*z + w, -float64(k[1])*z + x*y, -float64(k[3]) * x
+		},
+		Start: [4]float32{5, 1, 30, 1}, Step: 0.002, Pose: [3]float64{0, 90, 0},
+		Source: "only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite111.html, with Yang and Chen's flow of 2008 as its first three", Check: FlowCheckPage,
+	},
+	{
+		Key: "sprottcwings", Label: "Multi-Wing Sprott C (4D)", Family: FamilyFour, Set: "hyper", Ring: "MultiC",
+		Constants: []FlowConstant{{"a", "a", 2.5, 1.8, 3.3, 0.005}, {"b", "b", 1.5, 1, 2, 0.005}, {"g", "g", 5, 3.5, 6.5, 0.01}},
+		Equations: [4]string{"a*(y - x)", "x*z - x*w", "b - y^2", "g*sign(z) - w"},
+		Field: func(k []float32, x, y, z, w float64) (float64, float64, float64, float64) {
+			s := 0.0
+			if z != 0 {
+				s = math.Copysign(1, z)
+			}
+			return float64(k[0]) * (y - x), x*z - x*w, float64(k[1]) - y*y, float64(k[2])*s - w
+		},
+		Start: [4]float32{1, 1, 1, 1}, Step: 0.01, Pose: [3]float64{0, 45, 0},
+		Source: "Lai and others, Pramana 90 (2018) 6; as in Meier", Check: FlowCheckSecond,
 	},
 }

@@ -134,4 +134,37 @@ var namedFlowsShort = []*NamedFlow{
 		Start: [4]float32{0, 5, 0}, Step: 0.01, Pose: [3]float64{0, 0, 0},
 		Source: "Munmuangsaen and others, IJBC 25 (2015) 1530036", Check: FlowCheckRead,
 	},
+	{
+		Key: "chuacubic", Label: "Chua (Cubic)", Family: FamilyRest, Set: "short", Ring: "Chua³",
+		Constants: []FlowConstant{{"alpha", "α", 10, 7, 13, 0.02}, {"beta", "β", 16, 11, 21, 0.05}, {"c", "c", -0.143, -0.186, -0.1, 0.0005}},
+		Equations: [4]string{"alpha*y - alpha*x^3 - alpha*c*x", "x - y + z", "-beta*y", ""},
+		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
+			return float64(k[0]) * (y - x*x*x - float64(k[2])*x), x - y + z, -float64(k[1]) * y, 0
+		},
+		Start: [4]float32{0.1, 0.1, 0.1}, Step: 0.01, Pose: [3]float64{90, 0, 0},
+		Source: "Huang, Pivka, Wu, Franz, IJBC 6 (1996) 2175; as in Meier", Check: FlowCheckSecond,
+	},
+	{
+		Key: "chuascrolls", Label: "Chua (Many Scrolls)", Family: FamilyRest, Set: "short", Ring: "scrolls",
+		Constants: []FlowConstant{{"alpha", "α", 9, 8.4, 9.4, 0.005}, {"beta", "β", 14.286, 13.8, 16, 0.005}},
+		Equations: [4]string{"alpha*(y - 2*x/7 + 3/14*(abs(x + 1) - abs(x - 1)) - 3/7*(abs(x + 2.15) - abs(x - 2.15)) + 3/7*(abs(x + 3.6) - abs(x - 3.6)) - 3/7*(abs(x + 8.2) - abs(x - 8.2)) + 3/7*(abs(x + 13) - abs(x - 13)))", "x - y + z", "-beta*y", ""},
+		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
+			bend := func(at float64) float64 { return math.Abs(x+at) - math.Abs(x-at) }
+			f := 2*x/7 - 3./14*bend(1) + 3./7*(bend(2.15)-bend(3.6)+bend(8.2)-bend(13))
+			return float64(k[0]) * (y - f), x - y + z, -float64(k[1]) * y, 0
+		},
+		Start: [4]float32{-21.2, 1.03, 27.4}, Step: 0.01, Pose: [3]float64{90, 0, 0},
+		Source: "Yalçin, Suykens, Vandewalle, Cellular Neural Networks, Multi-Scroll Chaos and Synchronization (2005); as in Meier and dysts", Check: FlowCheckSecond,
+	},
+	{
+		Key: "strizhak", Label: "Strizhak-Kawczynski", Family: FamilyRest, Set: "short", Ring: "BZ",
+		Constants: []FlowConstant{{"gamma", "γ", 0.5, 0.35, 0.65, 0.001}, {"mu", "μ", 2.9, 2.1, 3.7, 0.005}, {"beta", "β", -0.5, -0.65, -0.35, 0.001}, {"kappa", "κ", 0.2, 0.14, 0.26, 0.0005}},
+		Equations: [4]string{"gamma*(y - x^3 + 3*mu*x)", "-2*mu*x - y - z + beta", "kappa*(x - z)", ""},
+		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
+			g, m := float64(k[0]), float64(k[1])
+			return g * (y - x*x*x + 3*m*x), -2*m*x - y - z + float64(k[2]), float64(k[3]) * (x - z), 0
+		},
+		Start: [4]float32{-1.28, 9.25, -1.48}, Step: 0.08, StepMax: 0.12, Pose: [3]float64{45, 0, 0},
+		Source: "Strizhak, Kawczynski, J. Phys. Chem. 99 (1995) 10830; as in dysts and Meier", Check: FlowCheckSecond,
+	},
 }

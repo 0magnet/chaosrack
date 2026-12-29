@@ -754,6 +754,17 @@ var NamedMaps = []*NamedMap{
 		Start:  [3]float64{-1, -3},
 		Source: meierPage("tut19", 207), Check: FlowCheckPage,
 	},
+	{
+		Key: "strelkovamap", Label: "Strelkova-Anishchenko Map", Set: "fold", Ring: "stre",
+		Constants: []FlowConstant{{"a", "a", 0.9, 0, 1.1, 0.001}, {"b", "b", 0.285, 0, 0.35, 0.001}},
+		Equations: [3]string{"1 - a*x^2 + b*(y - x)", "1 - a*y^2 + b*(x - y)"},
+		Step: func(k []float32, x, y, _ float64) (float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return 1 - a*x*x + b*(y-x), 1 - a*y*y + b*(x-y), 0
+		},
+		Start:  [3]float64{0.1, 0.3},
+		Source: "Anishchenko, Strelkova, Discrete Dyn. Nat. Soc. 2 (1998) 53, https://doi.org/10.1155/s1026022698000041; as in Meier", Check: FlowCheckSecond,
+	},
 
 	{
 		Key: "gingerbread", Label: "Gingerbreadman", Set: "keep", Ring: "ging",

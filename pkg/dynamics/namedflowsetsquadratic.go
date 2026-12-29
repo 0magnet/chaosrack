@@ -93,6 +93,16 @@ var namedFlowsQuadratic = []*NamedFlow{
 		Source: "Casas-Garcia and others, Nova Scientia 8 (2016) 41", Check: FlowCheckRead,
 	},
 	{
+		Key: "m5", Label: "Casas-García M5", Family: FamilyQuadratic, Set: "m", Ring: "5",
+		Constants: []FlowConstant{{"a", "a", 65, 46, 85, 0.2}, {"b", "b", 70, 49, 91, 0.2}, {"c", "c", 17.5, 12, 23, 0.05}},
+		Equations: [4]string{"z + x*y", "y*z - z - x*z - a*x - x^2 - z^2", "-x^2 - x*y + b*y - c*z + y*z", ""},
+		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
+			return z + x*y, y*z - z - x*z - float64(k[0])*x - x*x - z*z, -x*x - x*y + float64(k[1])*y - float64(k[2])*z + y*z, 0
+		},
+		Start: [4]float32{0.1, 0.1, 0.1}, Step: 0.002, Pose: [3]float64{0, 45, 0},
+		Source: "Casas-Garcia and others, Nova Scientia 8 (2016) 41; as in Meier", Check: FlowCheckSecond,
+	},
+	{
 		Key: "sl1", Label: "Sprott SL1", Family: FamilyQuadratic, Set: "sl", Ring: "1",
 		Constants: []FlowConstant{{"a", "a", 2, 1.5, 2.5, 0.01}},
 		Equations: [4]string{"-x + a*y^2 - x*y", "x*z", "z^2 - x*y", ""},

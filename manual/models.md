@@ -1117,6 +1117,19 @@ dy/dt = −z
 dz/dt = cy − dx + xz − x² + y²
 ```
 
+### Casas-García M5
+
+<!-- key: model.m5 -->
+Casas-García M5 — E. Casas-García and others, 2016, the fifth of their ten.
+Only starts close to its middle come to it: from most others the path comes to rest at a point, so RESET starts it close in.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = z + xy
+dy/dt = yz − z − xz − ax − x² − z²
+dz/dt = −x² − xy + by − cz + yz
+```
+
 ### Sprott SL1
 
 <!-- key: model.sl1 -->
@@ -1350,6 +1363,55 @@ Two of the wings are large and two are small, which are built another way.
 dx/dt = ax + y + yz
 dy/dt = −xz + yz
 dz/dt = −z − mxy + b
+```
+
+### Qi-Chen
+
+<!-- key: model.qichen -->
+Qi-Chen — G. Qi, G. Chen, S. Du, Z. Chen and Z. Yuan, 2005: close to the Lorenz equations, with the product yz added to the first.
+Its paths part faster than those of most flows here.
+The equations are as J. Meier's pages print them. The same authors' four-wing system of 2008 has the same terms with other constants, so it isn't a model of its own here.
+
+```text
+dx/dt = a(y − x) + yz
+dy/dt = cx + y − xz
+dz/dt = xy − bz
+```
+
+### Lü-Chen-Cheng
+
+<!-- key: model.luchen -->
+Lü-Chen-Cheng — J. Lü, G. Chen and D. Cheng, 2004. It holds two attractors at the same time, and the start decides which one you see.
+C is the push along x: at 0 the figure is alike on both sides. J. Meier's pages and the dysts library print the same equations.
+
+```text
+dx/dt = −(ab/(a + b))x − yz + c
+dy/dt = ay + xz
+dz/dt = bz + xy
+```
+
+### Dong Four-Wing
+
+<!-- key: model.dongwings -->
+Dong Four-Wing — E. Dong, Z. Chen, Z. Chen and Z. Yuan, 2009. Four wings round the middle, and a path that goes from any to its neighbors.
+K tips the figure over: at 0 its four wings are alike. The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = ax − byz
+dy/dt = −cy + xz
+dz/dt = kx − dz + xy
+```
+
+### Wang Four-Wing
+
+<!-- key: model.wangwings -->
+Wang Four-Wing — L. Wang, 2009. It is only just chaotic: a little off a = 0.977 it closes into a loop, and near a = 1.05 it is wilder.
+The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = a(x − y) − yz
+dy/dt = −by + xz
+dz/dt = −cz + dx + xy
 ```
 
 ### Sprott VB5
@@ -2375,6 +2437,45 @@ dy/dt = yz − x
 dz/dt = a − |y|
 ```
 
+### Chua (Cubic)
+
+<!-- key: model.chuacubic -->
+Chua (Cubic) — Chua's circuit with a smooth resistor: its current goes by the cube of the voltage, where Chua's own has two corners.
+Studied by A. Huang, L. Pivka, C. W. Wu and M. Franz in 1996. The double scroll comes out all the same. C is how far the resistor feeds the circuit near 0. The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = α(y − x³ − cx)
+dy/dt = x − y + z
+dz/dt = −βy
+```
+
+### Chua (Many Scrolls)
+
+<!-- key: model.chuascrolls -->
+Chua (Many Scrolls) — Chua's circuit with a resistor of eleven straight pieces, so that the scrolls stand in a row, where Chua's own has two.
+From the book of M. E. Yalçın, J. A. K. Suykens and J. Vandewalle, 2005. The path goes along the row by chance. J. Meier's pages and the dysts library print the same equations.
+
+```text
+dx/dt = α(y − f(x))
+dy/dt = x − y + z
+dz/dt = −βy
+f(x) = 2x/7 − 3/14·B(1) + 3/7·(B(2.15) − B(3.6) + B(8.2) − B(13))
+B(c) = |x + c| − |x − c|
+```
+
+### Strizhak-Kawczynski
+
+<!-- key: model.strizhak -->
+Strizhak-Kawczynski — a chemical reaction that swings its color to and fro, by P. E. Strizhak and A. L. Kawczynski, 1995.
+Big swings, and between them small ones whose number is never sure. Its constants are the paper's, drawn together into four and rounded, with the rest point moved to the middle.
+γ is how fast the quick part goes, κ the slow one, μ how strong the swing is and β what feeds it. Chaos has a narrow place here.
+
+```text
+dx/dt = γ(y − x³ + 3μx)
+dy/dt = −2μx − y − z + β
+dz/dt = κ(x − z)
+```
+
 ### Stokes Drop
 
 <!-- key: model.stokesdrop -->
@@ -2516,6 +2617,73 @@ dy/dt = ∂ψ/∂x
 ```
 
 Source: H. Aref, Stirring by chaotic advection, Journal of Fluid Mechanics 143 (1984), pages 1 to 21, https://doi.org/10.1017/s0022112084001233.
+
+### Blinking Rotlet
+
+<!-- key: model.blinkingrotlet -->
+Blinking Rotlet — a round dish of syrup with two thin rods that turn by turns, b to either side of the middle. The syrup sticks to the wall, where the water of the Blinking Vortex slips along it.
+From V. V. Meleshko and H. Aref, 1996. x and y are where a speck is in the dish, whose edge is at 1. The phase of the two turns runs round the big ring the figure is wound on.
+ω is how fast they take turns. CORE is how wide a rod is: the paper's are points, and no step is short enough close to one. The dysts library has the same flow.
+
+```text
+dx/dt = y(b²P + T − 1/((x − b)² + y² + core²))
+dy/dt = (x − b)/((x − b)² + y² + core²) − b(bx − 1)P − xT
+D = 1 + b²r² − 2bx, where r² = x² + y²
+P = (1 − r²)(1 − b²r²)/D² + 1/D
+T = (1 + b² − 2b²r²)/D
+and with −b for b in every other half turn
+```
+
+Source: V. V. Meleshko and H. Aref, A blinking rotlet model for chaotic advection, Physics of Fluids 8 (1996), pages 3215 to 3217, https://doi.org/10.1063/1.869128.
+
+### Double Gyre
+
+<!-- key: model.doublegyre -->
+Double Gyre — two whirls side by side in a box, and a wall between them that sways. The usual test for finding what holds a current together, from S. C. Shadden, F. Lekien and J. E. Marsden, 2005.
+x and y are where a speck is in the box, 2 long and 1 high. The phase of the swaying runs round the ring, whose empty middle is the left wall.
+A is how fast the water goes, ε how far the wall sways and ω how fast. At ε = 0 no speck ever goes over. The dysts library has the same flow.
+
+```text
+dx/dt = −πa·sin(πf)·cos(πy)
+dy/dt = πa·cos(πf)·sin(πy)·∂f/∂x
+f = x(1 + ε·sin(ωt)·(x − 2))
+```
+
+Source: S. C. Shadden, F. Lekien and J. E. Marsden, Physica D 212 (2005), pages 271 to 304, https://doi.org/10.1016/j.physd.2005.10.007.
+
+### Interior Squirmer
+
+<!-- key: model.squirmer -->
+Interior Squirmer — what is inside a round cell whose skin creeps, first one way and then the other. After J. R. Blake's squirmers of 1971, tiny swimmers that move by their skin alone.
+x and y are where a speck is in the cell, whose edge is at 1. The phase of the two turns runs round the big ring the figure is wound on.
+A and G are how fast the skin creeps in each turn, ω how fast they take turns. The dysts library has the same flow.
+
+```text
+u + iv, for a speck at ζ = x + iy, with r = |ζ|:
+in one half turn, dx/dt = a((r² − 1)·Im S − 2y·Re Z)
+and dy/dt = a((r² − 1)·Re S + 2x·Re Z)
+in the other, dx/dt = g((r² − 1)·Re S + 2y·Im Z)
+and dy/dt = −g((r² − 1)·Im S + 2x·Im Z)
+Z = ζ + ζ² + ζ³ + ζ⁴ + ζ⁵, S = 1 + 2ζ + 3ζ² + 4ζ³ + 5ζ⁴
+```
+
+Source: J. R. Blake, Self propulsion due to oscillations on the surface of a cylinder at low Reynolds number, Bulletin of the Australian Mathematical Society 5 (1971), pages 255 to 264, https://doi.org/10.1017/s0004972700047134.
+
+### Lid-Driven Cavity
+
+<!-- key: model.lidcavity -->
+Lid-Driven Cavity — a long box of syrup, stirred by its floor and its lid, which slide to and fro. The syrup turns in three cells, or in two, and the big cell stirs best where the two take turns.
+From P. Grover, S. D. Ross, M. A. Stremler and P. Kumar, 2012. x and y are where a speck is, from −3 to 3 along the box and from −1 to 1 up it. The phase of the lids runs round the big ring.
+P is the part that changes its way each half turn, Q the part that stays and ω how fast it changes. The dysts library has the same flow.
+
+```text
+dx/dt = Σ Uₙ·sin(m(x + 3))·(cosh m·(my·cosh my + sinh my) − m·sinh m·sinh my)
+dy/dt = Σ Uₙ·m·cos(m(x + 3))·(sinh m·cosh my − cosh m·y·sinh my)
+m = nπ/6 for n = 1 and 2, Uₙ = 2uₙ/(2m + sinh 2m)
+u₁ = p, and −p in every other half turn; u₂ = q
+```
+
+Source: P. Grover, S. D. Ross, M. A. Stremler and P. Kumar, Topological chaos, braiding and bifurcation of almost-cyclic sets, Chaos 22 (2012), 043135, https://doi.org/10.1063/1.4768666.
 
 ### Injected Laser
 
@@ -3012,6 +3180,45 @@ dx/dt = az
 dy/dt = aw
 dz/dt = −ax + b(x² − y²) − dx(x² + y²)
 dw/dt = −ay − 2bxy − dy(x² + y²)
+```
+
+### Hyper-Yan (4D)
+
+<!-- key: model.hyperyan -->
+Hyper-Yan (4D) — Z. Yan, 2005: Chen's flow with a fourth variable that is fed by the products of the others.
+The plot is its x, y and z. The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = a(y − x)
+dy/dt = (c − a)x − xz + cy
+dz/dt = −bz + xy − yz + xz − w
+dw/dt = −dw + yz − xz
+```
+
+### Hyper-Yang-Chen (4D)
+
+<!-- key: model.hyperyang -->
+Hyper-Yang-Chen (4D) — the flow of Q. Yang and G. Chen, 2008, which lies between Lorenz's and Chen's, with a fourth variable that adds up x.
+The plot is its x, y and z. D is how strong that fourth one pulls. This form is from J. Meier's page, which names no paper for it.
+
+```text
+dx/dt = a(y − x)
+dy/dt = cx − xz + w
+dz/dt = −bz + xy
+dw/dt = −dx
+```
+
+### Multi-Wing Sprott C (4D)
+
+<!-- key: model.sprottcwings -->
+Multi-Wing Sprott C (4D) — Q. Lai and others, 2017: Sprott's flow C with a switch in it, so that there is a pair of wings above and another below.
+w follows the side of 0 that z is on, and lifts or lowers the wings by G. The path stays with one pair for long and changes over now and then, the oftener the smaller G is. The plot is its x, y and z. The equations are as J. Meier's pages print them.
+
+```text
+dx/dt = a(y − x)
+dy/dt = xz − xw
+dz/dt = b − y²
+dw/dt = g·sign(z) − w
 ```
 
 ### Takens Delay Embedding
@@ -4978,6 +5185,19 @@ y' = y − b·x − c
 ```
 
 Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite207.html. He names where he has it from, which we haven't read.
+
+### Strelkova-Anishchenko Map
+
+<!-- key: model.strelkovamap -->
+Strelkova-Anishchenko Map — two parabola maps, one on X and one on Y, each drawn toward the other by b times how far apart they are. V. S. Anishchenko and G. I. Strelkova, 1998, in a paper on attractors that are irregular but not quite strange.
+A is how high the parabolas are. The equations are as J. Meier's pages print them.
+
+```text
+x' = 1 − ax² + b(y − x)
+y' = 1 − ay² + b(x − y)
+```
+
+Source: V. S. Anishchenko and G. I. Strelkova, Irregular attractors, Discrete Dynamics in Nature and Society 2 (1998), pages 53 to 72, https://doi.org/10.1155/s1026022698000041.
 
 ### Gingerbreadman
 

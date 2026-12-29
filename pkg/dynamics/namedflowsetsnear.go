@@ -85,6 +85,47 @@ var namedFlowsNear = []*NamedFlow{
 		Source: "Li, Pehlivan, Sprott, Akgul, IEICE Electron. Express 12 (2015) 20141116", Check: FlowCheckRead,
 	},
 	{
+		Key: "qichen", Label: "Qi-Chen", Family: FamilyQuadratic, Set: "near", Ring: "Qi 3D",
+		Constants: []FlowConstant{{"a", "a", 38, 27, 49, 0.1}, {"b", "b", 2.667, 1.9, 3.5, 0.01}, {"c", "c", 80, 56, 104, 0.2}},
+		Equations: [4]string{"a*(y - x) + y*z", "c*x + y - x*z", "x*y - b*z", ""},
+		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
+			return float64(k[0])*(y-x) + y*z, float64(k[2])*x + y - x*z, x*y - float64(k[1])*z, 0
+		},
+		Start: [4]float32{23.2, 3.33, 85.1}, Step: 0.001, Pose: [3]float64{90, 0, 0},
+		Source: "Qi, Chen, Du, Chen, Yuan, Physica A 352 (2005) 295; as in Meier", Check: FlowCheckSecond,
+	},
+	{
+		Key: "luchen", Label: "Lü-Chen-Cheng", Family: FamilyQuadratic, Set: "near", Ring: "LüChen",
+		Constants: []FlowConstant{{"a", "a", -10, -13, -7, 0.02}, {"b", "b", -4, -5.2, -2.8, 0.01}, {"c", "c", 18.1, 0, 23, 0.1}},
+		Equations: [4]string{"-a*b/(a + b)*x - y*z + c", "a*y + x*z", "b*z + x*y", ""},
+		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
+			a, b := float64(k[0]), float64(k[1])
+			return -a*b/(a+b)*x - y*z + float64(k[2]), a*y + x*z, b*z + x*y, 0
+		},
+		Start: [4]float32{-5.52, 2.5, 10.5}, Step: 0.004,
+		Source: "Lü, Chen, Cheng, Int. J. Bifurcation Chaos 14 (2004) 1507; as in Meier and dysts", Check: FlowCheckSecond,
+	},
+	{
+		Key: "dongwings", Label: "Dong Four-Wing", Family: FamilyQuadratic, Set: "near", Ring: "Dong",
+		Constants: []FlowConstant{{"a", "a", 4, 2.8, 5.2, 0.01}, {"b", "b", 6, 4.2, 7.8, 0.02}, {"c", "c", 10, 7, 13, 0.02}, {"d", "d", 5, 3.5, 6.5, 0.01}, {"k", "k", 1, 0, 2, 0.01}},
+		Equations: [4]string{"a*x - b*y*z", "x*z - c*y", "k*x - d*z + x*y", ""},
+		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
+			return float64(k[0])*x - float64(k[1])*y*z, x*z - float64(k[2])*y, float64(k[4])*x - float64(k[3])*z + x*y, 0
+		},
+		Start: [4]float32{1, 1, 1}, Step: 0.002, Pose: [3]float64{-34, 46, 0},
+		Source: "Dong, Chen, Chen, Yuan, Chin. Phys. B 18 (2009) 2680; as in Meier", Check: FlowCheckSecond,
+	},
+	{
+		Key: "wangwings", Label: "Wang Four-Wing", Family: FamilyQuadratic, Set: "near", Ring: "Wang",
+		Constants: []FlowConstant{{"a", "a", 0.977, 0.7, 1.3, 0.001}, {"b", "b", 10, 7, 13, 0.02}, {"c", "c", 4, 2.8, 5.2, 0.01}, {"d", "d", 0.1, 0, 0.2, 0.001}},
+		Equations: [4]string{"a*(x - y) - y*z", "x*z - b*y", "d*x - c*z + x*y", ""},
+		Field: func(k []float32, x, y, z, _ float64) (float64, float64, float64, float64) {
+			return float64(k[0])*(x-y) - y*z, x*z - float64(k[1])*y, float64(k[3])*x - float64(k[2])*z + x*y, 0
+		},
+		Start: [4]float32{1, 1, 1}, Step: 0.005, Pose: [3]float64{-34, 46, 0},
+		Source: "Wang, Nonlinear Dyn. 56 (2009) 453; as in Meier and arXiv 2511.13332", Check: FlowCheckSecond,
+	},
+	{
 		Key: "vb5", Label: "Sprott VB5", Family: FamilyQuadratic, Set: "vb", Ring: "5",
 		Constants: []FlowConstant{{"a", "a", 1, 0.7, 1.3, 0.002}},
 		Equations: [4]string{"a*y*z", "1 - z^2", "x + y*z", ""},

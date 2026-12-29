@@ -63,6 +63,11 @@ Collections of chaotic systems, which also lead to the paper of each:
   and Blackmore — papers behind three of the maps
 - [Stirring by chaotic advection](https://doi.org/10.1017/s0022112084001233), H. Aref, 1984 —
   the two whirls that take turns, chaosrack's Blinking Vortex
+- [A blinking rotlet model for chaotic advection](https://doi.org/10.1063/1.869128) by Meleshko
+  and Aref, 1996, [finite-time Lyapunov exponents and the double gyre](https://doi.org/10.1016/j.physd.2005.10.007)
+  by Shadden, Lekien and Marsden, 2005, [Blake's squirming cylinder](https://doi.org/10.1017/s0004972700047134)
+  of 1971 and [braids in a lid-driven cavity](https://doi.org/10.1063/1.4768666) by Grover, Ross,
+  Stremler and Kumar, 2012 — four more ways to stir. dysts has them too, and showed us them
 - [New chaotic and hyperchaotic systems: a literature survey](https://doi.org/10.15388/NA.2016.6.3)
   — A. Lassoued and O. Boubaker's list of 2016, with equations and constants, and the
   second source of most of chaosrack's hyperchaotic flows

@@ -22,8 +22,11 @@ func TestEveryNamedFlowIsWholeAndHasItsSource(t *testing.T) {
 			t.Errorf("%s stands apart from the rest of its family", f.Key)
 		}
 		families[f.Family], last = true, f.Family
-		if f.Source == "" || !slices.Contains([]FlowCheck{FlowCheckRead, FlowCheckSecond, FlowCheckExponent}, f.Check) {
+		if f.Source == "" || !slices.Contains([]FlowCheck{FlowCheckRead, FlowCheckSecond, FlowCheckExponent, FlowCheckPage}, f.Check) {
 			t.Errorf("%s: no source, or not how it was checked", f.Key)
+		}
+		if f.Check == FlowCheckPage && !strings.HasPrefix(f.Source, "only on ") {
+			t.Errorf("%s: does not say which page it is on", f.Key)
 		}
 		if f.Check == FlowCheckSecond && !strings.Contains(f.Source, "; as ") {
 			t.Errorf("%s: does not say what its second source is", f.Key)

@@ -70,7 +70,7 @@ func (f *NamedFlow) Deriv() Deriv {
 		}
 	}
 	return func(px, py, pz float64) (float64, float64, float64) {
-		r := math.Hypot(px, pz)
+		r := math.Sqrt(px*px + pz*pz)
 		if r < 1e-9 {
 			return 0, 0, 0
 		}
@@ -91,7 +91,7 @@ func (f *NamedFlow) drawnStart() [3]float32 {
 // ringSignals is a ring's place as the signals of the oscillator it is of: x,
 // y and the drive.
 func (f *NamedFlow) ringSignals(px, py, pz float64) [3]float64 {
-	r := math.Hypot(px, pz)
+	r := math.Sqrt(px*px + pz*pz)
 	if r < 1e-9 {
 		return [3]float64{-f.RingRadius, py, 1}
 	}

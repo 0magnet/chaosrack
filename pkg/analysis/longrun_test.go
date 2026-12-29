@@ -15,7 +15,8 @@ const longRunFloor = 0.005
 // so do three flows of a fluid, Hénon–Heiles, the spring and the nucleus.
 var conservative = map[string]bool{
 	"sprotta": true, "stokesdrop": true, "stretchtwistfold": true, "henonheiles": true,
-	"drivenseventh": true, "quadrupole": true, "blinkingvortex": true,
+	"drivenseventh": true, "quadrupole": true, "blinkingvortex": true, "blinkingrotlet": true,
+	"doublegyre": true, "squirmer": true, "lidcavity": true,
 }
 
 // Every flow, at its defaults, is chaotic as the equations are, not as one

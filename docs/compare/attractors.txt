@@ -3,9 +3,9 @@
 #   flows and maps are how many named ones it has in all, by its own list. Left empty, nobody has counted.
 #   The number in the head of a column is counted from the rows.
 # G | heading, then one row for each system: system | program; program
-P | chaosrack | 237 | 85 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either.
+P | chaosrack | 252 | 86 | Without its Sprott Morph, which goes from one of Sprott's systems to the next, and Custom equation, where you type your own. Bifurcation and Poincaré Section are ways to look at a system and aren't counted either.
 P | dysts | 222 | 26 | A Python library with equations, constants and measurements, for research. Each system comes with a published source. It draws no live picture. Blasius and BlasiusHuppertStone are the same equations, and its Torus isn't chaotic. Its Clifford is called Pickover. Its Blinking Vortex is among its maps.
-P | Meier | 105 | over 100 | German pages on attractors (3d-meier.de), with pictures and plugins for Cinema 4D. Counted from the lists of their three parts. Four flows in two dimensions, which can't be chaotic, and Lotka-Volterra are left out. Lorenz-84 is his Hadley, and Dequan Li and Three-Scroll are his TSUCS 2, one system.
+P | Meier | 105 | over 100 | German pages on attractors (3d-meier.de), with pictures and plugins for Cinema 4D. Counted from the lists of their three parts. Four flows in two dimensions, which can't be chaotic, and Lotka-Volterra are left out. Lorenz-84 is his Hadley, Three-Scroll is his TSUCS 1, Dequan Li his TSUCS 2, Lü his Chen-Celikovsky, Four Wings his Four Wing 3 and Tigan his Zhou at another scale. Sakarya leaves for a loop far out, Lorenz Mod 1 runs away, and his Robinson, Liu-Chen, Tamari and Mathieu-van der Pol are not chaotic with his constants.
 P | Gallery of Strange Attractors | 62 | 0 | A page of analyticphysics.com that draws each in 3-D and in a VR headset. Read from its source. It took the equations from Meier's pages. Lorenz-84 is its Hadley.
 P | DynamicalSystems.jl | about 40 | | Read from PredefinedDynamicalSystems.jl, a package that belongs to it. It has about 60 systems, and about 40 of them are chaotic flows.
 P | SoundVisualizer | 17 | 10 | Read from its source code on 2026-12-25. Its “four wing” has the same equations as Wang-Sun, and its Nosé-Hoover is Sprott A when its knob is at 1.
@@ -31,7 +31,7 @@ Chen | chaosrack; SoundVisualizer; Fosfora; dysts; Meier
 Dadras | chaosrack; SoundVisualizer; strange_attractor_visualizer; dysts; Meier; Gallery of Strange Attractors
 Rabinovich-Fabrikant | chaosrack; SoundVisualizer; dysts; Meier
 Burke-Shaw | chaosrack; dysts; Meier; Gallery of Strange Attractors
-Lü | chaosrack; dysts
+Lü | chaosrack; dysts; Meier; Gallery of Strange Attractors
 Newton-Leipnik | chaosrack; strange_attractor_visualizer; dysts; Meier; Gallery of Strange Attractors
 Arneodo | chaosrack; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
 Chen-Lee | chaosrack; strange_attractor_visualizer; Shashank Tomar's post; dysts; Meier; Gallery of Strange Attractors
@@ -99,6 +99,7 @@ Casas-García M1 | chaosrack; Meier
 Casas-García M2 | chaosrack; Meier
 Casas-García M3 | chaosrack; Meier
 Casas-García M4 | chaosrack; Meier
+Casas-García M5 | chaosrack; Meier
 Casas-García M6 | chaosrack; Meier
 Casas-García M7 | chaosrack; Meier
 Casas-García M8 | chaosrack; Meier
@@ -116,14 +117,18 @@ Sprott SL9 | chaosrack
 Sprott SL10 | chaosrack
 Sprott SL11 | chaosrack
 Sprott SL12 | chaosrack
-Tigan | chaosrack; dysts
+Tigan | chaosrack; dysts; Meier
 Liu | chaosrack; dysts; Meier
 Zhou-Chen | chaosrack; dysts; Meier
 Arneodo-Coullet-Tresser | chaosrack; dysts; Meier
-Yu-Wang | chaosrack; dysts
+Yu-Wang | chaosrack; dysts; Meier; Gallery of Strange Attractors
 Yu-Wang Cosh | chaosrack; dysts
 Thin Butterfly | chaosrack
-Four Wings | chaosrack
+Four Wings | chaosrack; Meier
+Qi-Chen | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Lü-Chen-Cheng | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Dong Four-Wing | chaosrack; Meier; Gallery of Strange Attractors
+Wang Four-Wing | chaosrack; Meier; Gallery of Strange Attractors
 Sprott VB5 | chaosrack
 Sprott VB6 | chaosrack
 Sprott VB14 | chaosrack
@@ -202,6 +207,9 @@ Faghani IE7 | chaosrack
 Rössler Prototype 4 | chaosrack; dysts
 Wang-Chen | chaosrack; dysts
 San-Um-Srisuchinwong | chaosrack; dysts; Meier
+Chua (Cubic) | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Chua (Many Scrolls) | chaosrack; dysts; Meier; Gallery of Strange Attractors
+Strizhak-Kawczynski | chaosrack; dysts; Meier; Gallery of Strange Attractors
 Sprott 2020 | chaosrack; dysts
 Circle of Rest | chaosrack
 Square of Rest | chaosrack
@@ -228,8 +236,8 @@ Tumor and Immunity | chaosrack; dysts
 Three Genes | chaosrack; dysts
 Canard Spikes | chaosrack; dysts
 Willamowski-Rössler | chaosrack; dysts
-Hyper-Xu (4D) | chaosrack; DynamicalSystems.jl; dysts
-Hyper-Lü (4D) | chaosrack; DynamicalSystems.jl; dysts
+Hyper-Xu (4D) | chaosrack; DynamicalSystems.jl; dysts; Meier
+Hyper-Lü (4D) | chaosrack; DynamicalSystems.jl; dysts; Meier
 Hyperjerk (4D) | chaosrack
 Hyperchaos Circuit (4D) | chaosrack; Meier
 Lorenz-96 (4D) | chaosrack; DynamicalSystems.jl; dysts
@@ -256,7 +264,14 @@ Hyper-Qi (4D) | chaosrack; dysts; Meier
 Qi (4D) | chaosrack; dysts; Meier
 Lorenz-Stenflo (4D) | chaosrack; dysts; Meier
 Nuclear Quadrupole (4D) | chaosrack; dysts
+Hyper-Yan (4D) | chaosrack; dysts; Meier
+Hyper-Yang-Chen (4D) | chaosrack; dysts; Meier
+Multi-Wing Sprott C (4D) | chaosrack; Meier
 Blinking Vortex | chaosrack; dysts
+Blinking Rotlet | chaosrack; dysts
+Double Gyre | chaosrack; dysts
+Interior Squirmer | chaosrack; dysts
+Lid-Driven Cavity | chaosrack; dysts
 Nosé-Hoover | SoundVisualizer; DynamicalSystems.jl; dysts; Meier; Gallery of Strange Attractors
 Langford | SoundVisualizer; dysts
 
@@ -341,6 +356,7 @@ Wu-Yang | chaosrack; Meier
 Provenzale-Balmforth | chaosrack; Meier
 Belykh | chaosrack; Meier
 Rulkov | chaosrack; Meier
+Strelkova-Anishchenko | chaosrack; Meier
 Elhadj-Sprott | chaosrack; Meier
 Cubic Hénon | chaosrack; Meier
 Separatrix | chaosrack; Meier
