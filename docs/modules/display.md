@@ -13,7 +13,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Monitor
 
-<img src="../img/module/monitor.jpg" alt="The Monitor module" width="282" height="498" align="left">
+<a href="../img/module/monitor.jpg"><img src="../img/module/monitor.jpg" alt="The Monitor module" width="147" height="259" align="left"></a>
 
 2.1 · Monitor — the picture on a screen of its own at the head of the display bay, beside the knobs that turn, move and zoom it, as the Record monitor heads the console bay and the model's monitor the model bay. Turn the view, pan it or change how it is drawn and the result is in front of you, without looking away from the knobs to the canvas. Under it are the knob and the buttons that give the model other settings: at random, a little changed, or sixteen to pick from.
 
@@ -28,7 +28,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## View
 
-<img src="../img/module/view.jpg" alt="The View module" width="282" height="498" align="right">
+<a href="../img/module/view.jpg"><img src="../img/module/view.jpg" alt="The View module" width="147" height="259" align="right"></a>
 
 2.3 · View — orientation: per-axis angle knobs and continuous spin rates
 
@@ -71,7 +71,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Grid
 
-<img src="../img/module/grid.jpg" alt="The Grid module" width="282" height="498" align="left">
+<a href="../img/module/grid.jpg"><img src="../img/module/grid.jpg" alt="The Grid module" width="147" height="259" align="left"></a>
 
 2.5 · Grid — how many views of the model are drawn, what differs between them, and which of them the knobs are pointed at. It sits beside View, Display and Layers · Colors because it is a question about the picture, not about the signal: Display is how one trajectory is drawn, View is where the camera is, and this is how many cameras there are.
 
@@ -90,7 +90,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Display
 
-<img src="../img/module/display.jpg" alt="The Display module" width="146" height="498" align="right">
+<a href="../img/module/display.jpg"><img src="../img/module/display.jpg" alt="The Display module" width="76" height="259" align="right"></a>
 
 2.7 · Display — trace rendering: line width, point decimation, trail length and mode, and the overlays drawn on the trace (Poincaré section, graticule). Three P-units; the switches are on their buttons.
 
@@ -106,7 +106,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Layers · Colors
 
-![The Layers · Colors module](../img/module/layers.jpg)
+<a href="../img/module/layers.jpg"><img src="../img/module/layers.jpg" alt="The Layers · Colors module" width="289" height="259" align="left"></a>
 
 2.8 · Layers · Colors — how the picture is made up and colored. BEHIND draws a second picture filling the canvas behind the model and SKIN paints one onto its surface; BG is the color behind it all. SRC is what the color follows, MAP how a value becomes a color, PERIOD and SHIFT the window on the map, and START, MID and END the gradient's own colors. The buttons: F (fill) and B (back) on BEHIND, I (invert) on MAP, H (held) on SRC.
 
@@ -127,9 +127,11 @@ The number in front is the module's place on the panel: bay, column. Open
 
 </details>
 
+<br clear="all">
+
 ## Console
 
-<img src="../img/module/console.jpg" alt="The Console module" width="146" height="498" align="left">
+<a href="../img/module/console.jpg"><img src="../img/module/console.jpg" alt="The Console module" width="76" height="259" align="right"></a>
 
 2.12 · Console — Reset All, MIDI, the camera, and the switches for the rack itself and for motion. The model is chosen with the MODEL knob in bay 1.
 

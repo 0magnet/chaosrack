@@ -13,7 +13,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Looks
 
-![The Looks module](../img/module/looks.jpg)
+<a href="../img/module/looks.jpg"><img src="../img/module/looks.jpg" alt="The Looks module" width="855" height="259"></a>
 
 3.1 · Looks — sixteen pads that each hold a whole look: the model with its knobs, its colors, the sound and what is done to the picture. A pressed pad comes on the beat, over a crossfade, and OUT shows the picture that a projector gets. A look is what a link of the rack has, so what a link leaves out is not in it either: the video, the camera and the microphone stay as they are, and so does TEMPO, which the looks come by. The panel's own settings, the meters and this bay's knobs are not in a look. What the look changes is set, and nothing else. A station, a tune or a video that plays goes on, unless the look has another station or tune. Stored pads are kept by this browser, or by this machine for the native rack. Reset All puts the bay's own knobs back and has no look be on, but it leaves stored pads alone, and so does a link that is opened. Only STORE writes over them.
 

@@ -119,6 +119,16 @@ func sectionTitleOf(section string) string {
 	return ""
 }
 
+// ModuleBayTitle is what is silkscreened on the bay that the module headed
+// title stands in. A module no list names is one of the models' own.
+func ModuleBayTitle(title string) string {
+	key := strings.ToLower(title)
+	if rows := rackRows(); ModuleOf(key) == nil && len(rows) > 0 {
+		return sectionTitleOf(categorySection(rows[0]))
+	}
+	return sectionTitleOf(moduleSection(key))
+}
+
 // sectionTitle is what is silkscreened on the bay.
 var sectionTitle = map[string]string{
 	secConsole: "CONSOLE",

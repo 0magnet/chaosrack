@@ -41,7 +41,8 @@ const rackShotBayJS = `new Promise(function(ok){
     f.querySelectorAll('.sect').forEach(function(m){var s=m.getBoundingClientRect();if(s.width){x0=Math.min(x0,s.left);x1=Math.max(x1,s.right)}});
     ok(JSON.stringify({X:x0-8,Y:r.top,W:x1-x0+16,H:r.height,Top:r.top-q.top,Whole:l.bottom-q.top}))},700)})`
 
-// captureRack takes the whole rack, every bay under the one before it.
+// captureRack takes the whole rack, every bay under the one before it, and each
+// bay by itself, all as wide as the rack.
 func captureRack(c *cdp.Client) error {
 	size := map[string]any{"width": 1920, "height": 1600, "deviceScaleFactor": 1, "mobile": false}
 	if _, err := c.Call("Emulation.setDeviceMetricsOverride", size); err != nil {
@@ -59,7 +60,12 @@ func captureRack(c *cdp.Client) error {
 		}
 	}
 	time.Sleep(4 * time.Second)
+	dir := filepath.Join(*shotDirOut, "ui")
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		return err
+	}
 	var out *image.RGBA
+	bays := 0
 	for i := 0; ; i++ {
 		raw, ok := c.Eval(fmt.Sprintf(rackShotBayJS, i)).(string)
 		if !ok {
@@ -83,14 +89,13 @@ func captureRack(c *cdp.Client) error {
 		}
 		to := image.Rect(0, px(bay.Top), px(bay.W), px(bay.Top)+px(bay.H))
 		draw.Draw(out, to, shot, image.Pt(px(bay.X), px(bay.Y)), draw.Src)
+		saveJPEG(filepath.Join(dir, bayPictureName(i+1)), cropTo(out, to), 85)
+		bays++
 	}
 	if out == nil {
 		return errors.New("the page has no rack")
 	}
-	if err := os.MkdirAll(filepath.Join(*shotDirOut, "ui"), 0o750); err != nil {
-		return err
-	}
-	saveJPEG(filepath.Join(*shotDirOut, "ui", "rack.jpg"), out, 85)
-	fmt.Println("  ui/rack.jpg", out.Rect.Dx(), "x", out.Rect.Dy())
+	saveJPEG(filepath.Join(dir, "rack.jpg"), out, 85)
+	fmt.Println("  ui/rack.jpg", out.Rect.Dx(), "x", out.Rect.Dy(), "and", bays, "bays")
 	return nil
 }

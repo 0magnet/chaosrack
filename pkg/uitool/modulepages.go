@@ -3,9 +3,11 @@ package uitool
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -71,7 +73,7 @@ type panelPos struct {
 }
 
 // modulePages are the module reference by path, written from the manifest: a
-// page for each part of the rack, and an index of small pictures.
+// page for each part of the rack, and an index that goes from bay to bay.
 func modulePages() (map[string]string, error) {
 	path := filepath.Join(*moduleImgD, "modules.json")
 	data, err := os.ReadFile(path) //nolint:gosec // a generated manifest at a path this command owns
@@ -98,12 +100,18 @@ func modulePages() (map[string]string, error) {
 		onPage[i] = append(onPage[i], m)
 	}
 
+	bays, loose, err := moduleBays(mods)
+	if err != nil {
+		return nil, err
+	}
 	pages := map[string]string{}
 	var index strings.Builder
 	index.WriteString(pageNote)
 	fmt.Fprintf(&index, "# The %d modules\n\n[← README](../../README.md)\n\n", len(mods))
-	index.WriteString("The panel is a rack of modules, as in a synthesizer or a laboratory. Click a\n")
-	index.WriteString("picture to read what each of its controls does.\n\n")
+	index.WriteString("The panel is a rack of modules, as in a synthesizer or a laboratory. Its\n")
+	index.WriteString("bays stand here from top to bottom, and under each its modules from left to\n")
+	index.WriteString("right. Click a module's name to read what each of its controls does, or a\n")
+	index.WriteString("picture to see it at full size.\n\n")
 	index.WriteString("A module can be dragged by its header, and the Console's **Modules** switches\n")
 	index.WriteString("hide or show each one. [rack-go](https://github.com/0magnet/rack-go) arranges\n")
 	index.WriteString("them and [winbox-go](https://github.com/0magnet/winbox-go) docks and floats the\n")
@@ -111,29 +119,119 @@ func modulePages() (map[string]string, error) {
 	index.WriteString("[dimensions.md](../dimensions.md) the sizes in millimeters.\n")
 	for i, p := range modulePageList {
 		pages[filepath.Join(modulePagesDir, p.name)] = modulePageBody(p, onPage[i])
-		fmt.Fprintf(&index, "\n## [%s](%s)\n\n%s\n\n", p.title, p.name, p.about)
-		links := make([]string, 0, len(onPage[i]))
-		for _, m := range onPage[i] {
-			to := p.name + "#" + anchor(m.Label)
-			if w, h := imageSize(m.Image); w > 0 {
-				tall := min(h, moduleThumbHeight)
-				fmt.Fprintf(&index, "<a href=\"%s\"><img src=\"%s\" alt=\"%s\" height=\"%d\"></a>\n",
-					to, fromPage(modulePagesDir, m.Image), mdEscape(m.Label), min(tall, moduleThumbWidest*h/w))
-			}
-			links = append(links, fmt.Sprintf("[%s](%s)", mdEscape(m.Label), to))
+	}
+	index.WriteString("\nThe modules by what they do:\n\n")
+	for _, p := range modulePageList {
+		fmt.Fprintf(&index, "- [%s](%s): %s\n", p.title, p.name, p.about)
+	}
+	linkTo := func(m *panelModule) string {
+		return fmt.Sprintf("[%s](%s#%s)", mdEscape(m.Label), modulePageList[pageOf(m)].name, anchor(m.Label))
+	}
+	for _, bay := range bays {
+		fmt.Fprintf(&index, "\n## Bay %d: %s\n\n", bay.number, bay.name)
+		var labels, links []string
+		for _, m := range bay.modules {
+			labels = append(labels, m.Label)
+			links = append(links, m.place()+" "+linkTo(&m))
 		}
-		index.WriteString("\n" + strings.Join(links, " · ") + "\n")
+		if picture := bayPicture(bay.number); fileExists(picture) {
+			src := fromPage(modulePagesDir, picture)
+			alt := fmt.Sprintf("Bay %d of the rack: %s", bay.number, strings.Join(labels, ", "))
+			index.WriteString(imageLink(src, src, alt, bayPictureWidth) + "\n\n")
+		}
+		index.WriteString(strings.Join(links, " · ") + "\n")
+	}
+	if len(loose) > 0 {
+		index.WriteString("\n## Not in the rack as it opens\n\n")
+		links := make([]string, 0, len(loose))
+		for _, m := range loose {
+			links = append(links, linkTo(&m))
+		}
+		index.WriteString(strings.Join(links, " · ") + "\n")
 	}
 	pages[filepath.Join(modulePagesDir, "README.md")] = index.String()
 	return pages, nil
 }
 
-// The size of a module's picture in the index, in pixels: every one as tall as
-// the others, but for one too wide for a phone.
-const (
-	moduleThumbHeight = 200
-	moduleThumbWidest = 420
-)
+// bayPictureWidth is how wide the index shows every bay, in pixels: GitHub's
+// column of text. One width for all has a knob the same size in each.
+const bayPictureWidth = 880
+
+// moduleShotPart is what part of its size every module's picture is shown at,
+// so that a knob is as large in one as in another: the widest, 1645 pixels,
+// then fits GitHub's column.
+const moduleShotPart = 0.52
+
+// moduleBay is a bay of the rack: its number from the top, the name on it and
+// its modules from left to right.
+type moduleBay struct {
+	number  int
+	name    string
+	modules []panelModule
+}
+
+// place is where the rack says module m stands, "2.3" for column 3 of bay 2, or
+// nothing. The rack writes it in front of the header's tooltip.
+func (m *panelModule) place() string {
+	place, _, found := strings.Cut(m.Title, " · ")
+	bay, column, dotted := strings.Cut(place, ".")
+	_, errBay := strconv.Atoi(bay)
+	_, errColumn := strconv.Atoi(column)
+	if !found || !dotted || errBay != nil || errColumn != nil {
+		return ""
+	}
+	return place
+}
+
+// moduleBays are the rack's bays from top to bottom, as its modules say where
+// they stand, and the modules that stand nowhere.
+func moduleBays(mods []panelModule) (bays []moduleBay, loose []panelModule, err error) {
+	in := map[int][]panelModule{}
+	column := func(m panelModule) int {
+		_, c, _ := strings.Cut(m.place(), ".")
+		n, _ := strconv.Atoi(c) //nolint:errcheck // place has checked it
+		return n
+	}
+	for _, m := range mods {
+		bay, _, standing := strings.Cut(m.place(), ".")
+		if !standing {
+			loose = append(loose, m)
+			continue
+		}
+		n, _ := strconv.Atoi(bay) //nolint:errcheck // place has checked it
+		in[n] = append(in[n], m)
+	}
+	for n := 1; len(in) > 0; n++ {
+		here, ok := in[n]
+		if !ok {
+			return nil, nil, fmt.Errorf("the manifest has no module in bay %d, and has bays below it", n)
+		}
+		delete(in, n)
+		slices.SortStableFunc(here, func(a, b panelModule) int { return column(a) - column(b) })
+		var names []string
+		for _, m := range here {
+			if name := bayName(m.Label); !slices.Contains(names, name) {
+				names = append(names, name)
+			}
+		}
+		bays = append(bays, moduleBay{n, strings.Join(names, " and "), here})
+	}
+	return bays, loose, nil
+}
+
+// bayName is the name on the bay the module label stands in, in small letters
+// after the first.
+func bayName(label string) string {
+	name := attractor.ModuleBayTitle(label)
+	return name[:min(1, len(name))] + strings.ToLower(name[min(1, len(name)):])
+}
+
+// bayPicture is where shots leaves the picture of bay number.
+func bayPicture(number int) string {
+	return filepath.Join(filepath.Dir(*moduleImgD), "ui", bayPictureName(number))
+}
+
+func bayPictureName(number int) string { return fmt.Sprintf("bay-%02d.jpg", number) }
 
 func modulePageBody(p modulePage, mods []panelModule) string {
 	var b strings.Builder
@@ -152,25 +250,27 @@ func modulePageBody(p modulePage, mods []panelModule) string {
 		desc := tableText(m.Title)
 		src := fromPage(modulePagesDir, m.Image)
 		w, h := imageSize(m.Image)
+		w, h = int(math.Round(moduleShotPart*float64(w))), int(math.Round(moduleShotPart*float64(h)))
+		picture := func(more string) string {
+			return fmt.Sprintf("<a href=%q><img src=%q alt=%q width=\"%d\" height=\"%d\"%s></a>\n\n",
+				src, src, "The "+mdEscape(m.Label)+" module", w, h, more)
+		}
 		switch {
 		case w > 0 && w <= moduleFloatMax:
-			// Beside its text at its own size: every shot is the same height,
-			// so the modules read at one scale, and the text wraps round the
-			// shot instead of being squeezed into a table cell. Sides
-			// alternate down the page.
+			// Beside its text, which wraps round the shot instead of being
+			// squeezed into a table cell. Sides alternate down the page.
 			side := "left"
 			if !left {
 				side = "right"
 			}
 			left = !left
-			fmt.Fprintf(&b, "<img src=\"%s\" alt=\"The %s module\" width=\"%d\" height=\"%d\" align=\"%s\">\n\n",
-				src, mdEscape(m.Label), w, h, side)
+			b.WriteString(picture(" align=\"" + side + "\""))
 			b.WriteString(desc + "\n")
 			b.WriteString(controlsList(m.Controls))
 			b.WriteString("\n<br clear=\"all\">\n")
 		case w > 0:
 			// Too wide to share the row: across the page, over its text.
-			fmt.Fprintf(&b, "![The %s module](%s)\n\n", mdEscape(m.Label), src)
+			b.WriteString(picture(""))
 			b.WriteString(desc + "\n")
 			b.WriteString(controlsList(m.Controls))
 		default:

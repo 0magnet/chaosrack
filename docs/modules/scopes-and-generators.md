@@ -13,7 +13,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Scope 1
 
-<img src="../img/module/scope.jpg" alt="The Scope 1 module" width="282" height="498" align="left">
+<a href="../img/module/scope.jpg"><img src="../img/module/scope.jpg" alt="The Scope 1 module" width="147" height="259" align="left"></a>
 
 10.1 · Scope 1 — one of the rack's four oscilloscopes, each beside its generator. Under VOLTS and TIME, the INPUT knobs 1 and 2, each beside a display naming its source, pick what each input is fed from — the rack's signal (RACK L or R, as the Mixer makes it), the capture (CAP L or R, wherever the Mixer sends it), one generator by itself, or a coordinate of the model (Model Out) — named on the face. The tube, and at its right the SOURCE buttons — what the beam draws: IN 1, IN 2, the two summed (SUM), or one against the other (X-Y) — between the small H and V knobs that move the trace sideways and up and down. Under it the beam's knob, INTENSITY, with two mini knobs beneath: I, SCALE ILLUM, which lights the graticule and, turned down past the bottom of its travel, clicks into OFF and switches the scope off; and F, FOCUS. Beside that the TRIGGER, with its SLOPE and MODE buttons, and below them VOLTS and TIME, how much a division is worth up and across.
 
@@ -32,7 +32,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Gen 1
 
-<img src="../img/module/gen-x.jpg" alt="The Gen 1 module" width="147" height="498" align="right">
+<a href="../img/module/gen-x.jpg"><img src="../img/module/gen-x.jpg" alt="The Gen 1 module" width="76" height="259" align="right"></a>
 
 10.3 · Gen 1 — a generator, for sound or for modulation. The FREQ knob, an encoder with no stops — a click a semitone, a turn an octave, the ring's color which octave — from 0.107 Hz to 28160 Hz, a one-octave piano strip under it lighting the note it is on; the level knob inside its envelope's ATTACK and DECAY rings, with ENV between them to repeat it; and the waveform knob, OFF at the bottom, with SOLO beside it to hear only this one and OUT under it.  Where it goes is OUT: OFF, L, C (both sides) or R, on the speakers and the rack's signal together. The Mixer's GEN 1 column has every other pinning — the speakers or the rack alone, a gain, an inverted side, the sends to modulation — and OUT reads MIX while it does.
 
@@ -58,7 +58,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Scope 2
 
-<img src="../img/module/scope2.jpg" alt="The Scope 2 module" width="282" height="498" align="left">
+<a href="../img/module/scope2.jpg"><img src="../img/module/scope2.jpg" alt="The Scope 2 module" width="147" height="259" align="left"></a>
 
 10.4 · Scope 2 — one of the rack's four oscilloscopes, each beside its generator. Under VOLTS and TIME, the INPUT knobs 1 and 2, each beside a display naming its source, pick what each input is fed from — the rack's signal (RACK L or R, as the Mixer makes it), the capture (CAP L or R, wherever the Mixer sends it), one generator by itself, or a coordinate of the model (Model Out) — named on the face. The tube, and at its right the SOURCE buttons — what the beam draws: IN 1, IN 2, the two summed (SUM), or one against the other (X-Y) — between the small H and V knobs that move the trace sideways and up and down. Under it the beam's knob, INTENSITY, with two mini knobs beneath: I, SCALE ILLUM, which lights the graticule and, turned down past the bottom of its travel, clicks into OFF and switches the scope off; and F, FOCUS. Beside that the TRIGGER, with its SLOPE and MODE buttons, and below them VOLTS and TIME, how much a division is worth up and across.
 
@@ -77,7 +77,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Gen 2
 
-<img src="../img/module/gen-y.jpg" alt="The Gen 2 module" width="147" height="498" align="right">
+<a href="../img/module/gen-y.jpg"><img src="../img/module/gen-y.jpg" alt="The Gen 2 module" width="76" height="259" align="right"></a>
 
 10.6 · Gen 2 — a generator, for sound or for modulation. The FREQ knob, an encoder with no stops — a click a semitone, a turn an octave, the ring's color which octave — from 0.107 Hz to 28160 Hz, a one-octave piano strip under it lighting the note it is on; the level knob inside its envelope's ATTACK and DECAY rings, with ENV between them to repeat it; and the waveform knob, OFF at the bottom, with SOLO beside it to hear only this one and OUT under it.  Where it goes is OUT: OFF, L, C (both sides) or R, on the speakers and the rack's signal together. The Mixer's GEN 2 column has every other pinning — the speakers or the rack alone, a gain, an inverted side, the sends to modulation — and OUT reads MIX while it does.
 
@@ -103,7 +103,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Scope 3
 
-<img src="../img/module/scope3.jpg" alt="The Scope 3 module" width="282" height="498" align="left">
+<a href="../img/module/scope3.jpg"><img src="../img/module/scope3.jpg" alt="The Scope 3 module" width="147" height="259" align="left"></a>
 
 10.7 · Scope 3 — one of the rack's four oscilloscopes, each beside its generator. Under VOLTS and TIME, the INPUT knobs 1 and 2, each beside a display naming its source, pick what each input is fed from — the rack's signal (RACK L or R, as the Mixer makes it), the capture (CAP L or R, wherever the Mixer sends it), one generator by itself, or a coordinate of the model (Model Out) — named on the face. The tube, and at its right the SOURCE buttons — what the beam draws: IN 1, IN 2, the two summed (SUM), or one against the other (X-Y) — between the small H and V knobs that move the trace sideways and up and down. Under it the beam's knob, INTENSITY, with two mini knobs beneath: I, SCALE ILLUM, which lights the graticule and, turned down past the bottom of its travel, clicks into OFF and switches the scope off; and F, FOCUS. Beside that the TRIGGER, with its SLOPE and MODE buttons, and below them VOLTS and TIME, how much a division is worth up and across.
 
@@ -122,7 +122,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Gen 3
 
-<img src="../img/module/gen-z.jpg" alt="The Gen 3 module" width="146" height="498" align="right">
+<a href="../img/module/gen-z.jpg"><img src="../img/module/gen-z.jpg" alt="The Gen 3 module" width="76" height="259" align="right"></a>
 
 10.9 · Gen 3 — a generator, for sound or for modulation. The FREQ knob, an encoder with no stops — a click a semitone, a turn an octave, the ring's color which octave — from 0.107 Hz to 28160 Hz, a one-octave piano strip under it lighting the note it is on; the level knob inside its envelope's ATTACK and DECAY rings, with ENV between them to repeat it; and the waveform knob, OFF at the bottom, with SOLO beside it to hear only this one and OUT under it.  Where it goes is OUT: OFF, L, C (both sides) or R, on the speakers and the rack's signal together. The Mixer's GEN 3 column has every other pinning — the speakers or the rack alone, a gain, an inverted side, the sends to modulation — and OUT reads MIX while it does.
 
@@ -148,7 +148,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Scope 4
 
-<img src="../img/module/scope4.jpg" alt="The Scope 4 module" width="282" height="498" align="left">
+<a href="../img/module/scope4.jpg"><img src="../img/module/scope4.jpg" alt="The Scope 4 module" width="147" height="259" align="left"></a>
 
 10.10 · Scope 4 — one of the rack's four oscilloscopes, each beside its generator. Under VOLTS and TIME, the INPUT knobs 1 and 2, each beside a display naming its source, pick what each input is fed from — the rack's signal (RACK L or R, as the Mixer makes it), the capture (CAP L or R, wherever the Mixer sends it), one generator by itself, or a coordinate of the model (Model Out) — named on the face. The tube, and at its right the SOURCE buttons — what the beam draws: IN 1, IN 2, the two summed (SUM), or one against the other (X-Y) — between the small H and V knobs that move the trace sideways and up and down. Under it the beam's knob, INTENSITY, with two mini knobs beneath: I, SCALE ILLUM, which lights the graticule and, turned down past the bottom of its travel, clicks into OFF and switches the scope off; and F, FOCUS. Beside that the TRIGGER, with its SLOPE and MODE buttons, and below them VOLTS and TIME, how much a division is worth up and across.
 
@@ -167,7 +167,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Gen 4
 
-<img src="../img/module/gen-v.jpg" alt="The Gen 4 module" width="146" height="498" align="right">
+<a href="../img/module/gen-v.jpg"><img src="../img/module/gen-v.jpg" alt="The Gen 4 module" width="76" height="259" align="right"></a>
 
 10.12 · Gen 4 — a generator, for sound or for modulation. The FREQ knob, an encoder with no stops — a click a semitone, a turn an octave, the ring's color which octave — from 0.107 Hz to 28160 Hz, a one-octave piano strip under it lighting the note it is on; the level knob inside its envelope's ATTACK and DECAY rings, with ENV between them to repeat it; and the waveform knob, OFF at the bottom, with SOLO beside it to hear only this one and OUT under it.  Where it goes is OUT: OFF, L, C (both sides) or R, on the speakers and the rack's signal together. The Mixer's GEN 4 column has every other pinning — the speakers or the rack alone, a gain, an inverted side, the sends to modulation — and OUT reads MIX while it does.
 

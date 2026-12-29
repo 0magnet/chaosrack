@@ -13,7 +13,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Video
 
-![The Video module](../img/module/video.jpg)
+<a href="../img/module/video.jpg"><img src="../img/module/video.jpg" alt="The Video module" width="572" height="259"></a>
 
 5.1 · Video — a monitor for pictures of every kind: public TV stations, videos and photos of your own, a screen or a window, the camera, a folder of the server's, and test patterns. It shares its bay with the Radio, as one receiver. Each has controls of its own and works without the other, so the Radio can play while the monitor shows a camera or a test pattern. What is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy. Its sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last. TV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest. Some stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so. TV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them. A still picture stands in for a video wherever one is used. It stays until TUNE turns, so a folder of photos can be gone through with the knob. It is a PNG, JPEG, WebP or GIF, or an AVIF where the browser reads it. A photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown. What follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest. A native rack has the folder given with --videos on HOST, its videos through ffmpeg and its pictures at up to 640 by 480, the camera on CAM and the test patterns on TEST. AVIF there needs ffmpeg too. TV, FILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST alone.
 
@@ -38,7 +38,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Radio
 
-![The Radio module](../img/module/radio.jpg)
+<a href="../img/module/radio.jpg"><img src="../img/module/radio.jpg" alt="The Radio module" width="289" height="259" align="left"></a>
 
 5.9 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them. Choose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air. A station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site. Served by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves. The station on air is in the page's link, as station= and its directory id, so a link opens on that station. FIND also takes the address of a sound or of a stream, and plays it as a station. It shares its bay with the Video, as one receiver. Each has controls of its own and works without the other, but one of the two is heard at a time: whichever was put on last. FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders. A native rack plays no stations. On FILE it plays the folders given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.
 
@@ -59,9 +59,11 @@ The number in front is the module's place on the panel: bay, column. Open
 
 </details>
 
+<br clear="all">
+
 ## Picture
 
-![The Picture module](../img/module/picture.jpg)
+<a href="../img/module/picture.jpg"><img src="../img/module/picture.jpg" alt="The Picture module" width="359" height="259" align="right"></a>
 
 6.1 · Picture — six effects for the video, whatever the camera has: a station, a video, a screen or the camera itself. The effects for sound are in the Effects bays. There are no switches. The first knob of each effect has its name and turns it on: at the end of its travel its readout says off. MIRROR, KEY, COLOR, EDGES and TRAILS have a column each, and FEEDBACK has the row at the bottom. With all of them off the picture is as it came. What they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders. The picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS. These two are made of the pictures before this one. They go by the video's own time and stand still while it does. On a still picture they go by the clock, until they have come to rest. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone. While an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col, edg, fbk and trl. A route never turns on an effect that is off. A station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.
 
@@ -85,9 +87,11 @@ The number in front is the module's place on the panel: bay, column. Open
 
 </details>
 
+<br clear="all">
+
 ## Broadcast
 
-<img src="../img/module/broadcast.jpg" alt="The Broadcast module" width="419" height="498" align="left">
+<a href="../img/module/broadcast.jpg"><img src="../img/module/broadcast.jpg" alt="The Broadcast module" width="218" height="259" align="left"></a>
 
 6.6 · Broadcast — sends the video as television was sent, and receives it again. The picture of whatever band is on is made into one real signal, NTSC, the color television of North America and Japan: 525 lines, the brightness and on top of it the color on a carrier of 3.58 MHz, with a sync pulse and a burst of the carrier before each line. The signal goes through the air, and a receiver has to find the lines, the fields and the colors in it again. So nothing here is drawn onto the picture. Each fault is what the receiver makes of a signal that has something the matter with it. There is no switch. With every knob at its rest nothing is sent, and the picture is as it came. One knob turned is one fault, and any of them go together. The knobs of the first column and CUTOFF are the air's. H HOLD, V HOLD, TINT and COLOR are the receiver's, as on the sets of the time. The Picture module's effects come after it, and the Video scopes show what is left of the picture after both. Put the test bars on, band TEST, to see on the scopes what a fault does. Some things come by themselves. The edges of strong colors have dots that crawl along them, and fine stripes get colors that are not there, since both are at the carrier's frequency. DECODER says how much of that there is. The signal has 29.97 pictures a second, whatever the video has. It goes on while the video is paused, as a station that sends a still picture does. While the module is on its knobs are on the Mod matrix as air snow, air ghst, air dely, air cut, air hhld, air vhld, air tint and air colr. A route never turns it on by itself. The levels, the times and the colors of the signal are those of the standard, SMPTE 170M-2004, which is part A of ITU-R BT.1700. It leaves the receiver to its maker, so how firmly this one holds, how soon it gives the color up and how it tells color from brightness are ours, chosen to be like a plain set's. An echo is taken to be in step with the carrier or right against it, and the receiver to keep the peak of the carrier where it was, as a gain control does. So there is no knob for a weak signal by itself: what is left of that to see is the snow. There is no PAL. The Video scopes read the picture after the receiver, so the sync and the burst are not on them.
 
@@ -109,7 +113,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Slow scan
 
-![The Slow scan module](../img/module/slow.jpg)
+<a href="../img/module/slow.jpg"><img src="../img/module/slow.jpg" alt="The Slow scan module" width="289" height="259" align="right"></a>
 
 6.9 · Slow scan — sends the picture as sound, and draws it again from the sound. Radio amateurs have sent pictures to each other like this since 1958, and the space station now and then does too. It is off as the rack opens. SEND takes one picture of what the Video bay has on, with its effects, and sends it line by line. A bright spot is a high tone and a dark one a low tone, with a short lower tone to mark each line. After the picture there is a short pause and then the next one, of what is on by then. With nothing on it sends the test picture. The sound is on the Mixer's SOUNDS column, so it is heard, and the scopes, the embeddings and the spectrogram draw it. The receiver hears only the sound of the rack, not the picture that was sent. So whatever happens to the sound on the way is seen: noise is snow, an echo leaves streaks, the crusher a grain, the tape's wobble makes the edges zigzag and the frequency shifter changes all the colors. Turn SOURCE of the Effects to all for that. It finds pictures of others too, played on this machine or into the microphone. Each begins with a header that says its mode, and one that is joined halfway is known by its line pulses. The model Slow-scan TV shows the received picture large. The receiver works while something is sent, while that model is on, or while RECEIVE is not at auto; otherwise nothing is worked out. The times and the tones are those of JL Barber's Proposal for SSTV Mode Specifications of 2000. PD 50 to PD 180, Robot 12 and Robot 24 are as its tables and real transmissions have them.
 
@@ -122,9 +126,11 @@ The number in front is the module's place on the panel: bay, column. Open
 
 </details>
 
+<br clear="all">
+
 ## Video scopes
 
-![The Video scopes module](../img/module/vscope.jpg)
+<a href="../img/module/vscope.jpg"><img src="../img/module/vscope.jpg" alt="The Video scopes module" width="855" height="259"></a>
 
 7.1 · Video scopes — the two instruments that a television studio looks at its picture with, and the picture itself beside them. They show what the Video bay has on, whatever band it is from, as the Broadcast and the effects of the Picture module leave it. The waveform monitor, on the left, shows how bright the picture is. Across is across the picture, and up is brighter: the line at 0 is black and the one at 100 is white. The vectorscope, in the middle, shows which colors there are: the hue is the direction from the middle and the strength is the distance. Grays are all at the middle. The knobs under each screen are that screen's. LEVEL and RATE are the test patterns', which are on the Video bay's band TEST. While that band is chosen the two are on the Mod matrix as tst lvl and tst rate. A film from the web has no sync and no color burst, as a signal on a cable has. The scopes show its numbers: 0 is the darkest that the screen can show and 100 the brightest, so nothing is ever beyond them until GAIN or POS moves it there. Nothing is worked out while the bay is out of sight or no picture is on.
 
@@ -147,7 +153,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Drawn sound
 
-<img src="../img/module/drawn.jpg" alt="The Drawn sound module" width="419" height="498" align="right">
+<a href="../img/module/drawn.jpg"><img src="../img/module/drawn.jpg" alt="The Drawn sound module" width="218" height="259" align="left"></a>
 
 9.10 · Drawn sound — plays the picture. Left to right is time, low to high is pitch, and bright is loud, so a line that rises is a tone that rises, and a spot is a short note. It is off as the rack opens. This is how the ANS works, the synthesizer that Evgeny Murzin finished in Moscow in the 1950s: its score is scratched in a coated glass plate, and light through the scratches lets its 720 pure tones through, 72 to the octave. Its composers played it by moving the plate by hand, as POSITION does here. The picture is what the Video bay has on, with the bay's effects: a picture or a video of your own, a station, the camera or the test bars. A video is played as it moves. With nothing on it plays the test picture. The place that is played is a line on the PICTURE screen of the Video scopes. It is the Spectrogram the other way round. Play a picture with ROWS at hertz and the model Spectrogram draws the picture again from the sound. The sound is on the Mixer's SOUNDS column, and that column's speaker pins are how loud it is heard: with them out it is only drawn. The Mod matrix has rows for TIME, POSITION, LOW, HIGH, FLOOR and LEVEL while it plays.
 
@@ -169,7 +175,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Keys
 
-![The Keys module](../img/module/keys.jpg)
+<a href="../img/module/keys.jpg"><img src="../img/module/keys.jpg" alt="The Keys module" width="855" height="259"></a>
 
 12.1 · Keys — a playable polyphonic keyboard: click or drag the keybed (glissando works), or play the computer keyboard on the labeled keys (Z row = lower octave, Q row = upper). The bed is the whole piano, A0 to C8. What it sounds like and how loud is the Synth bay above it. The row over the bed works on every note at once: an arpeggiator, an LFO, an echo and a reverb, all off to begin with. The LFO, the echo and the reverb work on the Matrix too, with its WAVE on syn.
 
@@ -219,7 +225,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Matrix
 
-![The Matrix module](../img/module/tm.jpg)
+<a href="../img/module/tm.jpg"><img src="../img/module/tm.jpg" alt="The Matrix module" width="855" height="259"></a>
 
 13.1 · Matrix — a pentatonic tonematrix step sequencer with a rhythm section under it: paint pads on the grid (click or drag; rows are pitches, columns are sixteenths) and the playhead loops them at the tempo, as pings or as notes of the Synth bay, over as many columns as the steps knob says. The four lanes at the foot are the drums (bass drum, snare, hi-hat, cymbal), on the same beat; they count in sixteenths or, for a shuffle or swing, in triplets, and each beat of them sits under the same beat of the tune. A preset tab loads a pattern into them to play or to edit. The pentatonic rows mean any pattern is consonant.
 
@@ -256,7 +262,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Player
 
-<img src="../img/module/mp.jpg" alt="The Player module" width="147" height="498" align="left">
+<a href="../img/module/mp.jpg"><img src="../img/module/mp.jpg" alt="The Player module" width="76" height="259" align="right"></a>
 
 14.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys. Drop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE. Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play). Where it is heard is the Mixer's: the KY and DR columns.
 
@@ -274,7 +280,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Drums
 
-![The Drums module](../img/module/drums.jpg)
+<a href="../img/module/drums.jpg"><img src="../img/module/drums.jpg" alt="The Drums module" width="784" height="259"></a>
 
 14.2 · Drums — General MIDI's percussion, synthesized: a bass drum is a sine swept down fast, a snare noise with a tone, hats and cymbals noise through a highpass, the ride and cowbell square waves beating against each other. Strike a pad (nearer its top edge is harder), play the numeric keypad, or send channel 10 from a MIDI device, the Player or an agent. Where it is heard is the Mixer's: the DR column, with the Matrix's drum lanes.
 
@@ -297,7 +303,7 @@ The number in front is the module's place on the panel: bay, column. Open
 
 ## Looper
 
-![The Looper module](../img/module/looper.jpg)
+<a href="../img/module/looper.jpg"><img src="../img/module/looper.jpg" alt="The Looper module" width="855" height="259"></a>
 
 15.1 · Looper — play something, press LOOP, and it plays itself again and again while you play over it. Press LOOP and play. Press LOOP again and what you played repeats. Press it again to add the next layer over the first, and again when that is done. There are four layers. It hears the Keys and the Drums, however they are played: by hand, over MIDI, by a file in the Player or by an agent. A layer keeps the sound the Keys had when you began it, so change the Synth between layers and each stays as it was. Drums follow the Drums' own knobs. With the Matrix running, the loop is a whole number of its bars and stays in step with it. Start the Matrix first: a loop made without it keeps its own time. Each layer has a column in the Mixer, 1 to 4 under LOOP. To see each as a figure of its own, take a model drawn from sound, such as the Sound Tube or Takens, set GRID to 4 and turn the Grid's SWEEP to loops. The layers there are share the picture, so the first has all of it. OVERLAY draws them over one another, and Sound Tubes then wind through each other. Beside the levels, CLOCK, LFO and ECHO put the Keys on the Matrix's beat, and DUCK has the drums move the rest of the sound. On a computer keyboard \[ is LOOP, \] is UNDO and \ is STOP. On a MIDI pedal the soft pedal (CC 67) is LOOP, and CC 80 to 83 are LOOP, UNDO, STOP and CLEAR. A link or a preset carries the layers, up to about 1200 notes in all, and opens with the loop stopped. Press LOOP to hear it, or, with the panel hidden, the words on the picture or the \[ key.
 

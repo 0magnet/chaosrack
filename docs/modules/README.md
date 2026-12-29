@@ -4,8 +4,10 @@
 
 [← README](../../README.md)
 
-The panel is a rack of modules, as in a synthesizer or a laboratory. Click a
-picture to read what each of its controls does.
+The panel is a rack of modules, as in a synthesizer or a laboratory. Its
+bays stand here from top to bottom, and under each its modules from left to
+right. Click a module's name to read what each of its controls does, or a
+picture to see it at full size.
 
 A module can be dragged by its header, and the Console's **Modules** switches
 hide or show each one. [rack-go](https://github.com/0magnet/rack-go) arranges
@@ -13,120 +15,122 @@ them and [winbox-go](https://github.com/0magnet/winbox-go) docks and floats the
 panel. [desk.md](../desk.md) describes the window modes and the rack frame, and
 [dimensions.md](../dimensions.md) the sizes in millimeters.
 
-## [Model](model.md)
+The modules by what they do:
 
-What is drawn, and the knobs of its own.
+- [Model](model.md): What is drawn, and the knobs of its own.
+- [Display](display.md): How the picture is turned, drawn and colored.
+- [Looks](looks.md): Pads that each hold a whole look, a crossfade from one to the next on the beat, and the picture for a projector.
+- [Record and measure](record-and-measure.md): Recording, presets, the look of the panel, and the meters.
+- [Scopes and generators](scopes-and-generators.md): Four oscilloscopes, and four generators to feed them or anything else.
+- [Synth](synth.md): The sound of the Keys and the Matrix, layer by layer.
+- [Play](play.md): What plays: the video and the radio, which share a bay, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.
+- [Mix and modulate](mix-and-modulate.md): Where every sound goes, how sound moves a knob, and a source of slow movement that never repeats.
+- [Effects](effects.md): The rack's own sound changed as it plays: the wobbulator, drive and echo, and thirteen more, from a filter sweep to a tape that stops.
 
-<a href="model.md#visual"><img src="../img/module/cat-visual-module-0.jpg" alt="Visual" height="200"></a>
-<a href="model.md#visual--model"><img src="../img/module/bank-visual.jpg" alt="Visual · Model" height="152"></a>
+## Bay 1: Visual
 
-[Visual](model.md#visual) · [Visual · Model](model.md#visual--model)
+<a href="../img/ui/bay-01.jpg"><img src="../img/ui/bay-01.jpg" alt="Bay 1 of the rack: Visual, Visual · Model" width="880"></a>
 
-## [Display](display.md)
+1.1 [Visual](model.md#visual) · 1.3 [Visual · Model](model.md#visual--model)
 
-How the picture is turned, drawn and colored.
+## Bay 2: Display
 
-<a href="display.md#monitor"><img src="../img/module/monitor.jpg" alt="Monitor" height="200"></a>
-<a href="display.md#view"><img src="../img/module/view.jpg" alt="View" height="200"></a>
-<a href="display.md#grid"><img src="../img/module/grid.jpg" alt="Grid" height="200"></a>
-<a href="display.md#display"><img src="../img/module/display.jpg" alt="Display" height="200"></a>
-<a href="display.md#layers--colors"><img src="../img/module/layers.jpg" alt="Layers · Colors" height="200"></a>
-<a href="display.md#console"><img src="../img/module/console.jpg" alt="Console" height="200"></a>
+<a href="../img/ui/bay-02.jpg"><img src="../img/ui/bay-02.jpg" alt="Bay 2 of the rack: Monitor, View, Grid, Display, Layers · Colors, Console" width="880"></a>
 
-[Monitor](display.md#monitor) · [View](display.md#view) · [Grid](display.md#grid) · [Display](display.md#display) · [Layers · Colors](display.md#layers--colors) · [Console](display.md#console)
+2.1 [Monitor](display.md#monitor) · 2.3 [View](display.md#view) · 2.5 [Grid](display.md#grid) · 2.7 [Display](display.md#display) · 2.8 [Layers · Colors](display.md#layers--colors) · 2.12 [Console](display.md#console)
 
-## [Looks](looks.md)
+## Bay 3: Looks
 
-Pads that each hold a whole look, a crossfade from one to the next on the beat, and the picture for a projector.
+<a href="../img/ui/bay-03.jpg"><img src="../img/ui/bay-03.jpg" alt="Bay 3 of the rack: Looks" width="880"></a>
 
-<a href="looks.md#looks"><img src="../img/module/looks.jpg" alt="Looks" height="127"></a>
+3.1 [Looks](looks.md#looks)
 
-[Looks](looks.md#looks)
+## Bay 4: Console
 
-## [Record and measure](record-and-measure.md)
+<a href="../img/ui/bay-04.jpg"><img src="../img/ui/bay-04.jpg" alt="Bay 4 of the rack: Record, Style, Presets, Counter, Distortion, Loudness, Wow &amp; Flutter, Features, Timing" width="880"></a>
 
-Recording, presets, the look of the panel, and the meters.
+4.1 [Record](record-and-measure.md#record) · 4.3 [Style](record-and-measure.md#style) · 4.4 [Presets](record-and-measure.md#presets) · 4.5 [Counter](record-and-measure.md#counter) · 4.6 [Distortion](record-and-measure.md#distortion) · 4.8 [Loudness](record-and-measure.md#loudness) · 4.9 [Wow & Flutter](record-and-measure.md#wow--flutter) · 4.11 [Features](record-and-measure.md#features) · 4.12 [Timing](record-and-measure.md#timing)
 
-<a href="record-and-measure.md#record"><img src="../img/module/record.jpg" alt="Record" height="200"></a>
-<a href="record-and-measure.md#style"><img src="../img/module/style.jpg" alt="Style" height="200"></a>
-<a href="record-and-measure.md#presets"><img src="../img/module/preset.jpg" alt="Presets" height="200"></a>
-<a href="record-and-measure.md#counter"><img src="../img/module/counter.jpg" alt="Counter" height="200"></a>
-<a href="record-and-measure.md#distortion"><img src="../img/module/thd.jpg" alt="Distortion" height="200"></a>
-<a href="record-and-measure.md#loudness"><img src="../img/module/lufs.jpg" alt="Loudness" height="200"></a>
-<a href="record-and-measure.md#wow--flutter"><img src="../img/module/wf.jpg" alt="Wow & Flutter" height="200"></a>
-<a href="record-and-measure.md#features"><img src="../img/module/feat.jpg" alt="Features" height="200"></a>
-<a href="record-and-measure.md#timing"><img src="../img/module/timing.jpg" alt="Timing" height="200"></a>
-<a href="record-and-measure.md#measure"><img src="../img/module/measure.jpg" alt="Measure" height="200"></a>
+## Bay 5: Video
 
-[Record](record-and-measure.md#record) · [Style](record-and-measure.md#style) · [Presets](record-and-measure.md#presets) · [Counter](record-and-measure.md#counter) · [Distortion](record-and-measure.md#distortion) · [Loudness](record-and-measure.md#loudness) · [Wow & Flutter](record-and-measure.md#wow--flutter) · [Features](record-and-measure.md#features) · [Timing](record-and-measure.md#timing) · [Measure](record-and-measure.md#measure)
+<a href="../img/ui/bay-05.jpg"><img src="../img/ui/bay-05.jpg" alt="Bay 5 of the rack: Video, Radio" width="880"></a>
 
-## [Scopes and generators](scopes-and-generators.md)
+5.1 [Video](play.md#video) · 5.9 [Radio](play.md#radio)
 
-Four oscilloscopes, and four generators to feed them or anything else.
+## Bay 6: Video
 
-<a href="scopes-and-generators.md#scope-1"><img src="../img/module/scope.jpg" alt="Scope 1" height="200"></a>
-<a href="scopes-and-generators.md#gen-1"><img src="../img/module/gen-x.jpg" alt="Gen 1" height="200"></a>
-<a href="scopes-and-generators.md#scope-2"><img src="../img/module/scope2.jpg" alt="Scope 2" height="200"></a>
-<a href="scopes-and-generators.md#gen-2"><img src="../img/module/gen-y.jpg" alt="Gen 2" height="200"></a>
-<a href="scopes-and-generators.md#scope-3"><img src="../img/module/scope3.jpg" alt="Scope 3" height="200"></a>
-<a href="scopes-and-generators.md#gen-3"><img src="../img/module/gen-z.jpg" alt="Gen 3" height="200"></a>
-<a href="scopes-and-generators.md#scope-4"><img src="../img/module/scope4.jpg" alt="Scope 4" height="200"></a>
-<a href="scopes-and-generators.md#gen-4"><img src="../img/module/gen-v.jpg" alt="Gen 4" height="200"></a>
+<a href="../img/ui/bay-06.jpg"><img src="../img/ui/bay-06.jpg" alt="Bay 6 of the rack: Picture, Broadcast, Slow scan" width="880"></a>
 
-[Scope 1](scopes-and-generators.md#scope-1) · [Gen 1](scopes-and-generators.md#gen-1) · [Scope 2](scopes-and-generators.md#scope-2) · [Gen 2](scopes-and-generators.md#gen-2) · [Scope 3](scopes-and-generators.md#scope-3) · [Gen 3](scopes-and-generators.md#gen-3) · [Scope 4](scopes-and-generators.md#scope-4) · [Gen 4](scopes-and-generators.md#gen-4)
+6.1 [Picture](play.md#picture) · 6.6 [Broadcast](play.md#broadcast) · 6.9 [Slow scan](play.md#slow-scan)
 
-## [Synth](synth.md)
+## Bay 7: Video
 
-The sound of the Keys and the Matrix, layer by layer.
+<a href="../img/ui/bay-07.jpg"><img src="../img/ui/bay-07.jpg" alt="Bay 7 of the rack: Video scopes" width="880"></a>
 
-<a href="synth.md#synth"><img src="../img/module/synth-synth.jpg" alt="Synth" height="200"></a>
-<a href="synth.md#string--stereo"><img src="../img/module/synth-string.jpg" alt="String · Stereo" height="200"></a>
-<a href="synth.md#wave--fm--fan"><img src="../img/module/synth-wave.jpg" alt="Wave · FM · Fan" height="200"></a>
-<a href="synth.md#noise"><img src="../img/module/synth-noise.jpg" alt="Noise" height="200"></a>
-<a href="synth.md#filter--tune"><img src="../img/module/synth-filter.jpg" alt="Filter · Tune" height="200"></a>
-<a href="synth.md#amp"><img src="../img/module/synth-amp.jpg" alt="Amp" height="200"></a>
+7.1 [Video scopes](play.md#video-scopes)
 
-[Synth](synth.md#synth) · [String · Stereo](synth.md#string--stereo) · [Wave · FM · Fan](synth.md#wave--fm--fan) · [Noise](synth.md#noise) · [Filter · Tune](synth.md#filter--tune) · [Amp](synth.md#amp)
+## Bay 8: Effects
 
-## [Play](play.md)
+<a href="../img/ui/bay-08.jpg"><img src="../img/ui/bay-08.jpg" alt="Bay 8 of the rack: Effects, Wobbulator, Sweep" width="880"></a>
 
-What plays: the video and the radio, which share a bay, the keyboard, the step sequencer, the MIDI file player, the drums and the looper.
+8.1 [Effects](effects.md#effects) · 8.5 [Wobbulator](effects.md#wobbulator) · 8.8 [Sweep](effects.md#sweep)
 
-<a href="play.md#video"><img src="../img/module/video.jpg" alt="Video" height="190"></a>
-<a href="play.md#radio"><img src="../img/module/radio.jpg" alt="Radio" height="200"></a>
-<a href="play.md#picture"><img src="../img/module/picture.jpg" alt="Picture" height="200"></a>
-<a href="play.md#broadcast"><img src="../img/module/broadcast.jpg" alt="Broadcast" height="200"></a>
-<a href="play.md#slow-scan"><img src="../img/module/slow.jpg" alt="Slow scan" height="200"></a>
-<a href="play.md#video-scopes"><img src="../img/module/vscope.jpg" alt="Video scopes" height="127"></a>
-<a href="play.md#drawn-sound"><img src="../img/module/drawn.jpg" alt="Drawn sound" height="200"></a>
-<a href="play.md#keys"><img src="../img/module/keys.jpg" alt="Keys" height="127"></a>
-<a href="play.md#matrix"><img src="../img/module/tm.jpg" alt="Matrix" height="127"></a>
-<a href="play.md#player"><img src="../img/module/mp.jpg" alt="Player" height="200"></a>
-<a href="play.md#drums"><img src="../img/module/drums.jpg" alt="Drums" height="138"></a>
-<a href="play.md#looper"><img src="../img/module/looper.jpg" alt="Looper" height="127"></a>
+## Bay 9: Effects
 
-[Video](play.md#video) · [Radio](play.md#radio) · [Picture](play.md#picture) · [Broadcast](play.md#broadcast) · [Slow scan](play.md#slow-scan) · [Video scopes](play.md#video-scopes) · [Drawn sound](play.md#drawn-sound) · [Keys](play.md#keys) · [Matrix](play.md#matrix) · [Player](play.md#player) · [Drums](play.md#drums) · [Looper](play.md#looper)
+<a href="../img/ui/bay-09.jpg"><img src="../img/ui/bay-09.jpg" alt="Bay 9 of the rack: Crush, Blend, Freeze, Drawn sound" width="880"></a>
 
-## [Mix and modulate](mix-and-modulate.md)
+9.1 [Crush](effects.md#crush) · 9.3 [Blend](effects.md#blend) · 9.6 [Freeze](effects.md#freeze) · 9.10 [Drawn sound](play.md#drawn-sound)
 
-Where every sound goes, how sound moves a knob, and a source of slow movement that never repeats.
+## Bay 10: Generators
 
-<a href="mix-and-modulate.md#wander"><img src="../img/module/wander.jpg" alt="Wander" height="200"></a>
-<a href="mix-and-modulate.md#voice"><img src="../img/module/voice.jpg" alt="Voice" height="200"></a>
-<a href="mix-and-modulate.md#mixer"><img src="../img/module/mixer.jpg" alt="Mixer" height="200"></a>
-<a href="mix-and-modulate.md#mod"><img src="../img/module/mod-matrix.jpg" alt="Mod" height="200"></a>
+<a href="../img/ui/bay-10.jpg"><img src="../img/ui/bay-10.jpg" alt="Bay 10 of the rack: Scope 1, Gen 1, Scope 2, Gen 2, Scope 3, Gen 3, Scope 4, Gen 4" width="880"></a>
 
-[Wander](mix-and-modulate.md#wander) · [Voice](mix-and-modulate.md#voice) · [Mixer](mix-and-modulate.md#mixer) · [Mod](mix-and-modulate.md#mod)
+10.1 [Scope 1](scopes-and-generators.md#scope-1) · 10.3 [Gen 1](scopes-and-generators.md#gen-1) · 10.4 [Scope 2](scopes-and-generators.md#scope-2) · 10.6 [Gen 2](scopes-and-generators.md#gen-2) · 10.7 [Scope 3](scopes-and-generators.md#scope-3) · 10.9 [Gen 3](scopes-and-generators.md#gen-3) · 10.10 [Scope 4](scopes-and-generators.md#scope-4) · 10.12 [Gen 4](scopes-and-generators.md#gen-4)
 
-## [Effects](effects.md)
+## Bay 11: Generators
 
-The rack's own sound changed as it plays: the wobbulator, drive and echo, and thirteen more, from a filter sweep to a tape that stops.
+<a href="../img/ui/bay-11.jpg"><img src="../img/ui/bay-11.jpg" alt="Bay 11 of the rack: Synth, String · Stereo, Wave · FM · Fan, Noise, Filter · Tune, Amp" width="880"></a>
 
-<a href="effects.md#effects"><img src="../img/module/effects.jpg" alt="Effects" height="200"></a>
-<a href="effects.md#wobbulator"><img src="../img/module/wobbulator.jpg" alt="Wobbulator" height="200"></a>
-<a href="effects.md#sweep"><img src="../img/module/sweep.jpg" alt="Sweep" height="200"></a>
-<a href="effects.md#crush"><img src="../img/module/crush.jpg" alt="Crush" height="200"></a>
-<a href="effects.md#blend"><img src="../img/module/blend.jpg" alt="Blend" height="200"></a>
-<a href="effects.md#freeze"><img src="../img/module/freeze.jpg" alt="Freeze" height="200"></a>
+11.1 [Synth](synth.md#synth) · 11.2 [String · Stereo](synth.md#string--stereo) · 11.5 [Wave · FM · Fan](synth.md#wave--fm--fan) · 11.8 [Noise](synth.md#noise) · 11.9 [Filter · Tune](synth.md#filter--tune) · 11.11 [Amp](synth.md#amp)
 
-[Effects](effects.md#effects) · [Wobbulator](effects.md#wobbulator) · [Sweep](effects.md#sweep) · [Crush](effects.md#crush) · [Blend](effects.md#blend) · [Freeze](effects.md#freeze)
+## Bay 12: Generators
+
+<a href="../img/ui/bay-12.jpg"><img src="../img/ui/bay-12.jpg" alt="Bay 12 of the rack: Keys" width="880"></a>
+
+12.1 [Keys](play.md#keys)
+
+## Bay 13: Generators
+
+<a href="../img/ui/bay-13.jpg"><img src="../img/ui/bay-13.jpg" alt="Bay 13 of the rack: Matrix" width="880"></a>
+
+13.1 [Matrix](play.md#matrix)
+
+## Bay 14: Generators
+
+<a href="../img/ui/bay-14.jpg"><img src="../img/ui/bay-14.jpg" alt="Bay 14 of the rack: Player, Drums" width="880"></a>
+
+14.1 [Player](play.md#player) · 14.2 [Drums](play.md#drums)
+
+## Bay 15: Generators
+
+<a href="../img/ui/bay-15.jpg"><img src="../img/ui/bay-15.jpg" alt="Bay 15 of the rack: Looper" width="880"></a>
+
+15.1 [Looper](play.md#looper)
+
+## Bay 16: Generators
+
+<a href="../img/ui/bay-16.jpg"><img src="../img/ui/bay-16.jpg" alt="Bay 16 of the rack: Wander, Voice" width="880"></a>
+
+16.1 [Wander](mix-and-modulate.md#wander) · 16.7 [Voice](mix-and-modulate.md#voice)
+
+## Bay 17: Routing
+
+<a href="../img/ui/bay-17.jpg"><img src="../img/ui/bay-17.jpg" alt="Bay 17 of the rack: Mixer, Mod" width="880"></a>
+
+17.1 [Mixer](mix-and-modulate.md#mixer) · 17.6 [Mod](mix-and-modulate.md#mod)
+
+## Bay 18: Measure
+
+<a href="../img/ui/bay-18.jpg"><img src="../img/ui/bay-18.jpg" alt="Bay 18 of the rack: Measure" width="880"></a>
+
+18.1 [Measure](record-and-measure.md#measure)
