@@ -176,3 +176,11 @@ func FigureSettle(f SoundFigure) {
 		s.Settle()
 	}
 }
+
+// FigureFrame tells f how many pixels across the frame is that it is drawn in next,
+// for one whose whole pictures (FigureSettle) take long.
+func FigureFrame(f SoundFigure, pixels int) {
+	if s, ok := f.(interface{ FrameAcross(pixels int) }); ok {
+		s.FrameAcross(pixels)
+	}
+}

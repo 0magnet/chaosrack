@@ -27,6 +27,9 @@ type Solid struct {
 	// Side is how many pixels across a picture has in the end, and SideCell one for
 	// a cell of a Grid.
 	Side, SideCell int
+	// Frame is how many pixels across what is drawn is, where that is known: whole
+	// pictures are no finer than twice that.
+	Frame int
 	// Budget is how long a frame may be at work on pictures.
 	Budget time.Duration
 	// Again has pictures be painted over the last ones, where none is read later.
@@ -218,8 +221,12 @@ func (s *Solid) sightFollow(l *spotlight, of Sighting, side int) bool {
 // takes.
 func (s *Solid) finish(l *spotlight) {
 	if of := (Sighting{s.Shape, s.view}); l.shown == nil || l.shown.Of != of {
-		l.shown = NewPicture(of, s.Side, s.Side)
-		l.shown.round(s.Side, runtime.GOMAXPROCS(0) > 3) // four lines of sight a pixel, where that is quick
+		side := s.Side
+		if s.Frame > 0 {
+			side = min(side, max(2*s.Frame, 64))
+		}
+		l.shown = NewPicture(of, side, side)
+		l.shown.round(side, runtime.GOMAXPROCS(0) > 3) // four lines of sight a pixel, where that is quick
 	}
 	l.shown.Work(math.MaxInt64)
 }

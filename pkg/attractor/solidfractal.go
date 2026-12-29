@@ -86,6 +86,9 @@ func newQuaternionJulia() solidFractal {
 // Settle has every picture drawn whole, however long that takes.
 func (f solidFractal) Settle() { f.Budget = math.MaxInt64 }
 
+// FrameAcross has whole pictures be no finer than a frame that size shows.
+func (f solidFractal) FrameAcross(pixels int) { f.Frame = pixels }
+
 func (f solidFractal) Set(id string, v float32) bool {
 	x := knobSteps(v)
 	name, own := strings.CutPrefix(id, f.id)
