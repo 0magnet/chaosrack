@@ -208,7 +208,7 @@ func TestABackdropIsBehindTheModel(t *testing.T) {
 		}
 	}
 	r.mu.Lock()
-	bd := r.backdrop("spectrogram", true, 40, 20)
+	bd := r.backdrop("spectrogram", 40, 20)
 	r.mu.Unlock()
 	if bd != nil {
 		t.Error("the spectrogram, a picture of its own, has a backdrop")
@@ -328,6 +328,26 @@ func TestHoldIsSeenToCatchTheTrail(t *testing.T) {
 		}
 		if held := tr.holdTexts[0] == "held"; held != (hold > 0) {
 			t.Errorf("HOLD at %v reads %q", hold, tr.holdTexts[0])
+		}
+	}
+}
+
+// BEHIND's spectrogram is behind every model that does not fill the scene
+// itself, those drawn from the sound too, as on the page.
+func TestTheSpectrogramIsBehindTheModelsThatListen(t *testing.T) {
+	r, c := idleRack(t, "takens")
+	set(t, r, "bg-visual", "spectrogram")
+	watch(t, r, c, 0.05)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, key := range []string{"takens", "stereo", "polar", "quad", "harmony", "hilbert", "escape", "mandelbulb", "waterfall", "pitchspiral", "lorenz", "globe"} {
+		if r.backdrop(key, 40, 20) == nil {
+			t.Errorf("nothing is behind %s", key)
+		}
+	}
+	for _, key := range []string{"spectrogram", "xy", "rta", "terminal"} {
+		if r.backdrop(key, 40, 20) != nil {
+			t.Errorf("%s fills the scene and has a picture behind it", key)
 		}
 	}
 }

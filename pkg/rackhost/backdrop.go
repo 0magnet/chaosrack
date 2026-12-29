@@ -14,11 +14,15 @@ import (
 // which the page draws through the finished frame rather than behind it, is
 // not here.
 
+// fillsScene reports whether model key leaves nothing of the scene to put a
+// picture behind: a picture itself, or the XY scope, which is one of them.
+func fillsScene(key string) bool { return key == "xy" || drawnFlat(key) && !isPicture(key) }
+
 // backdrop is the picture behind model key, w by h, or nil: none chosen, the
-// rack off, or a model that fills the scene itself. Called with r.mu held.
-func (r *Rack) backdrop(key string, on bool, w, h int) *image.RGBA {
+// choice being the water, or a model that fills the scene itself. Called with r.mu held.
+func (r *Rack) backdrop(key string, w, h int) *image.RGBA {
 	kind := r.value("bg-visual")
-	if kind == "" || kind == "water" || !on || listens(key) || isTerminalModel(key) {
+	if kind == "" || kind == "water" || fillsScene(key) {
 		return nil
 	}
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6

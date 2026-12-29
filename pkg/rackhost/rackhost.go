@@ -1356,7 +1356,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	sheet := r.sheetOf(key, g, inLat)
 	src := r.gradientSource(g)
-	bd := r.backdrop(key, true, w, h)
+	bd := r.backdrop(key, w, h)
 	shd, shdErr := r.shaderFrame(key, true)
 	bd = r.shaderBehind(bd, key, shd, rec, w, h)
 	poseTo := r.poseTo

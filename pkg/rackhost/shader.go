@@ -87,7 +87,7 @@ func (r *Rack) shaderKnob(id string, def float64) float64 {
 // shaderFrame is the Shader model's frame, for the model key, BEHIND or
 // SKIN, or nil where none shows it. Called with r.mu held.
 func (r *Rack) shaderFrame(key string, on bool) (*sceneframe.Shader, error) {
-	behind := r.value("bg-visual") == "shader" && on && !listens(key) && !isTerminalModel(key)
+	behind := r.value("bg-visual") == "shader" && on && !fillsScene(key)
 	skin := r.value("skin-visual") == "shader" && on && r.skinnable(key)
 	if key != "shader" && !behind && !skin {
 		return nil, nil
