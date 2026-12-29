@@ -1,6 +1,6 @@
-// Package videochain is the live effects on a moving picture: a mirror, a key, a
-// turn of the colors, the edges, a feedback and a trail, in that order, and then a
-// magnet on the tube that shows it.
+// Package videochain is the live effects on a moving picture: its levels, a mirror, a
+// key, a turn of the colors, the edges, a feedback and a trail, in that order, and then
+// a magnet on the tube that shows it.
 //
 // The page runs it on the graphics card (Script) and a native rack on its
 // processor (Chain). Both take the same numbers a picture (Settings.Step), and
@@ -64,6 +64,13 @@ const (
 	MagnetTilt     // degrees
 	MagnetTurn
 
+	LevelsInvert   // 0 the picture, 1 its negative
+	LevelsBright   // added, 1 is from black to white
+	LevelsContrast // 0 gray, 1 as it is, 2 black and white
+	LevelsGamma    // above 1 the middle is brighter
+	LevelsSteps    // how many shades, StepsOff for all
+	LevelsColor    // how much of the color, 1 as it is
+
 	KnobCount
 )
 
@@ -76,14 +83,14 @@ func KnobSwitch(k int) bool {
 	return false
 }
 
-// Settings is how the effects are set, a switch as 0 or 1.
+// Settings is how the effects are set, a switch as 0 or 1. Rest is them with none on.
 type Settings struct{ Knobs [KnobCount]float64 }
 
 func (s *Settings) on(k int) bool { return s.Knobs[k] > 0.5 }
 
 // Up reports whether any effect is on.
 func (s *Settings) Up() bool {
-	return s.on(MirrorOn) || s.on(KeyOn) || s.on(ColorOn) || s.on(EdgesOn) || s.Remembers() || s.Magnetized()
+	return s.on(MirrorOn) || s.on(KeyOn) || s.on(ColorOn) || s.on(EdgesOn) || s.Remembers() || s.Magnetized() || s.Leveled()
 }
 
 // Magnetized reports whether there is a magnet at the tube.
@@ -137,7 +144,12 @@ const (
 
 	stepPole // the magnet's pole at the glass, and then the other: X, Y, distance and strength
 
-	StepCount = stepPole + 8 // a whole number of four
+	// The levels: how much of the negative, what is added, the contrast's gain, the
+	// power, how far apart the shades are, how much of the color, and 1 while they do
+	// anything.
+	stepLevels = stepPole + 8
+
+	StepCount = stepLevels + 8 // a whole number of four
 )
 
 // The blur is made on a picture of this many rows, or its own if it has fewer.
@@ -229,6 +241,9 @@ func (s *Settings) Step(seconds float64, w, h int) (out Step) {
 		put(stepTrail, math.Exp2(-dt/math.Max(k[TrailsTime], 0.01)))
 		turn(stepTrailHueCos, k[TrailsHue]*dt)
 	}
+	if s.Leveled() {
+		s.levelsPut(&out)
+	}
 	if s.Magnetized() {
 		m := tubemagnet.Magnet{
 			Strength: k[MagnetStrength] / 100, X: k[MagnetX] / 100 * float64(out[stepAspect]), Y: k[MagnetY] / 100,
@@ -242,6 +257,9 @@ func (s *Settings) Step(seconds float64, w, h int) (out Step) {
 	}
 	return out
 }
+
+// leveled reports whether the levels do anything.
+func (s *Step) leveled() bool { return s[stepLevels+6] > 0 }
 
 // blurred reports whether the feedback needs the picture before blurred.
 func (s *Step) blurred() bool { return s[stepBlurWide] > 0 }

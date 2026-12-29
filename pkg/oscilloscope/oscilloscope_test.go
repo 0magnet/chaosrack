@@ -86,7 +86,7 @@ func TestASignalLandsWhereItWasAimedWithNoMagnet(t *testing.T) {
 }
 
 func TestTheMagnetThrowsTheBeam(t *testing.T) {
-	settings := videochain.Settings{}
+	settings := videochain.Rest()
 	settings.Knobs[videochain.MagnetStrength] = 60
 	settings.Knobs[videochain.MagnetDistance] = 30
 	tube := tubeTest()
@@ -165,7 +165,7 @@ func TestTheNumbersAreThePlaces(t *testing.T) {
 
 func BenchmarkRasterAndLand(b *testing.B) {
 	f := halved(640, 480)
-	settings := videochain.Settings{}
+	settings := videochain.Rest()
 	settings.Knobs[videochain.MagnetStrength] = 60
 	tube := tubeTest()
 	tube.Magnet = settings.Bend(scope.DivX, scope.DivY)

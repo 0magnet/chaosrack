@@ -95,7 +95,7 @@ type chainGroup struct {
 
 // step is the group's Step, and one of the broadcast's for each picture.
 func (g *chainGroup) step(w, h int) (step videochain.Step, sent []ntsc.Step) {
-	s := videochain.Settings{}
+	s := videochain.Rest()
 	for k, v := range g.knobs {
 		s.Knobs[k] = v
 	}
@@ -134,6 +134,8 @@ func runVideoChain() {
 		exit(1)
 	}
 	groups := []chainGroup{
+		{name: "levels", knobs: map[int]float64{videochain.LevelsInvert: 0.8, videochain.LevelsBright: 0.1, videochain.LevelsContrast: 1.4, videochain.LevelsGamma: 1.8, videochain.LevelsColor: 1.5}},
+		{name: "steps", knobs: map[int]float64{videochain.LevelsSteps: 5, videochain.LevelsInvert: 1}},
 		{name: "mirror", knobs: map[int]float64{videochain.MirrorOn: 1, videochain.MirrorFold: 5, videochain.MirrorAngle: 20}},
 		{name: "key", knobs: map[int]float64{videochain.KeyOn: 1, videochain.KeyHue: 60, videochain.KeyWide: 0.4}},
 		{name: "color", knobs: map[int]float64{videochain.ColorOn: 1, videochain.ColorHue: 100, videochain.ColorSplit: 0.3}},

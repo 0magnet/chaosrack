@@ -28,7 +28,8 @@ func testPicture(moved int) []byte {
 }
 
 func set(pairs ...float64) *Settings {
-	s := &Settings{}
+	rest := Rest()
+	s := &rest
 	s.Knobs[FeedbackGain], s.Knobs[TrailsTime], s.Knobs[EdgesGain], s.Knobs[MirrorFold], s.Knobs[KeyWide] = 0.9, 0.5, 2, 1, 0.35
 	for i := 0; i+1 < len(pairs); i += 2 {
 		s.Knobs[int(pairs[i])] = pairs[i+1]

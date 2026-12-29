@@ -20,6 +20,7 @@ type Chain struct {
 	places    []float32
 	placesFor [4]float32
 
+	levels levels
 	blurs  blurs
 	magnet magnetPlaces
 }
@@ -47,6 +48,9 @@ func (c *Chain) Next(pix []byte, w, h int, step Step, goes bool) []byte {
 	if of := [4]float32{step[stepFold], step[stepFoldAngle]}; folded && (c.places == nil || c.placesFor != of) {
 		c.places, c.placesFor = make([]float32, 2*w*h), of
 		c.rows(func(y int) { c.fold(y, &step) })
+	}
+	if step.leveled() {
+		c.levels.take(&step)
 	}
 	c.rows(func(y int) { c.shape(y, pix, &step, folded) })
 	if step.blurred() {
@@ -99,23 +103,34 @@ func (c *Chain) shape(y int, pix []byte, s *Step, folded bool) {
 	row := c.shaped[4*y*c.w : 4*(y+1)*c.w]
 	v := (float32(y) + 0.5) / float32(c.h)
 	straight := pix[4*c.w*(c.h-1-y):]
+	color := func(u, v float32) (r, g, b float32) { return c.color(pix, u, v) }
+	leveled, much := s.leveled(), s[stepLevels+5]
+	if leveled {
+		color = func(u, v float32) (r, g, b float32) {
+			r, g, b = c.color(pix, u, v)
+			return c.levels.color(r, g, b, much)
+		}
+	}
 	for x := range c.w {
 		u := (float32(x) + 0.5) / float32(c.w)
 		var r, g, b float32
 		if folded {
 			at := c.places[2*(y*c.w+x):]
 			u, v = at[0], at[1]
-			r, g, b = c.color(pix, u, v)
+			r, g, b = color(u, v)
 		} else {
 			r, g, b = float32(straight[4*x])/255, float32(straight[4*x+1])/255, float32(straight[4*x+2])/255
+			if leveled {
+				r, g, b = c.levels.color(r, g, b, much)
+			}
 		}
 		a := float32(1)
 		if s[stepKey] > 0 {
 			a = keyed(r, g, b, s)
 		}
 		if d := s[stepSplit]; d > 0 {
-			r, _, _ = c.color(pix, u+d, v)
-			_, _, b = c.color(pix, u-d, v)
+			r, _, _ = color(u+d, v)
+			_, _, b = color(u-d, v)
 		}
 		r, g, b = turned(r, g, b, s[stepHueCos], s[stepHueSin], 1)
 		row[4*x], row[4*x+1], row[4*x+2], row[4*x+3] = r*a, g*a, b*a, a

@@ -6,7 +6,7 @@ const head = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform sampler2D pic, was;
-uniform vec4 s[9];
+uniform vec4 s[11];
 uniform float sink;
 out vec4 o;
 float luma(vec3 c) { return dot(c, vec3(.299, .587, .114)); }
@@ -21,6 +21,14 @@ vec3 turned(vec3 c, vec2 t, float most) {
 }
 `;
 const shape = head + `
+vec3 leveled(vec3 c) {
+	if (s[10].z == 0.) return c;
+	float y = luma(c);
+	c = clamp(.5 + s[9].z * (clamp(y + s[10].y * (c - y), 0., 1.) - .5) + s[9].y, 0., 1.);
+	if (s[9].w != 1.) c = pow(c, vec3(s[9].w));
+	if (s[10].x > 0.) c = min(floor(c / s[10].x + .5) * s[10].x, 1.);
+	return c + s[9].x * (1. - 2. * c);
+}
 void main() {
 	vec2 size = vec2(textureSize(was, 0)), uv = gl_FragCoord.xy / size, wide = vec2(s[0].w, 1);
 	if (s[0].x > 0.) {
@@ -29,7 +37,7 @@ void main() {
 		a = abs(mod(a + n, 2. * n) - n) + s[0].y;
 		uv = 1. - abs(mod(length(p) * vec2(sin(a), cos(a)) / wide + .5, 2.) - 1.);
 	}
-	vec3 c = texture(pic, uv).rgb;
+	vec3 c = leveled(texture(pic, uv).rgb);
 	float a = 1.;
 	if (s[2].x > 0.) {
 		float y = luma(c);
@@ -38,8 +46,8 @@ void main() {
 		a = 1. - (1. - smoothstep(s[2].w, s[2].w + .15, off)) * smoothstep(.04, .1, m);
 	}
 	if (s[0].z > 0.) {
-		c.r = texture(pic, uv + vec2(s[0].z, 0)).r;
-		c.b = texture(pic, uv - vec2(s[0].z, 0)).b;
+		c.r = leveled(texture(pic, uv + vec2(s[0].z, 0)).rgb).r;
+		c.b = leveled(texture(pic, uv - vec2(s[0].z, 0)).rgb).b;
 	}
 	o = vec4(turned(c, s[1].xy, 1.) * a, a);
 }`;
