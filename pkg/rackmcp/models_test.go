@@ -45,7 +45,7 @@ func TestEveryModelIsListedAndChosen(t *testing.T) {
 	if want := attractor.CatalogKeys(); !slices.Equal(names, want) {
 		t.Fatalf("models_list lists %d models, want the catalog's %d:\n%v", len(names), len(want), names)
 	}
-	for name, g := range map[string]string{"lorenz": "Attractors", "sprottq": "Attractors", "lissajou": "Scope", "takens": "Embeddings", "waterfall": "Audio", "video": "Video", "ruttetra": "Video"} {
+	for name, g := range map[string]string{"lorenz": "Classics", "sprottq": "Sprott", "lissajou": "Scope", "takens": "Embeddings", "waterfall": "Audio", "video": "Video", "ruttetra": "Video"} {
 		if group[name] != g {
 			t.Errorf("%s is in group %q, want %q", name, group[name], g)
 		}
@@ -103,7 +103,7 @@ func TestEveryModelIsListedAndChosenOnAPage(t *testing.T) {
 	if !slices.Equal(names, want) || chosen != "lorenz" {
 		t.Fatalf("models_list lists %v with %s chosen, want %v with lorenz", names, chosen, want)
 	}
-	if group["sprottc"] != "Attractors" || group["lissajou"] != "Scope" {
+	if group["sprottc"] != "Sprott" || group["lissajou"] != "Scope" {
 		t.Errorf("the groups are %v", group)
 	}
 	modelsChosen(t, cs, "sprottc", "lissajou", "sprotta", "lorenz", "sprottd")

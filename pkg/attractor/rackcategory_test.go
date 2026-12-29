@@ -48,8 +48,8 @@ func TestASlugFlattensPunctuationAndYears(t *testing.T) {
 	if got := categorySlug("Sprott systems (1994)"); got != "sprott-systems-1994" {
 		t.Errorf("got %q, want %q", got, "sprott-systems-1994")
 	}
-	if got := categorySlug("Attractors"); got != "attractors" {
-		t.Errorf("got %q, want %q", got, "attractors")
+	if got := categorySlug("Classics"); got != "classics" {
+		t.Errorf("got %q, want %q", got, "classics")
 	}
 }
 

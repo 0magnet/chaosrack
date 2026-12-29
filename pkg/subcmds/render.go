@@ -132,7 +132,7 @@ a video, a GIF or, after a few seconds' run, a PNG.`,
 			row := func(k, from string) error {
 				l := labels[k]
 				if l[0] == "" {
-					l = [2]string{k, "Attractors"}
+					l = [2]string{k, "Classics"}
 				}
 				_, err := fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", k, l[0], l[1], from)
 				return err

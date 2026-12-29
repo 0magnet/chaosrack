@@ -23,7 +23,7 @@ import "github.com/0magnet/chaosrack/pkg/analysis"
 // mostly its own monitor is a heading pretending to be an instrument.
 //
 // Folded in, they are what they always were: nineteen more attractors,
-// reached by the Attractors rotary like every other flow, with the morph
+// reached by the MODEL knob like every other flow, with the morph
 // at the head of them because it is the one that moves between them. The
 // row that held them is gone, and so is its monitor — both derived from
 // this list, so deleting the group deletes them.
@@ -91,7 +91,7 @@ var modelFlows = []Model{
 	// published and this one is whichever you write, but it is a flow and
 	// this is where the flows are. It was a category of its own, whose
 	// head was a screen and a knob with one position on it; here it is
-	// one more position on the Attractors 2 knob, and its Equation and
+	// one more position on the Classics, and its Equation and
 	// Parameters panels come up in that bay when it runs.
 	{Key: customKey, Label: "Custom equation", Class: ClassFlow4D, Opens: opens(0, 0, 0, 2, 8)},
 }

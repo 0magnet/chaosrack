@@ -61,14 +61,35 @@ MODEL display names the one that plays. `{family}` below is the family's name.
 ## Categories
 
 <!-- key: cat.Visual -->
-Visual — every model, in one bay: attractors, maps, solids, geometry and sequences drawn in three dimensions, and the scope pictures, embeddings and audio displays drawn from a signal.
-The outer ring of the MODEL knob picks which kind, the inner ring which model, and the bank beside it is reprogrammed to that model's constants
+Visual — every model, in one bay: flows, maps, fractals, solids, geometry and sequences drawn in three dimensions, and the scope pictures, embeddings and audio displays drawn from a signal.
+The large knob of the MODEL cell picks which kind, the small one which model, and the bank beside it is reprogrammed to that model's constants
 
-<!-- key: cat.Attractors -->
-Attractors — chaotic flows integrated in three dimensions: Lorenz, Rössler, Chua and the rest, then the nineteen simple systems of J. C. Sprott, 1994, a morph between them, and the system you type in yourself
+<!-- key: cat.Classics -->
+Classics — the chaotic flows everyone knows and their near relatives: Lorenz, Rössler, Chen, Lü, Aizawa, Thomas, Halvorsen and the rest, and last the system you type in yourself
+
+<!-- key: cat.Sprott -->
+Sprott — chaotic flows found by searching for the simplest equations that make them: the nineteen systems of J. C. Sprott, 1994, a morph between them, and the searches that followed, down to flows with no point of rest or a whole line of them
+
+<!-- key: cat.Jerk -->
+Jerk — flows of one variable and its rate, its acceleration and the rate of that, which is called jerk: Sprott's simplest flow, Arneodo, Genesio-Tesi, Malasoma, Moore-Spiegel, and the jerk circuits
+
+<!-- key: cat.4-D-Flow -->
+4-D Flow — flows with four variables or more, three of them drawn: hyperchaotic Rössler, Chen, Lü and their like, which stretch in two directions at once, Lorenz 96 and Hénon-Heiles
+
+<!-- key: cat.Circuits -->
+Circuits — flows of an electronic circuit that can be built: Chua's circuit, the Colpitts oscillator, the memristor circuit of Muthuswamy and Chua, the first hyperchaotic circuit, and the superconducting ring
+
+<!-- key: cat.Physics -->
+Physics — flows from a thing that moves: Duffing's driven beam and the other driven oscillators, Rikitake's dynamo, a spinning top, stirred fluid, weather and lasers
+
+<!-- key: cat.Life -->
+Life — flows from living things: nerve cells, calcium in a cell, genes that switch one another, a tumor and what fights it, a chemical reaction, and a market
 
 <!-- key: cat.Maps -->
-Maps — discrete iterated systems (Hénon, Ikeda, the standard map…) rather than flows, the bifurcation plot of one, and the Poincaré section that turns a flow into one; and two pictures of all of a rule at once, the Lyapunov Map and the Buddhabrot; and the solids whose rule goes on in space, the Mandelbulb, the Mandelbox and the Quaternion Julia; and the Kleinian Groups, whose rule is two maps in every order
+Maps — systems that go in steps (Hénon, Ikeda, the standard map and the maps published together in sets) rather than flows, the bifurcation plot of one, and the Poincaré section that turns a flow into one
+
+<!-- key: cat.Fractals -->
+Fractals — shapes that repeat at every size: the point fractals and the fractal flame, the Fractal Curve, the Fractal Tree, the Circle Packing, the DLA Cluster and the Kleinian Groups, the Mandelbrot Loop and the Escape Map, the Lyapunov Map and the Buddhabrot, and three solids, the Mandelbulb, the Mandelbox and the Quaternion Julia
 
 <!-- key: cat.Scope -->
 Scope — what an oscilloscope draws: Lissajous figures, the Graphic Artist, Pong, Fourier Text, the Scope Clock, the Bouncing Ball and the X/Y scope
@@ -91,7 +112,7 @@ Audio — displays of the live signal: the spectrogram, the recurrence plot, the
 
 <!-- key: cat.Math -->
 Math — ideas from mathematics, drawn: the Number Tree, the Rubber Bands, the Unit Distances, the Chair Tiling, the Zeta Path, the Elliptic Curve, the Foldless Map, the Billiards, the Billiard Room,
-the Flat Chords, the Double Cover, the Mandelbrot Loop, the Basins of Attraction, the Escape Map, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing, the DLA Cluster and the Coupled Pair. Notes light all but the last
+the Flat Chords, the Double Cover, the Basins of Attraction, the Hopf Rings, the Hilbert Curve, the Rough Wave and the Coupled Pair. Notes light all but the last
 
 <!-- key: cat.Video -->
 Video — what the Video bay has on, or the camera (CAM, on the Console): Video, the picture itself on a plane, and Rutt-Etra, the picture scanned into lines that stand out as far as it is bright;

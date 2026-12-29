@@ -1,7 +1,5 @@
 package attractor
 
-import "slices"
-
 // The mode registry: the selector's groups and what is asked of a mode. A
 // model is described once, by its Model (model.go); modelGroups below is where
 // it stands in the selector, and everything else derives. Untagged so the
@@ -32,8 +30,16 @@ type ModeInfo struct {
 // ordered models, which the nested category/model selector knobs derive from
 // too. A model is registered by standing in this list.
 var modelGroups = []modelGroup{
-	{"Attractors", slices.Concat(modelFlows, namedFlowModels())},
-	{"Maps", slices.Concat(modelMaps[:8], namedMapModels(), []Model{modelPointFractal}, modelMaps[8:], []Model{modelLyapunovMap, modelBuddhabrot, modelMandelbulb, modelMandelbox, modelQuaternionJulia, modelKleinianGroups})},
+	// The flows and the maps, by kind (modelkinds.go).
+	{"Classics", modelsClassic},
+	{"Sprott", modelsSprott},
+	{"Jerk", modelsJerk},
+	{"4-D Flow", modelsFour},
+	{"Circuits", modelsCircuit},
+	{"Physics", modelsPhysics},
+	{"Life", modelsLife},
+	{"Maps", modelsMaps},
+	{"Fractals", modelsFractal},
 	// Nor is the STL mode a shape. It is a model browser: a loader for a file
 	// off disk plus a catalog of built-in solids — the rack, the geometry and
 	// every attractor swept as a tube — generated in the browser.
@@ -92,7 +98,7 @@ var modelGroups = []modelGroup{
 	}},
 	// Ideas from mathematics, drawn. The notes light all but the last
 	// (mathfigures.go, coupledpair.go).
-	{"Math", []Model{modelNumberTree, modelRubberBands, modelUnitDistances, modelChairTiling, modelZetaPath, modelEllipticCurve, modelFoldlessMap, modelBilliards, modelBilliardRoom, modelFlatChord, modelDoubleCover, modelMandelbrotLoop, modelBasins, modelEscape, modelHopfRings, modelHilbertCurve, modelFractalCurve, modelRoughWave, modelFractalTree, modelCirclePacking, modelDLACluster, modelCoupledPair}},
+	{"Math", []Model{modelNumberTree, modelRubberBands, modelUnitDistances, modelChairTiling, modelZetaPath, modelEllipticCurve, modelFoldlessMap, modelBilliards, modelBilliardRoom, modelFlatChord, modelDoubleCover, modelBasins, modelHopfRings, modelHilbertCurve, modelRoughWave, modelCoupledPair}},
 	// What the Video bay or the camera shows (docs/camera.md).
 	{"Video", []Model{modelVideo, modelRuttEtra, modelScanimate, modelVideoMusic, modelColorCloud, modelWaveform3D, modelSlowScan}},
 }

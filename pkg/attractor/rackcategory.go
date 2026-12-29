@@ -202,7 +202,7 @@ var rackRowGroups = []rowGroup{
 	// with its own monitor and a bank of its own, and only one of the two was
 	// ever running; one bank the size of the biggest model serves them all,
 	// the same knobs turned to whichever model is playing.
-	{Label: "Visual", Cats: []string{"Attractors", "Maps", "Solids", "Geometry", "Sequences", "Scope", "Embeddings", "Audio", "Math", "Video"}},
+	{Label: "Visual", Cats: modelCategories()},
 }
 
 // rowOfCategory is the row a category is drawn in.
@@ -253,4 +253,16 @@ func rackRows() []string {
 		}
 	}
 	return out
+}
+
+// categoryDisplayNames are the names a display holds of the categories whose own
+// are longer than it.
+var categoryDisplayNames = map[string]string{"Sequences": "Sequence", "Embeddings": "Embed"}
+
+// categoryDisplayName is category cat as the MODEL cell's display reads it.
+func categoryDisplayName(cat string) string {
+	if name, ok := categoryDisplayNames[cat]; ok {
+		return name
+	}
+	return cat
 }

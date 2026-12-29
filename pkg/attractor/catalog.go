@@ -93,8 +93,15 @@ func (c ModeClass) String() string {
 // has room for four characters, and a row header has room for the name.
 var catTooltips = map[string]string{
 	"Visual":     doc("cat.Visual"),
-	"Attractors": doc("cat.Attractors"),
+	"Classics":   doc("cat.Classics"),
+	"Sprott":     doc("cat.Sprott"),
+	"Jerk":       doc("cat.Jerk"),
+	"4-D Flow":   doc("cat.4-D-Flow"),
+	"Circuits":   doc("cat.Circuits"),
+	"Physics":    doc("cat.Physics"),
+	"Life":       doc("cat.Life"),
 	"Maps":       doc("cat.Maps"),
+	"Fractals":   doc("cat.Fractals"),
 	"Scope":      doc("cat.Scope"),
 	"Embeddings": doc("cat.Embeddings"),
 	"Geometry":   doc("cat.Geometry"),

@@ -187,7 +187,7 @@ func TestTheseStartBaysOfTheirOwn(t *testing.T) {
 // two of eleven monitors led their bay and nine sat somewhere in the middle
 // of the row above their own.
 func TestABayOpensWithItsHead(t *testing.T) {
-	cat := categorySection("Attractors")
+	cat := categorySection("Classics")
 	// Three slots of another section, then a row of six. It would fit in
 	// what is left of the bay — that is the point.
 	items := []packItem{
@@ -207,7 +207,7 @@ func TestABayOpensWithItsHead(t *testing.T) {
 // continuing into a bay it does not head — packs like anything else, or
 // every card in the rack would be a row of its own.
 func TestAModuleThatIsNotAHeadDoesNotBreak(t *testing.T) {
-	cat := categorySection("Attractors")
+	cat := categorySection("Classics")
 	items := []packItem{
 		{Slots: 3, Section: secMod},
 		{Slots: 1, Section: cat}, {Slots: 2, Section: cat}, {Slots: 3, Section: cat},
@@ -220,7 +220,7 @@ func TestAModuleThatIsNotAHeadDoesNotBreak(t *testing.T) {
 // A head that is switched OUT breaks nothing. It takes no slots, so a bay
 // opened for it would be a row of twelve blank panels.
 func TestAHeadThatIsSwitchedOutBreaksNothing(t *testing.T) {
-	cat := categorySection("Attractors")
+	cat := categorySection("Classics")
 	items := []packItem{
 		{Slots: 3, Section: secMod},
 		{Slots: 0, Section: cat, Lead: true}, {Slots: 2, Section: cat},
@@ -234,7 +234,7 @@ func TestAHeadThatIsSwitchedOutBreaksNothing(t *testing.T) {
 // category into bay-sized groups FOR: each head is followed by exactly the
 // generators that fit beside it.
 func TestTheModelRowIsNeverSplitAcrossBays(t *testing.T) {
-	cat := categorySection("Attractors")
+	cat := categorySection("Classics")
 	// Nine slots of another section first, so the row could not have fitted
 	// in what is left of the bay whatever the rule.
 	items := []packItem{
