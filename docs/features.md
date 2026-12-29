@@ -56,7 +56,9 @@ What the rack can do, how it does it, and where the methods come from.
   from each to its Julia sets. The **Lyapunov Map** shows order and chaos for two
   settings that take turns, by any of twelve words. The **Buddhabrot** adds up the
   ways of all numbers that leave the Mandelbrot set, or of those that stay, as
-  one count or as three in red, green and blue.
+  one count or as three in red, green and blue. The **Mandelbulb**, the
+  **Mandelbox** and the **Quaternion Julia** sets are solids, lit and shaded, that
+  can be turned, cut open and picked on for a way to hear.
 - **Analysis**: largest Lyapunov exponent of whatever is on screen, per unit
   time for flows and per iterate for maps; a bifurcation explorer; a
   recurrence plot.

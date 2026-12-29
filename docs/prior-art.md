@@ -60,6 +60,12 @@ Collections of chaotic systems, which also lead to the paper of each:
 - [Melinda Green's Buddhabrot](https://superliminal.com/fractals/bbrot/) of 1993, and
   [Alexander Boswell's](http://www.steckles.com/buddha/) way to zoom into one, which looks for
   the next number beside the last that came by
+- The [Mandelbulb](https://en.wikipedia.org/wiki/Mandelbulb) of Daniel White and Paul Nylander, 2009,
+  drawn after [Inigo Quilez](https://iquilezles.org/articles/mandelbulb/), and the
+  [Mandelbox](https://en.wikipedia.org/wiki/Mandelbox) of Tom Lowe, 2010
+- [Quaternion Julia sets](https://paulbourke.net/fractals/quatjulia/): the constants of Paul Bourke's
+  gallery, and [Keenan Crane's](https://www.cs.cmu.edu/~kmcrane/Projects/QuaternionJulia/) way to draw
+  them on a graphics card
 - [Lyapunov fractals](https://en.wikipedia.org/wiki/Lyapunov_fractal) after
   [Markus and Hess](https://doi.org/10.1016/0097-8493%2889%2990019-8), 1989, and
   [Inigo Quilez's page](https://iquilezles.org/articles/lyapunovfractals/) on drawing them fast

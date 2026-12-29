@@ -1572,6 +1572,148 @@ dim — the picture flat, or as hills: the more ways come by a place, the higher
 <!-- key: p.buddhabrot-hand -->
 hand — what a hand on the picture does: pick puts the c where you press and drag, turn turns the view as on other models. Beside the picture a hand always turns.
 
+### Mandelbulb power
+
+<!-- key: p.mandelbulb-power -->
+power — what each place is raised to, -12 to 12, also between the whole ones. 8 is the famous one. Below 0 the angles go the other way.
+
+### Mandelbulb detail
+
+<!-- key: p.mandelbulb-detail -->
+detail — how many steps the picture looks ahead, 1 to 30: few give a smooth body, more give finer parts on it, down to what a pixel can show.
+
+### Mandelbulb cut
+
+<!-- key: p.mandelbulb-cut -->
+cut — a flat face through the solid, with all in front of it taken away. At 1 nothing is, at 0 the front half, at -1 all.
+
+### Mandelbulb x
+
+<!-- key: p.mandelbulb-x -->
+x — where the picked place is from the left, -1, to the right, 1, of the ball round the solid.
+
+### Mandelbulb y
+
+<!-- key: p.mandelbulb-y -->
+y — where the picked place is from the bottom, -1, to the top, 1.
+
+### Mandelbulb z
+
+<!-- key: p.mandelbulb-z -->
+z — where the picked place is from the back, -1, to the front, 1.
+
+### Mandelbulb hand
+
+<!-- key: p.mandelbulb-hand -->
+hand — what a hand on the solid does: pick puts the place where you press and drag, turn turns the view as on other models. Beside the solid a hand always turns.
+
+### Mandelbox scale
+
+<!-- key: p.mandelbox-scale -->
+scale — how many times larger a place is made after the folds, -3 to 3. 2 and -1.5 are the best known.
+
+### Mandelbox inner
+
+<!-- key: p.mandelbox-inner -->
+inner — how near the middle the ball fold ends: what is nearer is only made larger. The smaller, the more filigree.
+
+### Mandelbox fold
+
+<!-- key: p.mandelbox-fold -->
+fold — how far out the mirrors of the box fold stand. 1 is the usual box.
+
+### Mandelbox detail
+
+<!-- key: p.mandelbox-detail -->
+detail — how many steps the picture looks ahead, 1 to 30: few give a smooth body, more give finer parts on it, down to what a pixel can show.
+
+### Mandelbox cut
+
+<!-- key: p.mandelbox-cut -->
+cut — a flat face through the solid, with all in front of it taken away. At 1 nothing is, at 0 the front half, at -1 all.
+
+### Mandelbox x
+
+<!-- key: p.mandelbox-x -->
+x — where the picked place is from the left, -1, to the right, 1, of the ball round the solid.
+
+### Mandelbox y
+
+<!-- key: p.mandelbox-y -->
+y — where the picked place is from the bottom, -1, to the top, 1.
+
+### Mandelbox z
+
+<!-- key: p.mandelbox-z -->
+z — where the picked place is from the back, -1, to the front, 1.
+
+### Mandelbox hand
+
+<!-- key: p.mandelbox-hand -->
+hand — what a hand on the solid does: pick puts the place where you press and drag, turn turns the view as on other models. Beside the solid a hand always turns.
+
+### Quaternion Julia form
+
+<!-- key: p.quatjulia-form -->
+form — one of 14 constants from Paul Bourke's gallery, which r, i, j and k go on from.
+As r, i, j, k they are: 1 (-0.2, 0.8, 0, 0); 2 (-1, 0.2, 0, 0); 3 (-0.291, -0.399, 0.339, 0.437); 4 (-0.2, 0.4, -0.4, -0.4); 5 (-0.213, -0.041, -0.563, -0.56); 6 (-0.2, 0.6, 0.2, 0.2); 7 (-0.162, 0.163, 0.56, -0.599);
+8 (-0.445, 0.339, -0.0889, -0.562); 9 (0.185, 0.478, 0.125, -0.392); 10 (-0.45, -0.447, 0.181, 0.306); 11 (-0.218, -0.113, -0.181, -0.496); 12 (-0.137, -0.63, -0.475, -0.046); 13 (-0.125, -0.256, 0.847, 0.0895); 14 (-0.08, 0, -0.8, -0.03).
+
+### Quaternion Julia r
+
+<!-- key: p.quatjulia-r -->
+r — how much is added to the real part of the form's constant.
+
+### Quaternion Julia i
+
+<!-- key: p.quatjulia-i -->
+i — how much is added to the i part of the form's constant.
+
+### Quaternion Julia j
+
+<!-- key: p.quatjulia-j -->
+j — how much is added to the j part of the form's constant.
+
+### Quaternion Julia k
+
+<!-- key: p.quatjulia-k -->
+k — how much is added to the k part of the form's constant.
+
+### Quaternion Julia slice
+
+<!-- key: p.quatjulia-slice -->
+slice — the k part of all the numbers shown: it moves the picture through the solid along the fourth dimension.
+
+### Quaternion Julia detail
+
+<!-- key: p.quatjulia-detail -->
+detail — how many steps the picture looks ahead, 1 to 30: few give a smooth body, more give finer parts on it, down to what a pixel can show.
+
+### Quaternion Julia cut
+
+<!-- key: p.quatjulia-cut -->
+cut — a flat face through the solid, with all in front of it taken away. At 1 nothing is, at 0 the front half, at -1 all.
+
+### Quaternion Julia x
+
+<!-- key: p.quatjulia-x -->
+x — where the picked place is from the left, -1, to the right, 1, of the ball round the solid.
+
+### Quaternion Julia y
+
+<!-- key: p.quatjulia-y -->
+y — where the picked place is from the bottom, -1, to the top, 1.
+
+### Quaternion Julia z
+
+<!-- key: p.quatjulia-z -->
+z — where the picked place is from the back, -1, to the front, 1.
+
+### Quaternion Julia hand
+
+<!-- key: p.quatjulia-hand -->
+hand — what a hand on the solid does: pick puts the place where you press and drag, turn turns the view as on other models. Beside the solid a hand always turns.
+
 ### Fractal Curve type
 
 <!-- key: p.fractalcurve-type -->
@@ -2636,7 +2778,7 @@ round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
 The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords, the Double Cover, the Mandelbrot Loop,
-the Basins of Attraction, the Escape Map, the Lyapunov Map, the Buddhabrot, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing, the Remainder Circle and the Curlicues have a waveform of their own, which plays
+the Basins of Attraction, the Escape Map, the Lyapunov Map, the Buddhabrot, the Mandelbulb, the Mandelbox, the Quaternion Julia, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing, the Remainder Circle and the Curlicues have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 

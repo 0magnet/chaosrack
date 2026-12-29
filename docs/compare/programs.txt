@@ -14,7 +14,7 @@
 checked | 2026-12-27
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
-y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave lufs thd decay shader isf grid midi rec flame random basin buddha lyapmap
+y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave lufs thd decay shader isf grid midi rec flame random basin buddha lyapmap solids
 ios n: There is no app. The page opens in Safari on an iPad, which counts under Runs in a browser.
 browser y: Two more pages draw the panel on canvas: one with the whole rack, and an experiment that keeps the rest of the page.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
@@ -85,6 +85,7 @@ e script modules | docs/scenes.md | "A scene is a small Go program, compiled to 
 e livecode | docs/features.md | custom equations
 e flame basin | docs/models/README.md | the Fractal Flame under maps, the Basins of Attraction under math
 e buddha lyapmap | manual/models.md | the Buddhabrot and the Lyapunov Map under maps, with their equations and sources
+e solids | manual/models.md | the Mandelbulb, the Mandelbox and the Quaternion Julia under maps, with their rules and sources
 e random | manual/display.md | RANDOM, MUTATE and sixteen variations in the Grid
 e timeline | docs/scenes.md | interpolated keys and the page's key editor
 e pitch | docs/models/audio.md | "The notes heard in the sound say where the ribbon lies and what color it has"
@@ -336,9 +337,11 @@ skin b: Its modules can be written with Three.js.
 modules y: Modules written in JavaScript, GLSL or ISF can be added.
 y: videofx
 analogtv p: One ready-made shader, in the style of a VHS tape.
+solids y: A Mandelbox among its sample modules.
 rest -
 e analogtv | https://github.com/vcync/modV src/application/sample-modules/isf/VHS Glitch.fs | "VHS Glitch Style"
 e videofx | https://github.com/vcync/modV src/application/sample-modules | ChromaticAbberation, Fisheye, Pixelate and Wobble change the picture under them
+e solids | https://github.com/vcync/modV src/application/sample-modules/isf/MBOX3.fs | a shader with the settings SCALE, fixedRad2 and foldingLimit
 e desktop browser | https://github.com/vcync/modV README, package.json | "modular audio visualisation environment built upon web technologies"; "Find the latest modV binaries ... in the releases section"; Electron
 e bands | https://github.com/vcync/modV src/application/worker/store/modules/beats.js, meyda.js | beat detection, and sound features by Meyda
 e shader isf | https://github.com/vcync/modV src/application/renderers | renderers for shaders and for ISF
@@ -403,7 +406,7 @@ e mapping dmx | https://github.com/kevinraymond/fosfora README and docs | none f
 
 G | Music visualizers
 P | SoundVisualizer (CaYaDev) | https://github.com/CaYatur/SoundVisualizer | JavaScript | MIT |
-y: desktop android attract models3d bands xy shader isf camera midi osc rec clip mapping dmx mcp ndi sgram lufs pitch ablink timeline livecode
+y: desktop android attract models3d bands xy shader isf camera midi osc rec clip mapping dmx mcp ndi sgram lufs pitch ablink timeline livecode solids
 browser y: The web version can't hear the computer's own sound, open more screens or connect to a phone.
 ios n: There is no app. The web version opens in a browser.
 script y: Runs MilkDrop presets, which carry their own shaders and per-frame equations.
@@ -425,6 +428,7 @@ e videoscope | https://github.com/CaYatur/SoundVisualizer README | "alignment gr
 e desktop android browser ios | https://github.com/CaYatur/SoundVisualizer README | "Windows · macOS · Linux · Android · Web"
 e attract models3d shader | https://github.com/CaYatur/SoundVisualizer README | "Strange attractors (27)"; "98 formulas + 13 3D solids"; "44 built-in GLSL shaders"
 e xy | https://github.com/CaYatur/SoundVisualizer README | "Lissajous (XY oscilloscope)"
+e solids | https://github.com/CaYatur/SoundVisualizer README | "Menger Sponge · Mandelbulb" among its shaders
 e bands pitch | https://github.com/CaYatur/SoundVisualizer README | drum bands, key and chord; "Pitch tracking with YIN"
 e isf | https://github.com/CaYatur/SoundVisualizer README | "Shadertoy and ISF import"
 e camera clip patch ndi | https://github.com/CaYatur/SoundVisualizer README | "A webcam, video files, a screen or window, and other applications over Spout or Syphon as layers"
@@ -932,6 +936,7 @@ skin y: A picture can color the surface of a loaded model. Pictures only, no liv
 stl p: Saves the mesh as a list of points and faces (OBJ style), not STL.
 big y: A Quilt Renderer for very large pictures, made in pieces.
 buddha y: A mode of all its fractals of the Mandelbrot kind.
+solids p: One of its flame formulas is built like the Mandelbulb. It has no solid surfaces of them.
 grid p: Pages of small flames to pick from.
 songs p: Only the sound file that a Dancing Flame moves to.
 video3d p: Raises a picture, or a row of pictures, by its brightness, as part of a flame. No live video.
@@ -950,3 +955,4 @@ e skin models3d | https://github.com/thargor6/JWildfire src/org/jwildfire/create
 e stl | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/meshgen/marchingcubes/MeshWriter.java | writes the lines v, vn and f of an OBJ file
 e term | https://github.com/thargor6/JWildfire cli | cliFlameRenderer.sh, cliRandomFlameGenerator.sh
 e buddha | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/AbstractFractWFFunc.java | the settings buddhabrot_mode and buddhabrot_min_iter; its CHANGES.txt: "buddhabrot (="ghostly") mode for all fractal variations"
+e solids | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/FlameBulbFunc.java | "adapted from the Mandelbulb3d code for IQBulb"

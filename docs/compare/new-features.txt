@@ -146,6 +146,21 @@ link | https://chaosrack.magnetosphere.net/#buddhabrot
 what | The Mandelbrot set by the ways of its numbers, which grows clearer by itself, and any of the ways to see and hear
 like | [Melinda Green's page](https://superliminal.com/fractals/bbrot/), who found it, links many programs that draw it. [JWildfire](https://jwildfire.overwhale.com) has it as a mode of its fractals. Pictures only.
 
+Mandelbulb
+link | https://chaosrack.magnetosphere.net/#mandelbulb
+what | The solid with the Mandelbrot set's rule in space, to turn, to cut open, and to pick a place on whose way you see and hear
+like | [Mandelbulber](https://github.com/buddhi1980/mandelbulber2) draws it and hundreds of others in far finer pictures and films, and its keyframes can follow music.
+
+Mandelbox
+link | https://chaosrack.magnetosphere.net/#mandelbox
+what | A sponge of rooms and gates made by folding space, to turn, to cut open and to hear
+like | [Mandelbulber](https://github.com/buddhi1980/mandelbulber2) has it among its formulas. [modV](https://github.com/vcync/modV) has one as a shader.
+
+Quaternion Julia
+link | https://chaosrack.magnetosphere.net/#quatjulia
+what | Slices of Julia sets in four dimensions, 14 known ones and all between them
+like | [Keenan Crane's program](https://www.cs.cmu.edu/~kmcrane/Projects/QuaternionJulia/) drew them on a graphics card. Pictures only.
+
 Hopf Rings
 link | https://chaosrack.magnetosphere.net/#hopf&lw=2&rot=30,25,0&p.hopf-ring=0
 what | Circles in space, any two of them linked

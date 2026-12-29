@@ -85,3 +85,4 @@ random | Random settings / mutation
 basin | Basins of attraction
 buddha | Buddhabrot
 lyapmap | Lyapunov fractal
+solids | Solid fractals (Mandelbulb, Mandelbox)

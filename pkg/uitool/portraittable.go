@@ -336,6 +336,15 @@ var rackPortraits = map[string]rackPortrait{
 			return knobs("buddhabrot-y", -0.224+0.06*math.Sin(2*math.Pi*s))
 		},
 	},
+	"mandelbulb": {
+		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("mandelbulb-power", 8, 4),
+	},
+	"mandelbox": {
+		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("mandelbox-cut", 1, 0),
+	},
+	"quatjulia": {
+		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("quatjulia-i", 0, -0.3),
+	},
 	"fractalcurve":  {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractalcurve-bend", 1, 0)},
 	"roughwave":     {link: "z=20&lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("roughwave-rough", 0.7, 0.2)},
 	"fractaltree":   {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractaltree-angle", 45, 20)},
