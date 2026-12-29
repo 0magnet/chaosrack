@@ -5,6 +5,7 @@ import (
 	"html"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -78,11 +79,55 @@ func modelPages() map[string]string {
 		page.WriteString(modelTable(tabled))
 		pages[filepath.Join(modelPagesDir, modelPageName(g.Label))] = page.String()
 
-		fmt.Fprintf(&index, "\n## %s\n\n[%s in full](%s)\n\n", g.Label, g.Label, modelPageName(g.Label))
+		old := ""
+		if g.Label == modelPagesFlows[0] {
+			old = `<a name="attractors"></a>`
+		}
+		fmt.Fprintf(&index, "\n## %s%s\n\n[%s in full](%s)\n\n", old, g.Label, g.Label, modelPageName(g.Label))
 		index.WriteString(modelThumbs(g, place))
 	}
 	pages[filepath.Join(modelPagesDir, "README.md")] = index.String()
+	modelPagesMoved(pages, place)
 	return pages
+}
+
+// modelPagesFlows are the groups that were one, Attractors, whose page is linked to
+// from elsewhere.
+var modelPagesFlows = []string{"Classics", "Sprott", "Jerk", "4-D Flow", "Circuits", "Physics", "Life"}
+
+// modelsMoved are the models of Fractals by the group whose page they were on.
+var modelsMoved = map[string][]string{
+	"Maps": {"pointfractal", "flame", "buddhabrot", "lyapunovmap", "mandelbulb", "mandelbox", "quatjulia"},
+	"Math": {"fractalcurve", "fractaltree", "circlepacking", "mandelbrot", "escape"},
+}
+
+// modelPagesMoved leaves word at each place a model was told before its group was
+// divided, so that a link to it there still leads to it.
+func modelPagesMoved(pages, place map[string]string) {
+	var flows strings.Builder
+	flows.WriteString(pageNote + "# Models: Attractors\n\n[← All models](README.md)\n\nThe attractors stand under their kinds now.\n")
+	for _, g := range attractor.Catalog() {
+		if slices.Contains(modelPagesFlows, g.Label) {
+			fmt.Fprintf(&flows, "\n## [%s](%s)\n\n", g.Label, modelPageName(g.Label))
+			for _, m := range g.Models {
+				flows.WriteString(modelMovedTo(m.Key, place))
+			}
+		}
+	}
+	pages[filepath.Join(modelPagesDir, modelPageName("Attractors"))] = flows.String()
+	for group, keys := range modelsMoved {
+		moved := "\n## Moved to Fractals\n\n"
+		for _, key := range keys {
+			moved += modelMovedTo(key, place)
+		}
+		pages[filepath.Join(modelPagesDir, modelPageName(group))] += moved
+	}
+}
+
+// modelMovedTo is a line at the old anchor of model key that links to its new one.
+func modelMovedTo(key string, place map[string]string) string {
+	label := attractor.ModelLabel(key)
+	return "- <a name=\"" + anchor(label) + "\"></a>[" + mdEscape(label) + "](" + place[key] + ")\n"
 }
 
 // modelThumbs is a group's part of the index, five small pictures to a row.
