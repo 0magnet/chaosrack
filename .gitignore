@@ -69,3 +69,9 @@
 /assets/canvaswasm/chaosrack-canvas.wasm
 /assets/canvaswasm/chaosrack-canvas.size
 /assets/canvaswasm/wasm_exec.js
+
+# The documents as pages, which `make documents` and the deploy write beside
+# their markdown.
+/docs/**/*.html
+!/docs/compare.html
+/manual/*.html

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm hybrid-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check compare-check site-check sweep lint-panel publish-gifs highlights catalog control-check check-names check-inits wasm-size
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm hybrid-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check compare-check site-check sweep lint-panel documents publish-gifs highlights catalog control-check check-names check-inits wasm-size
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -200,6 +200,11 @@ site: ## Regenerate models/ — one readable page per model — and sitemap.xml
 	@# Same attractor.Catalog() docs/models and the selector knobs come from:
 	@# adding a mode adds a page, and `site-check` fails when it has not.
 	go run . uitool site
+
+documents: ## Write the HTML pages of docs/ and manual/, as the deploy does; none is committed
+	@# They land beside their markdown, where .gitignore keeps them out, and
+	@# sitemap.xml gains their addresses: put that back before a commit.
+	CGO_ENABLED=$(CGO) go run . uitool documents
 
 readme-check: ## Report whether docs/models and docs/modules are up to date
 	@# The pages are written from attractor.Catalog(), the manual's text and the

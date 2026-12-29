@@ -99,6 +99,10 @@ it short and in plain words. Everything else goes on a page of its own under
 Change what they say in the manual's text or in pkg/uitool, not in the pages. A
 module in a new bay needs a page in `modulePageList` (modulepages.go).
 
+Every document is a page of the website too, made from the markdown at the deploy
+(`uitool documents`). Its links are written for GitHub, and HTML in it has to be
+closed in its place.
+
 A test follows every relative link, picture and heading in every page, so a
 page or a heading that moves takes its links with it. The `<a name>` marks in
 README.md keep the addresses of its old sections working. Leave them there.

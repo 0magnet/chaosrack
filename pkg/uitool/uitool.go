@@ -9,6 +9,7 @@
 //	chaosrack uitool readme [flags]   write docs/models and docs/modules (see readme.go)
 //	chaosrack uitool compare [flags]  write docs/compare.html and its list of sources (see compare.go)
 //	chaosrack uitool site   [flags]   per-model HTML pages + sitemap (see site.go)
+//	chaosrack uitool documents        an HTML page of every document of docs/ and manual/ (see documents.go)
 //	chaosrack uitool demo   [flags]   chaos-monkey demo-reel recorder (see demo.go)
 //	chaosrack uitool layout [flags]   control-panel geometry invariants (see layout.go)
 //	chaosrack uitool sweep  [flags]   every model and switch in a fixed order, with invariants (see sweep.go)
@@ -44,12 +45,12 @@ var (
 )
 
 // subcommands names what Command accepts as its one argument.
-var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "touches", "panelsame", "panelrise", "viewhold", "power", "videochain", "compare"}
+var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "touches", "panelsame", "panelrise", "viewhold", "power", "videochain", "compare", "documents"}
 
 // Command is `chaosrack uitool <sub> [flags]`.
 func Command() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelsame|panelrise|viewhold|power|videochain|compare>",
+		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelsame|panelrise|viewhold|power|videochain|compare|documents>",
 		Short:     "CDP-driven UI test, fuzz and capture harnesses",
 		Long:      "The CDP-driven UI test, fuzz and capture harnesses. Run `chaosrack uitool <sub> --help` for the flags (all subcommands share one set).",
 		Args:      cobra.ExactArgs(1),
@@ -111,6 +112,8 @@ func runSub(sub string) {
 		runReadme()
 	case "compare":
 		runCompare()
+	case "documents":
+		runDocuments()
 	case "modules":
 		runModules()
 	case "html":
@@ -138,7 +141,7 @@ func runSub(sub string) {
 	case "panelsame":
 		runPanelSame()
 	default:
-		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelsame|panelrise|viewhold|power|videochain|compare> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|touches|panelsame|panelrise|viewhold|power|videochain|compare|documents> [flags]")
 		os.Exit(2)
 	}
 	exit(0)

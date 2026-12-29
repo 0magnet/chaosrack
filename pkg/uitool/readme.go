@@ -258,7 +258,10 @@ func heading(line string) (int, string) {
 // uniqueAnchor is anchor() plus GitHub's duplicate suffixing: the second
 // heading that slugs the same way gets -1, the third -2.
 func uniqueAnchor(text string, counts map[string]int) string {
-	base := anchor(text)
+	return anchorNumbered(anchor(text), counts)
+}
+
+func anchorNumbered(base string, counts map[string]int) string {
 	n := counts[base]
 	counts[base]++
 	if n == 0 {
@@ -274,8 +277,10 @@ func uniqueAnchor(text string, counts map[string]int) string {
 // The punctuation rule is the one that matters here: an em dash is dropped but
 // the spaces around it are not, so "FVF — Harmonic Wobbulator" becomes
 // "fvf--harmonic-wobbulator", with the double hyphen.
-func anchor(text string) string {
-	text = stripInlineMarkdown(text)
+func anchor(text string) string { return anchorSlug(stripInlineMarkdown(text)) }
+
+// anchorSlug is the slug of a heading's text, its markdown already read.
+func anchorSlug(text string) string {
 	var b strings.Builder
 	for _, r := range strings.ToLower(text) {
 		switch {

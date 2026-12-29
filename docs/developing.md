@@ -72,6 +72,12 @@ is what the tooltips and the Info window show.
 the block of its program in `docs/compare/programs.txt` and the source line
 below it, then run the command. The top of the file explains its form.
 
+The website shows every document of `docs/` and `manual/` as a page, with
+[an index](https://chaosrack.magnetosphere.net/docs/). `chaosrack uitool documents`
+makes them at each deploy, and none is committed. A new document needs nothing
+but its markdown. `make documents` writes them beside it, to look at. The look
+they share with the comparison page is `docs/look.css`.
+
 ## Testing & tooling
 
 The UI is tested in a real browser over the Chrome DevTools Protocol

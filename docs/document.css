@@ -1,0 +1,26 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{font-size:16px;line-height:1.6;margin:0 auto;max-width:1000px;padding:20px 24px 60px;overflow-wrap:break-word}
+nav,footer{color:#9aa4ae;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;margin-bottom:26px}
+footer{border-top:1px solid #2a3038;margin-top:48px;padding-top:14px;clear:both}
+h1,h2,h3,h4{line-height:1.25;color:#eef1f4}h1{font-size:28px;margin:0 0 14px}
+h2{font-size:21px;margin:42px 0 12px;padding-bottom:6px;border-bottom:1px solid #2a3038}h3{font-size:17px;margin:28px 0 8px}h4{font-size:16px;margin:22px 0 6px}
+p,ul,ol,blockquote,summary{max-width:46em}p{margin:0 0 14px}ul,ol{margin:0 0 14px;padding-left:26px}li{margin-bottom:4px}
+:target{scroll-margin-top:12px}h1:target,h2:target,h3:target,h4:target{color:#e8b84a}
+code{background:#1b2027;border-radius:3px;padding:1px 4px;font:0.88em/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:#12161b;border:1px solid #2a3038;border-radius:4px;padding:12px 14px;overflow-x:auto}pre code{background:none;padding:0;font-size:13.5px}
+img{max-width:100%;height:auto;vertical-align:middle}
+img[align=left]{margin:4px 22px 14px 0}img[align=right]{margin:4px 0 14px 22px}
+.scroll{overflow-x:auto;max-width:100%;margin:0 0 18px}
+th,td{padding:6px 10px;text-align:left;vertical-align:top;overflow-wrap:normal}th{background:#161b21;color:#c3cad2;font-weight:600}
+blockquote{border-left:3px solid #46505c;color:#9aa4ae;margin:0 0 14px;padding:2px 16px}
+hr{border:0;border-top:1px solid #2a3038;margin:30px 0}
+details{margin:0 0 14px}summary{cursor:pointer;color:#9fb3c8}
+.documents{list-style:none;padding:0;max-width:none}.documents>li{margin-bottom:16px}
+.documents span,.parts{color:#9aa4ae;display:block;max-width:46em}.documents .parts{margin-top:3px;font-size:14.5px;max-width:none}
+@media (max-width:600px){
+body{padding:14px 14px 40px}h1{font-size:24px}h2{font-size:19px}
+img[align=left],img[align=right]{float:none;display:block;margin:0 0 14px}
+.scroll td,.scroll th{padding:5px 8px;min-width:8.5em}
+}
+@media (min-width:601px){td img.sized{max-width:none}}

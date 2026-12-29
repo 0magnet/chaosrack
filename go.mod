@@ -38,6 +38,7 @@ require (
 	github.com/tdewolff/font v0.0.0-20261010204837-88a7f6b56918
 	github.com/tetratelabs/wazero v1.12.0
 	github.com/yuin/goldmark v1.8.8
+	github.com/yuin/goldmark-emoji v1.0.6
 	gitlab.com/russoj88/stl v1.0.2
 	golang.org/x/image v0.49.0
 	golang.org/x/net v0.65.0
@@ -120,7 +121,6 @@ require (
 	github.com/ugorji/go/codec v1.3.2 // indirect
 	github.com/xo/terminfo v1.4.0 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
-	github.com/yuin/goldmark-emoji v1.0.6 // indirect
 	go.mongodb.org/mongo-driver/v2 v2.11.0 // indirect
 	golang.org/x/arch v0.34.0 // indirect
 	golang.org/x/crypto v0.62.0 // indirect
