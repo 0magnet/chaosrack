@@ -206,9 +206,10 @@ const blurred = step => {
 	bind(3, mask.t);
 };
 // The picture made last, wide by high, for who reads its pixels. It is asked for and
-// taken when the card has it, as waiting for the card would hold up the page.
+// taken when the card has it, as waiting for the card would hold up the page. With
+// straight it is the one from before the magnet.
 let reading = null;
-const ask = (wide, high) => {
+const ask = (wide, high, straight) => {
 	if (gl.isContextLost()) return;
 	rare.pack ||= gl.createBuffer();
 	if (!rare.half || rare.wide != wide || rare.high != high) {
@@ -216,7 +217,7 @@ const ask = (wide, high) => {
 		Object.assign(rare, {wide, high, half: layer(gl.RGBA8, 2 * wide, 2 * high), read: layer(gl.RGBA8, wide, high)});
 	}
 	// In two steps, which each pixel of it has a part in, and the top row first.
-	let from = null, size = [w, h];
+	let from = straight ? kept[0].f : null, size = [w, h];
 	for (const [to, k] of [[rare.half, 2], [rare.read, 1]]) {
 		gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
 		gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to.f);

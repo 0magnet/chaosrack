@@ -69,6 +69,9 @@ func (s *Step) bend() Bend {
 	return b
 }
 
+// Up reports whether there is a magnet at all.
+func (b *Bend) Up() bool { return b.poles[0].Strength != 0 }
+
 // The places that BendPlaces works out, across and down.
 const (
 	bendWide = 64
@@ -103,8 +106,20 @@ func (p *BendPlaces) Take(b Bend) {
 // From is the place that the magnet throws to u, v, 0 to 1 across and down from the top
 // left. It is out of the picture where the tube stays dark.
 func (p *BendPlaces) From(u, v float32) (fromU, fromV float32) {
+	du, dv := p.at(u, v)
+	return u - du, v + dv
+}
+
+// Lands is where the magnet throws a beam that is aimed at u, v, as far as it throws the
+// one that lands there.
+func (p *BendPlaces) Lands(u, v float32) (toU, toV float32) {
+	du, dv := p.at(u, v)
+	return u + du, v - dv
+}
+
+func (p *BendPlaces) at(u, v float32) (du, dv float32) {
 	if p.of.poles[0].Strength == 0 {
-		return u, v
+		return 0, 0
 	}
 	x, y := min(max(u, 0), 1)*bendWide, min(max(v, 0), 1)*bendHigh
 	i, j := min(int(x), bendWide-1), min(int(y), bendHigh-1)
@@ -115,7 +130,19 @@ func (p *BendPlaces) From(u, v float32) (fromU, fromV float32) {
 	for k := range d {
 		d[k] = (at[k]*(1-x)+at[k+2]*x)*(1-y) + (under[k]*(1-x)+under[k+2]*x)*y
 	}
-	return u - d[0], v + d[1]
+	return d[0], d[1]
+}
+
+// Straight is the picture Next made last as it was before the magnet, new each time.
+func (c *Chain) Straight() []byte {
+	out := make([]byte, 4*c.w*c.h)
+	c.rows(func(y int) {
+		to := out[4*c.w*(c.h-1-y):]
+		for i, one := range c.kept[0][4*c.w*y : 4*c.w*(y+1)] {
+			to[i] = byte(min(max(one, 0), 1)*255 + 0.5)
+		}
+	})
+	return out
 }
 
 // magnetTake works them out if the magnet has moved.
