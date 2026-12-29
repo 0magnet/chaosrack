@@ -3,6 +3,7 @@ package rackhost
 import (
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 )
@@ -144,9 +145,19 @@ func TestPaletteShiftMovesEveryMap(t *testing.T) {
 func TestARunningFigureStaysInsideItsCell(t *testing.T) {
 	for _, model := range []string{"hopalong", "sprott"} {
 		r := newRack(t)
+		// Its own clock: a slow machine would have a flow get to one of the far loops
+		// that the fit leaves out (attractor.OpeningReach).
+		now := time.Now()
+		r.sound.mu.Lock()
+		r.sound.now = func() time.Time { return now }
+		r.sound.mu.Unlock()
+		r.scene.mu.Lock()
+		r.scene.last = now
+		r.scene.mu.Unlock()
 		set(t, r, "auto-rotate", "0", r.selector, model, "view-n", "4", "grid-lbl", "0")
 		const w, h = 640, 400
 		for range 12 {
+			now = now.Add(time.Second / 60)
 			if _, err := r.Scene(w, h, 1); err != nil {
 				t.Fatal(err)
 			}
