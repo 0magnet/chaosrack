@@ -49,6 +49,8 @@ type Scene struct {
 	pane   image.Rectangle // the rack's pane, as rackcanvas reports it
 	paneAt time.Time       // when the rack last asked for the model
 	shown  bool
+	last   *sceneframe.Frame // the frame shown, and where
+	at     [2]image.Rectangle
 }
 
 // New is the model src draws, for layer to draw over ts.
@@ -89,6 +91,13 @@ func (s *Scene) CanvasScene(w, h int) (*rackpic.Image, error) {
 	if err != nil || f == nil {
 		s.hide()
 		return nil, err
+	}
+	s.mu.Lock()
+	still := s.shown && s.at == [2]image.Rectangle{pane, panel} && f.Still(s.last)
+	s.last, s.at = f, [2]image.Rectangle{pane, panel}
+	s.mu.Unlock()
+	if still {
+		return nil, nil // the window has this picture
 	}
 	s.layer.FrameSet(f)
 	img := glterm.TabSurfaceImage{At: pane, Image: s.layer}
