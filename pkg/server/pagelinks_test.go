@@ -19,6 +19,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/0magnet/chaosrack/pkg/mediaaddress"
+	"github.com/0magnet/chaosrack/pkg/mediarelay"
 	"github.com/0magnet/chaosrack/pkg/pagelink"
 )
 
@@ -31,11 +32,11 @@ func pageLinksEngine(t *testing.T, say http.HandlerFunc, read func(site, address
 	site, _ := relaySite(t, say)
 	here := netip.MustParseAddrPort(site.Listener.Addr().String())
 	r := gin.New()
-	pageLinksServe(r, relayClient(func(at netip.AddrPort) error {
+	pageLinksServe(r, mediarelay.Client(func(at netip.AddrPort) error {
 		if at == here {
 			return nil
 		}
-		return relayDialAllowed(at)
+		return mediarelay.DialAllowed(at)
 	}), newPageReader(func(_ context.Context, address string) (pagelink.Extract, error) { return read(site.URL, address) }))
 	return site, r
 }

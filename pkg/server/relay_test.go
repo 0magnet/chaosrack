@@ -17,6 +17,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/0magnet/chaosrack/pkg/mediaaddress"
+	"github.com/0magnet/chaosrack/pkg/mediarelay"
 )
 
 const relayTestSound = "0123456789"
@@ -42,14 +43,14 @@ func relaySite(t *testing.T, say http.HandlerFunc) (*relayTestSite, *gin.Engine)
 		if at == here {
 			return nil
 		}
-		return relayDialAllowed(at)
+		return mediarelay.DialAllowed(at)
 	})
 }
 
 func relayEngine(allowed func(netip.AddrPort) error) *gin.Engine {
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
-	mountRelay(r, relayClient(allowed))
+	mountRelay(r, mediarelay.Client(allowed))
 	return r
 }
 
@@ -179,7 +180,7 @@ func TestTheRelayAnswersOnlySoundsVideosAndPictures(t *testing.T) {
 }
 
 func TestTheRelayTakesOnlyWebAddresses(t *testing.T) {
-	r := relayEngine(relayDialAllowed)
+	r := relayEngine(mediarelay.DialAllowed)
 	for _, address := range []string{"", "file:///etc/passwd", "ftp://a.example/x", "gopher://a.example/", "https://me:secret@a.example/x", "http://", "/stream"} {
 		if got := relayRefused(t, r, address); got != mediaaddress.RefusalAddress {
 			t.Errorf("%q is refused with %q", address, got)
@@ -193,7 +194,7 @@ func TestTheRelayConnectsToNothingOfThisMachine(t *testing.T) {
 		"::ffff:127.0.0.1": false, "::ffff:169.254.1.1": false, "fe80::1%eth0": false, "ff02::1": false,
 		"192.168.1.5": true, "10.0.0.1": true, "172.16.0.1": true, "fd00::1": true, "93.184.216.34": true, "2606:2800:220:1::1": true,
 	} {
-		if err := relayDialAllowed(netip.AddrPortFrom(netip.MustParseAddr(at), 80)); (err == nil) != want {
+		if err := mediarelay.DialAllowed(netip.AddrPortFrom(netip.MustParseAddr(at), 80)); (err == nil) != want {
 			t.Errorf("%s: %v", at, err)
 		}
 	}
@@ -201,7 +202,7 @@ func TestTheRelayConnectsToNothingOfThisMachine(t *testing.T) {
 	site := httptest.NewServer(relaySays("audio/mpeg", relayTestSound))
 	defer site.Close()
 	_, port, _ := strings.Cut(strings.TrimPrefix(site.URL, "http://"), ":")
-	r := relayEngine(relayDialAllowed)
+	r := relayEngine(mediarelay.DialAllowed)
 	for _, host := range []string{"127.0.0.1", "localhost", "[::1]", "[::ffff:127.0.0.1]", "0.0.0.0", "2130706433", "127.1"} {
 		if got := relayRefused(t, r, "http://"+host+":"+port+"/a.mp3"); got != mediaaddress.RefusalMachine && got != mediaaddress.RefusalSilent {
 			t.Errorf("%s is refused with %q", host, got)

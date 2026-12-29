@@ -24,6 +24,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/spf13/cobra"
+
+	"github.com/0magnet/chaosrack/pkg/mediarelay"
 )
 
 var (
@@ -328,8 +330,8 @@ panel), ctl and rack reach it.`,
 		mountShader(r1)
 		mountStream(r1)
 		mountRadioDirectory(r1, newRadioDirectory())
-		mountRelay(r1, relayClient(relayDialAllowed))
-		if err := mountPageLinks(r1, relayClient(relayDialAllowed)); err != nil {
+		mountRelay(r1, mediarelay.Client(mediarelay.DialAllowed))
+		if err := mountPageLinks(r1, mediarelay.Client(mediarelay.DialAllowed)); err != nil {
 			_ = ln.Close() //nolint:errcheck // not served yet
 			return err
 		}
