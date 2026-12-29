@@ -239,6 +239,8 @@ func BenchmarkChain(b *testing.B) {
 	}{
 		{"mirror", mirror}, {"key", key}, {"color", color}, {"edges", edges}, {"feedback", feedback}, {"trails", trails},
 		{"all", slices.Concat(mirror, key, color, edges, feedback, trails)},
+		{"negative", slices.Concat(feedback, []float64{FeedbackFocus, 0.4, FeedbackNegative, 0.5})},
+		{"magnet", []float64{MagnetStrength, 50, MagnetDistance, 30}},
 	} {
 		b.Run(one.name, func(b *testing.B) {
 			var c Chain
@@ -280,4 +282,151 @@ func TestAStillPicturesFeedbackGrowsAndComesToRest(t *testing.T) {
 	if s := set(EdgesOn, 1); s.StillSeconds() > 0.2 {
 		t.Errorf("with nothing to remember it runs for %g s", s.StillSeconds())
 	}
+}
+
+// NEGATIVE grows a pattern where there was a plain field and one spot, which stays when
+// the spot is gone, and it never has the picture as a whole flash.
+func TestNegativeGrowsAPatternWithoutFlashing(t *testing.T) {
+	const w, h = 160, 120
+	spot := make([]byte, 4*w*h)
+	for i := range spot {
+		spot[i] = 20
+	}
+	for y := 50; y < 60; y++ {
+		for x := 60; x < 70; x++ {
+			copy(spot[4*(y*w+x):], []byte{250, 200, 90, 255})
+		}
+	}
+	for _, negative := range []float64{0.2, 0.5, 1} {
+		for _, gain := range []float64{0.93, 0.98} {
+			s := set(FeedbackOn, 1, FeedbackGain, gain, FeedbackFocus, 0.4, FeedbackNegative, negative, FeedbackZoom, 0.5, FeedbackTurn, 60)
+			var c Chain
+			bright, turns, way, was := 0.0, 0, 0.0, []byte(nil)
+			for i := range 300 {
+				out := c.Next(spot, w, h, s.Step(1./30, w, h), true)
+				b := brightness(out)
+				if by := b - bright; i > 0 && math.Abs(by) > 0.02 {
+					if by*way < 0 {
+						turns++
+					}
+					way = by
+				}
+				bright, was = b, out
+			}
+			if turns > 0 {
+				t.Errorf("negative %g at gain %g: the brightness goes up and down %d times", negative, gain, turns)
+			}
+			least, most := 255, 0
+			for x := range w {
+				v := int(was[4*(100*w+x)+1])
+				least, most = min(least, v), max(most, v)
+			}
+			if grown := most-least > 120; grown != (negative >= 0.5) {
+				t.Errorf("negative %g at gain %g: far from the spot it goes from %d to %d", negative, gain, least, most)
+			}
+		}
+	}
+	if s := set(FeedbackOn, 1, FeedbackNegative, 0.5); !math.IsInf(s.StillSeconds(), 1) {
+		t.Error("the pattern of a still picture stops")
+	}
+}
+
+// FOCUS and UP at rest, and NEGATIVE, change nothing of a step, and neither does a magnet
+// of no strength.
+func TestWhatIsNewRestsWithoutATrace(t *testing.T) {
+	s := set(FeedbackOn, 1, MagnetX, 40, MagnetDistance, 30, MagnetTilt, 45)
+	step := s.Step(1./30, testW, testH)
+	if s := set(MagnetX, 40, MagnetDistance, 30); s.Up() {
+		t.Error("a magnet of no strength is on")
+	}
+	if step.blurred() || step.magnetized() || step[stepUp] != 0 {
+		t.Errorf("at rest the step is %v", step)
+	}
+}
+
+func TestTheMagnetBendsAndColorsThePicture(t *testing.T) {
+	const w, h = 96, 54
+	white := make([]byte, 4*w*h)
+	for i := range white {
+		white[i] = 255
+	}
+	var c Chain
+	s := set(MagnetStrength, 60, MagnetDistance, 30)
+	out := c.Next(white, w, h, s.Step(1./30, w, h), true)
+	tinted, dark := 0, 0
+	for i := 0; i < len(out); i += 4 {
+		if r, g, b := int(out[i]), int(out[i+1]), int(out[i+2]); max(r, g, b)-min(r, g, b) > 25 {
+			tinted++
+		}
+		if out[i] == 0 && out[i+1] == 0 && out[i+2] == 0 {
+			dark++
+		}
+		if out[i+3] != 255 {
+			t.Fatal("a picture without holes has one now")
+		}
+	}
+	if tinted < w*h/20 || dark == 0 {
+		t.Errorf("of %d pixels %d are tinted and %d dark", w*h, tinted, dark)
+	}
+	// It stands by itself and is gone with its strength.
+	if d := apart(c.Next(white, w, h, s.Step(1./30, w, h), true), out); d > 1 {
+		t.Errorf("a moment later the picture is %d off", d)
+	}
+	if d := apart(c.Next(white, w, h, set(MagnetX, 40).Step(1./30, w, h), true), white); d != 0 {
+		t.Errorf("without the magnet the picture is %d off", d)
+	}
+	for _, d := range [][2]float64{{0, 0}, {0.1, 0.05}, {-1, 2}} {
+		for gun := range 3 {
+			on := landing(gun, d[0], d[1])
+			if sum := on[0] + on[1] + on[2]; math.Abs(float64(sum)-1) > 1e-6 {
+				t.Errorf("beam %d thrown by %v lights %g", gun, d, sum)
+			}
+			if d == [2]float64{} && on[gun] < 0.999 {
+				t.Errorf("beam %d unthrown lands on %v", gun, on)
+			}
+		}
+	}
+}
+
+// Bend says of a place what the picture there shows, for what stands beside the picture.
+func TestBendIsWhereThePictureComesFrom(t *testing.T) {
+	const w, h = 160, 120
+	ramp := make([]byte, 4*w*h)
+	for y := range h {
+		for x := range w {
+			copy(ramp[4*(y*w+x):], []byte{128, byte(x + 40), 128, 255})
+		}
+	}
+	s := set(MagnetStrength, 30, MagnetX, 20, MagnetDistance, 100, MagnetTilt, 30, MagnetTurn, 40)
+	var bend, rest BendPlaces
+	bend.Take(s.Bend(w, h))
+	var c Chain
+	step := s.Step(1./30, w, h)
+	c.Next(ramp, w, h, step, true)
+	for _, at := range [][2]int{{40, 30}, {120, 30}, {80, 60}, {50, 100}} {
+		u, _ := bend.From((float32(at[0])+0.5)/w, (float32(at[1])+0.5)/h)
+		m := c.magnet.thrown[magnetNumbers*((h-1-at[1])*w+at[0]):]
+		if want := (float32(at[0])+0.5)/w - m[0]; math.Abs(float64(u-want)) > 1e-3 {
+			t.Errorf("at %v the picture comes from %g, and Bend says %g", at, want, u)
+		}
+	}
+	rest.Take(set(MagnetX, 20).Bend(w, h))
+	if u, v := rest.From(0.3, 0.7); u != 0.3 || v != 0.7 {
+		t.Errorf("without a magnet 0.3, 0.7 comes from %g, %g", u, v)
+	}
+}
+
+func BenchmarkBend(b *testing.B) {
+	bends := []Bend{set(MagnetStrength, 30, MagnetTilt, 30).Bend(640, 480), set(MagnetStrength, 31, MagnetTilt, 30).Bend(640, 480)}
+	var p BendPlaces
+	b.Run("take", func(b *testing.B) {
+		for i := 0; b.Loop(); i++ {
+			p.Take(bends[i%2])
+		}
+	})
+	b.Run("from", func(b *testing.B) {
+		for b.Loop() {
+			p.From(0.3, 0.7)
+		}
+	})
 }

@@ -19,6 +19,9 @@ type Chain struct {
 	// places is where in the picture the mirror has each pixel, kept while it stands.
 	places    []float32
 	placesFor [4]float32
+
+	blurs  blurs
+	magnet magnetPlaces
 }
 
 // Forget has the next picture be the first.
@@ -46,19 +49,29 @@ func (c *Chain) Next(pix []byte, w, h int, step Step, goes bool) []byte {
 		c.rows(func(y int) { c.fold(y, &step) })
 	}
 	c.rows(func(y int) { c.shape(y, pix, &step, folded) })
+	if step.blurred() {
+		c.blur(c.kept[1], &step)
+	}
 	c.rows(func(y int) { c.remember(y, &step) })
+	if step.magnetized() {
+		c.magnetTake(&step)
+		c.rows(func(y int) { c.bend(y, &step) })
+	}
 	return c.out
 }
 
 // rows has do make every row, on as many processors as there are.
-func (c *Chain) rows(do func(y int)) {
-	n := min(runtime.GOMAXPROCS(0), c.h)
+func (c *Chain) rows(do func(y int)) { rowsShared(c.h, do) }
+
+// rowsShared is do for each of high rows, on as many processors as there are.
+func rowsShared(high int, do func(y int)) {
+	n := min(runtime.GOMAXPROCS(0), high)
 	var wait sync.WaitGroup
 	for k := range n {
 		wait.Add(1)
 		go func() {
 			defer wait.Done()
-			for y := c.h * k / n; y < c.h*(k+1)/n; y++ {
+			for y := high * k / n; y < high*(k+1)/n; y++ {
 				do(y)
 			}
 		}()
@@ -126,11 +139,13 @@ func (c *Chain) color(pix []byte, u, v float32) (r, g, b float32) {
 
 // between is the pixel left of and under u and v, -1 at the least, and how far
 // over to the next ones they are.
-func (c *Chain) between(u, v float32) (i, j int, fx, fy float32) {
-	x, y := min(max(u, 0), 1)*float32(c.w)+0.5, min(max(v, 0), 1)*float32(c.h)+0.5
+func (c *Chain) between(u, v float32) (i, j int, fx, fy float32) { return between(c.w, c.h, u, v) }
+
+func between(w, h int, u, v float32) (i, j int, fx, fy float32) {
+	x, y := min(max(u, 0), 1)*float32(w)+0.5, min(max(v, 0), 1)*float32(h)+0.5
 	i, j = int(x), int(y)
 	fx, fy = x-float32(i), y-float32(j)
-	return min(i-1, c.w-1), min(j-1, c.h-1), fx, fy
+	return min(i-1, w-1), min(j-1, h-1), fx, fy
 }
 
 // keyed is how much is left of a color by the key.
@@ -189,9 +204,13 @@ func (c *Chain) remember(y int, s *Step) {
 		if feedback > 0 {
 			u := ((float32(x)+0.5)/float32(c.w) - 0.5) * aspect * s[stepSmaller]
 			w := v * s[stepSmaller]
-			u, w = (u*s[stepTurnCos]+w*s[stepTurnSin])/aspect+0.5-s[stepSide], w*s[stepTurnCos]-u*s[stepTurnSin]+0.5
+			u, w = (u*s[stepTurnCos]+w*s[stepTurnSin])/aspect+0.5-s[stepSide], w*s[stepTurnCos]-u*s[stepTurnSin]+0.5-s[stepUp]
 			if u >= 0 && u <= 1 && w >= 0 && w <= 1 {
-				best, most = mixed(p, c.before(was, u, w), best, feedback, s[stepFeedbackHueCos], s[stepFeedbackHueSin], most)
+				last := pixelBetween(was, c.w, c.h, u, w)
+				if s.blurred() {
+					last = c.blurs.softened(last, u, w, s)
+				}
+				best, most = mixed(p, last, best, feedback, s[stepFeedbackHueCos], s[stepFeedbackHueSin], most)
 			}
 		}
 		if trail > 0 {
@@ -222,12 +241,12 @@ func (c *Chain) edged(x, y int, p [4]float32, s *Step) [4]float32 {
 	return p
 }
 
-// before is the picture was at u and v, mixed of the four pixels nearest.
-func (c *Chain) before(was []float32, u, v float32) (out [4]float32) {
-	i, j, fx, fy := c.between(u, v)
-	i1, j1 := min(max(i+1, 0), c.w-1), min(max(j+1, 0), c.h-1)
+// pixelBetween is the picture was, w by h, at u and v, mixed of the four pixels nearest.
+func pixelBetween(was []float32, w, h int, u, v float32) (out [4]float32) {
+	i, j, fx, fy := between(w, h, u, v)
+	i1, j1 := min(max(i+1, 0), w-1), min(max(j+1, 0), h-1)
 	i, j = max(i, 0), max(j, 0)
-	low, high := was[4*c.w*j:], was[4*c.w*j1:]
+	low, high := was[4*w*j:], was[4*w*j1:]
 	for k := range out {
 		a, d := low[4*i+k], high[4*i+k]
 		a, d = a+fx*(low[4*i1+k]-a), d+fx*(high[4*i1+k]-d)

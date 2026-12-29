@@ -139,6 +139,9 @@ func runVideoChain() {
 		{name: "color", knobs: map[int]float64{videochain.ColorOn: 1, videochain.ColorHue: 100, videochain.ColorSplit: 0.3}},
 		{name: "edges", knobs: map[int]float64{videochain.EdgesOn: 1, videochain.EdgesGain: 3, videochain.EdgesMix: 0.3}},
 		{name: "feedback", knobs: map[int]float64{videochain.FeedbackOn: 1, videochain.FeedbackGain: 0.9, videochain.FeedbackZoom: 1, videochain.FeedbackTurn: 40, videochain.FeedbackHue: 90, videochain.FeedbackSide: 0.1}},
+		// A pattern that grows is another one by the last places of its numbers.
+		{name: "negative", most: 12, knobs: map[int]float64{videochain.FeedbackOn: 1, videochain.FeedbackGain: 0.93, videochain.FeedbackZoom: 1, videochain.FeedbackTurn: 40, videochain.FeedbackUp: 0.2, videochain.FeedbackFocus: 0.35, videochain.FeedbackNegative: 0.5}},
+		{name: "magnet", knobs: map[int]float64{videochain.MagnetStrength: 40, videochain.MagnetX: 30, videochain.MagnetY: 20, videochain.MagnetDistance: 30, videochain.MagnetTilt: 30, videochain.MagnetTurn: 50}},
 		{name: "trails", knobs: map[int]float64{videochain.TrailsOn: 1, videochain.TrailsTime: 0.5, videochain.TrailsHue: 180}},
 	}
 	all := map[int]float64{}
