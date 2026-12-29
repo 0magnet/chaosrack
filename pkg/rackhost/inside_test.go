@@ -157,3 +157,21 @@ func TestEveryModelInsideDraws(t *testing.T) {
 		}
 	}
 }
+
+// One picture at a time: a TV station gives way to a model, and a model to a station.
+func TestAModelInsideAndTheTVTakeTurns(t *testing.T) {
+	r := insideRack(t, "globe")
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.sound.mu.Lock()
+	defer r.sound.mu.Unlock()
+	r.sound.tv.on = true
+	r.insideStart("lorenz")
+	if r.sound.tv.on || !r.videoIn.inside.on {
+		t.Error("the station stays on under a model")
+	}
+	r.videoStart(func() {})
+	if r.videoIn.inside.on {
+		t.Error("the model stays on under a video")
+	}
+}
