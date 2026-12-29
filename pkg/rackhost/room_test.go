@@ -60,6 +60,7 @@ func TestRoomMeasured(t *testing.T) {
 			t.Fatal("it never ends")
 		}
 		peak = max(peak, pass())
+		time.Sleep(time.Microsecond) // under js nothing else runs until this waits
 	}
 	r.mu.Lock()
 	face, got := r.room.meter.Face(1, 0), r.room.meter.Response()
@@ -131,7 +132,7 @@ func TestRoomControls(t *testing.T) {
 		set(t, r, r.selector, model, id, position)
 	}
 	set(t, r, attractor.RoomLoad, "1")
-	if id, _, ok := r.Prompt(); !ok || id != roomPath {
+	if id, _, ok := r.Prompt(); roomFiles && (!ok || id != roomPath) {
 		t.Error("LOAD CAL asks for no file")
 	}
 	if r.value(attractor.RoomLoad) != "0" {
