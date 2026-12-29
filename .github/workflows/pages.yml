@@ -105,6 +105,15 @@ jobs:
           go-version: stable
       - name: add the Gio window
         run: make gio-wasm GIOWASM=gio
+      # Every document of docs/ and manual/ as a page beside its markdown, the
+      # index of them at /docs/, and their addresses in sitemap.xml
+      # (pkg/uitool/documents.go). After the gallery, whose pictures it measures.
+      - name: add the documents' pages
+        run: |
+          set -euo pipefail
+          CGO_ENABLED=0 go run . uitool documents
+          ls -l docs/index.html docs/midi.html docs/models/index.html manual/index.html
+          grep -q '/docs/midi.html</loc>' sitemap.xml
       # The showreel (scenes/showreel), played by
       # /?scene=/scenes/showreel.wasm&panel=rise. TinyGo's build of it runs
       # several times as fast in the page as Go's. The toolchain is ci's.
