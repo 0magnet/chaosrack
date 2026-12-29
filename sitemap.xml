@@ -87,6 +87,10 @@
   <url><loc>https://chaosrack.magnetosphere.net/models/yuwang2.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/thinbutterfly.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/fourwings.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/qichen.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/luchen.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/dongwings.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/wangwings.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/vb5.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/vb6.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/vb14.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -108,6 +112,7 @@
   <url><loc>https://chaosrack.magnetosphere.net/models/m8.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/m9.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/m10.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/m5.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/sl1.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/sl2.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/sl3.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -194,6 +199,9 @@
   <url><loc>https://chaosrack.magnetosphere.net/models/perpetual.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/cs4.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/abslabyrinth.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/chuacubic.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/chuascrolls.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/strizhak.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/stokesdrop.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/stretchtwistfold.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/gissinger.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -204,6 +212,11 @@
   <url><loc>https://chaosrack.magnetosphere.net/models/iceages.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/pulsedneurons.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/wilsoncowan.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/blinkingvortex.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/blinkingrotlet.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/doublegyre.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/squirmer.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/lidcavity.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/injectedlaser.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/laserfeedback.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/calcium.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -240,6 +253,9 @@
   <url><loc>https://chaosrack.magnetosphere.net/models/qi4.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/lorenzstenflo.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/quadrupole.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/hyperyan.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/hyperyang.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/sprottcwings.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/henon.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/ikeda.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/clifford.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -257,17 +273,45 @@
   <url><loc>https://chaosrack.magnetosphere.net/models/cubicmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/pinchersmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/rationalline.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/intermittencymap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/piecewisemap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/iterativesine.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/rickerclark.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/rickerschreiber.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/bellowsmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/vghmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/avrutinschanz.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/sinelogistic.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/schustermap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/glendinningmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/waveletmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/wadamap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/datmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/sinesquaremap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/lozi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/multifold.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/minimalmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/duffingmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/maynardsmith.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/forcedhenon.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/modifiedlozi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/marottolorenz.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/businesscycle.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/belykhline.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/kanekolozi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/svensson.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/bedhead.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/popcorn.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/martinmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/pickoverspace.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/kakadumap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/popcornsquare.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/sinedelay.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/caolai.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/nishikawakaneko.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/sinesine.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/serpentinemap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/crosschaotic.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/burgersmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/rationalplane.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/sinaimap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -277,10 +321,26 @@
   <url><loc>https://chaosrack.magnetosphere.net/models/zaslavskii.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/forcedlogistic.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/coupledlogistic.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/metzlermap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/lauweriermap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/knitmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/hourglassmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/sunflowermap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/flamesmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/ushikimap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/wuyangmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/provenzale.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/belykhmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/rulkovmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/strelkovamap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/gingerbread.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/henonarea.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/mcmillan.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/bogdanov.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/elhadjsprott.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/cubichenon.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/separatrixmap.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://chaosrack.magnetosphere.net/models/modifiedmira.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/pointfractal.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/bifurcation.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://chaosrack.magnetosphere.net/models/poincare.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>

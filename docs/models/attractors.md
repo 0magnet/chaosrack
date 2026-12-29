@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Rossler](#rossler) · [Lorenz](#lorenz) · [Chua](#chua) · [Aizawa](#aizawa) · [Sprott](#sprott) · [Thomas](#thomas) · [Halvorsen](#halvorsen) · [Chen](#chen) · [Dadras](#dadras) · [Rabinovich-Fabrikant](#rabinovich-fabrikant) · [Burke-Shaw](#burke-shaw) · [Lü](#lü) · [Newton-Leipnik](#newton-leipnik) · [Arneodo](#arneodo) · [Chen-Lee](#chen-lee) · [Dequan Li](#dequan-li) · [Three-Scroll](#three-scroll) · [Wang-Sun](#wang-sun) · [Lorenz Mod 2](#lorenz-mod-2) · [Simone](#simone) · [Rucklidge](#rucklidge) · [Genesio-Tesi](#genesio-tesi) · [Shimizu-Morioka](#shimizu-morioka) · [Rikitake Dynamo](#rikitake-dynamo) · [Moore-Spiegel](#moore-spiegel) · [Bouali](#bouali) · [Lorenz-84](#lorenz-84) · [Finance](#finance) · [Hindmarsh-Rose](#hindmarsh-rose) · [Wei (no equilibrium)](#wei-no-equilibrium) · [Sprott Jerk](#sprott-jerk) · [Duffing Oscillator](#duffing-oscillator) · [Hyper-Rössler (4D)](#hyper-rössler-4d) · [Sprott Morph](#sprott-morph) · [Sprott A](#sprott-a) · [Sprott B](#sprott-b) · [Sprott C](#sprott-c) · [Sprott D](#sprott-d) · [Sprott E](#sprott-e) · [Sprott F](#sprott-f) · [Sprott G](#sprott-g) · [Sprott H](#sprott-h) · [Sprott I](#sprott-i) · [Sprott J](#sprott-j) · [Sprott K](#sprott-k) · [Sprott L](#sprott-l) · [Sprott M](#sprott-m) · [Sprott N](#sprott-n) · [Sprott O](#sprott-o) · [Sprott P](#sprott-p) · [Sprott Q](#sprott-q) · [Sprott R](#sprott-r) · [Sprott S](#sprott-s) · [Custom equation](#custom-equation) · [Malasoma](#malasoma) · [WINDMI](#windmi) · [Absolute Jerk](#absolute-jerk) · [Ramp Jerk](#ramp-jerk) · [Square Jerk](#square-jerk) · [Sign Jerk](#sign-jerk) · [Tanh Jerk](#tanh-jerk) · [Sine Jerk](#sine-jerk) · [Diode Jerk](#diode-jerk) · [Sprott HJ2](#sprott-hj2) · [Sprott HJ3](#sprott-hj3) · [Sprott HJ4](#sprott-hj4) · [Sprott HJ5](#sprott-hj5) · [Sprott HJ6](#sprott-hj6) · [Sprott HJ7](#sprott-hj7) · [Sprott HJ8](#sprott-hj8) · [Colpitts Oscillator](#colpitts-oscillator) · [Muthuswamy-Chua](#muthuswamy-chua) · [Noise Generator](#noise-generator) · [RF SQUID](#rf-squid) · [Anishchenko-Astakhov](#anishchenko-astakhov) · [Cellular Neural Network](#cellular-neural-network) · [Liu Xing-Yun](#liu-xing-yun) · [Tigan](#tigan) · [Liu](#liu) · [Zhou-Chen](#zhou-chen) · [Arneodo-Coullet-Tresser](#arneodo-coullet-tresser) · [Yu-Wang](#yu-wang) · [Yu-Wang Cosh](#yu-wang-cosh) · [Thin Butterfly](#thin-butterfly) · [Four Wings](#four-wings) · [Sprott VB5](#sprott-vb5) · [Sprott VB6](#sprott-vb6) · [Sprott VB14](#sprott-vb14) · [Sprott VB16](#sprott-vb16) · [Sprott VB17](#sprott-vb17) · [Sprott VB18](#sprott-vb18) · [Sprott VB19](#sprott-vb19) · [Sprott VB20](#sprott-vb20) · [Sprott VB21](#sprott-vb21) · [Sprott VB22](#sprott-vb22) · [Sprott VB23](#sprott-vb23) · [Sprott VB24](#sprott-vb24) · [Casas-García M1](#casas-garcía-m1) · [Casas-García M2](#casas-garcía-m2) · [Casas-García M3](#casas-garcía-m3) · [Casas-García M4](#casas-garcía-m4) · [Casas-García M6](#casas-garcía-m6) · [Casas-García M7](#casas-garcía-m7) · [Casas-García M8](#casas-garcía-m8) · [Casas-García M9](#casas-garcía-m9) · [Casas-García M10](#casas-garcía-m10) · [Sprott SL1](#sprott-sl1) · [Sprott SL2](#sprott-sl2) · [Sprott SL3](#sprott-sl3) · [Sprott SL4](#sprott-sl4) · [Sprott SL5](#sprott-sl5) · [Sprott SL6](#sprott-sl6) · [Sprott SL7](#sprott-sl7) · [Sprott SL8](#sprott-sl8) · [Sprott SL9](#sprott-sl9) · [Sprott SL10](#sprott-sl10) · [Sprott SL11](#sprott-sl11) · [Sprott SL12](#sprott-sl12) · [Sprott NE3](#sprott-ne3) · [Sprott NE4](#sprott-ne4) · [Sprott NE5](#sprott-ne5) · [Sprott NE6](#sprott-ne6) · [Sprott NE7](#sprott-ne7) · [Sprott NE8](#sprott-ne8) · [Sprott NE9](#sprott-ne9) · [Sprott NE10](#sprott-ne10) · [Sprott NE11](#sprott-ne11) · [Sprott NE12](#sprott-ne12) · [Sprott NE13](#sprott-ne13) · [Sprott NE14](#sprott-ne14) · [Sprott NE15](#sprott-ne15) · [Sprott NE16](#sprott-ne16) · [Sprott NE17](#sprott-ne17) · [Sprott SE1](#sprott-se1) · [Sprott SE2](#sprott-se2) · [Sprott SE3](#sprott-se3) · [Sprott SE4](#sprott-se4) · [Sprott SE6](#sprott-se6) · [Sprott SE8](#sprott-se8) · [Sprott SE9](#sprott-se9) · [Sprott SE10](#sprott-se10) · [Sprott SE11](#sprott-se11) · [Sprott SE13](#sprott-se13) · [Sprott SE14](#sprott-se14) · [Sprott SE15](#sprott-se15) · [Sprott SE16](#sprott-se16) · [Sprott SE17](#sprott-se17) · [Sprott SE18](#sprott-se18) · [Sprott SE19](#sprott-se19) · [Sprott SE20](#sprott-se20) · [Sprott SE21](#sprott-se21) · [Sprott SE22](#sprott-se22) · [Sprott SE23](#sprott-se23) · [Sprott LE1](#sprott-le1) · [Sprott LE2](#sprott-le2) · [Sprott LE3](#sprott-le3) · [Sprott LE4](#sprott-le4) · [Sprott LE8](#sprott-le8) · [Sprott LE9](#sprott-le9) · [Sprott CE2](#sprott-ce2) · [Sprott CE3](#sprott-ce3) · [Sprott CE4](#sprott-ce4) · [Sprott ES2](#sprott-es2) · [Sprott ES3](#sprott-es3) · [Sprott ES4](#sprott-es4) · [Sprott ES5](#sprott-es5) · [Sprott ES6](#sprott-es6) · [Sprott ES8](#sprott-es8) · [Sprott ES9](#sprott-es9) · [Sprott ES10](#sprott-es10) · [Sprott ES11](#sprott-es11) · [Sprott ES12](#sprott-es12) · [Sprott NHA](#sprott-nha) · [Sprott NHB](#sprott-nhb) · [Sprott NHC](#sprott-nhc) · [Sprott NHF](#sprott-nhf) · [Sprott NHG](#sprott-nhg) · [Sprott NHH](#sprott-nhh) · [Sprott NHI](#sprott-nhi) · [Faghani IE5](#faghani-ie5) · [Faghani IE7](#faghani-ie7) · [Rössler Prototype 4](#rössler-prototype-4) · [Wang-Chen](#wang-chen) · [San-Um-Srisuchinwong](#san-um-srisuchinwong) · [Sprott 2020](#sprott-2020) · [Circle of Rest](#circle-of-rest) · [Square of Rest](#square-of-rest) · [Crossed Lines](#crossed-lines) · [Kissing Pair](#kissing-pair) · [One Point of Rest](#one-point-of-rest) · [Hidden Symmetry](#hidden-symmetry) · [Adjustable Dimension](#adjustable-dimension) · [Stokes Drop](#stokes-drop) · [Stretch-Twist-Fold](#stretch-twist-fold) · [Field Reversals](#field-reversals) · [Symmetric Gyro](#symmetric-gyro) · [Spin Feedback](#spin-feedback) · [Ueda Oscillator](#ueda-oscillator) · [Driven Seventh Power](#driven-seventh-power) · [Ice Ages](#ice-ages) · [Driven Neurons](#driven-neurons) · [Wilson-Cowan](#wilson-cowan) · [Injected Laser](#injected-laser) · [Laser with Feedback](#laser-with-feedback) · [Calcium Waves](#calcium-waves) · [Adapting Neurons](#adapting-neurons) · [Tumor and Immunity](#tumor-and-immunity) · [Three Genes](#three-genes) · [Canard Spikes](#canard-spikes) · [Willamowski-Rössler](#willamowski-rössler) · [Hyper-Xu (4D)](#hyper-xu-4d) · [Hyper-Lü (4D)](#hyper-lü-4d) · [Hyperjerk (4D)](#hyperjerk-4d) · [Hyperchaos Circuit (4D)](#hyperchaos-circuit-4d) · [Lorenz-96 (4D)](#lorenz-96-4d) · [Hénon-Heiles (4D)](#hénon-heiles-4d) · [Hyperjerk 7 (4D)](#hyperjerk-7-4d) · [Hyperjerk 10a (4D)](#hyperjerk-10a-4d) · [Hyperjerk 12 (4D)](#hyperjerk-12-4d) · [Hyperjerk 13 (4D)](#hyperjerk-13-4d) · [Hyperjerk 15 (4D)](#hyperjerk-15-4d) · [Hyper-Li-Chen (4D)](#hyper-li-chen-4d) · [Hyper-Gao (4D)](#hyper-gao-4d) · [Hyper-Wang-Liu (4D)](#hyper-wang-liu-4d) · [Hyper-Lorenz (4D)](#hyper-lorenz-4d) · [Hyper-Gao 2 (4D)](#hyper-gao-2-4d) · [Hyper-Niu (4D)](#hyper-niu-4d) · [Hyper-Dadras (4D)](#hyper-dadras-4d) · [Hyper-Li (4D)](#hyper-li-4d) · [Hyper-Wan (4D)](#hyper-wan-4d) · [Hyper-Li-Xiong (4D)](#hyper-li-xiong-4d) · [Hyper-Pang (4D)](#hyper-pang-4d) · [Hyper-Bao (4D)](#hyper-bao-4d) · [Hyper-Cai (4D)](#hyper-cai-4d) · [Hyper-Qi (4D)](#hyper-qi-4d) · [Qi (4D)](#qi-4d) · [Lorenz-Stenflo (4D)](#lorenz-stenflo-4d) · [Nuclear Quadrupole (4D)](#nuclear-quadrupole-4d)
+[Rossler](#rossler) · [Lorenz](#lorenz) · [Chua](#chua) · [Aizawa](#aizawa) · [Sprott](#sprott) · [Thomas](#thomas) · [Halvorsen](#halvorsen) · [Chen](#chen) · [Dadras](#dadras) · [Rabinovich-Fabrikant](#rabinovich-fabrikant) · [Burke-Shaw](#burke-shaw) · [Lü](#lü) · [Newton-Leipnik](#newton-leipnik) · [Arneodo](#arneodo) · [Chen-Lee](#chen-lee) · [Dequan Li](#dequan-li) · [Three-Scroll](#three-scroll) · [Wang-Sun](#wang-sun) · [Lorenz Mod 2](#lorenz-mod-2) · [Simone](#simone) · [Rucklidge](#rucklidge) · [Genesio-Tesi](#genesio-tesi) · [Shimizu-Morioka](#shimizu-morioka) · [Rikitake Dynamo](#rikitake-dynamo) · [Moore-Spiegel](#moore-spiegel) · [Bouali](#bouali) · [Lorenz-84](#lorenz-84) · [Finance](#finance) · [Hindmarsh-Rose](#hindmarsh-rose) · [Wei (no equilibrium)](#wei-no-equilibrium) · [Sprott Jerk](#sprott-jerk) · [Duffing Oscillator](#duffing-oscillator) · [Hyper-Rössler (4D)](#hyper-rössler-4d) · [Sprott Morph](#sprott-morph) · [Sprott A](#sprott-a) · [Sprott B](#sprott-b) · [Sprott C](#sprott-c) · [Sprott D](#sprott-d) · [Sprott E](#sprott-e) · [Sprott F](#sprott-f) · [Sprott G](#sprott-g) · [Sprott H](#sprott-h) · [Sprott I](#sprott-i) · [Sprott J](#sprott-j) · [Sprott K](#sprott-k) · [Sprott L](#sprott-l) · [Sprott M](#sprott-m) · [Sprott N](#sprott-n) · [Sprott O](#sprott-o) · [Sprott P](#sprott-p) · [Sprott Q](#sprott-q) · [Sprott R](#sprott-r) · [Sprott S](#sprott-s) · [Custom equation](#custom-equation) · [Malasoma](#malasoma) · [WINDMI](#windmi) · [Absolute Jerk](#absolute-jerk) · [Ramp Jerk](#ramp-jerk) · [Square Jerk](#square-jerk) · [Sign Jerk](#sign-jerk) · [Tanh Jerk](#tanh-jerk) · [Sine Jerk](#sine-jerk) · [Diode Jerk](#diode-jerk) · [Sprott HJ2](#sprott-hj2) · [Sprott HJ3](#sprott-hj3) · [Sprott HJ4](#sprott-hj4) · [Sprott HJ5](#sprott-hj5) · [Sprott HJ6](#sprott-hj6) · [Sprott HJ7](#sprott-hj7) · [Sprott HJ8](#sprott-hj8) · [Colpitts Oscillator](#colpitts-oscillator) · [Muthuswamy-Chua](#muthuswamy-chua) · [Noise Generator](#noise-generator) · [RF SQUID](#rf-squid) · [Anishchenko-Astakhov](#anishchenko-astakhov) · [Cellular Neural Network](#cellular-neural-network) · [Liu Xing-Yun](#liu-xing-yun) · [Tigan](#tigan) · [Liu](#liu) · [Zhou-Chen](#zhou-chen) · [Arneodo-Coullet-Tresser](#arneodo-coullet-tresser) · [Yu-Wang](#yu-wang) · [Yu-Wang Cosh](#yu-wang-cosh) · [Thin Butterfly](#thin-butterfly) · [Four Wings](#four-wings) · [Qi-Chen](#qi-chen) · [Lü-Chen-Cheng](#lü-chen-cheng) · [Dong Four-Wing](#dong-four-wing) · [Wang Four-Wing](#wang-four-wing) · [Sprott VB5](#sprott-vb5) · [Sprott VB6](#sprott-vb6) · [Sprott VB14](#sprott-vb14) · [Sprott VB16](#sprott-vb16) · [Sprott VB17](#sprott-vb17) · [Sprott VB18](#sprott-vb18) · [Sprott VB19](#sprott-vb19) · [Sprott VB20](#sprott-vb20) · [Sprott VB21](#sprott-vb21) · [Sprott VB22](#sprott-vb22) · [Sprott VB23](#sprott-vb23) · [Sprott VB24](#sprott-vb24) · [Casas-García M1](#casas-garcía-m1) · [Casas-García M2](#casas-garcía-m2) · [Casas-García M3](#casas-garcía-m3) · [Casas-García M4](#casas-garcía-m4) · [Casas-García M6](#casas-garcía-m6) · [Casas-García M7](#casas-garcía-m7) · [Casas-García M8](#casas-garcía-m8) · [Casas-García M9](#casas-garcía-m9) · [Casas-García M10](#casas-garcía-m10) · [Casas-García M5](#casas-garcía-m5) · [Sprott SL1](#sprott-sl1) · [Sprott SL2](#sprott-sl2) · [Sprott SL3](#sprott-sl3) · [Sprott SL4](#sprott-sl4) · [Sprott SL5](#sprott-sl5) · [Sprott SL6](#sprott-sl6) · [Sprott SL7](#sprott-sl7) · [Sprott SL8](#sprott-sl8) · [Sprott SL9](#sprott-sl9) · [Sprott SL10](#sprott-sl10) · [Sprott SL11](#sprott-sl11) · [Sprott SL12](#sprott-sl12) · [Sprott NE3](#sprott-ne3) · [Sprott NE4](#sprott-ne4) · [Sprott NE5](#sprott-ne5) · [Sprott NE6](#sprott-ne6) · [Sprott NE7](#sprott-ne7) · [Sprott NE8](#sprott-ne8) · [Sprott NE9](#sprott-ne9) · [Sprott NE10](#sprott-ne10) · [Sprott NE11](#sprott-ne11) · [Sprott NE12](#sprott-ne12) · [Sprott NE13](#sprott-ne13) · [Sprott NE14](#sprott-ne14) · [Sprott NE15](#sprott-ne15) · [Sprott NE16](#sprott-ne16) · [Sprott NE17](#sprott-ne17) · [Sprott SE1](#sprott-se1) · [Sprott SE2](#sprott-se2) · [Sprott SE3](#sprott-se3) · [Sprott SE4](#sprott-se4) · [Sprott SE6](#sprott-se6) · [Sprott SE8](#sprott-se8) · [Sprott SE9](#sprott-se9) · [Sprott SE10](#sprott-se10) · [Sprott SE11](#sprott-se11) · [Sprott SE13](#sprott-se13) · [Sprott SE14](#sprott-se14) · [Sprott SE15](#sprott-se15) · [Sprott SE16](#sprott-se16) · [Sprott SE17](#sprott-se17) · [Sprott SE18](#sprott-se18) · [Sprott SE19](#sprott-se19) · [Sprott SE20](#sprott-se20) · [Sprott SE21](#sprott-se21) · [Sprott SE22](#sprott-se22) · [Sprott SE23](#sprott-se23) · [Sprott LE1](#sprott-le1) · [Sprott LE2](#sprott-le2) · [Sprott LE3](#sprott-le3) · [Sprott LE4](#sprott-le4) · [Sprott LE8](#sprott-le8) · [Sprott LE9](#sprott-le9) · [Sprott CE2](#sprott-ce2) · [Sprott CE3](#sprott-ce3) · [Sprott CE4](#sprott-ce4) · [Sprott ES2](#sprott-es2) · [Sprott ES3](#sprott-es3) · [Sprott ES4](#sprott-es4) · [Sprott ES5](#sprott-es5) · [Sprott ES6](#sprott-es6) · [Sprott ES8](#sprott-es8) · [Sprott ES9](#sprott-es9) · [Sprott ES10](#sprott-es10) · [Sprott ES11](#sprott-es11) · [Sprott ES12](#sprott-es12) · [Sprott NHA](#sprott-nha) · [Sprott NHB](#sprott-nhb) · [Sprott NHC](#sprott-nhc) · [Sprott NHF](#sprott-nhf) · [Sprott NHG](#sprott-nhg) · [Sprott NHH](#sprott-nhh) · [Sprott NHI](#sprott-nhi) · [Faghani IE5](#faghani-ie5) · [Faghani IE7](#faghani-ie7) · [Rössler Prototype 4](#rössler-prototype-4) · [Wang-Chen](#wang-chen) · [San-Um-Srisuchinwong](#san-um-srisuchinwong) · [Sprott 2020](#sprott-2020) · [Circle of Rest](#circle-of-rest) · [Square of Rest](#square-of-rest) · [Crossed Lines](#crossed-lines) · [Kissing Pair](#kissing-pair) · [One Point of Rest](#one-point-of-rest) · [Hidden Symmetry](#hidden-symmetry) · [Adjustable Dimension](#adjustable-dimension) · [Chua (Cubic)](#chua-cubic) · [Chua (Many Scrolls)](#chua-many-scrolls) · [Strizhak-Kawczynski](#strizhak-kawczynski) · [Stokes Drop](#stokes-drop) · [Stretch-Twist-Fold](#stretch-twist-fold) · [Field Reversals](#field-reversals) · [Symmetric Gyro](#symmetric-gyro) · [Spin Feedback](#spin-feedback) · [Ueda Oscillator](#ueda-oscillator) · [Driven Seventh Power](#driven-seventh-power) · [Ice Ages](#ice-ages) · [Driven Neurons](#driven-neurons) · [Wilson-Cowan](#wilson-cowan) · [Blinking Vortex](#blinking-vortex) · [Blinking Rotlet](#blinking-rotlet) · [Double Gyre](#double-gyre) · [Interior Squirmer](#interior-squirmer) · [Lid-Driven Cavity](#lid-driven-cavity) · [Injected Laser](#injected-laser) · [Laser with Feedback](#laser-with-feedback) · [Calcium Waves](#calcium-waves) · [Adapting Neurons](#adapting-neurons) · [Tumor and Immunity](#tumor-and-immunity) · [Three Genes](#three-genes) · [Canard Spikes](#canard-spikes) · [Willamowski-Rössler](#willamowski-rössler) · [Hyper-Xu (4D)](#hyper-xu-4d) · [Hyper-Lü (4D)](#hyper-lü-4d) · [Hyperjerk (4D)](#hyperjerk-4d) · [Hyperchaos Circuit (4D)](#hyperchaos-circuit-4d) · [Lorenz-96 (4D)](#lorenz-96-4d) · [Hénon-Heiles (4D)](#hénon-heiles-4d) · [Hyperjerk 7 (4D)](#hyperjerk-7-4d) · [Hyperjerk 10a (4D)](#hyperjerk-10a-4d) · [Hyperjerk 12 (4D)](#hyperjerk-12-4d) · [Hyperjerk 13 (4D)](#hyperjerk-13-4d) · [Hyperjerk 15 (4D)](#hyperjerk-15-4d) · [Hyper-Li-Chen (4D)](#hyper-li-chen-4d) · [Hyper-Gao (4D)](#hyper-gao-4d) · [Hyper-Wang-Liu (4D)](#hyper-wang-liu-4d) · [Hyper-Lorenz (4D)](#hyper-lorenz-4d) · [Hyper-Gao 2 (4D)](#hyper-gao-2-4d) · [Hyper-Niu (4D)](#hyper-niu-4d) · [Hyper-Dadras (4D)](#hyper-dadras-4d) · [Hyper-Li (4D)](#hyper-li-4d) · [Hyper-Wan (4D)](#hyper-wan-4d) · [Hyper-Li-Xiong (4D)](#hyper-li-xiong-4d) · [Hyper-Pang (4D)](#hyper-pang-4d) · [Hyper-Bao (4D)](#hyper-bao-4d) · [Hyper-Cai (4D)](#hyper-cai-4d) · [Hyper-Qi (4D)](#hyper-qi-4d) · [Qi (4D)](#qi-4d) · [Lorenz-Stenflo (4D)](#lorenz-stenflo-4d) · [Nuclear Quadrupole (4D)](#nuclear-quadrupole-4d) · [Hyper-Yan (4D)](#hyper-yan-4d) · [Hyper-Yang-Chen (4D)](#hyper-yang-chen-4d) · [Multi-Wing Sprott C (4D)](#multi-wing-sprott-c-4d)
 
 ## Rossler
 
@@ -1279,6 +1279,83 @@ dz/dt = −z − mxy + b
 
 `#fourwings` · 3-D flow
 
+## Qi-Chen
+
+[![Qi-Chen parameters](../img/model/qichen-params.jpg)](https://chaosrack.magnetosphere.net/#qichen)
+
+| Qi-Chen | moving |
+| --- | --- |
+| [![Qi-Chen](../img/model/qichen.jpg)](https://chaosrack.magnetosphere.net/#qichen) | [![Qi-Chen, moving](https://chaosrack.magnetosphere.net/docs/img/model/qichen.gif)](https://chaosrack.magnetosphere.net/#qichen) |
+
+Qi-Chen — G. Qi, G. Chen, S. Du, Z. Chen and Z. Yuan, 2005: close to the Lorenz equations, with the product yz added to the first.
+Its paths part faster than those of most flows here.
+The equations are as J. Meier's pages print them. The same authors' four-wing system of 2008 has the same terms with other constants, so it isn't a model of its own here.
+
+```
+dx/dt = a(y − x) + yz
+dy/dt = cx + y − xz
+dz/dt = xy − bz
+```
+
+`#qichen` · 3-D flow
+
+## Lü-Chen-Cheng
+
+[![Lü-Chen-Cheng parameters](../img/model/luchen-params.jpg)](https://chaosrack.magnetosphere.net/#luchen)
+
+| Lü-Chen-Cheng | moving |
+| --- | --- |
+| [![Lü-Chen-Cheng](../img/model/luchen.jpg)](https://chaosrack.magnetosphere.net/#luchen) | [![Lü-Chen-Cheng, moving](https://chaosrack.magnetosphere.net/docs/img/model/luchen.gif)](https://chaosrack.magnetosphere.net/#luchen) |
+
+Lü-Chen-Cheng — J. Lü, G. Chen and D. Cheng, 2004. It holds two attractors at the same time, and the start decides which one you see.
+C is the push along x: at 0 the figure is alike on both sides. J. Meier's pages and the dysts library print the same equations.
+
+```
+dx/dt = −(ab/(a + b))x − yz + c
+dy/dt = ay + xz
+dz/dt = bz + xy
+```
+
+`#luchen` · 3-D flow
+
+## Dong Four-Wing
+
+[![Dong Four-Wing parameters](../img/model/dongwings-params.jpg)](https://chaosrack.magnetosphere.net/#dongwings)
+
+| Dong Four-Wing | moving |
+| --- | --- |
+| [![Dong Four-Wing](../img/model/dongwings.jpg)](https://chaosrack.magnetosphere.net/#dongwings) | [![Dong Four-Wing, moving](https://chaosrack.magnetosphere.net/docs/img/model/dongwings.gif)](https://chaosrack.magnetosphere.net/#dongwings) |
+
+Dong Four-Wing — E. Dong, Z. Chen, Z. Chen and Z. Yuan, 2009. Four wings round the middle, and a path that goes from any to its neighbors.
+K tips the figure over: at 0 its four wings are alike. The equations are as J. Meier's pages print them.
+
+```
+dx/dt = ax − byz
+dy/dt = −cy + xz
+dz/dt = kx − dz + xy
+```
+
+`#dongwings` · 3-D flow
+
+## Wang Four-Wing
+
+[![Wang Four-Wing parameters](../img/model/wangwings-params.jpg)](https://chaosrack.magnetosphere.net/#wangwings)
+
+| Wang Four-Wing | moving |
+| --- | --- |
+| [![Wang Four-Wing](../img/model/wangwings.jpg)](https://chaosrack.magnetosphere.net/#wangwings) | [![Wang Four-Wing, moving](https://chaosrack.magnetosphere.net/docs/img/model/wangwings.gif)](https://chaosrack.magnetosphere.net/#wangwings) |
+
+Wang Four-Wing — L. Wang, 2009. It is only just chaotic: a little off a = 0.977 it closes into a loop, and near a = 1.05 it is wilder.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = a(x − y) − yz
+dy/dt = −by + xz
+dz/dt = −cz + dx + xy
+```
+
+`#wangwings` · 3-D flow
+
 ## Sprott VB5
 
 [![Sprott VB5 parameters](../img/model/vb5-params.jpg)](https://chaosrack.magnetosphere.net/#vb5)
@@ -1669,6 +1746,26 @@ dz/dt = cy − dx + xz − x² + y²
 ```
 
 `#m10` · 3-D flow
+
+## Casas-García M5
+
+[![Casas-García M5 parameters](../img/model/m5-params.jpg)](https://chaosrack.magnetosphere.net/#m5)
+
+| Casas-García M5 | moving |
+| --- | --- |
+| [![Casas-García M5](../img/model/m5.jpg)](https://chaosrack.magnetosphere.net/#m5) | [![Casas-García M5, moving](https://chaosrack.magnetosphere.net/docs/img/model/m5.gif)](https://chaosrack.magnetosphere.net/#m5) |
+
+Casas-García M5 — E. Casas-García and others, 2016, the fifth of their ten.
+Only starts close to its middle come to it: from most others the path comes to rest at a point, so RESET starts it close in.
+The equations are as J. Meier's pages print them.
+
+```
+dx/dt = z + xy
+dy/dt = yz − z − xz − ax − x² − z²
+dz/dt = −x² − xy + by − cz + yz
+```
+
+`#m5` · 3-D flow
 
 ## Sprott SL1
 
@@ -3295,6 +3392,66 @@ dz/dt = a − |y|
 
 `#abslabyrinth` · 3-D flow
 
+## Chua (Cubic)
+
+[![Chua (Cubic) parameters](../img/model/chuacubic-params.jpg)](https://chaosrack.magnetosphere.net/#chuacubic)
+
+| Chua (Cubic) | moving |
+| --- | --- |
+| [![Chua (Cubic)](../img/model/chuacubic.jpg)](https://chaosrack.magnetosphere.net/#chuacubic) | [![Chua (Cubic), moving](https://chaosrack.magnetosphere.net/docs/img/model/chuacubic.gif)](https://chaosrack.magnetosphere.net/#chuacubic) |
+
+Chua (Cubic) — Chua's circuit with a smooth resistor: its current goes by the cube of the voltage, where Chua's own has two corners.
+Studied by A. Huang, L. Pivka, C. W. Wu and M. Franz in 1996. The double scroll comes out all the same. C is how far the resistor feeds the circuit near 0. The equations are as J. Meier's pages print them.
+
+```
+dx/dt = α(y − x³ − cx)
+dy/dt = x − y + z
+dz/dt = −βy
+```
+
+`#chuacubic` · 3-D flow
+
+## Chua (Many Scrolls)
+
+[![Chua (Many Scrolls) parameters](../img/model/chuascrolls-params.jpg)](https://chaosrack.magnetosphere.net/#chuascrolls)
+
+| Chua (Many Scrolls) | moving |
+| --- | --- |
+| [![Chua (Many Scrolls)](../img/model/chuascrolls.jpg)](https://chaosrack.magnetosphere.net/#chuascrolls) | [![Chua (Many Scrolls), moving](https://chaosrack.magnetosphere.net/docs/img/model/chuascrolls.gif)](https://chaosrack.magnetosphere.net/#chuascrolls) |
+
+Chua (Many Scrolls) — Chua's circuit with a resistor of eleven straight pieces, so that the scrolls stand in a row, where Chua's own has two.
+From the book of M. E. Yalçın, J. A. K. Suykens and J. Vandewalle, 2005. The path goes along the row by chance. J. Meier's pages and the dysts library print the same equations.
+
+```
+dx/dt = α(y − f(x))
+dy/dt = x − y + z
+dz/dt = −βy
+f(x) = 2x/7 − 3/14·B(1) + 3/7·(B(2.15) − B(3.6) + B(8.2) − B(13))
+B(c) = |x + c| − |x − c|
+```
+
+`#chuascrolls` · 3-D flow
+
+## Strizhak-Kawczynski
+
+[![Strizhak-Kawczynski parameters](../img/model/strizhak-params.jpg)](https://chaosrack.magnetosphere.net/#strizhak)
+
+| Strizhak-Kawczynski | moving |
+| --- | --- |
+| [![Strizhak-Kawczynski](../img/model/strizhak.jpg)](https://chaosrack.magnetosphere.net/#strizhak) | [![Strizhak-Kawczynski, moving](https://chaosrack.magnetosphere.net/docs/img/model/strizhak.gif)](https://chaosrack.magnetosphere.net/#strizhak) |
+
+Strizhak-Kawczynski — a chemical reaction that swings its color to and fro, by P. E. Strizhak and A. L. Kawczynski, 1995.
+Big swings, and between them small ones whose number is never sure. Its constants are the paper's, drawn together into four and rounded, with the rest point moved to the middle.
+γ is how fast the quick part goes, κ the slow one, μ how strong the swing is and β what feeds it. Chaos has a narrow place here.
+
+```
+dx/dt = γ(y − x³ + 3μx)
+dy/dt = −2μx − y − z + β
+dz/dt = κ(x − z)
+```
+
+`#strizhak` · 3-D flow
+
 ## Stokes Drop
 
 [![Stokes Drop parameters](../img/model/stokesdrop-params.jpg)](https://chaosrack.magnetosphere.net/#stokesdrop)
@@ -3491,6 +3648,121 @@ dy/dt = −y + 1/(1 + exp(b − ax − dy))
 ```
 
 `#wilsoncowan` · 3-D flow
+
+## Blinking Vortex
+
+[![Blinking Vortex parameters](../img/model/blinkingvortex-params.jpg)](https://chaosrack.magnetosphere.net/#blinkingvortex)
+
+| Blinking Vortex | moving |
+| --- | --- |
+| [![Blinking Vortex](../img/model/blinkingvortex.jpg)](https://chaosrack.magnetosphere.net/#blinkingvortex) | [![Blinking Vortex, moving](https://chaosrack.magnetosphere.net/docs/img/model/blinkingvortex.gif)](https://chaosrack.magnetosphere.net/#blinkingvortex) |
+
+Blinking Vortex — how to stir with the least effort: a round dish of liquid with two whirls in it, b to either side of the middle, that turn by turns. H. Aref showed in 1984 that a speck in it goes everywhere, though each whirl alone only leads it round in a circle.
+x and y are where the speck is in the dish, whose edge is at 1. The phase of the two turns runs round the big ring the figure is wound on, so the dish is what you see where you cut the ring.
+ω is how fast they take turns: the slower, the better it is stirred. CORE is how wide the still middle of a whirl is. Aref's whirls are points, and no step is short enough close to one.
+
+```
+dx/dt = −∂ψ/∂y
+dy/dt = ∂ψ/∂x
+ψ = ½·ln(((x − b)² + y² + core²)/((1 − b·x)² + (b·y)² + core²)), and with −b for b in every other half turn
+```
+
+Source: H. Aref, Stirring by chaotic advection, Journal of Fluid Mechanics 143 (1984), pages 1 to 21, https://doi.org/10.1017/s0022112084001233.
+
+`#blinkingvortex` · 3-D flow
+
+## Blinking Rotlet
+
+[![Blinking Rotlet parameters](../img/model/blinkingrotlet-params.jpg)](https://chaosrack.magnetosphere.net/#blinkingrotlet)
+
+| Blinking Rotlet | moving |
+| --- | --- |
+| [![Blinking Rotlet](../img/model/blinkingrotlet.jpg)](https://chaosrack.magnetosphere.net/#blinkingrotlet) | [![Blinking Rotlet, moving](https://chaosrack.magnetosphere.net/docs/img/model/blinkingrotlet.gif)](https://chaosrack.magnetosphere.net/#blinkingrotlet) |
+
+Blinking Rotlet — a round dish of syrup with two thin rods that turn by turns, b to either side of the middle. The syrup sticks to the wall, where the water of the Blinking Vortex slips along it.
+From V. V. Meleshko and H. Aref, 1996. x and y are where a speck is in the dish, whose edge is at 1. The phase of the two turns runs round the big ring the figure is wound on.
+ω is how fast they take turns. CORE is how wide a rod is: the paper's are points, and no step is short enough close to one. The dysts library has the same flow.
+
+dx/dt = y(b²P + T − 1/((x − b)² + y² + core²))
+dy/dt = (x − b)/((x − b)² + y² + core²) − b(bx − 1)P − xT
+D = 1 + b²r² − 2bx, where r² = x² + y²
+P = (1 − r²)(1 − b²r²)/D² + 1/D
+T = (1 + b² − 2b²r²)/D
+and with −b for b in every other half turn
+
+Source: V. V. Meleshko and H. Aref, A blinking rotlet model for chaotic advection, Physics of Fluids 8 (1996), pages 3215 to 3217, https://doi.org/10.1063/1.869128.
+
+`#blinkingrotlet` · 3-D flow
+
+## Double Gyre
+
+[![Double Gyre parameters](../img/model/doublegyre-params.jpg)](https://chaosrack.magnetosphere.net/#doublegyre)
+
+| Double Gyre | moving |
+| --- | --- |
+| [![Double Gyre](../img/model/doublegyre.jpg)](https://chaosrack.magnetosphere.net/#doublegyre) | [![Double Gyre, moving](https://chaosrack.magnetosphere.net/docs/img/model/doublegyre.gif)](https://chaosrack.magnetosphere.net/#doublegyre) |
+
+Double Gyre — two whirls side by side in a box, and a wall between them that sways. The usual test for finding what holds a current together, from S. C. Shadden, F. Lekien and J. E. Marsden, 2005.
+x and y are where a speck is in the box, 2 long and 1 high. The phase of the swaying runs round the ring, whose empty middle is the left wall.
+A is how fast the water goes, ε how far the wall sways and ω how fast. At ε = 0 no speck ever goes over. The dysts library has the same flow.
+
+```
+dx/dt = −πa·sin(πf)·cos(πy)
+dy/dt = πa·cos(πf)·sin(πy)·∂f/∂x
+f = x(1 + ε·sin(ωt)·(x − 2))
+```
+
+Source: S. C. Shadden, F. Lekien and J. E. Marsden, Physica D 212 (2005), pages 271 to 304, https://doi.org/10.1016/j.physd.2005.10.007.
+
+`#doublegyre` · 3-D flow
+
+## Interior Squirmer
+
+[![Interior Squirmer parameters](../img/model/squirmer-params.jpg)](https://chaosrack.magnetosphere.net/#squirmer)
+
+| Interior Squirmer | moving |
+| --- | --- |
+| [![Interior Squirmer](../img/model/squirmer.jpg)](https://chaosrack.magnetosphere.net/#squirmer) | [![Interior Squirmer, moving](https://chaosrack.magnetosphere.net/docs/img/model/squirmer.gif)](https://chaosrack.magnetosphere.net/#squirmer) |
+
+Interior Squirmer — what is inside a round cell whose skin creeps, first one way and then the other. After J. R. Blake's squirmers of 1971, tiny swimmers that move by their skin alone.
+x and y are where a speck is in the cell, whose edge is at 1. The phase of the two turns runs round the big ring the figure is wound on.
+A and G are how fast the skin creeps in each turn, ω how fast they take turns. The dysts library has the same flow.
+
+```
+u + iv, for a speck at ζ = x + iy, with r = |ζ|:
+in one half turn, dx/dt = a((r² − 1)·Im S − 2y·Re Z)
+and dy/dt = a((r² − 1)·Re S + 2x·Re Z)
+in the other, dx/dt = g((r² − 1)·Re S + 2y·Im Z)
+and dy/dt = −g((r² − 1)·Im S + 2x·Im Z)
+Z = ζ + ζ² + ζ³ + ζ⁴ + ζ⁵, S = 1 + 2ζ + 3ζ² + 4ζ³ + 5ζ⁴
+```
+
+Source: J. R. Blake, Self propulsion due to oscillations on the surface of a cylinder at low Reynolds number, Bulletin of the Australian Mathematical Society 5 (1971), pages 255 to 264, https://doi.org/10.1017/s0004972700047134.
+
+`#squirmer` · 3-D flow
+
+## Lid-Driven Cavity
+
+[![Lid-Driven Cavity parameters](../img/model/lidcavity-params.jpg)](https://chaosrack.magnetosphere.net/#lidcavity)
+
+| Lid-Driven Cavity | moving |
+| --- | --- |
+| [![Lid-Driven Cavity](../img/model/lidcavity.jpg)](https://chaosrack.magnetosphere.net/#lidcavity) | [![Lid-Driven Cavity, moving](https://chaosrack.magnetosphere.net/docs/img/model/lidcavity.gif)](https://chaosrack.magnetosphere.net/#lidcavity) |
+
+Lid-Driven Cavity — a long box of syrup, stirred by its floor and its lid, which slide to and fro. The syrup turns in three cells, or in two, and the big cell stirs best where the two take turns.
+From P. Grover, S. D. Ross, M. A. Stremler and P. Kumar, 2012. x and y are where a speck is, from −3 to 3 along the box and from −1 to 1 up it. The phase of the lids runs round the big ring.
+P is the part that changes its way each half turn, Q the part that stays and ω how fast it changes. The dysts library has the same flow.
+
+```
+dx/dt = Σ Uₙ·sin(m(x + 3))·(cosh m·(my·cosh my + sinh my) − m·sinh m·sinh my)
+dy/dt = Σ Uₙ·m·cos(m(x + 3))·(sinh m·cosh my − cosh m·y·sinh my)
+m = nπ/6 for n = 1 and 2, Uₙ = 2uₙ/(2m + sinh 2m)
+u₁ = p, and −p in every other half turn; u₂ = q
+```
+
+Source: P. Grover, S. D. Ross, M. A. Stremler and P. Kumar, Topological chaos, braiding and bifurcation of almost-cyclic sets, Chaos 22 (2012), 043135, https://doi.org/10.1063/1.4768666.
+
+`#lidcavity` · 3-D flow
 
 ## Injected Laser
 
@@ -4240,6 +4512,66 @@ dw/dt = −ay − 2bxy − dy(x² + y²)
 ```
 
 `#quadrupole` · 4-D flow
+
+## Hyper-Yan (4D)
+
+[![Hyper-Yan (4D) parameters](../img/model/hyperyan-params.jpg)](https://chaosrack.magnetosphere.net/#hyperyan)
+
+| Hyper-Yan (4D) | moving |
+| --- | --- |
+| [![Hyper-Yan (4D)](../img/model/hyperyan.jpg)](https://chaosrack.magnetosphere.net/#hyperyan) | [![Hyper-Yan (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperyan.gif)](https://chaosrack.magnetosphere.net/#hyperyan) |
+
+Hyper-Yan (4D) — Z. Yan, 2005: Chen's flow with a fourth variable that is fed by the products of the others.
+The plot is its x, y and z. The equations are as J. Meier's pages print them.
+
+```
+dx/dt = a(y − x)
+dy/dt = (c − a)x − xz + cy
+dz/dt = −bz + xy − yz + xz − w
+dw/dt = −dw + yz − xz
+```
+
+`#hyperyan` · 4-D flow
+
+## Hyper-Yang-Chen (4D)
+
+[![Hyper-Yang-Chen (4D) parameters](../img/model/hyperyang-params.jpg)](https://chaosrack.magnetosphere.net/#hyperyang)
+
+| Hyper-Yang-Chen (4D) | moving |
+| --- | --- |
+| [![Hyper-Yang-Chen (4D)](../img/model/hyperyang.jpg)](https://chaosrack.magnetosphere.net/#hyperyang) | [![Hyper-Yang-Chen (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/hyperyang.gif)](https://chaosrack.magnetosphere.net/#hyperyang) |
+
+Hyper-Yang-Chen (4D) — the flow of Q. Yang and G. Chen, 2008, which lies between Lorenz's and Chen's, with a fourth variable that adds up x.
+The plot is its x, y and z. D is how strong that fourth one pulls. This form is from J. Meier's page, which names no paper for it.
+
+```
+dx/dt = a(y − x)
+dy/dt = cx − xz + w
+dz/dt = −bz + xy
+dw/dt = −dx
+```
+
+`#hyperyang` · 4-D flow
+
+## Multi-Wing Sprott C (4D)
+
+[![Multi-Wing Sprott C (4D) parameters](../img/model/sprottcwings-params.jpg)](https://chaosrack.magnetosphere.net/#sprottcwings)
+
+| Multi-Wing Sprott C (4D) | moving |
+| --- | --- |
+| [![Multi-Wing Sprott C (4D)](../img/model/sprottcwings.jpg)](https://chaosrack.magnetosphere.net/#sprottcwings) | [![Multi-Wing Sprott C (4D), moving](https://chaosrack.magnetosphere.net/docs/img/model/sprottcwings.gif)](https://chaosrack.magnetosphere.net/#sprottcwings) |
+
+Multi-Wing Sprott C (4D) — Q. Lai and others, 2017: Sprott's flow C with a switch in it, so that there is a pair of wings above and another below.
+w follows the side of 0 that z is on, and lifts or lowers the wings by G. The path stays with one pair for long and changes over now and then, the oftener the smaller G is. The plot is its x, y and z. The equations are as J. Meier's pages print them.
+
+```
+dx/dt = a(y − x)
+dy/dt = xz − xw
+dz/dt = b − y²
+dw/dt = g·sign(z) − w
+```
+
+`#sprottcwings` · 4-D flow
 
 ## Sprott A to S
 

@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fractal Curve — parametric, drawn live in the browser · chaosrack</title>
-<meta name="description" content="Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often. TYPE has sixteen patterns.">
+<meta name="description" content="Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often.">
 <meta name="author" content="0magnet">
 <link rel="canonical" href="https://chaosrack.magnetosphere.net/models/fractalcurve.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="magnetosphere">
 <meta property="og:title" content="Fractal Curve — parametric, drawn live in the browser · chaosrack">
-<meta property="og:description" content="Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often. TYPE has sixteen patterns.">
+<meta property="og:description" content="Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often.">
 <meta property="og:url" content="https://chaosrack.magnetosphere.net/models/fractalcurve.html">
 <meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/fractalcurve.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fractal Curve — parametric, drawn live in the browser · chaosrack">
-<meta name="twitter:description" content="Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often. TYPE has sixteen patterns.">
+<meta name="twitter:description" content="Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often.">
 <meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/fractalcurve.jpg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Fractal Curve — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/fractalcurve.html",
-"description":"Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often. TYPE has sixteen patterns.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/fractalcurve.jpg",
+"description":"Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/fractalcurve.jpg",
 "isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
 </script>
 <style>
@@ -72,16 +72,20 @@ h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bot
 <figure><img src="../docs/img/model/fractalcurve-params.jpg" alt="The parameter knobs for Fractal Curve" loading="lazy"><figcaption>parameters</figcaption></figure>
 </div>
 <p>Fractal Curve — take a line, replace it by a small pattern of lines, and do the same to each of those, over and over. ORDER is how often.
-TYPE has sixteen patterns. Koch&#39;s of 1904 is the oldest here: a line with a tooth on it. On the three sides of a triangle it is the snowflake, with the teeth out, or the anti-snowflake, with them in. Cesàro&#39;s has the tooth nearly closed, at 85°. The quadratic one and the Minkowski sausage have square teeth.
+TYPE has 21 kinds, and the first eighteen are such patterns. Koch&#39;s of 1904 is the oldest here: a line with a tooth on it. On the three sides of a triangle it is the snowflake, with the teeth out, or the anti-snowflake, with them in. Cesàro&#39;s has the tooth nearly closed, at 85°. The quadratic one and the Minkowski sausage have square teeth.
 Lévy&#39;s C and Heighway&#39;s dragon replace a line by the two short sides of a right triangle, always on one side or on both in turn.
 Heighway&#39;s is what a strip of paper folded in half many times looks like when each fold is opened to a right angle. Two of them make the twindragon, and with sides in the golden ratio it is the golden dragon. The terdragon has three lines in a zigzag.
-Gosper&#39;s flowsnake and Peano&#39;s curve of 1890 go through all of a piece of the plane, and Sierpiński&#39;s arrowhead through all of his triangle. The pentadentrite and McWorter&#39;s pentigree have five-sided patterns.</p>
+Gosper&#39;s flowsnake and Peano&#39;s curve of 1890 go through all of a piece of the plane, and Sierpiński&#39;s arrowhead through all of his triangle. The pentadentrite and McWorter&#39;s pentigree have five-sided patterns.
+Dekking&#39;s quintet curve also goes through all of its piece of the plane, five short lines for each one, and the 32-segment curve has square teeth on its teeth.
+The last three go by other rules. The Moore curve is Hilbert&#39;s with its ends joined, through every cell of a square and home again. The Z-order curve takes the same cells by the digits of their number, as computers lay out pictures, and jumps.
+The Fibonacci word curve follows the letters of the word 0, 01, 010, 01001, where each is the last two joined: on at each letter, and a turn at each 0, left and right by turns of the count.</p>
 <p>BEND goes from the plain line at 0 to the curve at 1, and between them you see it fold up.
 The colors go along the line, and so do the notes: C lights the first twelfth of it, and each semitone the next.</p>
 <p>The sound: Model Out goes along the line and back, or once round where it closes, across on X and up on Y, 55 Hz at the default SPD. Unbent it is a plain tone, and each order adds finer overtones, spread as evenly as the figure is alike at every size. The Keys play it with SHP on outline.</p>
 <p>What is known: how rough such a curve is, as a dimension between 1, a smooth line, and 2, all of the plane. If a pattern has parts of the same size, it is the logarithm of how many over that of how much smaller they are: 1.26 for Koch&#39;s, 1.5 for the Minkowski sausage, 2 for the dragons. We check that every pattern here has the published one.
 What is only our picture: BEND, the notes and the sound. There is room for about 12000 lines, so a TYPE with many parts stops at a lower ORDER than 7.</p>
-<p>Sources: Wikipedia, List of fractals by Hausdorff dimension. Larry Riddle, Classic Iterated Function Systems, https://larryriddle.agnesscott.org/ifs/ifs.htm. H. von Koch, Arkiv för Matematik, Astronomi och Fysik 1 (1904), pages 681 to 702.</p>
+<p>Sources: Wikipedia, List of fractals by Hausdorff dimension. Larry Riddle, Classic Iterated Function Systems, https://larryriddle.agnesscott.org/ifs/ifs.htm. H. von Koch, Arkiv för Matematik, Astronomi och Fysik 1 (1904), pages 681 to 702.
+J. Arndt and J. Handl, Plane-filling curves on all uniform grids, https://arxiv.org/abs/1607.02433, has Dekking&#39;s curve. R. Dickau, Two-dimensional L-systems, https://www.robertdickau.com/lsys2d.html, has the one of 32 segments. Wikipedia, Moore curve, Z-order curve and Fibonacci word fractal.</p>
 
 
 <a class="open" href="https://chaosrack.magnetosphere.net/#fractalcurve">Open Fractal Curve in chaosrack →</a>
