@@ -69,7 +69,11 @@ func namedFlowRun(f *NamedFlow, steps int) (exponents [3]float64, early, late fl
 			near[0] += apart
 		}
 		v = RK4x4(s.F, h, v)
-		reach := math.Max(math.Max(math.Abs(v[0]), math.Abs(v[1])), math.Max(math.Abs(v[2]), math.Abs(v[3])))
+		w := v[3]
+		if s.Round != 0 { // a phase, which only grows
+			w = 0
+		}
+		reach := math.Max(math.Max(math.Abs(v[0]), math.Abs(v[1])), math.Max(math.Abs(v[2]), math.Abs(w)))
 		if !(reach < 1e6) {
 			return exponents, early, math.Inf(1)
 		}
@@ -193,6 +197,12 @@ func flowTerms(eq [4]string) string {
 	return best
 }
 
+// flowSignsApart are flows with the terms of another whose signs differ in a way
+// that no change of scale undoes: a scale leaves the sign of the z of z′ and of
+// the squares in it (Sprott-Jafari), and that of the product of the two terms yz
+// and xz (Pehlivan).
+var flowSignsApart = map[string]string{"sprottjafari": "se8", "se8": "sprottjafari", "pehlivan": "qichen"}
+
 // TestNamedFlowsAreDifferentFlows: one with the terms of another and other
 // constants is the same flow, and is not counted twice.
 func TestNamedFlowsAreDifferentFlows(t *testing.T) {
@@ -202,7 +212,7 @@ func TestNamedFlowsAreDifferentFlows(t *testing.T) {
 	seen := map[string]string{}
 	for _, f := range NamedFlows {
 		terms := flowTerms(f.Equations)
-		if other := seen[terms]; other != "" {
+		if other := seen[terms]; other != "" && flowSignsApart[f.Key] != other {
 			t.Errorf("%s has the terms of %s", f.Key, other)
 		}
 		seen[terms] = f.Key
@@ -247,6 +257,34 @@ func TestFlowSetsStandTogether(t *testing.T) {
 	for _, f := range NamedFlows {
 		if f.Set != "" && !slices.ContainsFunc(FlowSets, func(s FlowSet) bool { return s.Key == f.Set }) {
 			t.Errorf("%s is of the set %s, which there is none of", f.Key, f.Set)
+		}
+	}
+}
+
+// TestDrivePhaseComesRound: the phase of a driven flow stays within a turn, and
+// the figure is the one it draws when the phase only grows.
+func TestDrivePhaseComesRound(t *testing.T) {
+	for _, f := range NamedFlows {
+		if !f.DrivePhase {
+			continue
+		}
+		s, _ := FlowFor4(f.Key)
+		v := [4]float64{float64(f.Start[0]), float64(f.Start[1]), float64(f.Start[2]), 0}
+		free := v
+		for range 3000 {
+			v, free = s.StepAt(v, 0, s.Dt()), RK4x4(s.F, s.Dt(), free)
+			if v[3] < 0 || v[3] >= 2*math.Pi {
+				t.Fatalf("%s: a phase of %g", f.Key, v[3])
+			}
+		}
+		if free[3] < 4*math.Pi {
+			t.Fatalf("%s: the drive went round less than twice", f.Key)
+		}
+		for i := range 3 {
+			if math.Abs(v[i]-free[i]) > 1e-6 {
+				t.Errorf("%s: %v with the phase coming round, %v without", f.Key, v, free)
+				break
+			}
 		}
 	}
 }

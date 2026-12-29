@@ -23,6 +23,9 @@ type NamedFlow struct {
 	Step      float32
 	// StepMax is the longest step its knob gives, twice Step when 0.
 	StepMax float32
+	// DrivePhase says the fourth of Equations is the rate of a drive whose phase,
+	// in radians, Field gets as w.
+	DrivePhase bool
 	// RingRadius has it a driven flow of x and y, bent round a ring of that
 	// radius by the drive's phase. Field gets the phase's cosine and sine as z
 	// and w, and gives the drive's rate as dz.
@@ -69,6 +72,7 @@ type FlowSet struct{ Key, Label string }
 // FlowSets are the sets, in the order of the table.
 var FlowSets = []FlowSet{
 	{"circuit", "Sprott's Jerk Circuits"},
+	{"memristor", "Memristor Circuits"},
 	{"hj", "Sprott HJ2–HJ8"},
 	{"m", "Casas-García M1–M10"},
 	{"sl", "Sprott SL1–SL12"},
@@ -82,6 +86,7 @@ var FlowSets = []FlowSet{
 	{"vb", "Sprott VB5–VB24"},
 	{"ie", "Faghani IE5, IE7"},
 	{"short", "Short Equations"},
+	{"hidden", "Hidden Attractors"},
 	{"driven", "Driven Oscillators"},
 	{"life", "Living Things"},
 	{"hyperjerks", "Hyperjerks (4D)"},
@@ -119,7 +124,7 @@ var FlowPublished = map[string]float64{
 	"es2": 0.0644, "es3": 0.0661, "es4": 0.056, "es5": 0.1242, "es6": 0.0294, "es9": 0.0388,
 	"es12": 0.0068, "nha": 0.1127, "nhb": 0.1476, "nhc": 0.1028, "nhf": 0.1629, "nhg": 0.0389,
 	"nhh": 0.1503, "nhi": 0.1575, "circuitabs": 0.0362, "se19": 0.0241, "se23": 0.0159, "ne5": 0.0168,
-	"sl5":           0.0748,
+	"sl5": 0.0748, "sundarapandian": 5.0894, "vaidyanathancosh": 15.1121, "elhadjsprottflow": 2.6721, "sambas": 0.1425,
 	"thinbutterfly": 0.1528, "fourwings": 0.409, "vb5": 0.1271, "vb6": 0.0717, "vb14": 0.151, "vb16": 0.0454,
 	"vb17": 0.0947, "vb18": 0.1155, "vb19": 0.1183, "vb20": 0.2033, "vb21": 0.1107, "vb22": 0.0689,
 	"vb23": 0.1223, "vb24": 0.1144, "ie5": 0.0887, "ie7": 0.0369, "cs4": 0.1191, "abslabyrinth": 0.2086,
@@ -130,7 +135,7 @@ var FlowPublished = map[string]float64{
 // NamedFlows are the flows, those of a family together and in it those of a set.
 var NamedFlows = namedFlowsSorted(
 	namedFlowsAlone, namedFlowsCircuits, namedFlowsJerk, namedFlowsNear, namedFlowsQuadratic,
-	namedFlowsRest, namedFlowsShort, namedFlowsDriven, namedFlowsFour,
+	namedFlowsRest, namedFlowsShort, namedFlowsLater, namedFlowsDriven, namedFlowsFour,
 )
 
 // namedFlowsAlone are the ones in no set.

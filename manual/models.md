@@ -999,6 +999,45 @@ dz/dt = −z − b f(x) + a f(y) + f(z)
 f(v) = (|v + 1| − |v − 1|)/2
 ```
 
+### Wang-Hu-Tian
+
+<!-- key: model.wanghutian -->
+Wang-Hu-Tian — Q. Wang, C. Hu, Z. Tian and others, 2023: a jerk circuit with a pair of diodes, the sinh, and a memristor, a resistor that remembers what has flowed through it.
+With a at 1.8 or less one loop is left.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1016/j.rinp.2023.107201, could not be opened here.
+
+```text
+dx/dt = ay + b(0.1 + 0.5y²)z
+dy/dt = z
+dz/dt = x − cy − z − 0.0002682 sinh(4.0485x)
+```
+
+### Zhang-Liao
+
+<!-- key: model.zhangliao -->
+Zhang-Liao — J. Zhang and X. Liao, 2017: a circuit that fires like a nerve, FitzHugh and Nagumo's, with a memristor in it and a wave of strength f and speed ω driving it.
+The memristor conducts as a says while z is between −1 and 1, and as b says beyond. From most starts it only swings along with the wave. It starts here where it is chaotic.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1016/j.aeue.2017.03.003, was not free to read.
+
+```text
+dx/dt = y − x·g(z) + f cos ωt,  g = a for |z| < 1, else b
+dy/dt = −c(x + y)
+dz/dt = x
+```
+
+### Kountchou-Louodop
+
+<!-- key: model.kountchou -->
+Kountchou-Louodop — M. Kountchou, P. Louodop, S. Bowong, H. Fotsin and J. Kurths, 2016: a circuit with a memristor, driven by a wave of speed ω.
+The equations come from whydenyscry's collection (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1), whose page and program differ in the second line. These are the program's, which draw the picture on that page.
+Which of the two the paper has, https://doi.org/10.1142/s0218127416500930, could not be checked: it was not free to read.
+
+```text
+dx/dt = cos ωt + ay(1 + z² − z⁴)
+dy/dt = x − y + cos ωt
+dz/dt = −cy
+```
+
 ### Liu Xing-Yun Attractor
 
 <!-- key: model.xingyun -->
@@ -1412,6 +1451,98 @@ The equations are as J. Meier's pages print them.
 dx/dt = a(x − y) − yz
 dy/dt = −by + xz
 dz/dt = −cz + dx + xy
+```
+
+### Sundarapandian
+
+<!-- key: model.sundarapandian -->
+Sundarapandian — V. Sundarapandian, 2013: Lorenz's three lines with a product more in the first, y growing by itself, and the square of x in the last.
+Two tall wings, whose paths part more than five times as fast as Lorenz's.
+Below a = 19 the path closes into a loop.
+Source: Journal of Engineering Science and Technology Review 6(4) (2013), pages 45 to 52, https://doi.org/10.25103/jestr.064.06.
+
+```text
+dx/dt = a(y − x) + yz
+dy/dt = bx + cy − xz
+dz/dt = −dz + x²
+```
+
+### Vaidyanathan Cosh
+
+<!-- key: model.vaidyanathancosh -->
+Vaidyanathan Cosh — S. Vaidyanathan, 2013: Yu and Wang's flow with cosh, and a product more in its first line.
+The cosh of xy is small for long and then enormous, so z leaps up to more than a hundred while x and y stay small. The rack counts z in tens, or the figure would be a needle, and that changes nothing else.
+Source: Journal of Engineering Science and Technology Review 6(4) (2013), pages 53 to 65, https://doi.org/10.25103/jestr.064.07.
+
+```text
+dx/dt = a(y − x) + 10yz
+dy/dt = bx − 10cxz
+dz/dt = −dz + cosh(xy)/10
+```
+
+### Li-Ou
+
+<!-- key: model.liou -->
+Li-Ou — X. Li and Q. Ou, 2010: a flow like Lorenz's whose y grows by itself. d and h say how much of the last line is the square of x and how much the product xy.
+It opens with h at 0. Below a = 9 and above c = 6.5 the path closes into a loop.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1007/s11071-010-9887-z, was not free to read.
+
+```text
+dx/dt = a(y − x)
+dy/dt = cy − xz
+dz/dt = −bz + dx² + hxy
+```
+
+### Elhadj-Sprott Flow
+
+<!-- key: model.elhadjsprottflow -->
+Elhadj-Sprott Flow — Z. Elhadj and J. C. Sprott's example, 2012, of chaos in which no path can leave a point of rest and come back to one: z falls no faster than c.
+Two slanted rings, one up and one down, that cross in the middle. With b or c at either end the path closes into a loop.
+Source: Applied Mathematics and Mechanics 33 (2012), pages 371 to 374, https://sprott.physics.wisc.edu/pubs/paper357.pdf.
+
+```text
+dx/dt = a(y − x)
+dy/dt = −ax − byz
+dz/dt = −c + y²
+```
+
+### Pehlivan
+
+<!-- key: model.pehlivan -->
+Pehlivan — I. Pehlivan, 2011, who named it four-scroll stellate: four scrolls that make a star.
+Its terms are those of Newton-Leipnik and of Qi-Chen, with signs that no change of scale turns into theirs.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, in Optoelectronics and Advanced Materials, was not read.
+
+```text
+dx/dt = −ax + y + yz
+dy/dt = x − ay + bxz
+dz/dt = cz − bxy
+```
+
+### Akgul-Hussain-Pehlivan
+
+<!-- key: model.akgul -->
+Akgul-Hussain-Pehlivan — A. Akgul, S. Hussain and I. Pehlivan, 2016: the flow of Arneodo, Coullet and Tresser with x³y where that has xy.
+It stands on its foot at z = 0 and flings itself up.
+The equations are those of the program in whydenyscry's collection (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1). Its page prints the last line's first sign the other way, and that flow isn't chaotic. The paper, https://doi.org/10.1016/j.ijleo.2016.05.010, was not free to read.
+
+```text
+dx/dt = a(x − y)
+dy/dt = −4ay + xz + cx³
+dz/dt = −adz + x³y + bz²
+```
+
+### Liu 2009
+
+<!-- key: model.liu2009 -->
+Liu 2009 — C. Liu, 2009, five years after the flow called Liu, and another one: a wide wing with a small one folded over it.
+From b = 2.9 up and from d = 3.6 down the path closes into a loop.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1016/j.chaos.2007.04.025, was not free to read.
+
+```text
+dx/dt = a(y − x + yz)
+dy/dt = by − hxz
+dz/dt = cy − dz
 ```
 
 ### Sprott VB5
@@ -2474,6 +2605,110 @@ Big swings, and between them small ones whose number is never sure. Its constant
 dx/dt = γ(y − x³ + 3μx)
 dy/dt = −2μx − y − z + β
 dz/dt = κ(x − z)
+```
+
+### Sundarapandian-Pehlivan
+
+<!-- key: model.sundarapandianpehlivan -->
+Sundarapandian-Pehlivan — V. Sundarapandian and I. Pehlivan, 2012: two short straight lines and one with the product xy².
+The figure stays within 2 of the middle. It opens at the edge of its chaos, and each knob turns only to the side on which the path stays.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1016/j.mcm.2011.11.048, was not read.
+
+```text
+dx/dt = ay − x
+dy/dt = −bx − z
+dz/dt = cz + xy² − x
+```
+
+### Qiu-Xu-Jiang
+
+<!-- key: model.qiuxujiang -->
+Qiu-Xu-Jiang — H. Qiu, X. Xu, Z. Jiang, K. Sun and C. Cao, 2023: Sprott's case A bent until it has points of rest and two halves, each the other turned half about z.
+The path passes from one half to the other at times nobody can foretell.
+The paper's own a is 0.21. There the chaos here gave way to a loop after a long while, so it opens at 0.23, where it stays.
+Source: Scientific Reports 13 (2023), 1893, https://doi.org/10.1038/s41598-023-28509-z.
+
+```text
+dx/dt = y − 2xz
+dy/dt = −x + b(1 − x²)y − byz
+dz/dt = cxy + ax² − d
+```
+
+### Sprott-Jafari
+
+<!-- key: model.sprottjafari -->
+Sprott-Jafari — J. C. Sprott and S. Jafari's flow, printed in a survey of 2015. Its one point of rest pushes away on every side, and the five paths tried from near it all ran off and never came to the figure.
+It is chaotic only in a small place: with a little more a, or a little less b, the path runs away, and with a at 8.88 or less it winds on a ring.
+Source: S. Jafari, J. C. Sprott and F. Nazarimehr, The European Physical Journal Special Topics 224 (2015), page 1474, https://sprott.physics.wisc.edu/pubs/paper439.pdf.
+
+```text
+dx/dt = y
+dy/dt = −x + yz
+dz/dt = z + ax² − y² − b
+```
+
+### Kingni-Jafari-Simo
+
+<!-- key: model.kingni -->
+Kingni-Jafari-Simo — S. T. Kingni, S. Jafari, H. Simo and P. Woafo, 2014. Its only point of rest is stable: a path that starts near it settles there, and one that starts where the rack does stays in chaos.
+The equations are as whydenyscry's collection prints them (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1); the paper, https://doi.org/10.1140/epjp/i2014-14076-4, was not free to read.
+
+```text
+dx/dt = −z
+dy/dt = −x − z
+dz/dt = 3x − ay + x² − z² − yz + b
+```
+
+### Vaidyanathan-Volos
+
+<!-- key: model.vaidyanathanvolos -->
+Vaidyanathan-Volos — S. Vaidyanathan and C. Volos, 2015. It has no point of rest at all, and what it stretches at one time it shrinks at another, so that in the long run it loses nothing.
+Its path runs up the middle and comes back round the outside, each time on another side, so that it draws a globe. The chaos is weak.
+Source: Archives of Control Sciences 25 (2015), pages 333 to 353, https://doi.org/10.1515/acsc-2015-0022.
+
+```text
+dx/dt = ay + xz
+dy/dt = −bx + yz
+dz/dt = 1 − x² − y²
+```
+
+### Neamah-Shukur
+
+<!-- key: model.neamahshukur -->
+Neamah-Shukur — A. A. Neamah and A. A. Shukur, 2023, made to scramble pictures: Sprott's case A with cosh and cosines in its last line. In the long run it neither shrinks nor grows.
+The paper's own numbers are γ = 0.3 and β = 1, from a start at which its chaos is so faint that it looks like a ring. The other way round, as whydenyscry's collection has them and as it opens here, it is plainly chaotic.
+Source: Symmetry 15 (2023), 1511, https://doi.org/10.3390/sym15081511.
+
+```text
+dx/dt = y
+dy/dt = −x − yz
+dz/dt = cosh y − 1 − γ cos x² − β cos y
+```
+
+### Sambas-Vaidyanathan-Zhang
+
+<!-- key: model.sambas -->
+Sambas-Vaidyanathan-Zhang — A. Sambas, S. Vaidyanathan, S. Zhang and others, 2019: two wings with a corner where they meet, for |x| turns sharply at 0.
+Every point of the line x = y = 0 is a point of rest.
+Source: IEEE Access 7 (2019), pages 115454 to 115462, https://doi.org/10.1109/access.2019.2933456.
+
+```text
+dx/dt = yz
+dy/dt = x − y
+dz/dt = a|x| − bx²
+```
+
+### Deng
+
+<!-- key: model.deng -->
+Deng — B. Deng, 1994, who built it out of pieces to have chaos round a doughnut. Near z = 2 the path winds outward, near z = 0 it falls in to the middle, and ε makes it jump from one to the other.
+Along μ chaos and closed loops take turns.
+Source: International Journal of Bifurcation and Chaos 4 (1994), pages 823 to 841, https://doi.org/10.1142/s0218127494000599, as C. Mosto and others print it in https://arxiv.org/abs/2602.01575. The numbers are those of whydenyscry's collection (https://github.com/whydenyscry/Dynamics-of-Chaotic-Attractors-Part-1).
+
+```text
+dx/dt = z(λx − μy) + (2 − z)(ax(1 − r²/100) − by),  r² = x² + y²
+dy/dt = z(μx + λy) + (2 − z)(ay(1 − r²/100) + bx)
+dz/dt = z((2 − z)(3(z − 2)² + 0.8) − dx)(z + r²/20 − h)/ε − z + 1
 ```
 
 ### Stokes Drop

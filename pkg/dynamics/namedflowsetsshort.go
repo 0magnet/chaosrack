@@ -52,7 +52,7 @@ var namedFlowsShort = []*NamedFlow{
 			return y - x, -z * math.Tanh(x), -float64(k[0]) + x*y + math.Abs(y), 0
 		},
 		Start: [4]float32{-0.522, -0.0913, 1.26}, Step: 0.03, Pose: [3]float64{0, 69, 0},
-		Source: "San-Um, Srisuchinwong, J. Comput. 7 (2012) 1041; as in Meier", Check: FlowCheckSecond,
+		Source: "San-Um, Srisuchinwong, J. Comput. 7 (2012) 1041", Check: FlowCheckRead,
 	},
 	{
 		Key: "sprottmore", Label: "Sprott 2020", Family: FamilyRest, Set: "short", Ring: "2020",
@@ -62,7 +62,7 @@ var namedFlowsShort = []*NamedFlow{
 			return y, -x - y*math.Tanh(float64(k[0])*z), y*y - math.Exp(-x*x), 0
 		},
 		Start: [4]float32{0.115, 0.286, 0.0328}, Step: 0.006, Pose: [3]float64{0, 69, 0},
-		Source: "Sprott, Chaos Theory Appl. 2 (2020) 1; as in DynamicalSystems.jl", Check: FlowCheckSecond,
+		Source: "Sprott, Chaos Theory Appl. 2 (2020) 49", Check: FlowCheckRead,
 	},
 	{
 		Key: "circlerest", Label: "Circle of Rest", Family: FamilyRest, Set: "short", Ring: "ring",

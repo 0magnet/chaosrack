@@ -54,6 +54,11 @@ func (l LongRun) Chaotic(floor float64, attractor bool) bool {
 	return l.Min() >= floor && l.Min() >= 0.2*l.Lambda[0]
 }
 
+// longRunShare is how much of the windows a flow is followed for, where not all:
+// Vaidyanathan Cosh takes a turn in an eighth of a time unit and 10,000 steps
+// for each unit, so a quarter of the way is still 18,000 turns.
+var longRunShare = map[string]float64{"vaidyanathancosh": 0.25}
+
 // MeasureLongRun runs flow key with RK4 at its own step times dtScale, from
 // its initial condition, to the end of the last window.
 func MeasureLongRun(key string, dtScale float64) LongRun {
@@ -102,11 +107,16 @@ func MeasureLongRun(key string, dtScale float64) LongRun {
 	}
 	t := 0.0
 	since := 0
-	for _, start := range LongRunWindows {
+	share := 1.0
+	if s, ok := longRunShare[key]; ok {
+		share = s
+	}
+	for _, window := range LongRunWindows {
+		start := window * share
 		for ; t < start; t += dt {
 			a = step(a)
 			since++
-			if since >= renorm && t >= LongRunWindows[0] {
+			if since >= renorm && t >= LongRunWindows[0]*share {
 				since = 0
 				sampleDiv(a)
 			}
@@ -118,7 +128,7 @@ func MeasureLongRun(key string, dtScale float64) LongRun {
 		b[0] += lyapDefaultD0
 		var sum float64
 		n := 0
-		for k := 0; float64(k) < LongRunSpan; k++ {
+		for k := 0; float64(k) < LongRunSpan*share; k++ {
 			for range renorm {
 				a, b = step(a), step(b)
 			}

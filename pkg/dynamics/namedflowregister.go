@@ -40,12 +40,21 @@ func (f *NamedFlow) register() {
 		return
 	}
 	RegisterFlow4(f.Key, FlowSys4{
-		Dt:   func() float64 { return float64(f.step) },
-		F:    func(x, y, z, w float64) (float64, float64, float64, float64) { return f.Field(f.values, x, y, z, w) },
-		W:    func() float64 { return float64(f.hidden) },
-		SetW: func(w float64) { f.hidden = float32(w) },
-		W0:   float64(f.Start[3]),
+		Dt:    func() float64 { return float64(f.step) },
+		F:     func(x, y, z, w float64) (float64, float64, float64, float64) { return f.Field(f.values, x, y, z, w) },
+		W:     func() float64 { return float64(f.hidden) },
+		SetW:  func(w float64) { f.hidden = float32(w) },
+		W0:    float64(f.Start[3]),
+		Round: f.round(),
 	})
+}
+
+// round is a full turn of the drive, where the fourth state is its phase.
+func (f *NamedFlow) round() float64 {
+	if f.DrivePhase {
+		return 2 * math.Pi
+	}
+	return 0
 }
 
 // stepPart is step/parts as it is printed: divided as a float32 it can come out
@@ -134,12 +143,21 @@ func namesReplace(eq string, names map[string]string) string {
 	return out.String()
 }
 
-// namedFlowsSorted is lists as one, by family and each family in its order.
+// namedFlowsSorted is lists as one, by family, in it by set, and else in their
+// order.
 func namedFlowsSorted(lists ...[]*NamedFlow) []*NamedFlow {
 	order := []FlowFamily{FamilyJerk, FamilyCircuit, FamilyQuadratic, FamilyRest, FamilyPhysics, FamilyLaser, FamilyLife, FamilyFour}
 	all := slices.Concat(lists...)
-	slices.SortStableFunc(all, func(a, b *NamedFlow) int {
-		return slices.Index(order, a.Family) - slices.Index(order, b.Family)
-	})
+	place := map[*NamedFlow]int{}
+	setPlace := map[string]int{}
+	for i, f := range all {
+		first, begun := setPlace[f.Set]
+		if f.Set == "" || !begun {
+			first = i
+			setPlace[f.Set] = i
+		}
+		place[f] = slices.Index(order, f.Family)*len(all) + first
+	}
+	slices.SortStableFunc(all, func(a, b *NamedFlow) int { return place[a] - place[b] })
 	return all
 }

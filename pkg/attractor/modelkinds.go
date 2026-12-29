@@ -55,14 +55,14 @@ func modelsPicked(listed string) (out []Model) {
 var (
 	// The ones with a name of their own, and the one you type in yourself.
 	modelsClassic = modelsPicked(`lorenz rossler chen lu +near lorenzmod2 shimizumorioka burkeshaw chenlee
-		newtonleipnik dadras aizawa thomas halvorsen threescroll dequanli wangsun simone bouali xingyun custom`)
+		newtonleipnik dadras aizawa thomas halvorsen threescroll dequanli wangsun simone bouali xingyun deng custom`)
 	// Found by trying equations out, those with no usual point of rest last.
-	modelsSprott = modelsPicked(`sprott sprottmorph +sprott +vb +sl +short +m +le +ce +es +se +ne +ie wei`)
+	modelsSprott = modelsPicked(`sprott sprottmorph +sprott +vb +sl +short +m +le +ce +es +se +ne +ie wei +hidden`)
 	// One equation for how fast an acceleration changes.
 	modelsJerk = modelsPicked(`sprottjerk arneodo genesiotesi malasoma moorespiegel windmi +circuit +hj +nh`)
 	modelsFour = modelsPicked(`hyperrossler hyperxu hyperlu +hyper hyperjerk +hyperjerks lorenz96 henonheiles`)
 	// What someone built, or could, of parts.
-	modelsCircuit = modelsPicked(`chua muthuswamychua colpitts pikovskyrabinovich anishchenko matsumoto cellneural squid`)
+	modelsCircuit = modelsPicked(`chua muthuswamychua colpitts pikovskyrabinovich anishchenko matsumoto cellneural squid +memristor`)
 	modelsPhysics = modelsPicked(`duffing +driven lorenz84 rucklidge rabinovich rikitake gissinger stretchtwistfold
 		stokesdrop gyro blochfeedback injectedlaser laserfeedback`)
 	modelsLife = modelsPicked(`hindmarshrose neuronsadapting calcium +life finance`)
