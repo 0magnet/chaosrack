@@ -11,6 +11,8 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"slices"
+	"sync"
 
 	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/colorspace"
@@ -158,9 +160,11 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	p := v.projector(pw, ph, maxLen)
 
 	// Per-vertex screen position, depth, and color.
-	px := make([]float64, n)
-	py := make([]float64, n)
-	cr := make([][3]float32, n)
+	placed := vertexPlacesPool.Get().(*vertexPlaces) //nolint:errcheck // the pool holds nothing else
+	defer vertexPlacesPool.Put(placed)
+	placed.x, placed.y = slices.Grow(placed.x[:0], n)[:n], slices.Grow(placed.y[:0], n)[:n]
+	placed.color = slices.Grow(placed.color[:0], n)[:n]
+	px, py, cr := placed.x, placed.y, placed.color
 	camera := g.Source == SourceCamera && g.Camera != nil && !g.Camera.Rect.Empty()
 	if len(colors) != n {
 		colors = nil // the gradient colors every vertex
@@ -452,3 +456,12 @@ func litOrder(indices []uint16, lights []float32) []uint16 {
 	}
 	return out
 }
+
+// vertexPlaces is where a draw's vertices are in the frame, and their colors.
+type vertexPlaces struct {
+	x, y  []float64
+	color [][3]float32
+}
+
+// vertexPlacesPool keeps them from draw to draw, as a frame has thousands.
+var vertexPlacesPool = sync.Pool{New: func() any { return new(vertexPlaces) }}
