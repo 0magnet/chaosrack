@@ -5575,6 +5575,38 @@ f(x) = a·x − (3 − a)/(a + exp(b·x))
 
 Source: only on Jürgen Meier's page, http://www.3d-meier.de/tut19/Seite176.html. He names where he has it from, which we haven't read.
 
+### Symmetric Icons
+
+<!-- key: model.symmetricicon -->
+Symmetric Icons — a map that treats every turn by one nth alike, so that its chaos draws a flower with n petals. Mike Field and Martin Golubitsky filled a book with such figures, Symmetry in Chaos (1992).
+TYPE has 25 of the book's settings by their names there. The other knobs are added to what the setting has, so at 0 you see the book's figure. All are drawn as large as each other.
+
+With z = x + iy the next point is (λ + α|z|² + β Re(zⁿ) + δ cos(np arg z)|z| + iω) z + γ conj(z)ⁿ⁻¹. N is how many petals there are, and P matters only with a δ. OMEGA takes the mirror away and leaves the turns.
+
+The orbit goes from petal to petal with no order, and only after thousands of points is the figure as symmetric as its map. Fish and Eye and Conjugate Attractor never get so far: their orbit keeps to one part, and the map's other turns of it are other orbits'.
+
+It is made to be counted: press D in POINTS, and the places the orbit comes to most often are the brightest, as in the book. An orbit that a knob sends away starts again near the middle.
+
+It is flat from the front. Turned, each point is as deep as the point before it was far out, which no turn changes, so the solid has the same petals.
+
+Sources: M. Field and M. Golubitsky, Symmetry in Chaos (1992), which we haven't read.
+The equation is on Paul Bourke's page, https://paulbourke.net/fractals/symmetryinchaos/, and the settings are in two projects that took them from the book: https://github.com/sophonet/symmetryinchaos and https://github.com/Nicetouuuu/symmetry-in-chaos-matlab.
+The two differ in Wild Chaos, where β is −0.02 in the first, as here, and −0.2 in the second.
+
+### Symmetric Quilts
+
+<!-- key: model.symmetricquilt -->
+Symmetric Quilts — chaos on a square tile whose edges meet, by a map that treats the tile's four quarter turns and its mirrors alike, laid out three by three. From Field and Golubitsky's Symmetry in Chaos (1992), as the Symmetric Icons.
+TYPE has the book's twelve settings by their names there. The other knobs are added to what the setting has.
+
+The next x is m x + s + λ sin 2πx − ω sin 2πy + α sin 2πx cos 2πy + β sin 4πx + γ sin 6πx cos 4πy without its whole part, and the next y is the same with x and y changed over and + ω. With OMEGA at 0 the tile has mirrors, and otherwise only its turns.
+
+Each of the nine tiles has an orbit of its own, all from the same place of the tile. Press D in POINTS to count where they come most often. That is the picture of the book. Turned, each point is as deep as the point before it was far from the middle of its tile.
+
+Sources: M. Field and M. Golubitsky, Symmetry in Chaos (1992) and Symmetric Chaos, Computers in Physics 4 (1990) 470, https://doi.org/10.1063/1.4822939, neither of which we have read.
+The equation and the settings are in two projects that took them from there: https://github.com/metawops/quilts and https://github.com/Nicetouuuu/symmetry-in-chaos-matlab.
+The two differ in Cathedral Attractor, where γ is −0.05 in the first, as here, and 0.05 in the second. The book's quilts of hexagons aren't here, as the two do not agree on their equation.
+
 ### Chaos Game
 
 <!-- key: model.pointfractal -->

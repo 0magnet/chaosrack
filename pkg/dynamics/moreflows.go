@@ -256,6 +256,7 @@ func init() {
 	namedFlowsRegister()
 	namedMapsRegister()
 	pointFractalRegister()
+	symmetricChaosRegister()
 	for _, f := range MoreFlows {
 		InitCond[f.Key] = f.IC
 		registerFlow64(f.Key, f.DT, f.Deriv)

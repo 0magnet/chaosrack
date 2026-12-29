@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -12,8 +13,8 @@ import (
 // fallback is for a constant the equations spell differently, not a habit.
 func TestEveryConstantHasHelp(t *testing.T) {
 	for _, mode := range dynamics.ParamModes() {
-		if mode == dynamics.PointFractalKey {
-			continue // it has no equations, and its knobs a page each in the manual
+		if slices.Contains(modelsWithoutEquations, mode) {
+			continue // the manual has a page for each of its knobs
 		}
 		for _, p := range dynamics.Params(mode) {
 			h := systemConstantHelp()[p.ID]

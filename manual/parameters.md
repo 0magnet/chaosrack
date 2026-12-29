@@ -1893,6 +1893,91 @@ size — how large the copies are against those of the figure's source, each dra
 <!-- key: p.pointfractal-turn -->
 turn — turns every copy about the one place it leaves alone, in degrees.
 
+### Symmetric Icons type
+
+<!-- key: p.symmetricicon-type -->
+type — which of the 25 settings of the book Symmetry in Chaos, by its name there.
+
+### Symmetric Icons λ
+
+<!-- key: p.symmetricicon-lambda -->
+λ — added to the setting's λ, by which a point near the middle grows at each step. In all the book's settings it is at least 1, or under −1.
+
+### Symmetric Icons α
+
+<!-- key: p.symmetricicon-alpha -->
+α — added to the setting's α, which holds a point that goes far out. It wants the other sign than λ.
+
+### Symmetric Icons β
+
+<!-- key: p.symmetricicon-beta -->
+β — added to the setting's β, which makes the growth differ between the petals and the gaps.
+
+### Symmetric Icons γ
+
+<!-- key: p.symmetricicon-gamma -->
+γ — added to the setting's γ, the strength of the term that knows how many petals there are. Where it is 0, and ω too, a point never leaves its line through the middle.
+
+### Symmetric Icons δ
+
+<!-- key: p.symmetricicon-delta -->
+δ — added to the setting's δ, a second change of the growth, which is sharp in the middle. P says how often it goes to and fro round the figure.
+
+### Symmetric Icons ω
+
+<!-- key: p.symmetricicon-omega -->
+ω — added to the setting's ω, a turn at every step. It takes the mirror away: the petals curl, and curl the other way under 0.
+
+### Symmetric Icons n
+
+<!-- key: p.symmetricicon-n -->
+n — how many petals more or fewer than the setting has, between 2 and 60 in all.
+
+### Symmetric Icons p
+
+<!-- key: p.symmetricicon-p -->
+p — added to the setting's p: the δ term goes round n times p times. It does nothing where δ is 0, and with p at 0 that term is the same all round.
+
+### Symmetric Quilts type
+
+<!-- key: p.symmetricquilt-type -->
+type — which of the twelve square quilts of the book Symmetry in Chaos, by its name there.
+
+### Symmetric Quilts λ
+
+<!-- key: p.symmetricquilt-lambda -->
+λ — added to the setting's λ, the strength of the slowest wave, one to a tile.
+
+### Symmetric Quilts α
+
+<!-- key: p.symmetricquilt-alpha -->
+α — added to the setting's α, by which the other direction changes the slowest wave.
+
+### Symmetric Quilts β
+
+<!-- key: p.symmetricquilt-beta -->
+β — added to the setting's β, the strength of the wave with two to a tile.
+
+### Symmetric Quilts γ
+
+<!-- key: p.symmetricquilt-gamma -->
+γ — added to the setting's γ, the strength of the wave with three to a tile, changed by two of the other direction.
+
+### Symmetric Quilts ω
+
+<!-- key: p.symmetricquilt-omega -->
+ω — added to the setting's ω, which mixes the two directions. It takes the mirrors away and leaves the quarter turns.
+
+### Symmetric Quilts shift
+
+<!-- key: p.symmetricquilt-shift -->
+shift — how much further each step goes along both sides, as a part of a tile. At 0 and at a half the tile keeps its symmetry, and between the two it does not.
+
+### Symmetric Quilts m
+
+<!-- key: p.symmetricquilt-m -->
+m — added to the setting's m, how many times round the tile the map takes it before the waves.
+
 ### Remainder Circle modulus
 
 <!-- key: p.remainder-mod -->

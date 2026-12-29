@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/dynamics"
@@ -28,8 +29,8 @@ func customOf(s ShapeEquation) *CustomSystem {
 // its constants on the knobs of the same names.
 func TestMapEquationsAreTheMaps(t *testing.T) {
 	for _, key := range dynamics.MapKeys() {
-		if key == dynamics.PointFractalKey {
-			continue // goes by dice
+		if slices.Contains(modelsWithoutEquations, key) {
+			continue
 		}
 		is, ok := builtinEquations[key]
 		if !ok || is.kind(key) != CustomMap {
@@ -206,3 +207,7 @@ func TestCustomKinds(t *testing.T) {
 	dynamics.ClearCustomMap()
 	dynamics.Unregister4(dynamics.CustomKey)
 }
+
+// modelsWithoutEquations are the maps the editor cannot type: one goes by dice,
+// and two are each a table of settings.
+var modelsWithoutEquations = []string{dynamics.PointFractalKey, dynamics.SymmetricIconKey, dynamics.SymmetricQuiltKey}

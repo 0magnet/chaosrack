@@ -66,8 +66,8 @@ var (
 	modelsPhysics = modelsPicked(`duffing +driven lorenz84 rucklidge rabinovich rikitake gissinger stretchtwistfold
 		stokesdrop gyro blochfeedback injectedlaser laserfeedback`)
 	modelsLife = modelsPicked(`hindmarshrose neuronsadapting calcium +life finance`)
-	modelsMaps = modelsPicked(`henon ikeda clifford dejong mira tinkerbell hopalong standardmap
-		+onemap +bend +sine +fold +keep bifurcation poincare`)
+	modelsMaps = append(modelsPicked(`henon ikeda clifford dejong mira tinkerbell hopalong standardmap
+		+onemap +bend +sine +fold +keep bifurcation poincare`), modelSymmetricIcon, modelSymmetricQuilt)
 	// Figures made of themselves: thrown by dice, grown line by line, colored
 	// by how long a number stays, and the solids of such a rule.
 	modelsFractal = slices.Concat([]Model{modelPointFractal}, modelsPicked("flame"), []Model{

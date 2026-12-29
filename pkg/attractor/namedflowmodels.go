@@ -51,5 +51,12 @@ var modelPointFractal = Model{Key: dynamics.PointFractalKey, Label: "Chaos Game"
 // solidMap is whether key is a map whose figure has a depth.
 func solidMap(key string) bool {
 	m := dynamics.NamedMapFor(key)
-	return m != nil && m.Equations[2] != ""
+	return key == dynamics.SymmetricIconKey || key == dynamics.SymmetricQuiltKey || m != nil && m.Equations[2] != ""
 }
+
+// The maps of Symmetry in Chaos have a setting to choose where others have
+// equations to type.
+var (
+	modelSymmetricIcon  = Model{Key: dynamics.SymmetricIconKey, Label: "Symmetric Icons", Class: ClassMap, Opens: opens(0, 0, 0, 0, 8)}
+	modelSymmetricQuilt = Model{Key: dynamics.SymmetricQuiltKey, Label: "Symmetric Quilts", Class: ClassMap, Opens: opens(0, 0, 0, 1, 8)}
+)
