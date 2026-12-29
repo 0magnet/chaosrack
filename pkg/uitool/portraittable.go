@@ -374,6 +374,9 @@ var rackPortraits = map[string]rackPortrait{
 	"tinkerbell":     {link: "gs=1&gc=4&rot=0,0,0&lw=2", seconds: 6, move: swingKnob("tinkerbell-c", 2, 1.9)},
 	"hopalong":       {link: "gs=1&gc=4&rot=0,0,0&tr=100000", seconds: 6, move: swingKnob("hopalong-a", -30, -20)},
 	"glendinningmap": {link: "gs=1&gc=4&rot=0,0,0&lw=3", seconds: 6, move: swingKnob("glendinningmap-a", 0.5, 0.2)},
+	"metzlermap":     {link: "gs=1&gc=4&rot=0,0,0&lw=3", seconds: 6, move: swingKnob("metzlermap-h", 0.684, 0.6)},
+	"modifiedmira":   {link: "gs=1&gc=4&rot=0,0,0&lw=3", seconds: 6, move: swingKnob("modifiedmira-a", 0.15, 0.3)},
+	"waveletmap":     {link: "gs=1&gc=4&rot=0,0,0&lw=3", seconds: 6, move: swingKnob("waveletmap-a", 0, 1)},
 	// Geometry, building itself or changing form.
 	"polyhedron": {link: "lw=3&gc=4&p.p=5&p.q=3&rot=20,30,0", turn: wholeTurn, seconds: 6,
 		move: swingKnob("polyhedron-morph", 0, 2)},
