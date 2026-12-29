@@ -202,6 +202,11 @@ func (r *Rack) onButton(it *rackpic.Item) bool {
 // not the value itself: a generator's frequency knob counts semitones and
 // its LED says hertz.
 func shown(id, value string) string {
+	if id == "camera-zoom" { // which the page writes as an angle of half a turn
+		if v, err := strconv.ParseFloat(value, 64); err == nil {
+			return strconv.FormatFloat(v*180/95, 'f', -1, 64)
+		}
+	}
 	if d := attractor.ModuleControl(id); d != nil && d.SliderToVal != nil {
 		if v, err := strconv.ParseFloat(value, 64); err == nil {
 			return strconv.FormatFloat(d.SliderToVal(v), 'f', -1, 64)

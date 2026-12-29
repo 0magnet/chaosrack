@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -52,4 +53,29 @@ func TestASettingsStepKnobIsDead(t *testing.T) {
 		return
 	}
 	t.Error("lorenz-intg has no step knob")
+}
+
+// The View knobs' displays say the angle the model is at, and ZOOM's the turn of
+// its knob, as the page's do.
+func TestTheViewsDisplaysFollow(t *testing.T) {
+	r := newRack(t)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.showAngles([3]float64{math.Pi / 2, math.Pi / 9, -math.Pi / 9})
+	for i, want := range []string{"090°", "020°", "340°"} {
+		id := rotationKnobs[i]
+		at := r.angleDisplay(id, r.ptrs[id].item)
+		if at < 0 {
+			t.Fatalf("%s has no angle on a display", id)
+		}
+		if got := r.pic.Items[at].Text; got != want {
+			t.Errorf("%s says %s, want %s", id, got, want)
+		}
+	}
+	if err := r.set("camera-zoom", "47.5"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(r.pic.Items[r.reads["camera-zoom"].item].Text); !strings.HasSuffix(got, "90.0") {
+		t.Errorf("ZOOM says %q half way", got)
+	}
 }

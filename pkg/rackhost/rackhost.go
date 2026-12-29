@@ -960,9 +960,25 @@ func (r *Rack) showAngles(angle [3]float64) {
 	r.viewAngle = angle
 	for i, id := range rotationKnobs {
 		if p, ok := r.ptrs[id]; ok {
-			r.point(p.item, math.Mod(angle[i]*180/math.Pi+360*8, 360))
+			turn := math.Mod(angle[i]*180/math.Pi+360*8, 360)
+			r.point(p.item, turn)
+			if display := r.angleDisplay(id, p.item); display >= 0 {
+				r.write(display, fmt.Sprintf("%03d°", int(math.Round(turn))%360))
+			}
 		}
 	}
+}
+
+// angleDisplay is the item of the degrees over a View knob's rate, which the page
+// has right after the knob's pointer, or -1.
+func (r *Rack) angleDisplay(id string, pointer int) int {
+	box := r.pic.Ctls[id]
+	for i := max(pointer-40, 0); i < min(pointer+40, len(r.pic.Items)); i++ {
+		if it := r.pic.Items[i]; it != nil && strings.HasSuffix(it.Text, "°") && it.FontFace == "dseg" && inside(it, box) {
+			return i
+		}
+	}
+	return -1
 }
 
 // Picture is the whole panel now.
