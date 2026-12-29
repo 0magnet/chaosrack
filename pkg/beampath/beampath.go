@@ -141,3 +141,30 @@ var marks = map[rune][][4]float64{
 	'.': {{0.8, 0, 1.2, 0}, {1.2, 0, 1.2, 0.3}, {1.2, 0.3, 0.8, 0.3}, {0.8, 0.3, 0.8, 0}},
 	'#': {{0.5, 0.4, 0.8, 2.6}, {1.2, 0.4, 1.5, 2.6}, {0.1, 1, 1.8, 1}, {0.2, 2, 1.9, 2}},
 }
+
+// Put is the path of a whole figure at once, vertices as Vertices and lights as
+// Lights have them, of which it keeps copies.
+func (p *Path) Put(vertices, lights []float32) {
+	p.Vertices, p.Lights = append(p.Vertices[:0], vertices...), append(p.Lights[:0], lights...)
+	if n := len(vertices); n >= 4 {
+		p.at = Point{float64(vertices[n-4]), float64(vertices[n-3]), float64(vertices[n-2])}
+	}
+}
+
+// DimFar dims the lights of the places away from the eye, down to least of them for
+// one radius behind the middle, so that a figure one sees through shows its front.
+func (p *Path) DimFar(view View, radius, least float64) {
+	toward := view.Toward
+	if toward == (Point{}) {
+		toward = ViewFront.Toward
+	}
+	var front [3]float32
+	for i, v := range toward {
+		front[i] = float32(v * (1 - least) / (2 * radius))
+	}
+	middle := float32((1 + least) / 2)
+	for i := range p.Lights {
+		v := p.Vertices[4*i : 4*i+3 : 4*i+3]
+		p.Lights[i] *= max(middle+v[0]*front[0]+v[1]*front[1]+v[2]*front[2], 0)
+	}
+}
