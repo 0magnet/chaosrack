@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm canvas-wasm hybrid-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check compare-check site-check sweep lint-panel documents publish-gifs highlights catalog control-check check-names check-inits wasm-size
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm gio-wasm-embed canvas-wasm hybrid-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check compare-check site-check sweep lint-panel documents publish-gifs highlights catalog control-check check-names check-inits wasm-size
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -222,10 +222,16 @@ GIOWASM ?= build/gio-wasm
 
 gio-wasm: ## Build chaosrack-gio for a browser into $(GIOWASM) (docs/gio-wasm.md)
 	@mkdir -p "$(GIOWASM)"
-	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -tags gio -o "$(abspath $(GIOWASM))/chaosrack-gio.wasm" ./gio/chaosrack-gio
+	@# -s -w leave out the names only a browser's own stack traces read.
+	CGO_ENABLED=0 GOOS=js GOARCH=wasm ${OPTS} go build -trimpath -ldflags="-s -w" -tags gio -o "$(abspath $(GIOWASM))/chaosrack-gio.wasm" ./gio/chaosrack-gio
 	cp gio/chaosrack-gio/index.html "$(GIOWASM)/"
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$(GIOWASM)/"
 	@ls -l "$(GIOWASM)"
+
+gio-wasm-embed: gio-wasm ## Build it and put it where a build with -tags gio takes it in, for chaosrack gio serve
+	cp "$(GIOWASM)/index.html" "$(GIOWASM)/wasm_exec.js" assets/giowasm/
+	gzip -9nc "$(GIOWASM)/chaosrack-gio.wasm" > assets/giowasm/chaosrack-gio.wasm.gz
+	@ls -l assets/giowasm/chaosrack-gio.wasm.gz
 
 # Where canvas-wasm puts the canvas-only page.
 CANVASWASM ?= assets/canvaswasm

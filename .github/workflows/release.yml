@@ -60,12 +60,35 @@ jobs:
           name: dist-pure
           path: dist/
 
+  # The Gio window built for a browser, which chaosrack gio serve has and the
+  # builds with the gio tag below carry (docs/gio-wasm.md). The same for all.
+  gio-wasm:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - run: make gio-wasm-embed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gio-wasm
+          path: |
+            assets/giowasm/chaosrack-gio.wasm.gz
+            assets/giowasm/wasm_exec.js
+            assets/giowasm/index.html
+          if-no-files-found: error
+
   # The build with the gio tag and cgo: the pure build plus chaosrack gio,
   # built natively on each platform. gioterm is unix only, so there is no
   # Windows one.
   # The linux amd64 build stays on Ubuntu 24.04. The crt1.o in Ubuntu 26.04
   # libc6-dev is marked x86-64-v3, and the linker copies that onto the binary.
   gio:
+    needs: gio-wasm
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     strategy:
       fail-fast: false
@@ -86,6 +109,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh scripts/release-wasm.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: gio-wasm
+          path: assets/giowasm
       - name: build
         env:
           CGO_ENABLED: "1"
@@ -95,7 +122,7 @@ jobs:
           mkdir -p dist stage
           go build -tags gio,pipewire -trimpath -ldflags="-s -w" -o stage/chaosrack .
           file stage/chaosrack
-          ./stage/chaosrack gio --help
+          ./stage/chaosrack gio serve --help
           extra=$(ls README.md LICENSE* 2>/dev/null || true)
           [ -n "$extra" ] && cp $extra stage/
           tar -czf "dist/chaosrack-gio-${{ matrix.os }}-${{ matrix.arch }}.tar.gz" -C stage .
@@ -114,6 +141,7 @@ jobs:
   # (scripts/release-macos.sh tells the two apart, by the job's name).
   gio-macos:
     name: macos arm64 amd64
+    needs: gio-wasm
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     continue-on-error: true
     runs-on: macos-15-intel
@@ -128,6 +156,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh scripts/release-wasm.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: gio-wasm
+          path: assets/giowasm
       - name: build
         env:
           CGO_ENABLED: "1"
@@ -141,7 +173,7 @@ jobs:
             file stage/chaosrack
             test "$(lipo -archs stage/chaosrack)" = "$(echo $arch | sed s/amd64/x86_64/)"
             # An arm64 Mac starts no program without a signature, which the linker adds.
-            if [ $arch = arm64 ]; then codesign -v stage/chaosrack; else ./stage/chaosrack gio --help; fi
+            if [ $arch = arm64 ]; then codesign -v stage/chaosrack; else ./stage/chaosrack gio serve --help; fi
             [ -n "$extra" ] && cp $extra stage/
             tar -czf "dist/chaosrack-gio-darwin-$arch.tar.gz" -C stage .
           done

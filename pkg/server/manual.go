@@ -32,8 +32,9 @@ func init() {
 // manualRoutes puts the manual on r: /manual, the rack in its manual mode,
 // and /manual/src.json, the markdown it is written from.
 func manualRoutes(r *gin.Engine) {
-	r.GET("/manual", func(c *gin.Context) { c.Redirect(http.StatusFound, "/?manual") })
-	r.GET("/manual/", func(c *gin.Context) { c.Redirect(http.StatusFound, "/?manual") })
+	at := pagePrefix() + "/?manual"
+	r.GET("/manual", func(c *gin.Context) { c.Redirect(http.StatusFound, at) })
+	r.GET("/manual/", func(c *gin.Context) { c.Redirect(http.StatusFound, at) })
 	r.GET("/manual/src.json", func(c *gin.Context) {
 		c.Header("Cache-Control", "no-cache")
 		c.JSON(http.StatusOK, manualSources(manualDir))

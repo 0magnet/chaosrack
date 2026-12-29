@@ -17,16 +17,36 @@ The site serves it at <https://chaosrack.magnetosphere.net/gio/>.
 
 ## Build and serve
 
+The Gio build of chaosrack ([native-window.md](native-window.md)) carries this
+one, as the default build carries its page:
+
+```bash
+make gio-wasm-embed                             # the wasm, into assets/giowasm
+go build -tags gio .                            # takes it in
+./chaosrack gio serve                           # the window at /, the page at /go/
+```
+
+`chaosrack gio serve` is `chaosrack serve` with the window first, and has all
+of its flags. `chaosrack serve` of the same program has the page first and the
+window at /gio/. The Gio builds of the releases carry the wasm. One made with
+`go install -tags gio` does not, and says so at /.
+
+The default build does not carry it, for its size. Any build serves it from a
+folder:
+
 ```bash
 make gio-wasm                                   # into build/gio-wasm
 make gio-wasm GIOWASM=/some/dir                 # anywhere else
-skywire cli util serve -a 127.0.0.1:8080 build/gio-wasm
+chaosrack serve --gio-page build/gio-wasm       # at /gio/
 ```
 
-Any static file server works. The directory holds `index.html`,
+Without the folder /gio/ says how to make one. A folder built again is served
+at the next load.
+
+Any static file server works too. The directory holds `index.html`,
 `wasm_exec.js` from the Go toolchain that built the module, and
-`chaosrack-gio.wasm` (about 45 MB). Serve it from `localhost` or over https.
-The AudioWorklet that plays the rack needs a secure context.
+`chaosrack-gio.wasm` (64 MB, 16 MB compressed). Serve it from `localhost` or
+over https. The AudioWorklet that plays the rack needs a secure context.
 
 ## How it runs
 

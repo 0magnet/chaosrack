@@ -25,6 +25,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/spf13/cobra"
 
+	"github.com/0magnet/chaosrack/assets/giowasm"
 	"github.com/0magnet/chaosrack/pkg/mediarelay"
 )
 
@@ -62,6 +63,7 @@ func init() {
 	runCmd.Flags().BoolVarP(&debugMode, "debug", "d", false, "enable /debug/stats profiling endpoint")
 	runCmd.Flags().BoolVar(&inlineWasm, "inline", false, "carry the wasm inside the HTML instead of fetching it (the single-file build; see `make onefile`)")
 	runCmd.Flags().StringArrayVar(&wasmFiles, "wasm", nil, "serve the page from this file, which you compiled for GOOS=js GOARCH=wasm, and download nothing (docs/install.md, \"Compile the page yourself\"); repeat it to add your builds of cmd/wasmmeters, cmd/chaosrack-canvas and cmd/chaosrack-hybrid")
+	runCmd.Flags().StringVar(&gioPageDir, "gio-page", "", "serve the native window built for a browser at /gio/ from this folder, which make gio-wasm made (docs/gio-wasm.md)")
 	sceneFlags(runCmd)
 	runCmd.Flags().StringVar(&shaderFile, "shader", "", "start the page's Shader model on this shader file (.fs, .glsl, .frag, or Shadertoy's .json) or Synesthesia scene (its folder or a .zip), at /?shader=/shader/NAME (docs/shaders.md)")
 	runCmd.Flags().StringVar(&streamSource, "stream", "", "relay this audio stream URL at /stream, for one that does not let other sites read it, and play it in the page at "+streamURL)
@@ -82,6 +84,9 @@ var runCmd = &cobra.Command{
               when it is first opened if this binary does not include it
   /hybrid/    the Go build with its panel drawn on canvases (docs/hybrid.md),
               downloaded in the same way
+  /gio/       the native window (chaosrack gio) in a browser, from the folder
+              given with --gio-page, or in a build with the gio tag its own
+              (docs/gio-wasm.md)
 
 The page fetches its wasm by default. Use --inline to put the wasm in the HTML
 instead, so a saved copy of the page runs by itself.
@@ -147,7 +152,7 @@ panel), ctl and rack reach it.`,
 		// page, on a single runtime page the dual one. None without a TinyGo build.
 		dualSwitch, otherRuntime := "", ""
 		if hasTinygo {
-			dualSwitch, otherRuntime = "?wasm=", "../index.html?wasm="
+			dualSwitch, otherRuntime = "?wasm=", ".."+pagePrefix()+"/index.html?wasm="
 		}
 
 		// Default page at / and /index.html: DUAL — embeds both runtimes, boots
@@ -177,15 +182,18 @@ panel), ctl and rack reach it.`,
 			}
 			serveInlineWasm(c, d)
 		}
-		r1.GET("/", dualPage)
-		r1.GET("/index.html", dualPage)
+		if !gioPageFirst {
+			r1.GET("/", dualPage)
+			r1.GET("/index.html", dualPage)
+			r1.GET("/wasm_exec.js", func(c *gin.Context) {
+				serveAsset(c, "application/javascript", builds.page.exec)
+			})
+		}
 		// The parts catalog is the rack itself, opened with a flag that has it
 		// catalog its own parts (pkg/attractor/parts_js.go).
-		r1.GET("/parts", func(c *gin.Context) { c.Redirect(http.StatusFound, "/?parts") })
+		parts := pagePrefix() + "/?parts"
+		r1.GET("/parts", func(c *gin.Context) { c.Redirect(http.StatusFound, parts) })
 		manualRoutes(r1) // /manual: the rack writing its own manual (manual.go)
-		r1.GET("/wasm_exec.js", func(c *gin.Context) {
-			serveAsset(c, "application/javascript", builds.page.exec)
-		})
 		r1.GET("/chaosrack.wasm", func(c *gin.Context) {
 			serveAsset(c, "application/wasm", builds.page.wasm)
 		})
@@ -243,6 +251,9 @@ panel), ctl and rack reach it.`,
 				Relay:         ownFolderOffered(c.Request),
 				PageLinks:     pageLinksOffered(c.Request),
 			})
+		}
+		if gioPageFirst {
+			goPage = dualPage
 		}
 		r1.GET("/go/", goPage)
 		r1.GET("/go/index.html", goPage)
@@ -325,6 +336,7 @@ panel), ctl and rack reach it.`,
 		hub := mountRackLink(r1, bc)
 		mountCanvas(r1, canvasSourceOf(builds))
 		mountHybrid(r1, hybridSourceOf(builds), builds.page.exec, pageOffered)
+		mountGioPage(r1, gioPageDir, gioPageFiles(), gioPageFirst)
 		mountPairing(ctx)
 		mountScene(r1)
 		mountShader(r1)
@@ -356,14 +368,21 @@ panel), ctl and rack reach it.`,
 
 		at := shownAddress()
 		fmt.Printf("listening on http://%s using gin router\n", at)
-		fmt.Printf("  Go WASM:     http://%s/index.html\n", at)
+		pageAt := at + pagePrefix()
+		if gioPageFirst {
+			fmt.Printf("  Gio window:  http://%s/\n", at)
+		}
+		fmt.Printf("  Go WASM:     http://%s/index.html\n", pageAt)
 		if hasTinygo {
 			fmt.Printf("  TinyGo WASM: http://%s/tinygo/index.html\n", at)
 		}
 		fmt.Printf("  Canvas only: http://%s%s\n", at, canvasURL)
 		fmt.Printf("  Hybrid:      http://%s%s\n", at, hybridURL)
+		if !gioPageFirst && (gioPageDir != "" || len(giowasm.WasmGz) > 0) {
+			fmt.Printf("  Gio window:  http://%s%s\n", at, gioPageURL)
+		}
 		if streamSource != "" {
-			fmt.Printf("  Stream:      http://%s%s\n", at, streamURL)
+			fmt.Printf("  Stream:      http://%s%s\n", pageAt, streamURL)
 		}
 		for _, dir := range musicDirs {
 			fmt.Printf("  Music:       on the Radio's FILE band, from %s\n", dir)
@@ -372,12 +391,12 @@ panel), ctl and rack reach it.`,
 			fmt.Printf("  Videos:      and pictures, on the Video bay's HOST band, from %s\n", videosDir)
 		}
 		if shaderFile != "" {
-			fmt.Printf("  Shader:      http://%s%s\n", at, shaderURL())
+			fmt.Printf("  Shader:      http://%s%s\n", pageAt, shaderURL())
 		}
 		if len(sceneFiles) > 0 {
-			fmt.Printf("  Scene:       http://%s%s\n", at, sceneURL())
+			fmt.Printf("  Scene:       http://%s%s\n", pageAt, sceneURL())
 			if streamSource != "" {
-				fmt.Printf("  Both:        http://%s%s&%s\n", at, streamURL, strings.TrimPrefix(sceneURL(), "/?"))
+				fmt.Printf("  Both:        http://%s%s&%s\n", pageAt, streamURL, strings.TrimPrefix(sceneURL(), "/?"))
 			}
 		}
 		defer broadcastStart(ctx, bc, ln)()

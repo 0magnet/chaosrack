@@ -69,6 +69,10 @@
 /assets/canvaswasm/chaosrack-canvas.wasm
 /assets/canvaswasm/chaosrack-canvas.size
 /assets/canvaswasm/wasm_exec.js
+# make gio-wasm-embed likewise, for /gio/ in a build with the gio tag.
+/assets/giowasm/chaosrack-gio.wasm.gz
+/assets/giowasm/wasm_exec.js
+/assets/giowasm/index.html
 
 # The documents as pages, which `make documents` and the deploy write beside
 # their markdown.

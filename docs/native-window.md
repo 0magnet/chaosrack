@@ -58,5 +58,8 @@ go run -tags gio . gio start    # from a checkout
 ## In a browser
 
 The same window also runs in a browser tab:
-[chaosrack.magnetosphere.net/gio/](https://chaosrack.magnetosphere.net/gio/)
-([gio-wasm.md](gio-wasm.md)).
+[chaosrack.magnetosphere.net/gio/](https://chaosrack.magnetosphere.net/gio/),
+or your own with `chaosrack gio serve`, which takes the flags of `chaosrack
+serve` and has the standard page at /go/. The program needs the window's wasm
+in it, which `make gio-wasm-embed` before the build puts there and the
+releases have ([gio-wasm.md](gio-wasm.md)).
