@@ -191,7 +191,7 @@ install-linters: ## Install the linters
 	${OPTS} go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 	${OPTS} go install golang.org/x/tools/cmd/goimports@latest
 
-docs: ## Redraw the dependency graph and rewrite docs/models and docs/modules
+docs: ## Redraw the dependency graph, count the lines of code, and rewrite docs/models and docs/modules
 	./gendocs.sh
 
 site: ## Regenerate models/ — one readable page per model — and sitemap.xml

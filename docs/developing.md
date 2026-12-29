@@ -99,15 +99,5 @@ cover the pure logic and the chaos guard. `make lint` runs golangci-lint twice,
 natively and under `GOOS=js GOARCH=wasm`. CI runs tests, both lint passes, a
 wasm compile gate and a TinyGo build.
 
-## Dependency Graph
-
-Made with [goda](https://github.com/loov/goda):
-
-```
-# GOOS=js: the import edges of a wasm program live in js/wasm-tagged
-# files and are invisible to a host-context run
-GOOS=js GOARCH=wasm go run github.com/loov/goda@latest graph github.com/0magnet/chaosrack/... | dot -Tsvg -o docs/chaosrack-goda-graph.svg
-```
-
-![Dependency Graph](chaosrack-goda-graph.svg "github.com/0magnet/chaosrack Dependency Graph")
-
+`make docs` redraws the dependency graph and counts the lines of code at the end of
+the [README](../README.md#dependency-graph).

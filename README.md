@@ -81,7 +81,7 @@ All four come from the same Go code. The program also [draws pictures and videos
 - <a name="remote-access"></a>[Remote access](docs/remote-access.md) puts a shell and your files in the page. Both are off until you ask for them.
 - [Let an AI agent play it](docs/mcp.md), and [desk windows in the page](docs/desk.md).
 - <a name="physical-dimensions"></a><a name="solid-models-stl"></a>[Sizes in millimeters](docs/dimensions.md), and the rack as solid models.
-- <a name="build"></a><a name="the-wasm-and-the-host-binary"></a><a name="layout"></a><a name="testing--tooling"></a><a name="dependency-graph"></a>[Build it and test it](docs/developing.md).
+- <a name="build"></a><a name="the-wasm-and-the-host-binary"></a><a name="layout"></a><a name="testing--tooling"></a>[Build it and test it](docs/developing.md).
 - <a name="related--prior-art"></a>[Related work](docs/prior-art.md), and [a table that compares chaosrack with other software](https://chaosrack.magnetosphere.net/docs/compare.html).
 
 ## <a name="whole-rack"></a>The whole rack
@@ -93,3 +93,38 @@ Every bay from top to bottom, with a test pattern on the Video bay and two gener
 Questions, ideas and things you have made with it are welcome in the [discussions](https://github.com/0magnet/chaosrack/discussions).
 
 Chaosrack is a homage to the analog computers at [glensstuff.com](https://glensstuff.com).
+
+## Dependency Graph
+
+Made with [goda](https://github.com/loov/goda) by `make docs`. Click it for full size.
+
+[![The packages of chaosrack and which imports which](docs/chaosrack-goda-graph.svg)](docs/chaosrack-goda-graph.svg)
+
+## Lines of Code
+
+Counted with [gocloc](https://github.com/hhatto/gocloc) by `make docs`, without `vendor/`:
+
+```
+-------------------------------------------------------------------------------
+Language                     files          blank        comment           code
+-------------------------------------------------------------------------------
+Go                            2468          31578          68177         325609
+HTML                           434           1158            746          46289
+Markdown                        77           8708           1847          21273
+JSON                             8              0              0           5937
+JavaScript                      20            291            649           5919
+Plain Text                      11            115              0           1920
+CSS                              3            103           1125           1044
+XML                              1              0              0            427
+Makefile                         1             53             75            370
+Bourne Shell                    10             40             98            310
+Objective-C                      1             20             18            203
+GLSL                             6             14             81            173
+YAML                             1              0             20            149
+BASH                             1              8             25             79
+C++                              5              8             11             60
+C Header                         3              2              7             40
+-------------------------------------------------------------------------------
+TOTAL                         3050          42098          72879         409802
+-------------------------------------------------------------------------------
+```
