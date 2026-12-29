@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandelbox — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Mandelbox — a solid made by folding. Take a place c, start at it, and again and again fold it in, make it larger and add c. The solid is all c from which this never flies away.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/mandelbox.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Mandelbox — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Mandelbox — a solid made by folding. Take a place c, start at it, and again and again fold it in, make it larger and add c. The solid is all c from which this never flies away.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/mandelbox.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/mandelbox.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mandelbox — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Mandelbox — a solid made by folding. Take a place c, start at it, and again and again fold it in, make it larger and add c. The solid is all c from which this never flies away.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/mandelbox.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Mandelbox — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/mandelbox.html",
+"description":"Mandelbox — a solid made by folding. Take a place c, start at it, and again and again fold it in, make it larger and add c. The solid is all c from which this never flies away.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/mandelbox.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Maps</nav></header>
+<h1>Mandelbox</h1>
+<div class="class">parametric · <code>#mandelbox</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#mandelbox&amp;lw=2"><img src="../docs/img/model/mandelbox.jpg" alt="Mandelbox drawn by chaosrack" loading="lazy"></a><figcaption>Mandelbox</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#mandelbox&amp;lw=2"><img src="../docs/img/model/mandelbox.gif" alt="Mandelbox, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/mandelbox-params.jpg" alt="The parameter knobs for Mandelbox" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Mandelbox — a solid made by folding. Take a place c, start at it, and again and again fold it in, make it larger and add c. The solid is all c from which this never flies away. Tom Lowe found it in 2010.
+There are two folds. The box fold turns back each of x, y and z that is farther out than FOLD, as in a mirror there. The ball fold turns inside out what is nearer the middle than 1, and what is nearer than INNER is only made larger. Then all is taken SCALE times.</p>
+<p>SCALE 2 is a sponge of rooms and gates, and 3 is loose dust round a frame. -1.5 is known for having bits of many other fractals in it. Between -1.1 and 1.1 the solid stays that of 1.1 or of -1.1.
+It is always shown as large as the ball it fits in, whatever SCALE and FOLD are.</p>
+<p>DETAIL is how many steps the picture looks ahead. CUT takes away what lies in front of a flat face, and shows the rooms inside.
+X, Y and Z are a place, in halves of the ball round the solid. The bright line is the way from there. OUT under the knobs is the step it is gone on, or a dash if it stays for 200. Press on the solid and drag to pick a place on it. A note lights the way, its beginning at C.
+The solid turns with the view and by nothing else, and its light turns with it. While it turns or a knob moves the picture is coarser, and it gets finer once it rests.</p>
+<p>The sound: Model Out plays the way over and over, x, y and z on their channels, 660 steps a second at the default SPD. The folds make it jump from side to side. One that is gone at once is a short burst, and a place that hardly moves makes no sound. The Keys play it with SHP on outline.</p>
+<p>The color is how near the way came to the middle, and the dark in the hollows is how little open space is about them.
+What is known: for a SCALE s over 1 and FOLD 1 the box is 4 (s &#43; 1) / (s − 1) wide, and 4 wide for one under -1.
+What we checked by computer: that its corner is there, for the scales 2, 3, -1.5 and -2, and that the picture took no step through the solid from 3000 places.
+What to be careful with: a thin wall can be seen as dust where a pixel is wider than it is. The page&#39;s graphics card counts in fewer digits than the native rack.
+What is only our picture: the colors, the light, and the sound&#39;s speed.</p>
+<p>Sources: Wikipedia, Mandelbox, for the rule, its sizes and Tom Lowe. He wrote a book on such folds, Exploring Scale Symmetry, World Scientific 2021, https://doi.org/10.1142/11219, which we have not read.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#mandelbox">Open Mandelbox in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="mandelbulb.html">Mandelbulb</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="quatjulia.html">Quaternion Julia</a> →</span>
+</div>
+</div>
+</body>
+</html>

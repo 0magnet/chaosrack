@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Logistic Map](#logistic-map) · [Tent Map](#tent-map) · [Ricker Map](#ricker-map) · [Mouse Map](#mouse-map) · [Chebyshev Map](#chebyshev-map) · [Circle Map](#circle-map) · [Cubic Map](#cubic-map) · [Pinchers Map](#pinchers-map) · [Rational Map (1D)](#rational-map-1d) · [Intermittency Map](#intermittency-map) · [Piecewise Map](#piecewise-map) · [Iterative Sine Map](#iterative-sine-map) · [Ricker-Clark Map](#ricker-clark-map) · [Ricker-Schreiber Map](#ricker-schreiber-map) · [Bellows Map](#bellows-map) · [Varley-Gradwell-Hassell Map](#varley-gradwell-hassell-map) · [Avrutin-Schanz Map](#avrutin-schanz-map) · [Squared Sine Logistic Map](#squared-sine-logistic-map) · [Schuster Map](#schuster-map) · [Glendinning Map](#glendinning-map) · [Wavelet Map](#wavelet-map) · [Wada-Kitatsuji-Nishio Map](#wada-kitatsuji-nishio-map) · [Double Tent Map](#double-tent-map) · [Sine Square Map](#sine-square-map) · [Lozi Map](#lozi-map) · [Multifold Hénon Map](#multifold-hénon-map) · [Minimal Quadratic Map](#minimal-quadratic-map) · [Duffing Map](#duffing-map) · [Maynard Smith Map](#maynard-smith-map) · [Forced Hénon Map](#forced-hénon-map) · [Modified Lozi Map](#modified-lozi-map) · [Marotto-Lorenz Map](#marotto-lorenz-map) · [Business Cycle Map](#business-cycle-map) · [Belykh Map (Signs)](#belykh-map-signs) · [Kaneko's Map](#kanekos-map) · [Svensson](#svensson) · [Bedhead](#bedhead) · [Popcorn](#popcorn) · [Martin's Sine Map](#martins-sine-map) · [Pickover (3D)](#pickover-3d) · [Kakadu Map](#kakadu-map) · [Popcorn (Square)](#popcorn-square) · [Sine Map (2D)](#sine-map-2d) · [Cao-Lai Map](#cao-lai-map) · [Nishikawa-Kaneko Map](#nishikawa-kaneko-map) · [Sine Sine Map](#sine-sine-map) · [Serpentine Map](#serpentine-map) · [Cross Chaotic Map](#cross-chaotic-map) · [Burgers Map](#burgers-map) · [Rational Map (2D)](#rational-map-2d) · [Sinai Map](#sinai-map) · [Joshi-Blackmore Map](#joshi-blackmore-map) · [Kaplan-Yorke Map](#kaplan-yorke-map) · [Baker's Map](#bakers-map) · [Zaslavskii Map](#zaslavskii-map) · [Forced Logistic Map](#forced-logistic-map) · [Coupled Logistic Maps](#coupled-logistic-maps) · [Metzler Map](#metzler-map) · [Lauwerier Map](#lauwerier-map) · [Knitting Map](#knitting-map) · [Hourglass Map](#hourglass-map) · [Sunflower Map](#sunflower-map) · [Flames Map](#flames-map) · [Ushiki Map](#ushiki-map) · [Wu-Yang Map](#wu-yang-map) · [Provenzale-Balmforth Map](#provenzale-balmforth-map) · [Belykh Map](#belykh-map) · [Rulkov Map](#rulkov-map) · [Strelkova-Anishchenko Map](#strelkova-anishchenko-map) · [Gingerbreadman](#gingerbreadman) · [Hénon's Area-Preserving Map](#hénons-area-preserving-map) · [McMillan Map](#mcmillan-map) · [Bogdanov Map](#bogdanov-map) · [Elhadj-Sprott Map](#elhadj-sprott-map) · [Cubic Hénon Map](#cubic-hénon-map) · [Separatrix Map](#separatrix-map) · [Modified Mira Map](#modified-mira-map) · [Chaos Game](#chaos-game) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section) · [Fractal Flame](#fractal-flame) · [Lyapunov Map](#lyapunov-map) · [Buddhabrot](#buddhabrot)
+[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Logistic Map](#logistic-map) · [Tent Map](#tent-map) · [Ricker Map](#ricker-map) · [Mouse Map](#mouse-map) · [Chebyshev Map](#chebyshev-map) · [Circle Map](#circle-map) · [Cubic Map](#cubic-map) · [Pinchers Map](#pinchers-map) · [Rational Map (1D)](#rational-map-1d) · [Intermittency Map](#intermittency-map) · [Piecewise Map](#piecewise-map) · [Iterative Sine Map](#iterative-sine-map) · [Ricker-Clark Map](#ricker-clark-map) · [Ricker-Schreiber Map](#ricker-schreiber-map) · [Bellows Map](#bellows-map) · [Varley-Gradwell-Hassell Map](#varley-gradwell-hassell-map) · [Avrutin-Schanz Map](#avrutin-schanz-map) · [Squared Sine Logistic Map](#squared-sine-logistic-map) · [Schuster Map](#schuster-map) · [Glendinning Map](#glendinning-map) · [Wavelet Map](#wavelet-map) · [Wada-Kitatsuji-Nishio Map](#wada-kitatsuji-nishio-map) · [Double Tent Map](#double-tent-map) · [Sine Square Map](#sine-square-map) · [Lozi Map](#lozi-map) · [Multifold Hénon Map](#multifold-hénon-map) · [Minimal Quadratic Map](#minimal-quadratic-map) · [Duffing Map](#duffing-map) · [Maynard Smith Map](#maynard-smith-map) · [Forced Hénon Map](#forced-hénon-map) · [Modified Lozi Map](#modified-lozi-map) · [Marotto-Lorenz Map](#marotto-lorenz-map) · [Business Cycle Map](#business-cycle-map) · [Belykh Map (Signs)](#belykh-map-signs) · [Kaneko's Map](#kanekos-map) · [Svensson](#svensson) · [Bedhead](#bedhead) · [Popcorn](#popcorn) · [Martin's Sine Map](#martins-sine-map) · [Pickover (3D)](#pickover-3d) · [Kakadu Map](#kakadu-map) · [Popcorn (Square)](#popcorn-square) · [Sine Map (2D)](#sine-map-2d) · [Cao-Lai Map](#cao-lai-map) · [Nishikawa-Kaneko Map](#nishikawa-kaneko-map) · [Sine Sine Map](#sine-sine-map) · [Serpentine Map](#serpentine-map) · [Cross Chaotic Map](#cross-chaotic-map) · [Burgers Map](#burgers-map) · [Rational Map (2D)](#rational-map-2d) · [Sinai Map](#sinai-map) · [Joshi-Blackmore Map](#joshi-blackmore-map) · [Kaplan-Yorke Map](#kaplan-yorke-map) · [Baker's Map](#bakers-map) · [Zaslavskii Map](#zaslavskii-map) · [Forced Logistic Map](#forced-logistic-map) · [Coupled Logistic Maps](#coupled-logistic-maps) · [Metzler Map](#metzler-map) · [Lauwerier Map](#lauwerier-map) · [Knitting Map](#knitting-map) · [Hourglass Map](#hourglass-map) · [Sunflower Map](#sunflower-map) · [Flames Map](#flames-map) · [Ushiki Map](#ushiki-map) · [Wu-Yang Map](#wu-yang-map) · [Provenzale-Balmforth Map](#provenzale-balmforth-map) · [Belykh Map](#belykh-map) · [Rulkov Map](#rulkov-map) · [Strelkova-Anishchenko Map](#strelkova-anishchenko-map) · [Gingerbreadman](#gingerbreadman) · [Hénon's Area-Preserving Map](#hénons-area-preserving-map) · [McMillan Map](#mcmillan-map) · [Bogdanov Map](#bogdanov-map) · [Elhadj-Sprott Map](#elhadj-sprott-map) · [Cubic Hénon Map](#cubic-hénon-map) · [Separatrix Map](#separatrix-map) · [Modified Mira Map](#modified-mira-map) · [Chaos Game](#chaos-game) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section) · [Fractal Flame](#fractal-flame) · [Lyapunov Map](#lyapunov-map) · [Buddhabrot](#buddhabrot) · [Mandelbulb](#mandelbulb) · [Mandelbox](#mandelbox) · [Quaternion Julia](#quaternion-julia)
 
 ## Henon
 
@@ -1814,3 +1814,89 @@ What is only our picture: the colors, that the light is a root of the count, and
 Sources: Melinda Green, The Buddhabrot Technique, https://superliminal.com/fractals/bbrot/. Alexander Boswell, The Buddhabrot, http://www.steckles.com/buddha/, for looking beside what comes by. Wikipedia, Buddhabrot, for the anti-Buddhabrot and the name Nebulabrot.
 
 `#buddhabrot` · parametric
+
+## Mandelbulb
+
+[![Mandelbulb parameters](../img/model/mandelbulb-params.jpg)](https://chaosrack.magnetosphere.net/#mandelbulb)
+
+| Mandelbulb | moving |
+| --- | --- |
+| [![Mandelbulb](../img/model/mandelbulb.jpg)](https://chaosrack.magnetosphere.net/#mandelbulb&lw=2) | [![Mandelbulb, moving](https://chaosrack.magnetosphere.net/docs/img/model/mandelbulb.gif)](https://chaosrack.magnetosphere.net/#mandelbulb&lw=2) |
+
+Mandelbulb — a solid with the Mandelbrot set's rule, carried over to space. Take a place c, start at it, and again and again raise the place to a power and add c. The solid is all c from which this never flies away.
+There are no numbers in space that multiply as those of the plane do, so POWER is made of what multiplying does there: the distance from the middle is raised to the power n, and the two angles, down from the pole and round the axis, are taken n times. Daniel White and Paul Nylander found the picture so in 2009.
+POWER 8 is the famous one. Whole powers have n − 1 equal parts round the axis: seven at 8. The powers between are seamed on one side, where the angle round begins. Below 0 the angles go the other way, and there are n + 1 parts. Between -2 and 2 the solid stays the one of 2 or of -2.
+
+DETAIL is how many steps the picture looks ahead: few give a smooth body, more give buds on buds. CUT takes away what lies in front of a flat face, so the inside shows.
+X, Y and Z are a place, in halves of the ball round the solid. The bright line is the way from there. OUT under the knobs is the step it is gone on, or a dash if it stays for 200. Press on the solid and drag to pick a place on it. A note lights the way, its beginning at C.
+The solid turns with the view and by nothing else, and its light turns with it. While it turns or a knob moves the picture is coarser, and it gets finer once it rests.
+
+The sound: Model Out plays the way over and over, x, y and z on their channels, 660 steps a second at the default SPD. Near the surface ways are long before they leave. One that is gone at once is a short burst, and a place that hardly moves makes no sound. The Keys play it with SHP on outline.
+
+The color is how near the way came to the middle, and the dark in the hollows is how little open space is about them.
+What we checked by computer: where the solid ends on its axis, which can be worked out, for the powers 2, 4, 8 and 12; the equal parts round the axis; and that the picture takes no step through the solid, in 3000 places for each of four powers. It does so in fewer than one of a hundred.
+What to be careful with: the distance to the solid is an estimate, not proved for this rule. The page's graphics card counts in fewer digits than the native rack, so the finest grain is another there.
+What is only our picture: the colors, the light, and the sound's speed.
+
+Sources: Wikipedia, Mandelbulb, for the formula. I. Quilez, https://iquilezles.org/articles/mandelbulb/, for the estimate of the distance and for coloring by how near a way comes.
+
+`#mandelbulb` · parametric
+
+## Mandelbox
+
+[![Mandelbox parameters](../img/model/mandelbox-params.jpg)](https://chaosrack.magnetosphere.net/#mandelbox)
+
+| Mandelbox | moving |
+| --- | --- |
+| [![Mandelbox](../img/model/mandelbox.jpg)](https://chaosrack.magnetosphere.net/#mandelbox&lw=2) | [![Mandelbox, moving](https://chaosrack.magnetosphere.net/docs/img/model/mandelbox.gif)](https://chaosrack.magnetosphere.net/#mandelbox&lw=2) |
+
+Mandelbox — a solid made by folding. Take a place c, start at it, and again and again fold it in, make it larger and add c. The solid is all c from which this never flies away. Tom Lowe found it in 2010.
+There are two folds. The box fold turns back each of x, y and z that is farther out than FOLD, as in a mirror there. The ball fold turns inside out what is nearer the middle than 1, and what is nearer than INNER is only made larger. Then all is taken SCALE times.
+
+SCALE 2 is a sponge of rooms and gates, and 3 is loose dust round a frame. -1.5 is known for having bits of many other fractals in it. Between -1.1 and 1.1 the solid stays that of 1.1 or of -1.1.
+It is always shown as large as the ball it fits in, whatever SCALE and FOLD are.
+
+DETAIL is how many steps the picture looks ahead. CUT takes away what lies in front of a flat face, and shows the rooms inside.
+X, Y and Z are a place, in halves of the ball round the solid. The bright line is the way from there. OUT under the knobs is the step it is gone on, or a dash if it stays for 200. Press on the solid and drag to pick a place on it. A note lights the way, its beginning at C.
+The solid turns with the view and by nothing else, and its light turns with it. While it turns or a knob moves the picture is coarser, and it gets finer once it rests.
+
+The sound: Model Out plays the way over and over, x, y and z on their channels, 660 steps a second at the default SPD. The folds make it jump from side to side. One that is gone at once is a short burst, and a place that hardly moves makes no sound. The Keys play it with SHP on outline.
+
+The color is how near the way came to the middle, and the dark in the hollows is how little open space is about them.
+What is known: for a SCALE s over 1 and FOLD 1 the box is 4 (s + 1) / (s − 1) wide, and 4 wide for one under -1.
+What we checked by computer: that its corner is there, for the scales 2, 3, -1.5 and -2, and that the picture took no step through the solid from 3000 places.
+What to be careful with: a thin wall can be seen as dust where a pixel is wider than it is. The page's graphics card counts in fewer digits than the native rack.
+What is only our picture: the colors, the light, and the sound's speed.
+
+Sources: Wikipedia, Mandelbox, for the rule, its sizes and Tom Lowe. He wrote a book on such folds, Exploring Scale Symmetry, World Scientific 2021, https://doi.org/10.1142/11219, which we have not read.
+
+`#mandelbox` · parametric
+
+## Quaternion Julia
+
+[![Quaternion Julia parameters](../img/model/quatjulia-params.jpg)](https://chaosrack.magnetosphere.net/#quatjulia)
+
+| Quaternion Julia | moving |
+| --- | --- |
+| [![Quaternion Julia](../img/model/quatjulia.jpg)](https://chaosrack.magnetosphere.net/#quatjulia&lw=2) | [![Quaternion Julia, moving](https://chaosrack.magnetosphere.net/docs/img/model/quatjulia.gif)](https://chaosrack.magnetosphere.net/#quatjulia&lw=2) |
+
+Quaternion Julia — a Julia set in four dimensions, of which you see a slice. Quaternions are numbers of four parts, r, i, j and k. Take one, square it, add the constant c, and do it again and again. The Julia set here is all numbers from which this never flies away.
+The picture has r across, i up and j toward you as it begins. The fourth part, k, is the same for the whole picture: SLICE sets it, and goes through the solid along the direction that space has no room for.
+
+FORM is one of 14 constants from Paul Bourke's gallery. R, I, J and K go from there to others. OUT under the knobs is the step the way of the picked place is gone on, or a dash if it stays for 200. With J, K and SLICE 0 in c, a cut through the middle is the plain Julia set of r + i. A constant that is only r gives a body as round as from a lathe.
+Some constants leave nothing but dust, too fine to be seen, and the picture is empty.
+
+DETAIL is how many steps the picture looks ahead. CUT takes away what lies in front of a flat face, so the inside shows.
+X, Y and Z are a place, in halves of the ball round the solid. The bright line is the way from there, by its parts r, i and j. Press on the solid and drag to pick a place on it. A note lights the way, its beginning at C.
+The solid turns with the view and by nothing else, and its light turns with it. While it turns or a knob moves the picture is coarser, and it gets finer once it rests.
+
+The sound: Model Out plays the way over and over, r, i and j on their channels, 660 steps a second at the default SPD. One that comes to rest rings and fades within the round. One that is gone at once is a short burst, and a place that hardly moves makes no sound. The Keys play it with SHP on outline.
+
+The color is how near the way came to the middle, and the dark in the hollows is how little open space is about them.
+What we checked by computer: that the slice is the plain Julia set, against complex numbers at 6400 places; that the bodies of r alone are round; and that the picture took no step through the solid, for all 14 constants from 3000 places each.
+What to be careful with: the solid is drawn as DETAIL steps see it, a little fatter than it is.
+What is only our picture: the colors, the light, and the sound's speed.
+
+Sources: Paul Bourke, Quaternion Julia Fractals, https://paulbourke.net/fractals/quatjulia/, for the constants. Keenan Crane, Ray Tracing Quaternion Julia Sets on the GPU, https://www.cs.cmu.edu/~kmcrane/Projects/QuaternionJulia/, who drew them so. Hart, Sandin and Kauffman, Ray tracing deterministic 3-D fractals, 1989, had the estimate of the distance, which we know from others.
+
+`#quatjulia` · parametric
