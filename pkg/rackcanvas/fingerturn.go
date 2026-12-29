@@ -100,6 +100,11 @@ func (c *Canvas) selectorReadout(i int) image.Rectangle {
 	if !c.pageOn() || !ok {
 		return image.Rectangle{}
 	}
+	if rack, ok := c.surf.Rack().(SelectorDisplays); ok && !c.headed(i) {
+		if own, ok := rack.SelectorDisplay(c.surf.Controls[i].ID); ok {
+			return c.pageToDevice(own[0], own[1], own[2], own[3])
+		}
+	}
 	var out image.Rectangle
 	area := 0.0
 	for _, it := range c.surf.Picture.Items {

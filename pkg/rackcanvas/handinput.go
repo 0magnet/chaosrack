@@ -3,6 +3,7 @@ package rackcanvas
 import (
 	"image"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/controlhand"
@@ -154,4 +155,39 @@ func (c *Canvas) readoutWheel(x, y float64, notches int) bool {
 	}
 	c.set(i, knob.Text(v))
 	return true
+}
+
+// SelectorDisplays is a rack that knows each selector's own display, which opens
+// its list. *rackhost.Rack is one.
+type SelectorDisplays interface {
+	SelectorDisplay(id string) (box [4]float64, ok bool)
+	SelectorDisplayAt(x, y float64) (id string, ok bool)
+}
+
+// cellKnobControl is the control whose knob is at x, y of the page, of those that
+// share control i's box: the outer knob is the first's and the inner the next's. A
+// selector of two in such a cell is a button, with no knob.
+func (c *Canvas) cellKnobControl(i int, x, y float64) int {
+	if !c.pageKnobAt(x, y) {
+		return i
+	}
+	box := c.surf.Picture.Ctls[c.surf.Controls[i].ID]
+	var turned []int
+	for id, b := range c.surf.Picture.Ctls {
+		if k, ok := c.surf.Index(id); ok && b == box && !(c.surf.Controls[k].IsSelect && len(c.surf.Controls[k].Options) == 2) {
+			turned = append(turned, k)
+		}
+	}
+	if len(turned) == 0 {
+		return i
+	}
+	slices.Sort(turned)
+	under := 0 // the knobs one over the other at x, y
+	for _, it := range c.surf.Picture.Items {
+		if it != nil && it.Round != 0 && it.Fill != nil && !it.Pointer() && it.Mark != "fine" && it.W >= pageWheelKnobAtLeast &&
+			itemIn(it.X+it.W/2, it.Y+it.H/2, box) && math.Hypot(x-it.X-it.W/2, y-it.Y-it.H/2) <= it.W/2 {
+			under++
+		}
+	}
+	return turned[min(max(under-1, 0), len(turned)-1)]
 }

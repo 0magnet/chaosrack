@@ -74,3 +74,67 @@ func TestEverySettingOfAModelHasItsList(t *testing.T) {
 	}
 	t.Logf("%d lists", len(opened))
 }
+
+// Every display of the panel that names a selector's option opens that
+// selector's list, where two share a cell too.
+func TestEveryDisplayWithANameHasItsList(t *testing.T) {
+	b := fingerBenchNew(t)
+	models, _ := b.c.surf.Index(modelSelector)
+	displays := b.c.surf.Rack().(SelectorDisplays)
+	tried := map[string]bool{}
+	for i := range b.c.surf.Controls {
+		ctl := &b.c.surf.Controls[i]
+		if _, shown := displays.SelectorDisplay(ctl.ID); !shown || i == models {
+			continue
+		}
+		b.c.probePlace(ctl.ID)
+		b.c.Draw(b.size, 1)
+		ro := b.c.selectorReadout(i)
+		x, y := float64(ro.Min.X+ro.Max.X)/2, float64(ro.Min.Y+ro.Max.Y)/2
+		b.mouse(glterm.Press, x, y)
+		b.mouse(glterm.Release, x, y)
+		if b.c.list == nil || b.c.list.id != ctl.ID {
+			t.Errorf("a click on %s's display opened %+v", ctl.ID, b.c.list)
+		}
+		b.c.listClose()
+		b.at = b.at.Add(listDeafFor * 2)
+		tried[ctl.ID] = true
+	}
+	for _, id := range []string{"syn-body", "gen-y-out", "gen-y-wave", "bg-visual"} {
+		if !tried[id] {
+			t.Errorf("%s has no display of its own", id)
+		}
+	}
+	t.Logf("%d displays", len(tried))
+}
+
+// Two controls in one cell have a knob each: the large one the first, and the
+// small one over it the other.
+func TestTwoControlsInACellHaveAKnobEach(t *testing.T) {
+	b := fingerBenchNew(t)
+	for _, cell := range [][2]string{{"tm-steps", "tm-root"}, {"syn-str", "syn-body"}, {"gen-y-lvl", ""}} {
+		i, _ := b.c.surf.Index(cell[0])
+		b.c.probePlace(cell[0])
+		b.c.Draw(b.size, 1)
+		box := b.c.surf.Picture.Ctls[cell[0]]
+		var bodies [][3]float64 // left edge, middle, width
+		for _, it := range b.c.surf.Picture.Items {
+			if it != nil && it.Round != 0 && it.Fill != nil && !it.Pointer() && it.W >= pageWheelKnobAtLeast && itemIn(it.X+it.W/2, it.Y+it.H/2, box) {
+				bodies = append(bodies, [3]float64{it.X + 1, it.Y + it.H/2, it.W})
+			}
+		}
+		slices.SortFunc(bodies, func(p, q [3]float64) int { return int(q[2] - p[2]) })
+		if len(bodies) == 0 {
+			t.Fatalf("no knob in %s's cell", cell[0])
+		}
+		if got := b.c.pageControlAt(bodies[0][0], bodies[0][1]); got != i {
+			t.Errorf("the large knob of %s's cell is %s's", cell[0], b.c.surf.Controls[got].ID)
+		}
+		if cell[1] == "" {
+			continue
+		}
+		if got := b.c.pageControlAt(bodies[len(bodies)-1][0], bodies[len(bodies)-1][1]); b.c.surf.Controls[got].ID != cell[1] {
+			t.Errorf("the small knob of %s's cell is %s's (%d bodies)", cell[0], b.c.surf.Controls[got].ID, len(bodies))
+		}
+	}
+}

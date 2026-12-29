@@ -63,3 +63,35 @@ func (r *Rack) ReadoutAt(x, y float64) (id string, step float64, ok bool) {
 	}
 	return "", 0, false
 }
+
+// SelectorDisplay is where the display of selector id is in the picture. Two
+// selectors in one cell have one each, and it may be beside its selector's box.
+func (r *Rack) SelectorDisplay(id string) (box [4]float64, ok bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.selectorDisplay(id)
+}
+
+// SelectorDisplayAt is the selector whose display is at x, y of the picture.
+func (r *Rack) SelectorDisplayAt(x, y float64) (id string, ok bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for id := range r.reads {
+		if b, ok := r.selectorDisplay(id); ok && x >= b[0] && x <= b[0]+b[2] && y >= b[1] && y <= b[1]+b[3] {
+			return id, true
+		}
+	}
+	return "", false
+}
+
+func (r *Rack) selectorDisplay(id string) (box [4]float64, ok bool) {
+	ro, read := r.reads[id]
+	if _, shown := r.pic.Ctls[id]; !read || !shown || !r.ctls[r.byID[id]].IsSelect || ro.item >= len(r.pic.Items) {
+		return box, false
+	}
+	it := r.pic.Items[ro.item]
+	if it == nil || it.DotChars == 0 || it.Vertical != 0 {
+		return box, false
+	}
+	return [4]float64{it.X, it.Y, it.W, it.H}, true
+}
