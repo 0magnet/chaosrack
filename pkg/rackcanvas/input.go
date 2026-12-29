@@ -1,7 +1,6 @@
 package rackcanvas
 
 import (
-	"github.com/0magnet/chaosrack/pkg/encoder"
 	"image"
 	"strings"
 
@@ -38,14 +37,13 @@ type dragState struct {
 	center [2]float64
 	angle  float64
 	turned controlhand.SelectorTurn // a selector's turn not yet stepped
-	enc    encoder.Encoder          // a P-unit knob's detents
+	knob   controlhand.Knob         // a dial, and the hand's turn of it
+	turn   controlhand.KnobTurn
+	turner AngleTurner // the angle knob held, where that is what is turned
 	// step is a cell's step knob held, at page point stepAt: each
 	// controlhand.StepDragPx up or down is a notch of it (handAct).
 	step   bool
 	stepAt [2]float64
-	// fine is a knob held by its fine cap (panel.css .knob-fine), which
-	// turns it a tenth as far.
-	fine bool
 	// finger is a finger on a selector (fingerturn.go).
 	finger *fingerDrag
 }
@@ -151,10 +149,9 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		if c.drag.finger != nil {
 			c.fingerLift(x, y)
 		} else if c.dragTurning() && !c.drag.moved {
-			if ctl := &c.surf.Controls[c.drag.control]; ctl.IsSelect {
-				c.selectorClick(c.drag.control, x, y)
-			}
+			c.clicked(x, y)
 		}
+		c.knobRest()
 		if c.phone.on && c.drag.pan {
 			bs := max(c.baseScale, 1e-6)
 			if step := rackphone.Swipe((x-c.drag.start[0])/bs, (y-c.drag.start[1])/bs); step != 0 {
@@ -168,16 +165,20 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 	}
 }
 
-// selectorClick is a click on selector i: it opens the list from its display, and
-// steps it on from its knob, as a press on the page's rotary does.
-func (c *Canvas) selectorClick(i int, x, y float64) {
+// clicked is a control pressed and let go with no turn. On a selector's display
+// that opens its list. On its knob it does nothing, as on the page's; one with
+// no knob is stepped on.
+func (c *Canvas) clicked(x, y float64) {
+	i := c.drag.control
+	ctl := &c.surf.Controls[i]
 	switch {
+	case !ctl.IsSelect:
 	case c.headed(i):
 		c.headedClick(i, x, y)
 	case c.clickLists(x, y):
 		c.listOpen(i, listAll)
-	default:
-		c.set(i, controlsurface.Toggled(&c.surf.Controls[i]))
+	case !c.drag.rotary:
+		c.set(i, controlsurface.Toggled(ctl))
 	}
 }
 
@@ -275,7 +276,7 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 // is thrown, a text control opened, a selector stepped when let go without
 // a turn, and anything else turned by a drag. A press on no control pans.
 func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState) {
-	if e.Button == glterm.ButtonLeft && (c.headedPress(x, y) || c.handPress(x, y)) {
+	if e.Button == glterm.ButtonLeft && (c.headedPress(x, y) || c.handPress(x, y) || c.optionPress(x, y)) {
 		return
 	}
 	i := c.hoverControl
@@ -307,10 +308,13 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 			c.fingerPress(i, x, y)
 			return
 		}
+		if !c.finger && !image.Pt(int(x), int(y)).In(c.selectorReadout(i)) && c.pageKnobBeside(ctl, x, y) {
+			c.drag = panStart
+			return
+		}
 		c.drag = dragState{active: true, cell: -1, control: i, from: controlsurface.Turn(ctl), start: [2]float64{x, y}}
-		c.knobDragStart(ctl, x, y)
 		mark, _ := c.pageHandAt(x, y)
-		c.drag.fine = mark == "fine"
+		c.knobDragStart(ctl, x, y, mark == "fine")
 	}
 }
 
@@ -371,10 +375,10 @@ func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
 	}
 	ctl := &c.surf.Controls[c.drag.control]
 	if c.drag.rotary {
-		c.knobDragTo(ctl, x, y, mods&glterm.Shift != 0 || c.drag.fine)
+		c.knobDragTo(ctl, x, y, mods&glterm.Shift != 0)
 		return
 	}
-	c.set(c.drag.control, controlsurface.Dragged(ctl, c.drag.from, dx/c.scale, dy/c.scale, mods&glterm.Shift != 0 || c.drag.fine))
+	c.set(c.drag.control, controlsurface.Dragged(ctl, c.drag.from, dx/c.scale, dy/c.scale, mods&glterm.Shift != 0))
 }
 
 // wheel turns the control under the wheel a step a notch, or scrolls the
@@ -388,7 +392,7 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 		c.zoomTo(z, x-float64(c.rack.Min.X), y-float64(c.rack.Min.Y))
 		return
 	}
-	if c.handWheel(x, y, notches) {
+	if c.handWheel(x, y, notches) || c.readoutWheel(x, y, notches) {
 		return
 	}
 	c.hoverAt(at, x, y)
@@ -401,11 +405,12 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 		i = -1
 	}
 	if i >= 0 && !c.surf.Controls[i].IsText && !c.surf.Controls[i].IsSwitch {
-		ctl := c.surf.Controls[i]
-		if mark, _ := c.pageHandAt(x, y); mark == "fine" {
-			ctl.Step *= controlhand.FineRatio // the fine cap's tenth, as the page's
+		if c.pageOn() {
+			mark, _ := c.pageHandAt(x, y)
+			c.knobNudge(i, notches, mark == "fine")
+		} else {
+			c.set(i, controlsurface.Stepped(&c.surf.Controls[i], notches))
 		}
-		c.set(i, c.knobNudged(i, &ctl, x, y, notches, c.pageOn()))
 		return
 	}
 	step := dist
@@ -511,10 +516,15 @@ func (c *Canvas) arrowNudge(e glterm.KeyEvent) bool {
 	}
 	x, y := float64(c.pointerAt.X), float64(c.pointerAt.Y)
 	i := c.hoverControl
-	if i < 0 || !c.pageKnobAt(c.deviceToPage(x, y)) || c.surf.Controls[i].IsText || c.surf.Controls[i].IsSwitch {
+	if i < 0 || !c.pageKnobAt(c.deviceToPage(x, y)) || c.surf.Controls[i].IsText || c.surf.Controls[i].IsSwitch ||
+		controlsurface.HueRing(&c.surf.Controls[i]) { // which the page's arrows do not turn
 		return false
 	}
-	c.set(i, c.knobNudged(i, &c.surf.Controls[i], x, y, notches, false))
+	if _, ok := c.angleKnobAt(&c.surf.Controls[i], x, y); ok {
+		return false // nor the angle knobs
+	}
+	mark, _ := c.pageHandAt(x, y)
+	c.knobNudge(i, notches, mark == "fine")
 	return true
 }
 

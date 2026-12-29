@@ -11,7 +11,9 @@ knobs, switches and Mixer pins with the 3D view above them.
 
 ## Using it
 
-Drag a knob up or down (Shift for fine), use the wheel to step it, click a legend for the
+Turn a knob by dragging round it (Shift for fine), use the wheel or the arrows to step it, over
+its fine cap a tenth of a step and over its display too, click a name round a selector to
+choose it or its display for the list of all of them, click a legend for the
 next control in its cell and Ctrl+click to reset it, or point at a knob and
 press Enter to type its value. The letter rows play
 the Keys as on the page (Z and Q are C), Alt+M hides the 3D view, +/- zoom,

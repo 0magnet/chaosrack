@@ -372,8 +372,8 @@ func cellDisplay(c *Canvas, i int) string {
 	return ""
 }
 
-// A mouse opens a list on a display alone, and on the large knob goes to the
-// next category.
+// A mouse opens a list on a display alone. A click on a knob does nothing, as on
+// the page's.
 func TestAMouseOpensTheListOnTheDisplay(t *testing.T) {
 	b := fingerBenchNew(t)
 	upper, lower, small, _ := b.cell()
@@ -389,15 +389,13 @@ func TestAMouseOpensTheListOnTheDisplay(t *testing.T) {
 		b.c.Key(glterm.KeyEvent{Key: glterm.KeyEscape})
 		b.draw()
 	}
-	headings, was := b.c.optionHeadings(modelSelector), b.option()
-	click(small)
-	if b.c.list != nil || b.option() != was {
-		t.Fatal("a click on the small knob did something")
-	}
+	was := b.option()
 	x, y, _ := b.knob()
-	click([2]float64{x, y})
-	if k := b.option(); b.c.list != nil || headings[k] == headings[was] || headings[k-1] != headings[was] {
-		t.Fatalf("a click on the knob went from %s to %s", headings[was], headings[k])
+	for _, at := range [][2]float64{small, {x, y}} {
+		click(at)
+		if b.c.list != nil || b.option() != was {
+			t.Fatalf("a click on the knob at %v did something", at)
+		}
 	}
 	b.draw()
 	k := b.option()

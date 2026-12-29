@@ -123,10 +123,10 @@ func SettleText(id, value string) string {
 // Stepped is where one detent from to v leaves the control: in or out of off
 // where there is nothing between that and the lowest.
 func (d *ControlDesc) Stepped(from, v float64) float64 {
-	if !d.OffApart {
-		return v
+	if sp, ok := switchPotOf(d.ID, d.Min); ok {
+		return sp.step(from, v)
 	}
-	return switchPot{off: d.Min, low: d.Lowest()}.step(from, v)
+	return v
 }
 
 // Reading is what the control's readout says at v.

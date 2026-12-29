@@ -65,12 +65,14 @@ func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool
 		return true, r.reset(c)
 	case id == r.selector && (word == "steprst" || word == "stepknob"):
 		return r.modelCellHand(c, word, kind, delta < 0)
+	case (word == "steprst" || word == "stepknob") && !stepped(c):
+		return true, nil // dark, and turning nothing
 	case word == "steprst" && kind == "click":
-		if base, ok := r.stepBase(id); ok && stepped(c) {
+		if base, ok := r.stepBase(id); ok {
 			r.stepTo(c, base)
 		}
 		return true, nil
-	case word == "stepknob" && kind == "wheel" && stepped(c):
+	case word == "stepknob" && kind == "wheel":
 		r.stepTo(c, controlhand.StepDecade(c.Step, delta < 0, c.Min, c.Max))
 		return true, nil
 	}

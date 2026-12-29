@@ -16,6 +16,9 @@ package encoder
 
 import "math"
 
+// Detents is how many a turn an encoder has that does not say (PerRev).
+const Detents = 24
+
 // Encoder accumulates rotation and emits detents. The zero value is a
 // 24-detent encoder at rest.
 type Encoder struct {
@@ -34,7 +37,7 @@ const accelWindowMs = 150.0
 func (e *Encoder) Turn(rad, nowMs float64) int {
 	per := e.PerRev
 	if per <= 0 {
-		per = 24
+		per = Detents
 	}
 	// A click is a crossing of the halfway point between two rest positions,
 	// whichever way it is crossed, so turning back over one clicks back.

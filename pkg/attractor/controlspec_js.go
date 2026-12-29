@@ -20,6 +20,8 @@ package attractor
 import (
 	"strconv"
 	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 )
 
 // ctlSpec is a control's range as authored and the step it turns by now.
@@ -71,12 +73,7 @@ func specOf(slider js.Value) *ctlSpec {
 
 // quantum is what the slider's value is snapped to: a step, or a
 // thousandth of one under a fine ring, so the ring can move between steps.
-func (s *ctlSpec) quantum() float64 {
-	if s.fine {
-		return s.step * 0.001
-	}
-	return s.step
-}
+func (s *ctlSpec) quantum() float64 { return controlhand.Quantum(s.step, s.fine) }
 
 // setStep makes step the control's step, and the slider's snapping follow.
 func (s *ctlSpec) setStep(slider js.Value, step float64) {

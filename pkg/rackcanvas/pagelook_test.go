@@ -121,7 +121,8 @@ func TestThePageLookDrawsAndTakesTheHand(t *testing.T) {
 		ctl := &c.surf.Controls[i]
 		// Below its top, so a drag up turns it.
 		v, err := strconv.ParseFloat(ctl.Value, 64)
-		if ctl.IsSwitch || ctl.IsSelect || ctl.IsText || ctl.Max <= ctl.Min || err != nil || v >= ctl.Max-(ctl.Max-ctl.Min)/10 {
+		if ctl.IsSwitch || ctl.IsSelect || ctl.IsText || ctl.Max <= ctl.Min || err != nil || v >= ctl.Max-(ctl.Max-ctl.Min)/10 ||
+			strings.HasPrefix(ctl.ID, "rotation-controls-") { // whose outer knob is the model's angle
 			return false
 		}
 		paths[i] = knobTurnPath(c, i)

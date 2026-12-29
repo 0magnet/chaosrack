@@ -88,3 +88,23 @@ func (r *Rack) lightOptions(rg optionRing, c *racktui.Control) {
 func sameGlow(a, b *int) bool {
 	return (a == nil) == (b == nil) && (a == nil || *a == *b)
 }
+
+// OptionAt is the selector and the option of it whose name stands at x, y round
+// its knob, where a click chooses it.
+func (r *Rack) OptionAt(x, y float64) (id, value string, ok bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for id, rg := range r.optRings {
+		box, shown := r.pic.Ctls[id]
+		if !shown || x < box[0] || x > box[0]+box[2] || y < box[1] || y > box[1]+box[3] {
+			continue
+		}
+		for k, item := range rg.items {
+			it := r.pic.Items[item]
+			if options := r.ctls[r.byID[id]].Options; k < len(options) && x >= it.X && x <= it.X+it.W && y >= it.Y && y <= it.Y+it.H {
+				return id, options[k], true
+			}
+		}
+	}
+	return "", "", false
+}

@@ -131,6 +131,10 @@ type Canvas struct {
 	// infoBay is the bay the Info window's manual is about, 0 until one is
 	// pressed in (infobay.go).
 	infoBay int
+	// heard counts the events taken, for a check that sends them (probe.go).
+	heard ProbeHeard
+	// eventAt is when the event being acted on came, zero for one from no tab.
+	eventAt time.Time
 	// phone is the layout for a phone (phone.go).
 	phone phoneState
 }

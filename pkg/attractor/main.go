@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/colorspace"
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/pairing"
@@ -1684,7 +1685,7 @@ func buildPanelKnobs() {
 			e := args[0]
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
-			step := float32(math.Pi / 36) // 5°
+			step := float32(controlhand.AngleNotch)
 			if e.Get("deltaY").Float() > 0 {
 				step = -step
 			}

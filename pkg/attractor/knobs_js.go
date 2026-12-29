@@ -33,23 +33,10 @@ import (
 type knobTurn struct {
 	slider  js.Value
 	knobEl  js.Value // the knob element being turned (for the grab highlight)
-	min     float64
-	max     float64
-	fine    bool
-	sweep   float64 // degrees the knob turns across its range (knobSweep)
-	taper   float64 // how its travel is bent (controlhand.Taper)
-	turned  float64 // how far round it is, 0 to 1: a bent knob's turn can be less than a step
 	cx, cy  float64
 	prevAng float64
 	hub     float64 // how near its middle a move turns nothing (touchHub)
-
-	// A bank position is an encoder, not a potentiometer: turning it is
-	// detents, each one step of whatever it is programmed to, accelerated
-	// by how fast they come (pkg/encoder). Every other knob maps its sweep
-	// onto its range, as a pot does.
-	encoder bool
-	enc     encoder.Encoder
-	step    float64 // the coarse step one detent moves an encoder knob
+	turn    controlhand.KnobTurn
 }
 
 // knobTurns are the knobs being turned, by the pointer that turns each: the
@@ -156,28 +143,12 @@ func initKnobDrag() {
 			return
 		}
 		v := dom.Num(kb.slider)
-		scale := 1.0
-		if kb.fine {
-			scale = fineRatio
+		if kb.turn.Straight() {
+			kb.turn.At(v) // from where the slider rounded the last move to
 		}
-		if kb.encoder {
-			n := kb.enc.Turn(d, js.Global().Get("performance").Call("now").Float())
-			if n == 0 {
-				return
-			}
-			v += float64(n) * kb.step * scale
-		} else if kb.taper != 1 {
-			kb.turned = controlhand.Clamp(controlhand.DialTurned(kb.turned, 0, 1, kb.sweep, d, scale), 0, 1)
-			v = controlhand.ValueAt(kb.taper, kb.turned, kb.min, kb.max)
-		} else {
-			v = controlhand.DialTurned(v, kb.min, kb.max, kb.sweep, d, scale)
-		}
-		// An encoder with laps goes where its laps go (turns.go); anything
-		// else stops at the ends of its range.
-		if spec, endless := turnSpecs[kb.slider.Get("id").String()]; endless && kb.encoder {
-			v = spec.clamp(v)
-		} else {
-			v = controlhand.Clamp(v, kb.min, kb.max)
+		v, moved := kb.turn.Turned(v, d, js.Global().Get("performance").Call("now").Float(), false)
+		if !moved {
+			return
 		}
 		kb.slider.Set("value", strconv.FormatFloat(v, 'g', -1, 64))
 		dom.Fire(kb.slider, "input")
@@ -760,25 +731,40 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 		knobSyncers = append(knobSyncers, update)
 	}
 
+	// hand is how the knob answers a hand now: its step is the step trim's,
+	// and its laps and its OFF may have come after it was made.
+	hand := func() controlhand.Knob {
+		k := controlhand.Knob{Lo: lo, Hi: hi, Step: cs.step, Sweep: sweep, Taper: taper, Detents: knobDetents[id], FineCap: withFine}
+		if spec, endless := turnSpecs[id]; endless {
+			k.Lap = spec.clamp
+		}
+		if sp, ok := switchPots[id]; ok {
+			k.Notch, k.Rest = sp.step, sp.snap
+		}
+		return k
+	}
 	grab := func(fineMode bool, el js.Value) js.Func {
 		return dom.FuncOf(func(this js.Value, args []js.Value) any {
 			e := args[0]
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
 			r := knob.Call("getBoundingClientRect")
-			kb := &knobTurn{slider: slider, min: lo, max: hi, fine: fineMode, knobEl: el, hub: touchHub(e, r.Get("width").Float())}
+			kb := &knobTurn{slider: slider, knobEl: el, hub: touchHub(e, r.Get("width").Float())}
 			knobTurns[pointerOf(e)] = kb
 			kb.cx = r.Get("left").Float() + r.Get("width").Float()/2
 			kb.cy = r.Get("top").Float() + r.Get("height").Float()/2
 			kb.prevAng = math.Atan2(e.Get("clientY").Float()-kb.cy, e.Get("clientX").Float()-kb.cx)
-			kb.sweep, kb.taper = sweep, taper
-			kb.turned = controlhand.TurnOf(taper, dom.Num(slider), lo, hi)
-			// In a bank it is an encoder (see kb). Asked at the grab, because
-			// the cell is made before the bank it is mounted in.
+			k := hand()
+			// In a bank it is an encoder, not a potentiometer. Asked at the grab,
+			// because the cell is made before the bank it is mounted in.
 			// So is a knob given detents of its own (knobDetents). One with data-pot stays a pot.
-			kb.enc.PerRev = knobDetents[id]
-			kb.encoder = kb.enc.PerRev > 0 || knob.Call("closest", ".dmdcell:not([data-pot])").Truthy()
-			kb.step = cs.step // the step trim's, now
+			if k.Detents == 0 && knob.Call("closest", ".dmdcell:not([data-pot])").Truthy() {
+				k.Detents = encoder.Detents
+			}
+			if k.Detents == 0 {
+				k.Lap = nil // only an encoder turns round and round
+			}
+			kb.turn = controlhand.KnobTurnStart(k, dom.Num(slider), fineMode)
 			el.Get("classList").Call("add", "knob-grab")
 			return nil
 		})
@@ -795,20 +781,8 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 	// arrow keys, so the two inputs cannot drift apart.
 	nudge := func(fineMode bool) func(up bool) {
 		return func(up bool) {
-			stepv := cs.step
-			if fineMode {
-				stepv = cs.step * fineRatio
-			}
-			old := dom.Num(slider)
-			v := controlhand.Nudged(old, stepv, up)
-			if spec, endless := turnSpecs[id]; endless {
-				v = spec.clamp(v)
-			} else if sp, ok := switchPots[id]; ok {
-				v = controlhand.Clamp(sp.step(old, v), lo, hi)
-			} else {
-				v = controlhand.Clamp(v, lo, hi)
-			}
-			slider.Set("value", strconv.FormatFloat(v, 'g', -1, 64))
+			k := hand()
+			slider.Set("value", strconv.FormatFloat(k.Nudged(dom.Num(slider), up, fineMode), 'g', -1, 64))
 			dom.Fire(slider, "input")
 		}
 	}

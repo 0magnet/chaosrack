@@ -703,7 +703,7 @@ func (r *Rack) settle(c *racktui.Control, value string) (string, error) {
 		return "", fmt.Errorf("%q is not a number", value)
 	}
 	if c.Max > c.Min {
-		f = min(max(f, c.Min), c.Max)
+		f = r.held(c.ID, c.Min, c.Max, f)
 	}
 	return strconv.FormatFloat(f, 'f', -1, 64), nil
 }

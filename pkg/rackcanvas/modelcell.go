@@ -156,13 +156,12 @@ func (c *Canvas) headedDragTo(y float64) {
 }
 
 // headedClick is a press let go on headed selector i without a turn: on a
-// display or the name it opens a list, as a finger's does anywhere, and on the
-// large knob it goes on to the next heading.
+// display or the name it opens a list, as a finger's does anywhere, and on a
+// knob it does nothing, as on the page's.
 func (c *Canvas) headedClick(i int, x, y float64) {
 	part := c.headedPartAt(i, x, y)
 	upper, _ := c.headedDisplays(i)
 	if part == headedLarge && !c.finger && !image.Pt(int(x), int(y)).In(upper) {
-		c.set(i, c.knobStepped(&c.surf.Controls[i], c.surf.Controls[i].Value, 1))
 		return
 	}
 	c.listOpen(i, part.lists())
@@ -185,16 +184,12 @@ func (c *Canvas) knobStepped(ctl *racktui.Control, was string, dir int) string {
 	return controlsurface.OptionStepped(ctl, dir, true)
 }
 
-// knobNudged is the control i under the pointer at x, y a wheel's notch or an
-// arrow's on, up for notches above zero: of a headed selector, the knob there.
-func (c *Canvas) knobNudged(i int, ctl *racktui.Control, x, y float64, notches int, page bool) string {
-	switch {
-	case c.headed(i) && c.headedPartAt(i, x, y) == headedLarge:
-		return c.knobStepped(ctl, ctl.Value, controlhand.SelectorWheelStep(notches > 0))
-	case c.headed(i):
-		return controlsurface.OptionStepped(ctl, controlhand.SelectorWheelStep(notches > 0), true)
-	case page:
-		return controlsurface.SteppedPage(ctl, notches)
+// headedNudged is headed selector i with the knob at x, y a wheel's notch or an
+// arrow's on, up for notches above zero.
+func (c *Canvas) headedNudged(i int, x, y float64, notches int) string {
+	ctl, dir := &c.surf.Controls[i], controlhand.SelectorWheelStep(notches > 0)
+	if c.headedPartAt(i, x, y) == headedLarge {
+		return c.knobStepped(ctl, ctl.Value, dir)
 	}
-	return controlsurface.Stepped(ctl, notches)
+	return controlsurface.OptionStepped(ctl, dir, true)
 }

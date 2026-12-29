@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/controlhand"
+	"github.com/0magnet/chaosrack/pkg/encoder"
 	"github.com/0magnet/chaosrack/pkg/panelatlas"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -219,11 +220,24 @@ func Default(c *racktui.Control) string {
 	return numberFormat(c, c.Def)
 }
 
-// SteppedPage is c's value after notches of the wheel over the page's knob
-// for it, as controlhand moves the page's: a step a notch whatever the
-// range, a color's hue ring round and round, and a selector up toward its
-// earlier options, held at the ends.
-func SteppedPage(c *racktui.Control, notches int) string {
+// KnobHand is how c's knob answers a hand, as far as c says: a rack knows the
+// rest (rackcanvas.KnobHander).
+func KnobHand(c *racktui.Control) controlhand.Knob {
+	k := controlhand.Knob{Lo: c.Min, Hi: c.Max, Step: c.Step, Sweep: controlhand.SweepDeg(c.ID), Taper: controlhand.Taper(c.ID)}
+	if k.Step <= 0 {
+		k.Step = (c.Max - c.Min) / 100
+	}
+	if c.PUnit {
+		k.Detents = encoder.Detents
+	}
+	return k
+}
+
+// SteppedPage is c's value after notches of the wheel over knob, the page's for
+// it, on its fine cap or not: a step a notch whatever the range, a color's hue
+// ring round and round, and a selector up toward its earlier options, held at
+// the ends.
+func SteppedPage(c *racktui.Control, knob *controlhand.Knob, notches int, fine bool) string {
 	if c.IsSelect {
 		v := c.Value
 		up := notches > 0
@@ -234,18 +248,21 @@ func SteppedPage(c *racktui.Control, notches int) string {
 		}
 		return v
 	}
-	if c.IsSwitch || c.IsText || !(c.Max > c.Min) || c.Step <= 0 {
-		return Stepped(c, notches)
+	if c.IsSwitch || c.IsText || !(c.Max > c.Min) {
+		return c.Value
 	}
 	if HueRing(c) {
 		return strconv.FormatFloat(controlhand.HueNudged(number(c), notches), 'f', 0, 64)
 	}
 	v := number(c)
 	for range max(notches, -notches) {
-		v = controlhand.Nudged(v, c.Step, notches > 0)
+		v = knob.Nudged(v, notches > 0, fine)
 	}
-	return numberFormat(c, v)
+	return knob.Text(v)
 }
+
+// Number is c's value as a number, or its default when it says none.
+func Number(c *racktui.Control) float64 { return number(c) }
 
 // HueRing reports whether c is turned by a color's hue ring, which goes
 // round and round (pkg/attractor colorknob_js.go makeHueKnob).

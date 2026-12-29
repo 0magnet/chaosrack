@@ -40,6 +40,8 @@ type Options struct {
 	// in place of every sceneGap: a front end that shows the model on the
 	// GPU sends one each display frame, so the model moves every frame.
 	SceneTick <-chan struct{}
+	// Probe, when set, brings questions about the panel (probe.go).
+	Probe <-chan ProbeRequest
 }
 
 // frameGap is the least time between two frames: about 60 a second.
@@ -103,6 +105,7 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 	var drawers sync.WaitGroup
 	defer drawers.Wait()
 	defer close(stop)
+	events := tabEventsArriving(ts.Events(), stop)
 	// The time the model and the screens took to draw, for Timing.
 	var sceneSpent, screensSpent atomic.Int64
 	if opt.Scene != nil {
@@ -155,11 +158,11 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 			return nil
 		case <-ts.Done():
 			return nil
-		case e, ok := <-ts.Events():
+		case e, ok := <-events:
 			if !ok {
 				return nil
 			}
-			if c.tabEvent(e) || c.tabEventsQueuedTake(ts.Events()) {
+			if c.tabEvent(e) || c.tabEventsQueuedTake(events) {
 				return nil
 			}
 			dirty = true
@@ -186,10 +189,8 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 				}
 			}
 		case e, ok := <-chromeEvents:
-			if ok && e.ID != "" {
-				if i, found := surf.Index(e.ID); found {
-					c.set(i, e.Value)
-				}
+			if ok {
+				c.setOf(e.ID, e.Value)
 			}
 			dirty = true
 		case r := <-scenes:
@@ -198,6 +199,9 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 			dirty = true
 		case imgs := <-screens:
 			c.ScreensTake(imgs)
+			dirty = true
+		case q := <-opt.Probe:
+			q.Answer <- c.probeAnswer(q.Line)
 			dirty = true
 		case <-next.C:
 			armed = false
@@ -432,9 +436,50 @@ func (s *chromeState) sync(c *Canvas, rack controlsurface.Rack) {
 	s.equations = key.String()
 }
 
+// setOf sets control id, where the panel has one.
+func (c *Canvas) setOf(id, value string) {
+	if i, found := c.surf.Index(id); found {
+		c.set(i, value)
+	}
+}
+
+// tabEventArrived is an event of the tab and when it came.
+type tabEventArrived struct {
+	glterm.TabSurfaceEvent
+	at time.Time
+}
+
+// tabEventsArriving notes when each event comes. An encoder steps further the
+// faster it is turned, and events that waited out a slow frame are taken all at
+// once, which read as a flick.
+func tabEventsArriving(events <-chan glterm.TabSurfaceEvent, stop <-chan struct{}) <-chan tabEventArrived {
+	out := make(chan tabEventArrived, 256)
+	go func() {
+		defer close(out)
+		for {
+			select {
+			case <-stop:
+				return
+			case e, ok := <-events:
+				if !ok {
+					return
+				}
+				select {
+				case out <- tabEventArrived{e, time.Now()}:
+				case <-stop:
+					return
+				}
+			}
+		}
+	}()
+	return out
+}
+
 // tabEvent hands one event from the tab to the panel and reports whether it
 // asked to quit.
-func (c *Canvas) tabEvent(e glterm.TabSurfaceEvent) bool {
+func (c *Canvas) tabEvent(e tabEventArrived) bool {
+	c.eventAt = e.at
+	c.heard.count(e.TabSurfaceEvent)
 	switch e.Kind {
 	case glterm.TabSurfacePointer:
 		c.Pointer(e.Mouse)
@@ -456,7 +501,7 @@ const tabEventsTakeMost = 64
 // and reports whether one stops the rack. In a browser each turn of the
 // loop gives the page a turn first (eventloop.Yield), so taking one event a
 // turn left typing seconds behind the keys on a busy page.
-func (c *Canvas) tabEventsQueuedTake(events <-chan glterm.TabSurfaceEvent) bool {
+func (c *Canvas) tabEventsQueuedTake(events <-chan tabEventArrived) bool {
 	for range tabEventsTakeMost {
 		select {
 		case e, ok := <-events:

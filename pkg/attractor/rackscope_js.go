@@ -262,7 +262,7 @@ func (ra *rackScope) wireScopeBeam() {
 		return
 	}
 	lo := parseOr0(illum.Get("min").String())
-	sp := switchPot{off: lo}
+	sp, _ := switchPotOf(ra.id("illum"), lo)
 	switchPots[ra.id("illum")] = sp
 	holder.Set("innerHTML", "")
 	holder.Call("appendChild", makeKnob(intens, js.Undefined(), false, true, true))

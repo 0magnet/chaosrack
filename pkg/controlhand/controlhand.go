@@ -62,6 +62,10 @@ func Nudged(v, step float64, up bool) float64 {
 	return v - step
 }
 
+// AngleNotch is how far a notch of the wheel over one of the model's angle knobs
+// turns it, in radians.
+const AngleNotch = math.Pi / 36
+
 // HueNotchDeg is how far a notch of the wheel turns a color's hue ring.
 const HueNotchDeg = 6
 
