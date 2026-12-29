@@ -114,7 +114,8 @@ func (o *Offline) Set(id, value string) error {
 		}
 	case c.Max > c.Min:
 		f, err := strconv.ParseFloat(v, 64)
-		if err == nil && (f < c.Min || f > c.Max) {
+		// A knob's ends are float32s, so -5.2 typed is a hair below its own -5.2.
+		if g := float32(f); err == nil && (g < float32(c.Min) || g > float32(c.Max)) {
 			return fmt.Errorf("%s=%s is outside its range %g .. %g", id, v, c.Min, c.Max)
 		}
 	}
