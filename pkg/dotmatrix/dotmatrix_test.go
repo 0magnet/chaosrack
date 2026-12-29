@@ -65,3 +65,12 @@ func TestAVerticalDisplayStacksTheSameDots(t *testing.T) {
 		t.Errorf("Height(3) = %d, want 23", got)
 	}
 }
+
+// Lü is read off a display as a name and not as a lone L.
+func TestAnAccentedLetterIsDrawnPlain(t *testing.T) {
+	for accented, letter := range map[rune]rune{'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ö': 'o', 'ü': 'u'} {
+		if !Has(accented) || Glyph(accented) != Glyph(letter) {
+			t.Errorf("%c is not drawn as %c", accented, letter)
+		}
+	}
+}

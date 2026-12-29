@@ -135,9 +135,26 @@ var font = map[rune][Rows]uint8{
 	'?': {0b01110, 0b10001, 0b00001, 0b00010, 0b00100, 0b00000, 0b00100},
 }
 
+// plain is r without its accent, which seven rows have no room for.
+func plain(r rune) rune {
+	switch r {
+	case 'á':
+		return 'a'
+	case 'é', 'è':
+		return 'e'
+	case 'í':
+		return 'i'
+	case 'ó', 'ö':
+		return 'o'
+	case 'ú', 'ü':
+		return 'u'
+	}
+	return r
+}
+
 // Has reports whether the font draws r, rather than the '?' it falls back to.
 func Has(r rune) bool {
-	_, ok := font[r]
+	_, ok := font[plain(r)]
 	return ok
 }
 
@@ -147,7 +164,7 @@ func Glyph(r rune) [Rows]uint8 {
 	if r == ' ' {
 		return [Rows]uint8{}
 	}
-	if g, ok := font[r]; ok {
+	if g, ok := font[plain(r)]; ok {
 		return g
 	}
 	return font['?']
@@ -172,7 +189,7 @@ func Paths(text string, n int) (lit, dark string) {
 		var g [Rows]uint8
 		if i < len(rs) {
 			var ok bool
-			if g, ok = font[rs[i]]; !ok {
+			if g, ok = font[plain(rs[i])]; !ok {
 				g = font['?']
 			}
 		}
@@ -209,7 +226,7 @@ func PathsVertical(text string, n int) (lit, dark string) {
 		var g [Rows]uint8
 		if i < len(rs) {
 			var ok bool
-			if g, ok = font[rs[i]]; !ok {
+			if g, ok = font[plain(rs[i])]; !ok {
 				g = font['?']
 			}
 		}
