@@ -194,6 +194,25 @@ some seconds first. MIN and MAX of the spectrogram set which levels are flat and
 the peaks. With AXIS on hertz most of music is in the lowest lines, and with few LINES a
 thin tone can fall between two of them.
 
+## A video on an oscilloscope
+
+The model **Oscilloscope** is one beam on a tube with one phosphor (`pkg/oscilloscope`).
+INPUT says what steers it. On `video` it draws the picture line by line, 192 lines of 256
+places, and the brightness of the picture is that of the beam. It takes the picture with
+all its effects but the magnet's. On `model` the line of the model that the Inside module
+has on steers the beam itself, with the beam off between pieces that do not meet. A model
+that is a solid or a picture has no line, so its picture is drawn, and the display BEAM
+says `no line`. On `sound` left moves the beam sideways and right up, which is the XY
+Scope: both are drawn by the same code.
+
+PHOS has the phosphors of Style, INT is the brightness of the beam, FOCUS its sharpness
+and GRAT the light of the ten by eight graticule. The magnet throws the beam. There is
+one phosphor all over the glass, so it changes no color. The XY Scope in the category
+Scope has none of these knobs and is not moved by the magnet. In links they are
+`p.oscilloscope-input`, `-phosphor`, `-intensity`, `-focus` and `-graticule`.
+
+A fast beam is as bright here as a slow one, which it is not on a real tube.
+
 ## Slow scan
 
 The module Slow scan sends the picture as sound, as radio amateurs send one to each

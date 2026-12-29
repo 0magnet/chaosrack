@@ -2520,6 +2520,31 @@ step — with SRC on sound, the milliseconds from one line to the next: LINE tim
 <!-- key: p.rutt-height -->
 height — what lifts the lines: the brightness of the picture, or the color SRC gives them.
 
+### Oscilloscope input
+
+<!-- key: p.oscilloscope-input -->
+input — what steers the beam: the picture of the Video bay, the line of the model that the module Inside has on, or the sound.
+
+### Oscilloscope phosphor
+
+<!-- key: p.oscilloscope-phosphor -->
+phosphor — what the screen is coated with: its color, and how long it glows on. P31 is the usual green, and P33 glows for seconds.
+
+### Oscilloscope intensity
+
+<!-- key: p.oscilloscope-intensity -->
+intensity — how bright the beam is. At 1 white in the picture is the phosphor at its brightest, and above it the dark parts come up. Red and blue look darker than green, as on a black and white set.
+
+### Oscilloscope focus
+
+<!-- key: p.oscilloscope-focus -->
+focus — how sharp the beam is. In the middle it is sharpest, and it spreads to either side.
+
+### Oscilloscope graticule
+
+<!-- key: p.oscilloscope-graticule -->
+graticule — how bright the ten by eight lines over the screen are lit. At 0 they are dark.
+
 ### Scanimate artwork
 
 <!-- key: p.scanimate-art -->
@@ -3668,6 +3693,14 @@ Correlation between the two channels over the displayed window, as a goniometer'
 Measured on L and R whatever the axes knob is set to, because it is a property of the channels rather than of the way they are drawn.
 "mono" means the source has only one channel, so there is no stereo relationship to read.
 "r --" means silence, or one dead channel: nothing to correlate.
+
+#### beam (Oscilloscope)
+
+<!-- key: ro.beam -->
+What the Oscilloscope's beam draws: a picture, the line of a model, or the sound.
+"test pic" is the test picture, shown while the Video bay has nothing on.
+"no line" is a model inside that is a solid or a picture: its picture is drawn instead.
+"no model" means that MODEL of the module Inside is off: the Video bay's picture is drawn until one is chosen there.
 
 <!-- key: bif-sweep-cell.live -->
 SWEEP {mode} — which of its parameters is the x axis.

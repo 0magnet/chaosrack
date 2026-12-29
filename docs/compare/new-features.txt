@@ -357,6 +357,11 @@ link | https://chaosrack.magnetosphere.net/#curlicue&lw=2&p.curlicue-steps=5000
 what | A path whose turns grow by the same angle at every step, which winds into spirals within spirals
 like | [Curlicue](https://people.math.harvard.edu/~knill/teaching/math154_2026/exhibits/curlicue/index.html): a web page that draws one at random each time it is opened. It has no settings.
 
+Oscilloscope
+link | https://chaosrack.magnetosphere.net/#oscilloscope&ivm=globe&p.oscilloscope-input=1
+what | A video, a model or the sound on the tube of an oscilloscope, with one phosphor and a magnet that bends the beam
+like | [Composite video on an oscilloscope](https://www.electronicdesign.com/technologies/test-measurement/video/21240193/electronic-design-composite-video-on-an-analog-oscilloscope-using-xyz): a circuit by Alan Wolke that shows a television picture on a real one. [osci-render](https://github.com/jameshball/osci-render) draws solids and text on one by sound.
+
 Slow scan
 link | https://chaosrack.magnetosphere.net/#slowscan&svs=robot36
 what | A picture sent as sound, as radio amateurs send one, and drawn again from what the rack's effects leave of the sound

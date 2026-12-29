@@ -147,7 +147,7 @@ It moves only as the model itself does, as these knobs and their routes on the M
 The bay's band MODEL has the same models on TUNE, and KIND picks their category.
 The Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are there as flat pictures of the rack's sound, seen straight on: at SIZE 100 the first fills the picture to its edges, time across and pitch up.
 They have colors of their own, brighter the louder it is, so that the Rutt-Etra's lines rise with the level whatever MAP is on. The spectrogram has the settings of the rack's own (AXIS, MIN, MAX and the rest).
-What there can be only one of is not among them, such as a game, a terminal or the desk, and neither are the models drawn from this very picture: Video, Rutt-Etra, Color Cloud, Waveform 3-D and Slow-scan TV. Popcorn is not there either, as it walks out of any picture. Scanimate is there with its text.
+What there can be only one of is not among them, such as a game, a terminal or the desk, and neither are the models drawn from this very picture: Video, Rutt-Etra, Color Cloud, Waveform 3-D, Oscilloscope and Slow-scan TV. Popcorn is not there either, as it walks out of any picture. Scanimate is there with its text.
 It is drawn while something shows it. Its sound is not heard; Model Out plays the model on the screen.
 
 ### Inside model

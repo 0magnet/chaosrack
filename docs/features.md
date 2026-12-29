@@ -116,6 +116,8 @@ What the rack can do, how it does it, and where the methods come from.
   ([how](camera.md#a-model-as-the-picture)).
 - **Broadcast**: the picture sent as a real NTSC television signal and received
   again, with snow, ghosts, a lost color and hold knobs to tear and roll it.
+- **Oscilloscope**: the picture drawn line by line on a tube with one phosphor, or a model
+  whose own line steers the beam, or the sound ([how](camera.md#a-video-on-an-oscilloscope)).
 - **Slow scan**: the picture sent as sound, as radio amateurs send one, and drawn again
   from the sound alone, line by line. Effects on the sound are faults of the picture,
   and real transmissions are drawn too ([how](camera.md#slow-scan)).

@@ -170,6 +170,9 @@ Oscilloscope graphics:
   — Make: on building one 24 years after reading the article
 - [Rotator](https://modulargrid.com/e/modules/view/39853) — an analog module
   that rotates an XY image in 3D, spun by quadrature LFOs
+- [Composite video on an analog oscilloscope](https://www.electronicdesign.com/technologies/test-measurement/video/21240193/electronic-design-composite-video-on-an-analog-oscilloscope-using-xyz)
+  — Alan Wolke's circuit, which makes the ramps for X and Y from the sync pulses and puts
+  the picture on the brightness input. The Oscilloscope model on `video` is this
 - [Oscilloscope demo at Revision 2025](https://hackaday.com/2025/04/26/amazing-oscilloscope-demo-scores-the-win-at-revision-2025)
   — the demoparty winner, made partly with osci-render
 

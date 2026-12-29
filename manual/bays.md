@@ -125,7 +125,7 @@ the Flat Chords, the Double Cover, the Basins of Attraction, the Hopf Rings, the
 
 <!-- key: cat.Video -->
 Video — what the Video bay has on, or the camera (CAM, on the Console): Video, the picture itself on a plane, and Rutt-Etra, the picture scanned into lines that stand out as far as it is bright;
-and Scanimate, a text or the picture bent by three oscillators or by sound; and Color Cloud and Waveform 3-D, the two Video scopes with a depth; and Slow-scan TV, a picture sent as sound and drawn again from it
+and Scanimate, a text or the picture bent by three oscillators or by sound; and Color Cloud and Waveform 3-D, the two Video scopes with a depth; and Slow-scan TV, a picture sent as sound and drawn again from it; and Oscilloscope, one beam on a tube with one phosphor, which a picture, a model or the sound steers
 
 ### The bay's head
 
