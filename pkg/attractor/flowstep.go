@@ -12,7 +12,7 @@ func flowStep(sys dynamics.FlowSys4, s *[4]float64, dt float64) {
 	s[0] += dt * dx
 	s[1] += dt * dy
 	s[2] += dt * dz
-	s[3] += dt * dw
+	s[3] = sys.Rounded(s[3] + dt*dw)
 }
 
 // flowDiverged reports whether a state has run off towards infinity and

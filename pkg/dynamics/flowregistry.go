@@ -2,6 +2,7 @@ package dynamics
 
 import (
 	"maps"
+	"math"
 	"sort"
 	"sync"
 	"sync/atomic"
@@ -118,6 +119,9 @@ type FlowSys4 struct {
 	// a fresh trajectory needs the seed: outside the browser w is still zero,
 	// and the hyper-Rossler diverges from there.
 	W0 float64
+	// Round is how far the fourth state goes to be back where it began, for one
+	// that is a drive's phase, and 0 for any other.
+	Round float64
 	// Settle is how long the flow takes from its start to its full size, for one
 	// whose usual transient (DefaultTrajectory) is not enough.
 	Settle float64
@@ -148,9 +152,23 @@ func (s FlowSys4) At(v [4]float64, t float64) (dx, dy, dz, dw float64) {
 	return s.F(v[0], v[1], v[2], v[3])
 }
 
+// Rounded is the fourth state w within its Round, where it has one.
+func (s FlowSys4) Rounded(w float64) float64 {
+	if s.Round != 0 && math.Abs(w) >= s.Round {
+		return math.Mod(w, s.Round)
+	}
+	return w
+}
+
 // StepAt is state v one step of dt on from time t, by the integrator the flow
 // is marked with.
 func (s FlowSys4) StepAt(v [4]float64, t, dt float64) [4]float64 {
+	v = s.stepOn(v, t, dt)
+	v[3] = s.Rounded(v[3])
+	return v
+}
+
+func (s FlowSys4) stepOn(v [4]float64, t, dt float64) [4]float64 {
 	if s.Steer != nil {
 		return s.Steer.stepAt(s.run, s.F, v, dt)
 	}

@@ -146,7 +146,7 @@ func (v *modelVoice) flow(out *[3][]float32, n int, sys dynamics.FlowSys4) {
 				v.x += dt * dx
 				v.y += dt * dy
 				v.z += dt * dz
-				v.w += dt * dw
+				v.w = sys.Rounded(v.w + dt*dw)
 			}
 			if !(math.Abs(v.x) < lim && math.Abs(v.y) < lim && math.Abs(v.z) < lim && math.Abs(v.w) < lim) {
 				reseed()
