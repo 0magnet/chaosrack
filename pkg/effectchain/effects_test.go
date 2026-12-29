@@ -287,6 +287,27 @@ func TestThePitchAndItsHarmony(t *testing.T) {
 	}
 }
 
+// The harmony keeps its distance from the note PITCH gives, as far as two octaves
+// from the sound, and nothing is left at that distance from the sound itself.
+func TestTheHarmonyFollowsThePitch(t *testing.T) {
+	for _, rate := range testRates {
+		for _, k := range []struct{ tune, harmony float64 }{{5, 7}, {-5, 7}, {12, 12}, {-12, -12}, {7, -5}, {12, 4}} {
+			const hz = 440.0
+			x := settled("pitch", map[int]float64{PitchTune: k.tune, PitchHarmony: k.harmony}, hz, rate)
+			for _, at := range []float64{k.tune, k.tune + k.harmony} {
+				if loud, cents := pitchHeard(x, hz*semitones(at), rate); loud < 0.17 || math.Abs(cents) > 4 {
+					t.Errorf("PITCH %g HARMONY %g at %g: %+g semitones is at %.3f, %+.0f cents off", k.tune, k.harmony, rate, at, loud, cents)
+				}
+			}
+			if k.harmony != k.tune && k.tune+k.harmony != 0 {
+				if old := level(x, hz*semitones(k.harmony), rate); old > 0.05 {
+					t.Errorf("PITCH %g HARMONY %g at %g: the sound's own %+g is there at %.3f", k.tune, k.harmony, rate, k.harmony, old)
+				}
+			}
+		}
+	}
+}
+
 // A frozen moment goes on, at its pitch and its loudness, once the sound is
 // another or over.
 func TestTheFreezeHolds(t *testing.T) {

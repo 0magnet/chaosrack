@@ -8,16 +8,17 @@ const (
 	pitchLowest      = 60.0  // hertz: a piece joins the last within a period of this
 	pitchLikeSeconds = 0.006 // how much of the two is compared
 	pitchLikeStep    = 4     // of whose samples every such one is
+	pitchFastest     = 4.0   // two octaves up, the harmony of PITCH and HARMONY at their most
 )
 
 // pitch plays the sound higher or lower as it goes, with a second voice at an
-// interval of its own. A voice reads the past faster or slower than it comes,
+// interval from the first. A voice reads the past faster or slower than it comes,
 // and jumps to where the past is most like what it was reading.
 type pitch struct {
 	l, r, both    *line
 	voices        [2]pitchVoice
 	join          int
-	near, far     float64
+	held          float64 // samples a voice at the sound's own speed would go in one piece
 	reach, likely int
 }
 
@@ -28,28 +29,35 @@ type pitchVoice struct {
 
 func newPitch(rate float64) *pitch {
 	p := &pitch{join: int(pitchJoinSeconds * rate), reach: int(rate / pitchLowest), likely: int(pitchLikeSeconds * rate)}
-	p.near = float64(p.join) + 4
-	p.far = p.near + pitchRunSeconds*rate
-	size := int(p.far) + p.join + p.reach + p.likely + 8
+	p.held = pitchRunSeconds * rate
+	size := int(p.far(pitchFastest)) + int(p.near(pitchFastest)) + p.reach + p.likely + 8
 	p.l = newLine(size)
 	p.r = newLine(size)
 	p.both = newLine(size)
 	return p
 }
 
+// steep is how much further a voice at ratio goes in a piece than one near the
+// sound's own speed, and near how far behind it stays, to end its joins in the past.
+func steep(ratio float64) float64 { return max(1, math.Abs(1-ratio)) }
+
+func (p *pitch) near(ratio float64) float64 { return steep(ratio)*float64(p.join) + 4 }
+
+func (p *pitch) far(ratio float64) float64 { return p.near(ratio) + steep(ratio)*p.held }
+
 func (p *pitch) start(_ *block) {
 	p.l.clear()
 	p.r.clear()
 	p.both.clear()
 	for i := range p.voices {
-		p.voices[i].late = p.near
+		p.voices[i].late = p.near(1)
 		p.voices[i].joining = 0
 	}
 }
 
 func (p *pitch) run(b *block) {
 	tune := semitones(b.now[PitchTune])
-	harmony := semitones(b.now[PitchHarmony])
+	harmony := semitones(b.now[PitchTune] + b.now[PitchHarmony])
 	for i := range b.n {
 		p.l.put(b.l[i])
 		p.r.put(b.r[i])
@@ -67,16 +75,16 @@ func (p *pitch) run(b *block) {
 // move takes the voice a sample on at ratio, into another piece when this one
 // is at its end.
 func (p *pitch) move(v *pitchVoice, ratio float64) {
-	v.late += 1 - ratio
-	v.before += 1 - ratio
+	v.late = max(1, v.late+1-ratio)
+	v.before = max(1, v.before+1-ratio)
 	if v.joining > 0 {
 		v.joining--
 		return
 	}
-	if v.late < p.near {
-		v.jump(p, p.far-float64(p.reach))
-	} else if v.late > p.far {
-		v.jump(p, p.near)
+	if v.late < p.near(ratio) {
+		v.jump(p, p.far(ratio)-float64(p.reach))
+	} else if v.late > p.far(ratio) {
+		v.jump(p, p.near(ratio))
 	}
 }
 
