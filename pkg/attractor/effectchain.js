@@ -993,28 +993,23 @@ class pitch {
     this.both = null;
     this.voices = Array.from({ length: 2 }, () => new pitchVoice());
     this.join = 0;
-    this.held = 0;
+    this.near = 0;
+    this.far = 0;
     this.reach = 0;
     this.likely = 0;
-  }
-  near(ratio) {
-    return ((steep(ratio) * this.join) + 4);
-  }
-  far(ratio) {
-    return (this.near(ratio) + (steep(ratio) * this.held));
   }
   start(_0_0) {
     this.l.clear();
     this.r.clear();
     this.both.clear();
     for (let i = 0, i$n = this.voices.length; i < i$n; i++) {
-      this.voices[i].late = this.near(1);
+      this.voices[i].late = this.near;
       this.voices[i].joining = 0;
     }
   }
   run(b) {
     let tune = semitones(b.now[38]);
-    let harmony = semitones((b.now[38] + b.now[39]));
+    let harmony = semitones(b.now[39]);
     for (let i = 0, i$n = b.n; i < i$n; i++) {
       this.l.put(b.l[i]);
       this.r.put(b.r[i]);
@@ -1028,17 +1023,17 @@ class pitch {
     }
   }
   move(v, ratio) {
-    v.late = Math.max(1, ((v.late + 1) - ratio));
-    v.before = Math.max(1, ((v.before + 1) - ratio));
+    v.late += (1 - ratio);
+    v.before += (1 - ratio);
     if ((v.joining > 0)) {
       v.joining--;
       return;
     }
-    if ((v.late < this.near(ratio))) {
-      v.jump(this, (this.far(ratio) - this.reach));
+    if ((v.late < this.near)) {
+      v.jump(this, (this.far - this.reach));
     } else {
-      if ((v.late > this.far(ratio))) {
-        v.jump(this, this.near(ratio));
+      if ((v.late > this.far)) {
+        v.jump(this, this.near);
       }
     }
   }
@@ -1091,15 +1086,13 @@ class pitchVoice {
 }
 function newPitch(rate) {
   let p = Object.assign(new pitch(), { join: Math.trunc((0.01 * rate)), reach: Math.trunc((rate / 60)), likely: Math.trunc((0.006 * rate)) });
-  p.held = (0.045 * rate);
-  let size = ((((Math.trunc(p.far(4)) + Math.trunc(p.near(4))) + p.reach) + p.likely) + 8);
+  p.near = (p.join + 4);
+  p.far = (p.near + (0.045 * rate));
+  let size = ((((Math.trunc(p.far) + p.join) + p.reach) + p.likely) + 8);
   p.l = newLine(size);
   p.r = newLine(size);
   p.both = newLine(size);
   return p;
-}
-function steep(ratio) {
-  return Math.max(1, Math.abs((1 - ratio)));
 }
 class freeze {
   constructor() {
