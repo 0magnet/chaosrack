@@ -419,3 +419,87 @@ func TestExponentOnTheMonitorIsAtRest(t *testing.T) {
 		}
 	}
 }
+
+// Pages that share the models give the catalog one page gives, to the byte.
+func TestCatalogOfSeveralPagesIsThatOfOne(t *testing.T) {
+	more := func(f *fakeRack) {
+		for i := range 3 * bankRun {
+			f.models = append(f.models, fakeModel{fmt.Sprint("extra", i), "maps", []string{fmt.Sprint("k", i%5), "gamma-slow"}})
+			f.family = append(f.family, fakeModel{fmt.Sprint("sprott-", i), "flows", []string{"dt", fmt.Sprint("k", i%7)}})
+		}
+	}
+	one, err := fakeRecorder(fakePage(more)).whole()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []int{2, 3} {
+		var pages []*catalogRecorder
+		for range n {
+			pages = append(pages, fakeRecorder(fakePage(more)))
+		}
+		got, err := catalogWhole(pages)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if catalogText(t, got) != catalogText(t, one) {
+			t.Errorf("the catalog of %d pages is another", n)
+		}
+		for i, r := range pages {
+			if r.recorded == 0 || r.recorded == len(one.Banks) {
+				t.Errorf("page %d of %d recorded %d of %d banks", i+1, n, r.recorded, len(one.Banks))
+			}
+		}
+	}
+}
+
+// restlessRack is a rack whose bank of one model keeps moving for a number of looks.
+type restlessRack struct {
+	*fakeRack
+	model string
+	moves int
+}
+
+func (f *restlessRack) PictureWithin(box [4]float64) (*rackpic.Picture, error) {
+	p, err := f.fakeRack.PictureWithin(box)
+	if f.on == f.model && f.moves > 0 {
+		f.moves--
+		p.Items = append(p.Items, &rackpic.Item{X: 100, Y: 100, W: 9, H: 9, Text: fmt.Sprint("moving ", f.moves)})
+	}
+	return p, err
+}
+
+// A bank that keeps moving is recorded after the others, and one that never rests
+// does not lose them.
+func TestCatalogLooksAgainAtABankThatMoves(t *testing.T) {
+	want, err := fakeRecorder(fakePage(nil)).whole()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, model := range []string{"flame", "sprottb"} {
+		page := &restlessRack{fakePage(nil), model, 100}
+		r := fakeRecorder(page.fakeRack)
+		r.page = page
+		if got, err := r.whole(); err != nil || catalogText(t, got) != catalogText(t, want) {
+			t.Errorf("%s: with a bank that moved for a while: %v", model, err)
+		}
+		page = &restlessRack{fakePage(nil), model, 1 << 30}
+		r = fakeRecorder(page.fakeRack)
+		r.page = page
+		got, err := r.whole()
+		if err == nil || !strings.Contains(err.Error(), model) || got == nil {
+			t.Fatalf("%s: with one that never rests: %v", model, err)
+		}
+		if got.Banks[model] != nil || len(got.Banks) != len(want.Banks)-1 {
+			t.Errorf("%s: %d banks are left, want %d", model, len(got.Banks), len(want.Banks)-1)
+		}
+	}
+}
+
+// The MODEL display has the name of the first of a set for all of it.
+func TestTheNameOfASetIsAtRest(t *testing.T) {
+	for _, shown := range []string{"Sprott-J", "ott-Jafa", "ri   Spr"} {
+		if got := namesAtRest(shown, "neamahshukur", 8); got != "Sprott-J" {
+			t.Errorf("%q is at rest as %q", shown, got)
+		}
+	}
+}

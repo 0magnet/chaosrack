@@ -99,44 +99,17 @@ func (p *catalogPart) add(model, why string) {
 
 // record chooses a model and records its bank.
 func (p *catalogPart) record(model string) error {
-	r, sel := p.r, p.o.sel
-	if model == "" {
-		// Off leaves the knobs of the model before it, which is the opening one for whole.
-		if err := r.set(sel.ID, sel.Value); err != nil {
-			return err
-		}
+	r := p.r
+	back, err := r.choose(p.o.sel, p.b.ctls, model)
+	if err != nil {
+		return err
 	}
-	if slices.Contains(sel.Options, model) {
-		if err := r.set(sel.ID, model); err != nil {
-			return err
-		}
-	} else {
-		for _, fam := range p.b.ctls {
-			if !strings.HasPrefix(fam.ID, "fam-") || !slices.Contains(fam.Options, model) {
-				continue
-			}
-			if err := r.set(sel.ID, fam.Options[0]); err != nil {
-				return err
-			}
-			if err := r.set(fam.ID, model); err != nil {
-				return err
-			}
-			defer r.set(fam.ID, fam.Options[0]) //nolint:errcheck // the next choice tells
-		}
-	}
+	defer back() //nolint:errcheck // the next choice tells
 	if err := r.record(p.b, model); err != nil {
 		return err
 	}
-	ctls, err := r.page.Controls()
-	if err != nil {
-		return fmt.Errorf("controls: %w", err)
-	}
-	locs := map[string]string{}
-	for _, c := range ctls {
-		locs[c.ID] = c.Loc
-	}
-	p.locs[model] = locs
-	return nil
+	p.locs[model], err = r.addresses()
+	return err
 }
 
 // unplaced is the first of the ids of a control that is on none of the banks

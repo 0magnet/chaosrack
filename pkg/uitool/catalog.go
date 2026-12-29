@@ -26,7 +26,7 @@ import (
 )
 
 var (
-	catalogServer = fs.String("catalog-server", "http://127.0.0.1:8080", "catalog: the chaosrack server whose page to capture")
+	catalogServer = fs.String("catalog-server", "http://127.0.0.1:8080", "catalog: the chaosrack server whose page to capture, or several that are alike, separated by commas, to share the models between their pages")
 	catalogOut    = fs.String("catalog-out", "pkg/rackcatalog/catalog.json.br", "catalog: where to write the capture")
 	catalogWait   = fs.Duration("catalog-call-timeout", 2*time.Minute, "catalog: how long one call waits for the page, which builds a heavy model's bank slowly")
 	catalogModels = fs.String("catalog-models", "", "catalog: the models that were changed, added or removed, separated by commas; only what they change is recorded again, on top of --catalog-from")
@@ -62,34 +62,54 @@ func runCatalog() {
 			fail("catalog: %v", err)
 		}
 	}
-	c, err := racklink.Dial(ctx, *catalogServer, racklink.ViaAuto)
-	if err != nil {
-		fail("catalog: reaching the rack at %s: %v (is its page open?)", *catalogServer, err)
+	var pages []*catalogRecorder
+	for _, server := range strings.Split(*catalogServer, ",") {
+		c, err := racklink.Dial(ctx, server, racklink.ViaAuto)
+		if err != nil {
+			fail("catalog: reaching the rack at %s: %v (is its page open?)", server, err)
+		}
+		defer c.Close() //nolint:errcheck // on the way out
+		c.CallTimeout = *catalogWait
+		if err := catalogPageWait(c); err != nil {
+			fail("catalog: %s: %v", server, err)
+		}
+		pages = append(pages, &catalogRecorder{page: c, sleep: time.Sleep, tell: func(format string, a ...any) { fmt.Printf(format, a...) }, spent: map[string]time.Duration{}})
 	}
-	defer c.Close() //nolint:errcheck // on the way out
-	c.CallTimeout = *catalogWait
-	if err := catalogPageWait(c); err != nil {
-		fail("catalog: %v", err)
-	}
-	r := &catalogRecorder{page: c, sleep: time.Sleep, tell: func(format string, a ...any) { fmt.Printf(format, a...) }, spent: map[string]time.Duration{}}
+	r := pages[0]
 	began := time.Now()
 	var cat *rackcatalog.Catalog
+	var err error
 	if old != nil {
 		cat, err = r.part(old, strings.Split(*catalogModels, ","))
 	} else {
-		cat, err = r.whole()
+		cat, err = catalogWhole(pages)
 	}
 	fmt.Println()
-	if err != nil {
+	missing := err != nil && cat != nil
+	if err != nil && !missing {
 		fail("catalog: %v", err)
 	}
 	cat.From = *catalogServer + " at " + time.Now().UTC().Format(time.RFC3339)
+	if missing {
+		// What there is can be started from, with --catalog-models and --catalog-from.
+		if e := catalogWrite(cat, *catalogOut+".part"); e != nil {
+			fail("catalog: %v and %v", err, e)
+		}
+		fail("catalog: %v; the others are in %s.part", err, *catalogOut)
+	}
 	if err := catalogWrite(cat, *catalogOut); err != nil {
 		fail("catalog: %v", err)
 	}
-	fmt.Printf("catalog: %d modules, %d controls, %d picture items, %d banks (%d recorded now) in %.0f s -> %s\n", len(cat.Modules), len(cat.Controls), len(cat.Picture.Items), len(cat.Banks), r.recorded, time.Since(began).Seconds(), *catalogOut)
-	for _, on := range slices.Sorted(maps.Keys(r.spent)) {
-		fmt.Printf("catalog: %.1f s %s\n", r.spent[on].Seconds(), on)
+	recorded, spent := 0, map[string]time.Duration{}
+	for _, r := range pages {
+		recorded += r.recorded
+		for on, d := range r.spent {
+			spent[on] += d
+		}
+	}
+	fmt.Printf("catalog: %d modules, %d controls, %d picture items, %d banks (%d recorded now) in %.0f s -> %s\n", len(cat.Modules), len(cat.Controls), len(cat.Picture.Items), len(cat.Banks), recorded, time.Since(began).Seconds(), *catalogOut)
+	for _, on := range slices.Sorted(maps.Keys(spent)) {
+		fmt.Printf("catalog: %.1f s %s\n", spent[on].Seconds(), on)
 	}
 }
 
@@ -177,6 +197,9 @@ type catalogRecorder struct {
 	// bank is the box a model's bank is in, with room round it, and name the MODEL
 	// knob's, whose display shows the model's name.
 	bank, name [4]float64
+	// mine reports whether the model n places on in the order is one to record, where
+	// other pages have the rest (catalogpages.go).
+	mine func(n int) bool
 }
 
 // timed adds what f takes to what was spent on something.
@@ -198,17 +221,9 @@ func (r *catalogRecorder) set(id, value string) error {
 	return nil
 }
 
-// whole is the page's catalog.
+// whole is the page's catalog, with an error too where banks are missing.
 func (r *catalogRecorder) whole() (*rackcatalog.Catalog, error) {
-	o, err := r.open()
-	if err != nil {
-		return nil, err
-	}
-	b, err := r.banks(o, r.record)
-	if err != nil {
-		return nil, err
-	}
-	return o.catalog(b)
+	return catalogWhole([]*catalogRecorder{r})
 }
 
 // record keeps the picture and the manual of the model on show in b.
@@ -329,7 +344,20 @@ func (r *catalogRecorder) each(b *catalogBanks, selector string, models []string
 		}
 		return nil
 	}
-	for i, m := range models {
+	first := len(b.models) - len(models)
+	for i := 0; i < len(models); i++ {
+		m := models[i]
+		if r.mine != nil && !r.mine(first+i) {
+			last := i + 1
+			for last < len(models) && last-i < bankRun && !r.mine(first+last) {
+				last++
+			}
+			if err := r.each(&catalogBanks{}, selector, models[i:last], nil); err != nil {
+				return err
+			}
+			i = last - 1
+			continue
+		}
 		if err := r.set(selector, m); err != nil {
 			return err
 		}
@@ -408,7 +436,7 @@ func (r *catalogRecorder) bankSettled(model string) (*rackpic.Picture, [][]manua
 			return q, man, nil
 		}
 		if waited >= bankSettleMax {
-			return nil, nil, fmt.Errorf("the bank of %q did not come to rest in %s: %s", model, bankSettleMax, r.unsettled(model, p, q))
+			return nil, nil, &unsettledError{model, r.unsettled(model, p, q)}
 		}
 		p = q
 	}

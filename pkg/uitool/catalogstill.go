@@ -11,6 +11,7 @@ import (
 
 	"github.com/0magnet/chaosrack/manual"
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
@@ -139,7 +140,7 @@ func itemStill(it *rackpic.Item, model string, name [4]float64) *rackpic.Item {
 	switch {
 	case it == nil:
 	case it.FontFace == "dmd" && it.Vertical == 0 && rackcatalog.InRegion(it, name):
-		return itemTexted(it, nameAtRest(it.Text, attractor.ModelLabel(model), it.DotChars))
+		return itemTexted(it, namesAtRest(it.Text, model, it.DotChars))
 	case it.FontFace != "" && readingsLive.MatchString(it.Title):
 		return itemTexted(it, readingAtRest(it.Text))
 	case it.Title == "" && it.Mark == "" && it.DotChars == 0 && exponentLive.MatchString(it.Text):
@@ -175,6 +176,46 @@ func itemTexted(it *rackpic.Item, text string) *rackpic.Item {
 	c := *it
 	c.Text = text
 	return &c
+}
+
+// namesAtRest is nameAtRest for the MODEL knob's display with model on, which has the
+// name of the first of its set where it is of one.
+func namesAtRest(text, model string, n int) string {
+	for _, name := range []string{model, setFirst(model)} {
+		if still := nameAtRest(text, attractor.ModelLabel(name), n); still != text {
+			return still
+		}
+	}
+	return text
+}
+
+// setFirst is the first of the set of published flows or maps model is in, or model.
+func setFirst(model string) string {
+	set := ""
+	for _, f := range dynamics.NamedFlows {
+		if f.Key == model {
+			set = f.Set
+		}
+	}
+	for _, m := range dynamics.NamedMaps {
+		if m.Key == model {
+			set = m.Set
+		}
+	}
+	if set == "" {
+		return model
+	}
+	for _, f := range dynamics.NamedFlows {
+		if f.Set == set {
+			return f.Key
+		}
+	}
+	for _, m := range dynamics.NamedMaps {
+		if m.Set == set {
+			return m.Key
+		}
+	}
+	return model
 }
 
 // nameAtRest is what a display of n characters shows of a name before it runs, when
