@@ -181,52 +181,6 @@ Set it to 0 to measure wow and flutter without a speed figure, which is the hone
 <!-- key: rst-wf-nom -->
 Reset the nominal frequency
 
-## Measure
-
-<!-- key: room -->
-Measure — measures a room or a loudspeaker. One press plays a sweep on the speakers, listens to it with a microphone and has the Transfer Function or the Waterfall draw what came back. Nothing is to be patched, and no knob or pin is moved.
-Put the microphone where you listen. Every other sound of the rack goes on, so stop what plays first. The room has to be quiet for the ten seconds that it takes.
-The microphone is asked for as it is, with no echo cancelling, noise suppression or automatic gain. With the Mixer's MIC off, a page that is served this computer's sound listens to that instead. A native rack always takes the microphone, unless it was started on another input.
-The sweep goes past the effects. It never plays by itself, and no link, scene or look can start it.
-
-### Display
-
-<!-- key: room-screen -->
-What the measurement is at, or why it failed, and what the last one found. RT60 is how long the room takes to fall silent by 60 dB, in the octaves of 500 Hz and 1 kHz. It is dashes where the sweep does not stand far enough out of the noise to tell.
-DELAY is from the sweep's leaving the rack to its return, the sound card's own delay included. LEVEL is how loud it came back beside how loud it was sent, from 500 Hz to 2 kHz, and how far under its arrival the noise is. CAL is the calibration in use. The lit SLOTS hold a curve, and the arrow is where SLOT is
-
-### Level
-
-<!-- key: room-level -->
-Level — how loud the sweep is, in dB under full scale. It begins low. Turn it up where the display says that it came back too quiet, a little at a time. A sweep at full level can break a tweeter
-
-### Slot
-
-<!-- key: room-slot -->
-Slot — which of the six kept curves KEEP and CLEAR are for. Each has a color of its own, which its number on the display has too
-
-### Calibration
-
-<!-- key: room-cal -->
-Cal — whether the microphone's own response is taken off what it heard, once LOAD CAL has read the file that came with it
-
-- <!-- key: room-cal=off --> off — the curves are as the microphone heard them
-- <!-- key: room-cal=on --> on — the microphone's response is taken off, if there is a file
-
-### Buttons
-
-<!-- key: room-do-measure -->
-Measure — plays one sweep of five seconds, from 20 Hz to 20 kHz, and listens. Pressed again meanwhile, it stops
-
-<!-- key: room-do-keep -->
-Keep — keeps the last measurement in SLOT, over what was there. The Transfer Function draws the kept curves under the next one. They are still there the next time, on this machine only
-
-<!-- key: room-do-clear -->
-Clear — empties SLOT
-
-<!-- key: room-do-load -->
-Load cal — opens a microphone's calibration file: a text file with a frequency, its dB and maybe its phase on each line, as miniDSP, Dayton Audio and Room EQ Wizard write them. It stays on this machine
-
 ## Timing
 
 <!-- key: timing -->
@@ -357,3 +311,56 @@ Not scaled by a peak: a dull sound reads low however loud it is.
 
 <!-- key: feat-beat -->
 BEAT — onsets: the ladder fills when the spectrum jumps (spectral flux past 55% of its recent peak) and falls away between them, so on a steady rhythm it flashes on the beat.
+
+## Measure
+
+<!-- key: room -->
+Measure — measures a room or a loudspeaker. One press plays a sweep on the speakers, listens to it with a microphone and has the Transfer Function or the Waterfall draw what came back. Nothing is to be patched, and no knob or pin is moved.
+Put the microphone where you listen. Every other sound of the rack goes on, so stop what plays first. The room has to be quiet for the ten seconds that it takes.
+The microphone is asked for as it is, with no echo cancelling, noise suppression or automatic gain. With the Mixer's MIC off, a page that is served this computer's sound listens to that instead. A native rack always takes the microphone, unless it was started on another input.
+The sweep goes past the effects. It never plays by itself, and no link, scene or look can start it.
+
+### Display
+
+<!-- key: room-screen -->
+What the measurement is at, or why it failed, and what the last one found. RT60 is how long the room takes to fall silent by 60 dB, in the octaves of 500 Hz and 1 kHz. It is dashes where the sweep does not stand far enough out of the noise to tell.
+DELAY is from the sweep's leaving the rack to its return, the sound card's own delay included. LEVEL is how loud it came back beside how loud it was sent, from 500 Hz to 2 kHz, and how far under its arrival the noise is. CAL is the calibration in use. The lit SLOTS hold a curve, and the arrow is where SLOT is
+
+### Level
+
+<!-- key: room-level -->
+Level — how loud the sweep is, in dB under full scale. It begins low. Turn it up where the display says that it came back too quiet, a little at a time. A sweep at full level can break a tweeter
+
+### Slot
+
+<!-- key: room-slot -->
+Slot — which of the six kept curves KEEP and CLEAR are for. Each has a color of its own, which its number on the display has too
+
+- <!-- key: room-slot=1 --> 1 — the orange curve
+- <!-- key: room-slot=2 --> 2 — the blue curve
+- <!-- key: room-slot=3 --> 3 — the pink curve
+- <!-- key: room-slot=4 --> 4 — the yellow curve
+- <!-- key: room-slot=5 --> 5 — the violet curve
+- <!-- key: room-slot=6 --> 6 — the gray curve
+
+### Calibration
+
+<!-- key: room-cal -->
+Cal — whether the microphone's own response is taken off what it heard, once LOAD CAL has read the file that came with it
+
+- <!-- key: room-cal=off --> off — the curves are as the microphone heard them
+- <!-- key: room-cal=on --> on — the microphone's response is taken off, if there is a file
+
+### Buttons
+
+<!-- key: room-do-measure -->
+Measure — plays one sweep of five seconds, from 20 Hz to 20 kHz, and listens. Pressed again meanwhile, it stops
+
+<!-- key: room-do-keep -->
+Keep — keeps the last measurement in SLOT, over what was there. The Transfer Function draws the kept curves under the next one. They are still there the next time, on this machine only
+
+<!-- key: room-do-clear -->
+Clear — empties SLOT
+
+<!-- key: room-do-load -->
+Load cal — opens a microphone's calibration file: a text file with a frequency, its dB and maybe its phase on each line, as miniDSP, Dayton Audio and Room EQ Wizard write them. It stays on this machine

@@ -6,6 +6,7 @@ import (
 	_ "embed" // the recorder
 	"errors"
 	"image"
+	"strconv"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/acoustics"
@@ -42,9 +43,11 @@ func (r *roomRack) page() modulePage {
 	return modulePage{
 		turned: map[string]func(float64){
 			RoomLevel: func(to float64) { r.level = to },
-			RoomSlot:  func(to float64) { r.slot = to },
 		},
-		picked: map[string]func(string){RoomCalibration: func(to string) { r.meter.CalibrationOn(to == RoomCalibrationOn) }},
+		picked: map[string]func(string){
+			RoomCalibration: func(to string) { r.meter.CalibrationOn(to == RoomCalibrationOn) },
+			RoomSlot:        func(to string) { r.slot, _ = strconv.ParseFloat(to, 64) }, //nolint:errcheck // the select's own values
+		},
 		pressed: map[string]func(){
 			RoomMeasure: func() {
 				if rackPowered() {

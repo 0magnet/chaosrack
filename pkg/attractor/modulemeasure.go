@@ -43,7 +43,8 @@ var moduleMeasure = RackModule{
 	Cells: []ControlDesc{
 		// None goes into a link, which would have somebody else's speakers be loud.
 		{ID: RoomLevel, Label: "level", Min: roomLevelLeast, Max: roomLevelMost, Step: 1, Def: -20, Signed: true, Unlinked: true},
-		{ID: RoomSlot, Label: "slot", Min: 1, Max: RoomSlots, Step: 1, Def: 1, Unlinked: true},
+		{ID: RoomSlot, Label: "slot", IsSelect: true, SelectDef: "1", Unlinked: true,
+			Options: controlOptions([]string{"1", "2", "3", "4", "5", "6"}, nil)},
 		{ID: RoomCalibration, Label: "cal", IsSelect: true, SelectDef: RoomCalibrationOn, Unlinked: true,
 			Options: controlOptions([]string{roomCalibrationOff, RoomCalibrationOn}, nil)},
 	},

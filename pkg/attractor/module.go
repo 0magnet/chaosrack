@@ -157,7 +157,7 @@ var rackModules = []RackModule{
 	{Title: "Console", Section: secDisplay, Page: "display", InAudioRack: true},
 
 	// The capture monitor leads its bay, as it carries a screen. Then the rack
-	// itself, and the meters, with Timing, the rack's own, last.
+	// itself, and the meters. Measure is last, in a row of its own.
 	moduleLooks,
 	{Title: "Record", Section: secConsole, Page: "record-and-measure", Heads: true, Screen: ModuleScreen{ID: "rec-preview"}, InAudioRack: true},
 	{Title: "Style", Section: secConsole, Page: "record-and-measure"},
@@ -167,8 +167,8 @@ var rackModules = []RackModule{
 	{Title: "Loudness", Section: secConsole, Page: "record-and-measure", InAudioRack: true},
 	{Title: "Wow & Flutter", Section: secConsole, Page: "record-and-measure"},
 	{Title: "Features", Section: secConsole, Page: "record-and-measure", InAudioRack: true},
-	moduleMeasure,
 	{Title: "Timing", Section: secConsole, Page: "record-and-measure"},
+	moduleMeasure,
 
 	// Everything that makes a signal: each scope beside the generator it starts
 	// on, the keyboard's synthesizer, and the instruments.
