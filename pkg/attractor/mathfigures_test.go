@@ -72,6 +72,8 @@ func TestMathPathsAgreeAcrossBuilds(t *testing.T) {
 		{"mandelbulb", 722, 3213.06},
 		{"mandelbox", 322, 1254.79},
 		{"quatjulia", 582, 1877.22},
+		{"kleinian", 22317, 76171.73},
+		{"dla", 11383, 23539.45},
 		{"remainder", 823, 3728.94},
 		{"curlicue", 4001, 10296.10},
 		{"fractalcurve", 3073, 11145.25},
