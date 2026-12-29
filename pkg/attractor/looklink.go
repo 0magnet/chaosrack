@@ -35,6 +35,9 @@ var lookKeyParts = func() map[string]LookPart {
 	for i := range rackModules {
 		m := &rackModules[i]
 		part := lookSectionPart(m.Section)
+		if m.ID == moduleInside.ID {
+			part = LookPartPicture // it is in the last bay for the room there
+		}
 		for d := range m.Controls {
 			if d.PermaKey != "" {
 				out[d.PermaKey] = part

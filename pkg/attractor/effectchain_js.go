@@ -140,6 +140,9 @@ func (e *effectsRack) knobValue(id string) *float32 {
 	if k := videoScopes.routed(id); k != nil {
 		return k
 	}
+	if k := insides.knobs[id]; k != nil {
+		return k
+	}
 	if id == LooksDim {
 		return &looks.out.dim
 	}

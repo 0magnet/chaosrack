@@ -13,13 +13,14 @@ TV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Fire
 A still picture stands in for a video wherever one is used. It stays until TUNE turns, so a folder of photos can be gone through with the knob. It is a PNG, JPEG, WebP or GIF, or an AVIF where the browser reads it.
 A photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown.
 What follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest.
-A native rack has the folder given with --videos on HOST, its videos through ffmpeg and its pictures at up to 640 by 480, the camera on CAM and the test patterns on TEST. AVIF there needs ffmpeg too. TV, FILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST alone.
+A native rack has the folder given with --videos on HOST, its videos through ffmpeg and its pictures at up to 640 by 480, the camera on CAM, the test patterns on TEST and the rack's models on MODEL. AVIF there needs ffmpeg too.
+TV, FILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST and MODEL alone.
 
 ### Band
 
 <!-- key: video-band -->
 Band — where the picture comes from: TV, public stations; FILE, videos and pictures of your own; SCREEN, a screen, a window or a tab; CAM, the camera; HOST, the folder of chaosrack serve --videos;
-TEST, test patterns made by the rack itself, for the Video scopes and the picture's effects. What is on stays on until something is put on from the new band. The rack opens on FILE
+TEST, test patterns made by the rack itself, for the Video scopes and the picture's effects; MODEL, a model of the rack, drawn out of sight, which the Inside module turns and sizes. What is on stays on until something is put on from the new band. The rack opens on FILE
 
 <!-- key: rst-video-band -->
 Reset — FILE. Of the three buttons, + and − turn to the next band and the one before, and 0 goes to FILE
@@ -35,7 +36,7 @@ Reset — the United States. Of the three buttons, + and − turn to the next co
 ### Kind
 
 <!-- key: video-kind -->
-Kind — what the stations show, as the list has it: news, music, education, weather and so on, or all of them. Click its display for the list
+Kind — what the stations show, as the list has it: news, music, education, weather and so on, or all of them. On the band MODEL it is the category whose models TUNE has. Click its display for the list
 
 <!-- key: rst-video-kind -->
 Reset — every kind
@@ -89,13 +90,13 @@ How many stations, or videos and pictures, TUNE has, up to 999
 ### Tune
 
 <!-- key: video-tune -->
-Tune — the station, the video, the picture or the test pattern. It goes on when the knob rests
+Tune — the station, the video, the picture, the test pattern or the model. It goes on when the knob rests
 
 <!-- key: rst-video-list -->
 Reset — the first one. Of the three buttons, + and − go to the next one and the one before, and 0 is the power, lit while something is on
 
 <!-- key: video-list -->
-The stations, in order of name, or the videos and pictures, folder by folder, or the test patterns
+The stations, in order of name, or the videos and pictures, folder by folder, or the test patterns, or the models
 
 ### Position
 
@@ -134,6 +135,66 @@ Power — off, nothing is on and the camera is let go of. On, it plays what TUNE
 
 <!-- key: video-loop -->
 Loop — on, the video plays again and again. Off, the next video starts when one ends, and after the last the first. Pictures between them are passed over, as one would stay for good. It is for videos, not stations or pictures
+
+## Inside
+
+<!-- key: inside -->
+Inside — a model of the rack as the picture of the Video bay, and how it is turned there.
+The model is drawn out of sight and is then what a station or a video is: it is on the monitor and on the Video model's plane, the Rutt-Etra scans it, and the Broadcast, the Picture's effects, KEY, BEHIND, SKIN, SRC's video, the shaders and the Video scopes have it.
+It is a second model, apart from the one on the screen. Its own knobs stand where they are when it is first chosen, and the bank beside MODEL turns those of the model on the screen alone. TRAIL, SPEED and PAUSE are for both.
+It moves only as the model itself does, as these knobs and their routes on the Mod matrix turn it, and as the rack turns what shows it. A model that is drawn from the sound listens to the rack, whatever the model on the screen does.
+The bay's band MODEL has the same models on TUNE, and KIND picks their category.
+What there can be only one of is not among them, such as a game, a terminal or the desk, and neither are the models drawn from this very picture: Video, Rutt-Etra, Color Cloud, Waveform 3-D and Slow-scan TV. Popcorn is not there either, as it walks out of any picture. Scanimate is there with its text.
+It is drawn while something shows it. Its sound is not heard; Model Out plays the model on the screen.
+
+### Inside model
+
+<!-- key: inside-model -->
+Model — which model is the picture. Turned from off it puts the Video bay's BAND on MODEL and takes the place of what is on. It goes back to off when something else is put on there, or with the bay's POWER
+
+- <!-- key: inside-model=off --> off — the picture is what the Video bay has on
+
+<!-- key: rst-inside-model -->
+Reset — off
+
+### Inside size
+
+<!-- key: inside-size -->
+Size — how large the model is in the picture, in percent. At 100 all of it fits
+
+<!-- key: rst-inside-size -->
+Reset — 100
+
+### Frame
+
+<!-- key: inside-frame -->
+Frame — what the model inside is turned against, while the Video plane or the Rutt-Etra shows it and is turned itself. With any other model on the screen the two are the same
+
+- <!-- key: inside-frame=rack --> rack — the model inside stands still in the rack while the plane or the relief turns round it, and the picture is the model as seen straight from the plane's face
+- <!-- key: inside-frame=picture --> picture — the model inside is fixed to the picture and turns with it
+
+<!-- key: rst-inside-frame -->
+Reset — rack
+
+### Inside turn
+
+<!-- key: inside-x -->
+X — turns the model inside about the line across, in degrees from where it opens
+
+<!-- key: rst-inside-x -->
+Reset — 0
+
+<!-- key: inside-y -->
+Y — turns the model inside about the upright, in degrees from where it opens
+
+<!-- key: rst-inside-y -->
+Reset — 0
+
+<!-- key: inside-z -->
+Z — turns the model inside about the line toward you, in degrees from where it opens
+
+<!-- key: rst-inside-z -->
+Reset — 0
 
 ## Broadcast
 

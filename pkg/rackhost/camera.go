@@ -140,6 +140,9 @@ func (r *Rack) camRaw() *videoin.Frame {
 	if f := r.videoIn.test.frame(); f != nil {
 		return f
 	}
+	if r.videoIn.inside.on {
+		return r.videoIn.inside.shown
+	}
 	if r.videoIn.src != nil {
 		return r.videoIn.src.Frame()
 	}
@@ -216,8 +219,10 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 func (r *Rack) ruttScan(src int) videoin.RuttEtra {
 	scan := attractor.RuttEtraOf(r.number)
 	if !attractor.RuttColored(r.number, src) {
+
 		return scan
 	}
+
 	c := &r.cam
 	if attractor.IsAudioSource(src) {
 		m := attractor.RuttMoment{

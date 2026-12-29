@@ -382,6 +382,7 @@ func (c *webcam) texture() (js.Value, bool) {
 	if !c.ready() {
 		return js.Undefined(), false
 	}
+	insides.wantedAt = frameNowMs
 	if c.texAt != frameNowMs || !c.tex.Truthy() {
 		picture := pictures.of(c)
 		if !picture.Truthy() {

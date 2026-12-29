@@ -103,6 +103,9 @@ What the rack can do, how it does it, and where the methods come from.
   place of it. The monitor turns off by itself. What is on is a model of its own, on a plane that
   turns, and goes behind a model, onto it or through a shader, and its sound through the Effects. The picture has effects of
   its own: mirror, key, color, edges, feedback and trails ([how](camera.md#the-video-bay)).
+- **Inside**: any other model drawn out of sight as the Video bay's picture, for all that
+  takes a video, turned and sized by knobs of its own
+  ([how](camera.md#a-model-as-the-picture)).
 - **Broadcast**: the picture sent as a real NTSC television signal and received
   again, with snow, ghosts, a lost color and hold knobs to tear and roll it.
 - **Slow scan**: the picture sent as sound, as radio amateurs send one, and drawn again

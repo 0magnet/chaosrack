@@ -147,6 +147,9 @@ func (s *surfaceMode) frame(dt float64) {
 		e.EyeAt(away)
 	}
 	surface := s.figure.SurfaceNext(dt)
+	if s.cell && stageNow != nil {
+		stageNow.solid = surface
+	}
 	s.reachFit()
 	s.drawSurface(surface)
 }
@@ -230,7 +233,11 @@ func (s *surfaceMode) drawPath(b BeamFigure, dt float64) {
 	FigureCell(s.figure, viewPass+1)
 	b.Beam(&s.path)
 	if u, ok := b.(BackedBeam); ok {
-		s.drawSurface(u.UnderBeam())
+		under := u.UnderBeam()
+		if s.cell && stageNow != nil {
+			stageNow.solid = under
+		}
+		s.drawSurface(under)
 		glctx.GL.Call("useProgram", gpu.program)
 	}
 	// Its middle is the model's own, whatever is lit.

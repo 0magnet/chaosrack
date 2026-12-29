@@ -15,7 +15,7 @@ import (
 // trail's own audio when the model on show draws a window of it, and the
 // sound now, followed as the page follows its features.
 type colorFeed struct {
-	tables [attractor.GridMax]attractor.AudioColor
+	tables [attractor.GridMax + 1]attractor.AudioColor
 	// w is the trail's audio, one channel in trail order, and l and r the
 	// pair; nil while the model's trail is not a time axis.
 	w, l, r []float32

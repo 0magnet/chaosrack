@@ -8,6 +8,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/go-gl/mathgl/mgl32"
 )
 
@@ -29,13 +30,17 @@ type gridStage struct {
 	traced  bool     // beam is of what upload holds
 	fit     GridModelFit
 	framed  int // the framing (gridPaths.framed) that run is of
+	of      *gridStages
+	figure  Figure              // what upload holds, but for a surface and a path
+	solid   *rasterview.Surface // the surface drawn last
 }
+
+// stageNow is the one being drawn, nil for the rack's model.
+var stageNow *gridStage
 
 // gridStages are every cell's, and what they are given for a frame.
 type gridStages struct {
 	cells [GridMax]*gridStage
-	// now is the one being drawn, nil for the rack's model.
-	now *gridStage
 
 	frame   GridModelFrame
 	at      float64 // the frame the sound was last taken in
@@ -107,47 +112,78 @@ func (g *gridStages) window(n int) (left, right []float32) {
 func (g *gridStages) stage(i int, model string) *gridStage {
 	s := g.cells[i]
 	if s == nil {
-		s = &gridStage{}
+		s = g.stageMade()
 		g.cells[i] = s
-		gl := glctx.GL
-		s.upload.aPosition, s.upload.aTrailT, s.upload.aDwell = gpu.aPosition, gpu.aTrailT, gpu.aDwell
-		s.upload.vbuf, s.upload.ibuf = gl.Call("createBuffer"), gl.Call("createBuffer")
-		s.upload.setupVertexArrays()
 	}
+	s.modelSet(model)
+	return s
+}
+
+// stageMade is a stage with buffers and no model.
+func (g *gridStages) stageMade() *gridStage {
+	s, gl := &gridStage{of: g}, glctx.GL
+	s.upload.aPosition, s.upload.aTrailT, s.upload.aDwell = gpu.aPosition, gpu.aTrailT, gpu.aDwell
+	s.upload.vbuf, s.upload.ibuf = gl.Call("createBuffer"), gl.Call("createBuffer")
+	s.upload.setupVertexArrays()
+	return s
+}
+
+func (s *gridStage) modelSet(model string) {
 	if s.model != model {
 		s.model, s.sent, s.run, s.surface = model, "", nil, nil
 		s.color, s.fit = NewAudioColor(), GridModelFit{}
+		s.figure, s.solid = Figure{}, nil
 		if !GridPathed(model) {
 			s.run = NewGridModel(model)
 		}
 		if s.run != nil && s.run.Sound != nil && surfaceModes[model] != nil {
 			figure, _ := s.run.Sound.(SoundSurface)
 			s.surface = &surfaceMode{key: model, figure: figure, cell: true}
-			g.strikes = keys.strikes.Count()
+			s.of.strikes = keys.strikes.Count()
 		}
 	}
-	return s
+}
+
+// gridStagePass is how a stage is drawn.
+type gridStagePass struct {
+	path   int // the place of its path (gridPaths.cells)
+	aspect float64
+	// shown has its readouts on the panel, routed the Mod matrix move its knobs, and
+	// refit has it framed anew with the rack's model.
+	shown, routed, refit bool
+	// turned has a drawing on a plane be turned as the view is, and sized is what it is
+	// framed by, or nil.
+	turned bool
+	sized  func(GridModelFit) GridModelFit
 }
 
 // draw draws cell i's own model in the viewport set for it, with the cell's
 // values in force (cellApply).
 func (g *gridStages) draw(i int, model string, rect [4]int) {
-	s := g.stage(i, model)
+	g.stage(i, model).draw(gridStagePass{
+		path: i, aspect: float64(rect[2]) / float64(max(rect[3], 1)), shown: i == grid.hand.cells.Cell(), routed: true, refit: true,
+	})
+}
+
+// draw draws the stage's model in the viewport set, with its values in force.
+func (s *gridStage) draw(p gridStagePass) {
+	g, model := s.of, s.model
 	if s.run == nil && !GridPathed(model) {
 		return // one that stands only once: the label says so
 	}
-	if s.run != nil && s.framed != paths.framed {
-		s.run.Reframe()
+	if p.refit {
+		if s.run != nil && s.framed != paths.framed {
+			s.run.Reframe()
+		}
+		s.framed = paths.framed
 	}
-	s.framed = paths.framed
-	aspect := float64(rect[2]) / float64(max(rect[3], 1))
 	value := func(id string) float64 {
 		if p := cellParam(model, id); p != nil {
 			return float64(*p)
 		}
 		return 0
 	}
-	g.now = s
+	stageNow = s
 	was, center, settled, warm := gpu, sim.centerOffset, sim.centerReady, sim.centerWarmup
 	sim.centerOffset, sim.centerReady = [3]float32{}, true
 	defer func() {
@@ -158,7 +194,7 @@ func (g *gridStages) draw(i int, model string, rect [4]int) {
 		sim.centerOffset, sim.centerReady, sim.centerWarmup = center, settled, warm
 		gpu.gradientRangeSend()
 		gpu.bindTraceArray()
-		g.now = nil
+		stageNow = nil
 	}()
 	own := &s.upload
 	gpu.gradientRange = own.gradientRange
@@ -169,13 +205,14 @@ func (g *gridStages) draw(i int, model string, rect [4]int) {
 	gpu.lights, gpu.lightsNext, gpu.dwell.even = nil, nil, false
 
 	if s.run == nil {
-		g.path(s, i, model, aspect)
+		s.path(p)
 		return
 	}
-	saved := pmod.collectAudioModulation(model)
-	defer restoreAudioModulation(saved)
+	if p.routed {
+		defer restoreAudioModulation(pmod.collectAudioModulation(model))
+	}
 	s.run.Set(value)
-	if v := viewBeam(); s.run.Fit().Flat {
+	if v := viewBeam(); s.run.Fit().Flat && !p.turned {
 		v = beampath.ViewFront
 		g.frame.Rows = [3][3]float64{v.Across, v.Up, v.Toward}
 	} else {
@@ -184,34 +221,43 @@ func (g *gridStages) draw(i int, model string, rect [4]int) {
 	if s.surface != nil {
 		s.traced = false
 		s.run.Hear(&g.frame)
-		s.fit = s.run.Fit()
-		defer view.cellPose(s.fit, aspect)()
+		s.fit = p.fitted(s.run.Fit())
+		defer view.cellPose(s.fit, p.aspect, p.turned)()
 		s.traceBegin(s.fit)
 		s.surface.frame(g.frame.Seconds)
-		if i == grid.hand.cells.Cell() {
+		if p.shown {
 			figureReadoutsWrite(s.run.Sound)
 		}
 		return
 	}
 	g.frame.Source = style.gradientSource
-	fig := s.run.Next(&g.frame, value)
-	s.fit = s.run.Fit()
-	defer view.cellPose(s.fit, aspect)()
+	s.figure = s.run.Next(&g.frame, value)
+	s.fit = p.fitted(s.run.Fit())
+	defer view.cellPose(s.fit, p.aspect, p.turned)()
 	s.traceBegin(s.fit)
-	s.figureDraw(fig)
+	s.figureDraw(s.figure)
 }
 
-// path draws a flow or a map of the cell's own.
-func (g *gridStages) path(s *gridStage, i int, model string, aspect float64) {
-	end := paths.begin(model, i, true)
+func (p *gridStagePass) fitted(fit GridModelFit) GridModelFit {
+	if p.sized == nil {
+		return fit
+	}
+	return p.sized(fit)
+}
+
+// path draws a flow or a map of the stage's own.
+func (s *gridStage) path(p gridStagePass) {
+	end := paths.begin(s.model, p.path, true)
 	defer end()
-	defer restoreAudioModulation(pmod.collectAudioModulation(model))
-	s.fit = GridPathModelFit(model, paths.cells[i].frame.Box)
-	defer view.cellPose(s.fit, aspect)()
+	if p.routed {
+		defer restoreAudioModulation(pmod.collectAudioModulation(s.model))
+	}
+	s.fit = p.fitted(GridPathModelFit(s.model, paths.cells[p.path].frame.Box))
+	defer view.cellPose(s.fit, p.aspect, p.turned)()
 	s.traceBegin(s.fit)
-	paths.draw(model)
-	if i == grid.hand.cells.Cell() {
-		holdShow(model)
+	paths.draw(s.model)
+	if p.shown {
+		holdShow(s.model)
 	}
 }
 
@@ -238,7 +284,7 @@ func (s *gridStage) colorsFill() [audioColorLUTSize]float32 {
 	if s.run != nil {
 		signal, left, right = s.run.Heard()
 	}
-	s.color.Fill(style.gradientSource, signal, left, right, stages.frame.Rate, af.feat[audioColorFeature], af.feat["amp"], colorRangeLock, followK)
+	s.color.Fill(style.gradientSource, signal, left, right, s.of.frame.Rate, af.feat[audioColorFeature], af.feat["amp"], colorRangeLock, followK)
 	return s.color.lut
 }
 
@@ -311,11 +357,12 @@ func (s *gridStage) figureDraw(fig Figure) {
 
 // cellPose turns the camera to a cell with a model of its own until the
 // function it returns is called: turned as the rack's is, at the zoom and the
-// pan it is at, about the figure's middle, and as near as fit fills the cell.
-func (c *camera) cellPose(fit GridModelFit, aspect float64) (undo func()) {
+// pan it is at, about the figure's middle, and as near as fit fills the cell. A
+// drawing on a plane is face-on, unless it is turned too.
+func (c *camera) cellPose(fit GridModelFit, aspect float64, turned bool) (undo func()) {
 	was := c.modelMat
 	turn := was.Mat3().Mat4()
-	if fit.Flat {
+	if fit.Flat && !turned {
 		turn = mgl32.Ident4()
 	}
 	away := snugDist(c.initDist, c.snug, 0)

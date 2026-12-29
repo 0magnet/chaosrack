@@ -946,7 +946,7 @@ func setTraceUniforms(advance bool) {
 	// which is not work to do for a figure colored by Z.
 	if gradientSourceIsAudio(style.gradientSource) {
 		kept := acolor.lut
-		if s := stages.now; s != nil {
+		if s := stageNow; s != nil {
 			acolor.lut = s.colorsFill()
 		} else {
 			acolor.updateAudioColorLUT(run.selectedMode)

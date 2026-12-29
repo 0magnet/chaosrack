@@ -140,6 +140,23 @@ monitor shows it without sound and says so, and the models have no camera. TV
 streams are HLS, which Chromium, Brave, Edge and Safari play by themselves and
 Firefox does not. On an https page only https stations are there.
 
+## A model as the picture
+
+MODEL on the Inside module, beside Measure, puts a second model where a station
+or a video would be. It is drawn out of sight, 640 by 480, and all that takes the
+picture takes it: the monitor, the Video model's plane, the Rutt-Etra, KEY and the
+other effects, the Broadcast, BEHIND, SKIN, SRC on video, the shaders, the Video
+scopes and the Mod matrix's br, mv, cx and cy. The Video bay's band MODEL has the
+same models on TUNE.
+
+SIZE, X, Y and Z are the inside model's alone, and are on the Mod matrix. FRAME says
+what it is turned against. On rack the thing inside stands still in the room while the
+plane or the relief turns round it, and the picture is the thing as seen straight from
+the plane's face. On picture it is fixed to the picture and turns with it.
+
+
+In links the module is `ivm` (the model), `ivs`, `ivf`, `ivx`, `ivy` and `ivz`.
+
 ## Slow scan
 
 The module Slow scan sends the picture as sound, as radio amateurs send one to each

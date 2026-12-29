@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"html"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -162,10 +163,11 @@ func (b *videoBay) wireVideoModule() {
 // from there.
 func (b *videoBay) bandChoose(band string) {
 	b.band = band
-	defer modMxDestsFollow() // LEVEL and RATE have rows on TEST
+	defer modMxDestsFollow() // LEVEL and RATE have rows on TEST, and X, Y, Z and SIZE on MODEL
 	if b.bandSel.Get("value").String() != band {
 		b.setQuietly(b.bandSel, band)
 	}
+	insides.kindsFill(b)
 	if band == videodeck.BandTV {
 		b.tv.ask(b)
 	}
@@ -192,6 +194,8 @@ func (b *videoBay) clips() []videoClip {
 		return b.served
 	case videodeck.BandTest:
 		return videoTestClips
+	case videodeck.BandModel:
+		return insides.clips(b.kind.Get("value").String())
 	}
 	return nil
 }
@@ -202,6 +206,9 @@ func (b *videoBay) show() {
 		b.tv.pick(b)
 	}
 	clips := b.clips()
+	if b.band == videodeck.BandModel && b.playing.band == b.band { // KIND may have made it another list
+		b.playing.at = max(slices.IndexFunc(clips, func(c videoClip) bool { return c.url == b.playing.clip.url }), 0)
+	}
 	var opts strings.Builder
 	for i, c := range clips {
 		at := strconv.Itoa(i)
@@ -250,6 +257,8 @@ func (b *videoBay) idle() string {
 		return "POWER turns the camera on"
 	case videodeck.BandTest:
 		return "TUNE or POWER puts a pattern on"
+	case videodeck.BandModel:
+		return "TUNE or POWER puts a model on"
 	case videodeck.BandHost:
 		if len(b.served) == 0 {
 			return "start chaosrack serve with --videos FOLDER"
@@ -269,7 +278,7 @@ func (b *videoBay) tuneReadout() string {
 	if i < 0 || i >= len(clips) {
 		return ""
 	}
-	if b.band == videodeck.BandTV || b.band == videodeck.BandTest {
+	if b.band == videodeck.BandTV || b.band == videodeck.BandTest || b.band == videodeck.BandModel {
 		return displayText(clips[i].name)
 	}
 	return strconv.Itoa(i + 1)
@@ -374,6 +383,10 @@ func (b *videoBay) play(i int) {
 	b.noteSay("")
 	if b.band == videodeck.BandTest {
 		videoTests.show(b, testpattern.Pattern(i))
+		return
+	}
+	if b.band == videodeck.BandModel {
+		insides.show(b, clips[i].url)
 		return
 	}
 	b.player.open(b, clips[i])

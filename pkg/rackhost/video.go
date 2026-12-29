@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"image/draw"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -24,6 +25,7 @@ import (
 // The Video bay's controls, as the page has them.
 const (
 	videoBand  = "video-band"
+	videoKind  = "video-kind"
 	videoPower = "video-power"
 	videoLoop  = "video-loop"
 	videoSound = "video-sound"
@@ -43,8 +45,10 @@ type videoFeed struct {
 	// video is, and camera while CAM is on for its picture.
 	showing, camera bool
 	// test is the test pattern (videotest.go).
-	test  videoTest
-	shown string
+	test videoTest
+	// inside is the model that is the picture (inside.go).
+	inside insideFeed
+	shown  string
 }
 
 // VideosSet puts videos, and still pictures by their endings, on the Video bay's HOST
@@ -70,6 +74,8 @@ func (r *Rack) videoIdle(band string, videos int) string {
 		return "start with --videos FOLDER"
 	case band == videodeck.BandTest:
 		return "NEXT or POWER puts a pattern on"
+	case band == videodeck.BandModel:
+		return "NEXT or POWER puts a model on"
 	case band == videodeck.BandHost && videos == 0:
 		return "no videos or pictures in the folder"
 	case band == videodeck.BandHost || band == videodeck.BandCamera:
@@ -101,6 +107,7 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 	case id == videoPower && r.value(id) != "1":
 		b.stop()
 		r.videoTestStop()
+		r.insideStop()
 		return [][2]string{{CameraSwitch, "0"}}
 	case id == videoPower && r.sound.unpowered:
 	case id == videoPower:
@@ -108,7 +115,12 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 		case band == videodeck.BandCamera:
 			b.stop()
 			r.videoTestStop()
+			r.insideStop()
 			return [][2]string{{CameraSwitch, "1"}}
+		case band == videodeck.BandModel:
+			if !r.videoIn.inside.on {
+				r.insideStep(0)
+			}
 		case band == videodeck.BandTest:
 			if !r.videoIn.test.on {
 				r.videoTestStart(r.videoIn.test.pattern)
@@ -128,6 +140,7 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 func (r *Rack) videoStart(start func()) {
 	r.videoIn.failed = nil
 	r.videoTestStop()
+	r.insideStop()
 	start()
 	if b := &r.sound.video; !b.mute && !b.pictureOn() {
 		r.sound.songs.stop()
@@ -155,6 +168,9 @@ func (r *Rack) videoPress(id string) bool {
 	defer s.mu.Unlock()
 	if by != 0 && r.videoOnTest() {
 		r.videoTestStep(by)
+	}
+	if by != 0 && r.value(videoBand) == videodeck.BandModel {
+		r.insideStep(by)
 	}
 	if by != 0 && len(s.video.names) > 0 && r.value(videoBand) == videodeck.BandHost {
 		r.videoStart(func() { s.video.step(by) })
@@ -190,7 +206,7 @@ func (b *songBank) pass(now float64, n int) {
 // one before. Its picture is the camera's, so CAM is on with it, and a hand that
 // turns CAM off turns the video off. Called with r.mu held, once a frame.
 func (r *Rack) videoSync() {
-	test := r.videoTestSync()
+	test := r.videoTestSync() || r.insideSync()
 	s, v := r.sound, &r.videoIn
 	s.mu.Lock()
 	b := &s.video
@@ -283,6 +299,7 @@ func (r *Rack) showVideo() {
 		share = songdeck.Share(at, length)
 	}
 	test, pattern := v.test.on, v.test.pattern // written under r.mu alone
+	inside, model := v.inside.on, v.inside.model
 	title, still := "", b.pictureOn()
 	if on {
 		title = songdeck.Title(b.names[i])
@@ -297,11 +314,17 @@ func (r *Rack) showVideo() {
 	r.cam.mu.Unlock()
 
 	v.showing = true
-	if power := map[bool]string{true: "1", false: "0"}[on || camera || test]; r.value(videoPower) != power {
+	if power := map[bool]string{true: "1", false: "0"}[on || camera || test || inside]; r.value(videoPower) != power {
 		_ = r.set(videoPower, power) //nolint:errcheck // the switch is the rack's own
 	}
 	if !hand && n > 0 {
 		_ = r.set(videoPos, strconv.Itoa(int(math.Round(share)))) //nolint:errcheck // the knob is the rack's own
+	}
+	if !inside {
+		model = attractor.InsideOff
+	}
+	if _, ok := r.byID[attractor.InsideModel]; ok && r.value(attractor.InsideModel) != model {
+		_ = r.set(attractor.InsideModel, model) //nolint:errcheck // a position it has
 	}
 	v.showing = false
 
@@ -316,6 +339,8 @@ func (r *Rack) showVideo() {
 		said = songdeck.Clock(at) + " of " + songdeck.Clock(length)
 	case test:
 		title, said = pattern.Name(), pattern.Brief()
+	case inside:
+		title, said = r.modelName(model), "a model of the rack"
 	case camera:
 		title, said = "Camera", "on"
 	case band == videodeck.BandCamera && camErr != nil:
@@ -327,8 +352,11 @@ func (r *Rack) showVideo() {
 		count = n
 	case videodeck.BandTest:
 		count, i = int(testpattern.Count), int(pattern)
+	case videodeck.BandModel:
+		models := r.insideModels()
+		count, i = len(models), max(slices.Index(models, model), 0)
 	}
-	if shown := fmt.Sprint(on, i, count, title, said, band, test); shown != v.shown {
+	if shown := fmt.Sprint(on, i, count, title, said, band, test, inside); shown != v.shown {
 		v.shown = shown
 		r.receiverSay(receiverVideo, attractor.ReceiverNameChars, title)
 		r.receiverSay(receiverVideo, attractor.ReceiverStatusChars, said)
@@ -337,10 +365,13 @@ func (r *Rack) showVideo() {
 			if band == videodeck.BandTest {
 				tune = pattern.Name()
 			}
+			if band == videodeck.BandModel && inside {
+				tune = title
+			}
 			r.receiverKnobText("Video", "tune", tune)
 		}
 		r.receiverKnobText("Video", "band", band)
-		r.receiverLamp("Video", camera || test || on && failed == nil)
+		r.receiverLamp("Video", camera || test || inside || on && failed == nil)
 		r.receiverKnobText("Video", "pos", songdeck.Clock(at))
 		r.receiverCount("Video", count)
 	}

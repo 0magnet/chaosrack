@@ -70,6 +70,7 @@ func (t *videoTest) frame() *videoin.Frame {
 // r.mu and the sound's lock held.
 func (r *Rack) videoTestStart(p testpattern.Pattern) {
 	r.sound.video.stop()
+	r.insideStop()
 	c := &r.cam
 	c.mu.Lock()
 	defer c.mu.Unlock()

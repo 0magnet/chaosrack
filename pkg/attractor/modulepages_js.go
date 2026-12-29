@@ -33,6 +33,7 @@ func modulePages() map[string]modulePage {
 		moduleVideoScope.ID: videoScopes.page(),
 		moduleLooks.ID:      looks.page(),
 		moduleMeasure.ID:    rooms.page(),
+		moduleInside.ID:     insides.page(),
 	}
 }
 

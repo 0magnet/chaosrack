@@ -93,6 +93,7 @@ func (p *pictureRack) keyed() bool { return p.media.Truthy() && p.as.Keyed() }
 // is on, whoever reads it. With the monitor off it is made only for who does.
 func (p *pictureRack) frame() {
 	videoTests.advance()
+	insides.advance()
 	switch {
 	case !cam.ready():
 		p.leave()
@@ -168,7 +169,7 @@ func (p *pictureRack) of(c *webcam) js.Value {
 		air, since, another = broadcasts.next()
 	} else if at := c.media.Get("currentTime"); at.Type() == js.TypeNumber {
 		since, another = p.seconds.Next(at.Float())
-	} else if card := videoTests.made; c.still || c.pattern {
+	} else if card := videoTests.made + insides.made; c.still || c.pattern {
 		if turned || c.pattern && card != p.card {
 			p.resting, p.card = s.StillSeconds(), card
 		}

@@ -58,7 +58,17 @@ func (c *webcam) drawBehind() {
 // coverDraw draws tex, a w by h picture, over the stage, or over the Grid's cell
 // that is being drawn.
 func (c *webcam) coverDraw(tex js.Value, w, h int, holes bool) {
-	b := &c.bg
+	x0, y0, x1, y1, aspect := stage.x0, stage.y0, stage.x1, stage.y1, stageAspect(gpu.width, gpu.height)
+	if viewPass >= 0 && !grid.overlay {
+		x0, y0, x1, y1, aspect = 0, 0, 1, 1, float32(gpu.vpW)/float32(max(gpu.vpH, 1))
+	}
+	sx, sy := videoin.CoverScale(float32(w)/float32(max(h, 1)), aspect)
+	holesBlend(holes, func() { c.bg.draw(tex, [2]float32{sx, sy}, [4]float64{x0, 1 - y1, x1 - x0, y1 - y0}, holes) })
+}
+
+// draw draws tex over the viewport, part of it, in the stage given. With holes its
+// alpha is kept.
+func (b *webcamBackdrop) draw(tex js.Value, scale [2]float32, stage [4]float64, holes bool) {
 	gl := glctx.GL
 	if !b.prog.Truthy() {
 		b.prog = compileProgram(webcamBackdropVertex, webcamBackdropFragment)
@@ -68,20 +78,15 @@ func (c *webcam) coverDraw(tex js.Value, w, h int, holes bool) {
 		b.uStage = gl.Call("getUniformLocation", b.prog, "uStage")
 		b.uHoles = gl.Call("getUniformLocation", b.prog, "uHoles")
 	}
-	x0, y0, x1, y1, aspect := stage.x0, stage.y0, stage.x1, stage.y1, stageAspect(gpu.width, gpu.height)
-	if viewPass >= 0 && !grid.overlay {
-		x0, y0, x1, y1, aspect = 0, 0, 1, 1, float32(gpu.vpW)/float32(max(gpu.vpH, 1))
-	}
-	sx, sy := videoin.CoverScale(float32(w)/float32(max(h, 1)), aspect)
 	gl.Call("useProgram", b.prog)
 	glctx.VertexArrayBind(b.vao)
 	gl.Call("activeTexture", glctx.Types.Texture0)
 	gl.Call("bindTexture", glctx.Types.Texture2D, tex)
 	gl.Call("uniform1i", b.uCam, 0)
-	gl.Call("uniform2f", b.uScale, sx, sy)
-	gl.Call("uniform4f", b.uStage, x0, 1-y1, x1-x0, y1-y0)
+	gl.Call("uniform2f", b.uScale, scale[0], scale[1])
+	gl.Call("uniform4f", b.uStage, stage[0], stage[1], stage[2], stage[3])
 	gl.Call("uniform1i", b.uHoles, holes)
-	holesBlend(holes, func() { gl.Call("drawArrays", glctx.Types.Triangles, 0, 3) })
+	gl.Call("drawArrays", glctx.Types.Triangles, 0, 3)
 	glctx.VertexArrayBind(js.Null())
 	gl.Call("useProgram", gpu.program)
 }

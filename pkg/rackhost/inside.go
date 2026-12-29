@@ -1,0 +1,242 @@
+package rackhost
+
+import (
+	"slices"
+	"time"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
+	"github.com/0magnet/chaosrack/pkg/videodeck"
+	"github.com/0magnet/chaosrack/pkg/videoin"
+)
+
+// The Inside module and the Video bay's band MODEL on this rack
+// (attractor/moduleinside.go): a model drawn out of sight, which is what the camera
+// reads while one is on.
+
+// insideSeqs is what the numbers of the frames begin at, so that none is taken for one
+// of the camera's, of the effects' or of the patterns'.
+const insideSeqs = 1 << 42
+
+// insideBack is what is behind the model: black.
+var insideBack = [4]uint8{0, 0, 0, 255}
+
+// insideStage is the place of the model's colors among the cells'.
+const insideStage = attractor.GridMax
+
+// insideFeed is the model that is the bay's picture. The camera's lock guards on and
+// shown, and the rack's the rest.
+type insideFeed struct {
+	on    bool
+	model string
+	shown *videoin.Frame
+	made  uint64
+
+	stages  gridStages
+	run     *attractor.GridModel
+	path    gridPath
+	rainbow paletteDriftClock
+	last    float64 // when shown was made, in seconds
+	cost    float64 // how long that took
+}
+
+// insideShare is the most of the time that is spent on it.
+const insideShare = 0.25
+
+// insideModels are the models that TUNE has where KIND stands.
+func (r *Rack) insideModels() []string {
+	if out := attractor.InsideModels(r.value(videoKind)); len(out) > 0 {
+		return out
+	}
+	return attractor.InsideModels("")
+}
+
+// insideStart puts model on in place of what the bay has. Called with r.mu and the
+// sound's lock held.
+func (r *Rack) insideStart(model string) {
+	r.sound.video.stop()
+	r.videoTestStop()
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n := &r.videoIn.inside
+	*n = insideFeed{on: true, model: model, made: n.made}
+}
+
+// insideStop takes it off.
+func (r *Rack) insideStop() {
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	r.videoIn.inside.on = false
+}
+
+// insideStep is Prev or Next on the band MODEL, which puts a model on. Called with r.mu
+// and the sound's lock held.
+func (r *Rack) insideStep(by int) {
+	n, models := &r.videoIn.inside, r.insideModels()
+	at := slices.Index(models, n.model)
+	switch {
+	case !n.on && at >= 0:
+		by = 0
+	case at < 0:
+		at, by = 0, 0
+	}
+	r.insideStart(models[(at+by+len(models))%len(models)])
+}
+
+// insideSet is the module's selector turned. Called with r.mu and the sound's lock held.
+func (r *Rack) insideSet(id string) (more [][2]string) {
+	n := &r.videoIn.inside
+	switch model := r.value(id); {
+	case r.videoIn.showing || id != attractor.InsideModel:
+	case model == attractor.InsideOff && n.on:
+		return [][2]string{{videoPower, "0"}}
+	case model != attractor.InsideOff && !(n.on && n.model == model):
+		r.insideStart(model)
+		return [][2]string{{videoBand, videodeck.BandModel}}
+	}
+	return nil
+}
+
+// insideSync draws the model for the frame, and reports whether one is on. Called with
+// r.mu held, once a frame, before the sound's lock is taken.
+func (r *Rack) insideSync() bool {
+	n := &r.videoIn.inside
+	if !n.on {
+		return false
+	}
+	if r.videoIn.camera && r.powered() && r.value(CameraSwitch) == "0" {
+		r.insideStop()
+		return false
+	}
+	now := float64(r.sound.now().UnixNano()) / 1e9
+	if since := now - n.last; !r.powered() || n.shown != nil && since < max(1./videoin.FPS, n.cost/insideShare) && !r.grid.offline {
+		return true
+	}
+	since := min(max(now-n.last, 1./60), 0.25)
+	n.last = now
+	from := time.Now()
+	f := n.draw(r, since)
+	n.cost = time.Since(from).Seconds()
+	if f == nil {
+		return true
+	}
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n.made++
+	f.Seq = insideSeqs + n.made
+	n.shown = f
+	return true
+}
+
+// draw is the model since seconds on, in a frame of its own. Called with r.mu held.
+func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
+	view := attractor.InsideViewOf(r.number, r.value(attractor.InsideFrame))
+	outer := attractor.Turn(poseOf([3]float64{}))
+	if attractor.InsideContains(r.model(), r.value("spect-fill") == "1", r.number) {
+		outer = attractor.Turn(poseOf(r.viewAngle))
+	}
+	turn := view.Turn(n.model, outer)
+	angles := eulerOf(mat3(turn))
+	fig, fit, sound := n.figure(r, attractor.InsideKnob(n.model), turn, since)
+	if len(fig.Points) == 0 || fit.Reach <= 0 {
+		return nil
+	}
+	fit = view.Fit(fit)
+
+	src, many := attractor.InsideColors(n.model)
+	g := rasterview.DefaultGradient()
+	setSource(&g, src)
+	if many >= 2 && g.Colors != 1 {
+		g.Colors = many
+	}
+	flow := 0.0
+	if r.value("pause-sw") != "1" && attractor.RainbowFlows(n.model, src) {
+		flow = attractor.RainbowFlow
+	}
+	g.Phase = n.rainbow.turn(flow, r.sound.now())
+
+	const aspect = float64(attractor.InsideWide) / attractor.InsideHigh
+	o := attractor.DrawOptions{
+		Width: attractor.InsideWide, Height: attractor.InsideHigh, Gradient: g, Fit: fitAround(fit.Mid, fit.Reach),
+		View: rasterview.View{
+			AngleX: angles[0], AngleY: angles[1], AngleZ: angles[2], LineWidth: attractor.InsideLine,
+			Scale: fit.Reach / (fit.Span(aspect) * min(aspect, 1)),
+		},
+	}
+	o.Background.R, o.Background.G, o.Background.B, o.Background.A = insideBack[0], insideBack[1], insideBack[2], insideBack[3]
+	c := &r.color
+	model, w, left, right := c.model, c.w, c.l, c.r
+	c.model, c.w, c.l, c.r = n.model, sound[0], sound[1], sound[2]
+	fig = r.audioColored(fig, &o.Gradient, src, insideStage)
+	c.model, c.w, c.l, c.r = model, w, left, right
+	look := sceneLook{line: attractor.InsideLine}
+	fig, o = look.dotted(fig, o, figureEachFrame(n.model), false)
+	m := heard{}.draw(fig, o)
+	return &videoin.Frame{W: m.Rect.Dx(), H: m.Rect.Dy(), Pix: m.Pix}
+}
+
+// figure runs the model on, its knobs at knob, to be seen at turn. sound is what it was
+// drawn from.
+func (n *insideFeed) figure(r *Rack, knob func(id string) float64, turn attractor.Turn, since float64) (fig attractor.Figure, fit attractor.GridModelFit, sound [3][]float32) {
+	if attractor.GridPathed(n.model) {
+		fig, fit = n.pathFigure(r, since)
+		return fig, fit, sound
+	}
+	if n.run == nil {
+		n.run = attractor.NewGridModel(n.model)
+		r.color.tables[insideStage] = attractor.NewAudioColor()
+	}
+	s := &n.stages
+	s.frameNow(r)
+	s.frame.Rows, s.frame.Cells, s.frame.Dots = turn, 1, false
+	s.frame.Picture = attractor.InsideNoPicture
+	s.frame.Source, _ = attractor.InsideColors(n.model)
+	n.run.Set(knob)
+	fig = n.run.Next(&s.frame, knob)
+	sound[0], sound[1], sound[2] = n.run.Heard()
+	return fig, n.run.Fit(), sound
+}
+
+// pathFigure is a flow's trail or a map's points, with the model's own constants.
+func (n *insideFeed) pathFigure(r *Rack, since float64) (attractor.Figure, attractor.GridModelFit) {
+	p := &n.path
+	if p.params == nil {
+		p.key, p.params = n.model, r.params.Copy()
+		p.trail.params, p.cloud.params = p.params, p.params
+		opens := map[*float32]float32{}
+		for _, k := range dynamics.Params(n.model) {
+			if k.Value != nil {
+				opens[k.Value] = k.Def
+			}
+		}
+		p.params.ValuesSet(opens)
+		p.params.Use(func() { p.box = attractor.GridPathBoxOf(n.model) })
+		p.cloud.within = p.box
+		p.framing.Follow(n.model, p.box, nil)
+	}
+	p.params.IntegratorSet(r.params.Integrator())
+	fig := attractor.Figure{Kind: attractor.FigurePath}
+	paused, run := r.value("pause-sw") == "1", int(r.number("trail-slider"))
+	pts := [][3]float64(nil)
+	if dynamics.IsMap(n.model) {
+		fig.Kind = attractor.FigurePoints
+		pts, _ = p.cloud.iterateFigure(n.model, "", paused, run)
+	} else {
+		if !paused || len(p.trail.pts) == 0 {
+			p.trail.advanceIn(n.model, run, r.number("speed-slider"), attractor.FramesElapsed(since*1000), trailBudget/4)
+		}
+		pts = p.trail.pts
+	}
+	if len(p.box.Way) > 0 {
+		pts = p.box.Way
+	}
+	fig.Points = make([][3]float64, len(pts))
+	for i, at := range pts {
+		fig.Points[i] = p.framing.Fit.Point(at)
+	}
+	return fig, attractor.GridPathModelFit(n.model, p.framing.Box)
+}

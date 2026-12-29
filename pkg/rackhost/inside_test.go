@@ -1,0 +1,131 @@
+package rackhost
+
+import (
+	"bytes"
+	"slices"
+	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/controlspec"
+	"github.com/0magnet/chaosrack/pkg/racktui"
+	"github.com/0magnet/chaosrack/pkg/videodeck"
+)
+
+// insideControls gives r the module's controls while the catalog is from before them.
+func insideControls(r *Rack) {
+	if _, ok := r.byID[attractor.InsideModel]; ok {
+		return
+	}
+	band := &r.ctls[r.byID[videoBand]]
+	band.Options = append(slices.Clone(band.Options), videodeck.BandModel)
+	put := func(c controlspec.ControlInfo, at string, options ...string) {
+		c.IsSelect = len(options) > 0
+		r.byID[c.ID] = len(r.ctls)
+		r.ctls = append(r.ctls, racktui.Control{ControlInfo: c, Value: at, Options: options})
+	}
+	put(controlspec.ControlInfo{ID: attractor.InsideModel}, attractor.InsideOff, append([]string{attractor.InsideOff}, attractor.InsideModels("")...)...)
+	put(controlspec.ControlInfo{ID: attractor.InsideFrame}, "rack", "rack", "picture")
+	put(controlspec.ControlInfo{ID: attractor.InsideSize, Min: 10, Max: 400, Step: 1, Def: 100}, "100")
+	for _, id := range []string{attractor.InsideX, attractor.InsideY, attractor.InsideZ} {
+		put(controlspec.ControlInfo{ID: id, Min: -180, Max: 180, Step: 1}, "0")
+	}
+}
+
+// insideRack is a rack with model as the Video bay's picture.
+func insideRack(t *testing.T, model string, pairs ...string) *Rack {
+	t.Helper()
+	r := newRack(t)
+	insideControls(r)
+	set(t, r, append([]string{attractor.InsideModel, model}, pairs...)...)
+	return r
+}
+
+// insidePicture is what the camera reads after a frame of the rack.
+func insidePicture(t *testing.T, r *Rack) []byte {
+	t.Helper()
+	scenePicture(t, r, 80, 60)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.showVideo()
+	if f := r.camFrame(); f != nil {
+		return bytes.Clone(f.Pix)
+	}
+	return nil
+}
+
+// A model inside is the camera's picture while its selector, BAND and POWER have it on,
+// whichever of them was turned.
+func TestAModelInsideIsThePicture(t *testing.T) {
+	r := insideRack(t, "globe")
+	globe, lit := insidePicture(t, r), 0
+	for i := 0; i < len(globe); i += 4 {
+		if int(globe[i])+int(globe[i+1])+int(globe[i+2]) > 60 {
+			lit++
+		}
+	}
+	if lit < 1000 {
+		t.Fatalf("the globe lights %d pixels", lit)
+	}
+	if r.value(videoBand) != videodeck.BandModel || r.value(videoPower) != "1" || r.value(CameraSwitch) != "1" {
+		t.Errorf("BAND is on %q, POWER on %q and CAM on %q", r.value(videoBand), r.value(videoPower), r.value(CameraSwitch))
+	}
+	set(t, r, videoPower, "0")
+	if insidePicture(t, r) != nil || r.value(attractor.InsideModel) != attractor.InsideOff {
+		t.Error("POWER does not take it off")
+	}
+	set(t, r, videoPower, "1")
+	if insidePicture(t, r) == nil || r.value(attractor.InsideModel) != "globe" {
+		t.Error("POWER does not put it on again")
+	}
+	set(t, r, videoBand, videodeck.BandTest, videoPower, "0", videoPower, "1")
+	insidePicture(t, r)
+	if r.value(attractor.InsideModel) != attractor.InsideOff {
+		t.Error("a test pattern does not take its place")
+	}
+}
+
+// The plane turns the model inside with FRAME on picture alone.
+func TestTheFrameOfTheModelInside(t *testing.T) {
+	for _, frame := range []string{"rack", "picture"} {
+		r := insideRack(t, "nestedcube", "mode-select", "video", attractor.InsideFrame, frame)
+		before := insidePicture(t, r)
+		r.mu.Lock()
+		r.viewAngle = [3]float64{0.3, 0.8, 0}
+		n := &r.videoIn.inside
+		n.last = 0
+		after := n.draw(r, 0.05).Pix
+		r.mu.Unlock()
+		if same := bytes.Equal(before, after); same != (frame == "picture") {
+			t.Errorf("on %s a turn of the plane leaves the picture as it was: %v", frame, same)
+		}
+	}
+}
+
+// Every model that there can be draws something, so none in the list is a dark picture.
+func TestEveryModelInsideDraws(t *testing.T) {
+	if testing.Short() {
+		t.Skip("draws every model")
+	}
+	r := insideRack(t, "globe")
+	for _, key := range attractor.InsideModels("") {
+		set(t, r, attractor.InsideModel, key)
+		// A trail grows from nothing, so it is given four seconds.
+		drawn := 0
+		for frame := 0; frame < 80 && drawn < 20; frame++ {
+			r.mu.Lock()
+			f := r.videoIn.inside.draw(r, 0.05)
+			r.mu.Unlock()
+			if drawn = 0; f == nil {
+				continue
+			}
+			for i := 0; i < len(f.Pix); i += 4 {
+				if max(f.Pix[i], f.Pix[i+1], f.Pix[i+2]) > 60 {
+					drawn++
+				}
+			}
+		}
+		if drawn < 20 && !attractor.GridModelHears(key) {
+			t.Errorf("%s lights %d pixels", key, drawn)
+		}
+	}
+}

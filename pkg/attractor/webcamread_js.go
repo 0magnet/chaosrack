@@ -31,7 +31,7 @@ if (media.paused || media.seeking) return media.currentTime + (media.seeking ? 1
 return -1 - media.getVideoPlaybackQuality().totalVideoFrames;`)
 
 func (c *webcam) shown() webcamShown {
-	made := pictures.made + videoTests.made
+	made := insides.readable(pictures.made + videoTests.made + insides.made)
 	if broadcasts.on {
 		// What is sent moves whatever is seen, at its own rate.
 		if broadcasts.air.Due(frameNowMs / 1000) {
@@ -58,6 +58,7 @@ func (c *webcam) pixels() *videoin.Frame {
 	if w == 0 || h == 0 {
 		return nil
 	}
+	insides.wantedAt = frameNowMs
 	if c.readAt == frameNowMs && c.frame != nil {
 		return c.frame
 	}

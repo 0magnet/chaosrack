@@ -161,6 +161,12 @@ grid-lbl-rec	8.4	P-unit button letter
 grid-log	8.4	P-unit button letter
 grid-ovl	3.0	
 handles-on	17.6	switch thumb drop shadow
+inside-frame	4.0	
+inside-model	4.0	
+inside-size	4.0	
+inside-x	4.0	
+inside-y	4.0	
+inside-z	4.0	
 jam-sw	10.4	switch thumb drop shadow
 keys-lvl	3.7	
 knob-style	4.2	

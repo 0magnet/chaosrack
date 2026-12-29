@@ -1,0 +1,352 @@
+//go:build js && wasm && !canvasonly
+
+package attractor
+
+import (
+	"maps"
+	"slices"
+	"strings"
+	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/videodeck"
+	"github.com/go-gl/mathgl/mgl32"
+)
+
+// The page's half of the Inside module (moduleinside.go). The model is drawn at the
+// start of a frame in a corner of the rack's own canvas, copied to a canvas that is the
+// camera's picture, and what was in the corner is put back.
+
+// insideRack is the module.
+type insideRack struct {
+	knobs map[string]*float32
+	frame string // where FRAME stands
+
+	on     bool
+	model  string
+	quiet  bool // the module moves its own selector
+	stages gridStages
+	stage  *gridStage
+	view   InsideView // as it was drawn last, and turn too
+	turn   Turn
+	// read is the count of the pictures when one was last read back, at readAt.
+	read    int
+	readAt  float64
+	at      float64 // the frame of the page the picture is of
+	rainbow float32
+	made    int // counts the pictures
+	// wantedAt is the frame in which something last read the picture.
+	wantedAt float64
+
+	canvas, ctx js.Value
+	under       js.Value // what was in the corner, as a texture
+	underWide   int
+	underHigh   int
+
+	kinds, kind string // KIND as the other bands have it
+	kindsKept   bool
+}
+
+var insides = insideRack{
+	stages: gridStages{cursor: tapUnjoined}, frame: insideByRack,
+	knobs: func() map[string]*float32 {
+		out := map[string]*float32{}
+		for _, k := range insideRouting.Knobs {
+			v := k.Def
+			out[k.ID] = &v
+		}
+		return out
+	}(),
+}
+
+// insideWantedMS is for how long after it was last read the picture is still drawn.
+const insideWantedMS = 500
+
+// insidePerspective is how far off the eye is, in halves of the picture's height.
+const insidePerspective = 5
+
+func (n *insideRack) page() modulePage {
+	out := modulePage{turned: map[string]func(float64){}, picked: map[string]func(string){
+		InsideModel: n.picked,
+		InsideFrame: func(v string) { n.frame = v },
+	}}
+	for id, at := range n.knobs {
+		out.turned[id] = func(v float64) { *at = float32(v) }
+	}
+	return out
+}
+
+// picked is the module's own selector turned to model.
+func (n *insideRack) picked(model string) {
+	switch {
+	case n.quiet:
+	case model == InsideOff:
+		if n.on {
+			video.stop()
+		}
+	case video.face.Truthy() && !(n.on && n.model == model):
+		video.bandChoose(videodeck.BandModel)
+		at := func() int {
+			return slices.IndexFunc(video.clips(), func(c videoClip) bool { return c.url == model })
+		}
+		if at() < 0 {
+			video.setQuietly(video.kind, "")
+			video.show()
+		}
+		video.play(at())
+	}
+}
+
+// selectorShow has that selector stand at model.
+func (n *insideRack) selectorShow(model string) {
+	sel := dom.Doc.Call("getElementById", InsideModel)
+	if !sel.Truthy() || sel.Get("value").String() == model {
+		return
+	}
+	n.quiet = true
+	sel.Set("value", model)
+	dom.Fire(sel, "change")
+	n.quiet = false
+}
+
+// clips are the models of a kind as TUNE has them.
+func (n *insideRack) clips(kind string) (out []videoClip) {
+	for _, g := range InsideGroups {
+		if kind != "" && g.Label != kind {
+			continue
+		}
+		for _, key := range g.Models {
+			out = append(out, videoClip{name: modeLabel(key), url: key, about: g.Label})
+		}
+	}
+	return out
+}
+
+// kindsFill has KIND be the MODEL knob's categories on the band MODEL, and what it was
+// on the others.
+func (n *insideRack) kindsFill(b *videoBay) {
+	if on := b.band == videodeck.BandModel; on == n.kindsKept {
+		return
+	}
+	if n.kindsKept = !n.kindsKept; !n.kindsKept {
+		b.kind.Set("innerHTML", n.kinds)
+		b.selectOr(b.kind, n.kind, "")
+		return
+	}
+	n.kinds, n.kind = b.kind.Get("innerHTML").String(), b.kind.Get("value").String()
+	var opts strings.Builder
+	opts.WriteString(radioOption("", "all", "every category"))
+	for _, g := range InsideGroups {
+		opts.WriteString(radioOption(g.Label, g.Label, g.Label))
+	}
+	b.kind.Set("innerHTML", opts.String())
+	b.setQuietly(b.kind, "")
+}
+
+// show puts model on in place of what the bay has.
+func (n *insideRack) show(b *videoBay, model string) {
+	if !n.on {
+		b.player.shut(b)
+	}
+	if !n.canvas.Truthy() {
+		n.canvas = dom.Doc.Call("createElement", "canvas")
+		n.canvas.Set("className", "video-pattern")
+		n.canvas.Set("width", InsideWide)
+		n.canvas.Set("height", InsideHigh)
+		n.ctx = n.canvas.Call("getContext", "2d", map[string]any{"alpha": false})
+	}
+	n.on, n.model, n.rainbow, n.wantedAt = true, model, 0, frameNowMs
+	b.faceShow(n.canvas)
+	cam.givePattern(n.canvas)
+	n.selectorShow(model)
+	b.tellSay("a model of the rack", doc(insideDoc(model)), "on")
+}
+
+// off is the model no longer being the picture.
+func (n *insideRack) off() {
+	if n.on {
+		n.on = false
+		n.selectorShow(InsideOff)
+	}
+}
+
+// advance has the picture be of this frame of the page, where something shows it.
+func (n *insideRack) advance() {
+	if !n.on || !gpu.ready || n.at == frameNowMs {
+		return
+	}
+	seen := video.monitorOn() && onScreen.moduleOnScreen("video-module")
+	if !seen && frameNowMs-n.wantedAt > insideWantedMS {
+		return
+	}
+	n.at = frameNowMs
+	wide, high := InsideWide, InsideHigh
+	if k := min(float64(gpu.width)/InsideWide, float64(gpu.height)/InsideHigh); k < 1 {
+		wide, high = max(int(InsideWide*k), 1), max(int(InsideHigh*k), 1)
+	}
+	n.underKeep(wide, high)
+	n.draw(wide, high)
+	n.ctx.Call("drawImage", glctx.Canvas, 0, gpu.height-high, wide, high, 0, 0, InsideWide, InsideHigh)
+	n.underBack(wide, high)
+	n.made++
+}
+
+// underKeep keeps what the corner has.
+func (n *insideRack) underKeep(wide, high int) {
+	gl, t := glctx.GL, &glctx.Types
+	if !n.under.Truthy() {
+		n.under = gl.Call("createTexture")
+	}
+	gl.Call("activeTexture", t.Texture0)
+	gl.Call("bindTexture", t.Texture2D, n.under)
+	if n.underWide != wide || n.underHigh != high {
+		n.underWide, n.underHigh = wide, high
+		gl.Call("copyTexImage2D", t.Texture2D, 0, t.RGBA, 0, 0, wide, high, 0)
+		gl.Call("texParameteri", t.Texture2D, t.TextureMinFilter, t.Nearest)
+		gl.Call("texParameteri", t.Texture2D, t.TextureMagFilter, t.Nearest)
+		gl.Call("texParameteri", t.Texture2D, t.TextureWrapS, t.ClampToEdge)
+		gl.Call("texParameteri", t.Texture2D, t.TextureWrapT, t.ClampToEdge)
+		return
+	}
+	gl.Call("copyTexSubImage2D", t.Texture2D, 0, 0, 0, 0, 0, wide, high)
+}
+
+// underBack puts it back.
+func (n *insideRack) underBack(wide, high int) {
+	gl, t := glctx.GL, &glctx.Types
+	gl.Call("viewport", 0, 0, wide, high)
+	gl.Call("disable", t.DepthTest)
+	cam.bg.draw(n.under, [2]float32{1, 1}, [4]float64{0, 0, 1, 1}, true)
+	gl.Call("viewport", 0, 0, gpu.width, gpu.height)
+}
+
+// viewNow is the view the knobs and their routes ask for.
+func (n *insideRack) viewNow() InsideView {
+	over := maps.Collect(insideRouting.routed)
+	return InsideViewOf(func(id string) float64 {
+		if v, ok := over[id]; ok {
+			return float64(v)
+		}
+		return float64(*n.knobs[id])
+	}, n.frame)
+}
+
+// outer is how what shows the picture is turned.
+func (n *insideRack) outer() Turn {
+	if !InsideContains(run.selectedMode, spect.fill, rutt.knob) || run.stopped {
+		return turnIdentity
+	}
+	var out Turn
+	m := view.modelMat.Mat3()
+	for i := range 3 {
+		for j := range 3 {
+			out[i][j] = float64(m.At(i, j))
+		}
+	}
+	return out
+}
+
+// draw draws the model in the corner, with nothing of the rack's own look on it.
+func (n *insideRack) draw(wide, high int) {
+	gl, t := glctx.GL, &glctx.Types
+	if n.stage == nil {
+		n.stage = n.stages.stageMade()
+	}
+	n.view = n.viewNow()
+	n.turn = n.view.Turn(n.model, n.outer())
+
+	lineWas, modeWas := gpu.lineWidth, gpu.drawMode
+	styleWas, cameraWas, passWas, tintWas := style, *view, viewPass, passTint
+	shiftWas, driftWas, phosWas, projWas, pointsWas := gradientShift, paletteDrift.phase, phos.index, gpu.proj, pointCount
+	src, many := InsideColors(n.model)
+	style = traceStyle{
+		baseColor: [3]float32{1, 0, 0}, midColor: [3]float32{0, 1, 0}, topColor: [3]float32{0, 0, 1},
+		gradientSource: src, gradientColors: many, gradientFreq: 1, gradientPhase: n.rainbow, trailModFrac: 1,
+	}
+	gradientShift, paletteDrift.phase, phos.index, pointCount = 0, 0, 0, 0
+	viewPass, passTint = GridMax, nil
+	knobs := n.knobsApply()
+	if RainbowFlows(n.model, src) && !run.paused {
+		n.rainbow += 0.003
+		if n.rainbow >= 1 {
+			n.rainbow--
+		}
+	}
+	defer func() {
+		knobs()
+		style, viewPass, passTint = styleWas, passWas, tintWas
+		gradientShift, paletteDrift.phase, phos.index, pointCount = shiftWas, driftWas, phosWas, pointsWas
+		*view = cameraWas
+		gpu.drawMode, gpu.proj = modeWas, projWas
+		gpu.lineWidthSet(lineWas)
+		uploadSwatches()
+		restoreTraceColor()
+		gl.Call("disable", t.ScissorTest)
+		setViewport([4]int{0, 0, gpu.width, gpu.height})
+		view.updateViewMatrix()
+		view.updateModelMatrix()
+	}()
+
+	gpu.drawMode = t.LineStrip
+	gpu.lineWidthSet(InsideLine)
+	uploadSwatches()
+	setViewport([4]int{0, 0, wide, high})
+	view.initDist, view.snug, view.defaultDist, view.panX, view.panY, view.cellScale = insidePerspective, 0, insidePerspective, 0, 0, 0
+	view.modelMat = mgl32.Ident4()
+	for i := range 3 {
+		for j := range 3 {
+			view.modelMat.Set(i, j, float32(n.turn[i][j]))
+		}
+	}
+	view.updateViewMatrix()
+	view.updateModelMatrix()
+
+	gl.Call("enable", t.ScissorTest)
+	gl.Call("scissor", 0, 0, wide, high)
+	gl.Call("enable", t.DepthTest)
+	gl.Call("clearColor", 0, 0, 0, 1)
+	gl.Call("clear", t.ColorDepthBufferBit)
+	gl.Call("clearColor", style.bgColor[0], style.bgColor[1], style.bgColor[2], 0)
+
+	n.stages.frameBegin()
+	n.stages.frame.Picture, n.stages.frame.Cells = InsideNoPicture, 1
+	n.stage.modelSet(n.model)
+	n.stage.draw(gridStagePass{path: GridMax, aspect: float64(wide) / float64(high), turned: true, sized: n.view.Fit})
+}
+
+// knobsApply puts the model's knobs where it has them at first, and is what puts them
+// back.
+func (n *insideRack) knobsApply() (undo func()) {
+	type kept struct {
+		at *float32
+		v  float32
+	}
+	var was []kept
+	for _, k := range ModelOf(n.model).Knobs {
+		if at := cellParam(n.model, k.ID); at != nil {
+			was = append(was, kept{at, *at})
+			*at = k.Def
+		}
+	}
+	return func() {
+		for _, k := range was {
+			*k.at = k.v
+		}
+	}
+}
+
+// insideReadMS is how long a picture stands for what reads its pixels: about as long as
+// a video's frame does. What draws it as a texture has each one.
+const insideReadMS = 29
+
+// readable is made, the count of the pictures, as it was when they were last to be read.
+func (n *insideRack) readable(made int) int {
+	if !n.on {
+		return made
+	}
+	if made != n.read && frameNowMs-n.readAt >= insideReadMS {
+		n.read, n.readAt = made, frameNowMs
+	}
+	return n.read
+}
