@@ -975,7 +975,18 @@ func (r *Runtime) builtin_thrower(call FunctionCall) Value {
 }
 
 func (r *Runtime) eval(srcVal String, direct, strict bool) Value {
-	src := escapeInvalidUtf16(srcVal)
+	return r.evalAST(r.parseEval(escapeInvalidUtf16(srcVal)), direct, strict)
+}
+
+func (r *Runtime) parseEval(src string) *js_ast.Program {
+	prg, err := Parse("<eval>", src, r.parserOptions...)
+	if err != nil {
+		panic(r.wrapCompilerError(err))
+	}
+	return prg
+}
+
+func (r *Runtime) evalAST(prg *js_ast.Program, direct, strict bool) Value {
 	vm := r.vm
 	inGlobal := true
 	if direct {
@@ -996,9 +1007,9 @@ func (r *Runtime) eval(srcVal String, direct, strict bool) Value {
 			funcObj = vm.stack[sb-1]
 		}
 	}
-	p, err := r.compile("<eval>", src, strict, inGlobal, r.vm)
+	p, err := compileAST(prg, strict, inGlobal, r.vm)
 	if err != nil {
-		panic(err)
+		panic(r.wrapCompilerError(err))
 	}
 
 	vm.prg = p
@@ -1525,18 +1536,23 @@ func compileAST(prg *js_ast.Program, strict, inGlobal bool, evalVm *vm) (p *Prog
 func (r *Runtime) compile(name, src string, strict, inGlobal bool, evalVm *vm) (p *Program, err error) {
 	p, err = compile(name, src, strict, inGlobal, evalVm, r.parserOptions...)
 	if err != nil {
-		switch x1 := err.(type) {
-		case *CompilerSyntaxError:
-			err = &Exception{
-				val: r.builtin_new(r.getSyntaxError(), []Value{newStringValue(x1.Error())}),
-			}
-		case *CompilerReferenceError:
-			err = &Exception{
-				val: r.newError(r.getReferenceError(), x1.Message),
-			} // TODO proper message
-		}
+		err = r.wrapCompilerError(err)
 	}
 	return
+}
+
+func (r *Runtime) wrapCompilerError(err error) error {
+	switch x1 := err.(type) {
+	case *CompilerSyntaxError:
+		err = &Exception{
+			val: r.builtin_new(r.getSyntaxError(), []Value{newStringValue(x1.Error())}),
+		}
+	case *CompilerReferenceError:
+		err = &Exception{
+			val: r.newError(r.getReferenceError(), x1.Message),
+		} // TODO proper message
+	}
+	return err
 }
 
 // RunString executes the given string in the global context.
@@ -1803,8 +1819,9 @@ Object wrapper it can have Symbol properties, but no string or index properties.
 
 func(FunctionCall) Value is treated as a native JavaScript function. This increases performance because there are no
 automatic argument and return value type conversions (which involves reflect). Attempting to use
-the function as a constructor will result in a TypeError. Note: implementations must not retain and use references
-to FunctionCall.Arguments after the function returns.
+the function as a constructor will result in a TypeError.
+Note: the Arguments slice is owned by the runtime. Implementations must not modify its elements and must not retain
+or use it after the function returns.
 
 func(FunctionCall, *Runtime) Value is treated as above, except the *Runtime is also passed as a parameter.
 
@@ -1842,6 +1859,8 @@ Then it can be used in JS as follows:
 When a native constructor is called directly (without the new operator) its behavior depends on
 this value: if it's an Object, it is passed through, otherwise a new one is created exactly as
 if it was called with the new operator. In either case call.NewTarget will be nil.
+Note: the Arguments slice is owned by the runtime. Implementations must not modify its elements and must not retain
+or use it after the function returns.
 
 func(ConstructorCall, *Runtime) *Object is treated as above, except the *Runtime is also passed as a parameter.
 
@@ -3224,14 +3243,24 @@ func nilSafe(v Value) Value {
 	return _undefined
 }
 
-// nilSafeArgs replaces nil values in args with undefined in place. These are
-// always argument slices, where nil has no meaning and is equivalent to
-// undefined.
+// nilSafeArgs returns a copy of args with nil values replaced by undefined,
+// if any are present. If there are no nil values, args is returned unchanged.
+// These are always argument slices, where nil has no meaning and is equivalent
+// to undefined. The input slice must not be modified in place because it may
+// alias an array's internal storage.
 func nilSafeArgs(args []Value) []Value {
+	var res []Value
 	for i, arg := range args {
 		if arg == nil {
-			args[i] = _undefined
+			if res == nil {
+				res = make([]Value, len(args))
+				copy(res, args)
+			}
+			res[i] = _undefined
 		}
+	}
+	if res != nil {
+		return res
 	}
 	return args
 }

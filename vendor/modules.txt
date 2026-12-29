@@ -1,4 +1,4 @@
-# charm.land/lipgloss/v2 v2.1.1
+# charm.land/lipgloss/v2 v2.1.2
 ## explicit; go 1.26.0
 charm.land/lipgloss/v2
 charm.land/lipgloss/v2/table
@@ -25,11 +25,11 @@ github.com/0magnet/calvin/clihelp
 # github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
 ## explicit; go 1.26.0
 github.com/0magnet/cdp
-# github.com/0magnet/desk v0.0.3-0.20261228144447-fdca748a8f27
+# github.com/0magnet/desk v0.0.3-0.20261229135815-d8d564e41350
 ## explicit; go 1.26.6
 github.com/0magnet/desk
 github.com/0magnet/desk/dom
-# github.com/0magnet/desk/panes v0.0.1-0.20261228144143-ec7073a8d116
+# github.com/0magnet/desk/panes v0.0.1-0.20261229135448-557718191f74
 ## explicit; go 1.27.0
 github.com/0magnet/desk/panes/files
 github.com/0magnet/desk/panes/hostagent
@@ -108,10 +108,10 @@ github.com/0magnet/lattice
 # github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3
 ## explicit; go 1.25.0
 github.com/0magnet/lolcat-go/lol
-# github.com/0magnet/pisano v0.0.0-20261228143344-10e737141353
+# github.com/0magnet/pisano v0.0.0-20261229134339-6c9ed312a61e
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
-# github.com/0magnet/progterm v0.0.0-20261228144603-2ae0c1d5c1bd
+# github.com/0magnet/progterm v0.0.0-20261229140000-83d9e2f4d84e
 ## explicit; go 1.27.1
 github.com/0magnet/progterm/gioterm
 github.com/0magnet/progterm/glterm
@@ -127,7 +127,7 @@ github.com/0magnet/rack-go
 # github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 ## explicit; go 1.26
 github.com/0magnet/seat
-# github.com/0magnet/termanim v0.0.1-0.20261228144842-2e285e9e5595
+# github.com/0magnet/termanim v0.0.1-0.20261229140228-815eb5b37170
 ## explicit; go 1.26.0
 github.com/0magnet/termanim/aquarium
 github.com/0magnet/termanim/atom
@@ -172,7 +172,7 @@ github.com/0magnet/toilet-go/canvas
 github.com/0magnet/toilet-go/figlet
 github.com/0magnet/toilet-go/fonts
 github.com/0magnet/toilet-go/toilet
-# github.com/0magnet/tuiwasm v0.0.0-20261228144943-b074a7ec9288
+# github.com/0magnet/tuiwasm v0.0.0-20261229140349-50129a7afccb
 ## explicit; go 1.27.0
 github.com/0magnet/tuiwasm/demos
 github.com/0magnet/tuiwasm/demos/anim
@@ -192,7 +192,7 @@ github.com/0magnet/tuiwasm/xwrite
 # github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3
 ## explicit; go 1.27.0
 github.com/0magnet/u-root/pkg/ls
-# github.com/0magnet/websh v0.0.1-0.20261228144129-e4183c19a239
+# github.com/0magnet/websh v0.0.1-0.20261229134735-3a0ecc43f824
 ## explicit; go 1.27.0
 github.com/0magnet/websh/console
 github.com/0magnet/websh/progressive
@@ -200,11 +200,11 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261228143456-ed2b73b421cc
+# github.com/0magnet/winbox-go v0.0.1-0.20261229134504-47874856f67e
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
 github.com/0magnet/winbox-go/wm
-# github.com/0magnet/winbox-go/gio v0.0.0-20261228143456-ed2b73b421cc
+# github.com/0magnet/winbox-go/gio v0.0.0-20261229134504-47874856f67e
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go/gio
 # github.com/0magnet/xterm-go v0.0.1-0.20261227102636-f2e36c7e4839
@@ -286,10 +286,10 @@ github.com/charmbracelet/colorprofile
 # github.com/charmbracelet/lipgloss v1.1.1
 ## explicit; go 1.18
 github.com/charmbracelet/lipgloss
-# github.com/charmbracelet/ultraviolet v0.0.0-20261216112014-4a8c41abade1
+# github.com/charmbracelet/ultraviolet v0.0.0-20261229074204-f495e02b24d4
 ## explicit; go 1.26.0
 github.com/charmbracelet/ultraviolet
-# github.com/charmbracelet/x/ansi v0.12.2
+# github.com/charmbracelet/x/ansi v0.12.4
 ## explicit; go 1.26.0
 github.com/charmbracelet/x/ansi
 github.com/charmbracelet/x/ansi/kitty
@@ -332,12 +332,12 @@ github.com/coder/websocket/internal/wsjs
 # github.com/creack/pty v1.1.24
 ## explicit; go 1.18
 github.com/creack/pty
-# github.com/dlclark/regexp2/v2 v2.18.0
+# github.com/dlclark/regexp2/v2 v2.19.0
 ## explicit; go 1.25
 github.com/dlclark/regexp2/v2
 github.com/dlclark/regexp2/v2/helpers
 github.com/dlclark/regexp2/v2/syntax
-# github.com/dop251/goja v0.0.0-20261227223636-5aa26726fbbb
+# github.com/dop251/goja v0.0.0-20261229123615-bc4beeab621b
 ## explicit; go 1.26.0
 github.com/dop251/goja
 github.com/dop251/goja/ast
@@ -498,7 +498,7 @@ github.com/golang/freetype/truetype
 # github.com/google/jsonschema-go v0.4.4
 ## explicit; go 1.23.0
 github.com/google/jsonschema-go/jsonschema
-# github.com/google/pprof v0.0.0-20261226191747-6a9d7e0fa8d5
+# github.com/google/pprof v0.0.0-20261228195408-5a52a5d4ca5e
 ## explicit; go 1.26.0
 github.com/google/pprof/profile
 # github.com/guptarohit/asciigraph v0.10.0

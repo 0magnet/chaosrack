@@ -2,42 +2,72 @@ package goja
 
 import (
 	"math"
+	"strings"
 	"sync"
+
+	"github.com/dop251/goja/ast"
 )
 
 func (r *Runtime) functionCtor(args []Value, proto *Object, async, generator bool) *Object {
-	var sb StringBuilder
+	var sb strings.Builder
 	if async {
 		if generator {
-			sb.WriteString(asciiString("(async function* anonymous("))
+			sb.WriteString("(async function* anonymous(")
 		} else {
-			sb.WriteString(asciiString("(async function anonymous("))
+			sb.WriteString("(async function anonymous(")
 		}
 	} else {
 		if generator {
-			sb.WriteString(asciiString("(function* anonymous("))
+			sb.WriteString("(function* anonymous(")
 		} else {
-			sb.WriteString(asciiString("(function anonymous("))
+			sb.WriteString("(function anonymous(")
 		}
 	}
 	if len(args) > 1 {
-		ar := args[:len(args)-1]
-		for i, arg := range ar {
-			sb.WriteString(arg.toString())
-			if i < len(ar)-1 {
-				sb.WriteRune(',')
+		for i, arg := range args[:len(args)-1] {
+			if i > 0 {
+				sb.WriteByte(',')
 			}
+			writeEscapedUtf16(&sb, arg.toString())
 		}
 	}
-	sb.WriteString(asciiString("\n) {\n"))
+	sb.WriteByte('\n')
+	paramsEnd := sb.Len()
+	sb.WriteString(") {\n")
 	if len(args) > 0 {
-		sb.WriteString(args[len(args)-1].toString())
+		writeEscapedUtf16(&sb, args[len(args)-1].toString())
 	}
-	sb.WriteString(asciiString("\n})"))
+	sb.WriteByte('\n')
+	bodyEnd := sb.Len()
+	sb.WriteString("})")
 
-	ret := r.toObject(r.eval(sb.String(), false, false))
+	prg := r.parseEval(sb.String())
+	if !isDynamicFunction(prg, paramsEnd, bodyEnd) {
+		panic(r.newSyntaxError("Function parameters and body must be valid on their own"))
+	}
+
+	ret := r.toObject(r.evalAST(prg, false, false))
 	ret.self.setProto(proto, true)
 	return ret
+}
+
+// isDynamicFunction reports whether prg is a single function expression with its parameter list and body closed at the
+// given offsets. The parameters and the body must be valid on their own (see CreateDynamicFunction in the spec), so
+// neither may contain the tokens that close them, or hide them in a comment, e.g. new Function("/*", "*/){").
+func isDynamicFunction(prg *ast.Program, paramsEnd, bodyEnd int) bool {
+	if len(prg.Body) != 1 {
+		return false
+	}
+	stmt, ok := prg.Body[0].(*ast.ExpressionStatement)
+	if !ok {
+		return false
+	}
+	fn, ok := stmt.Expression.(*ast.FunctionLiteral)
+	if !ok {
+		return false
+	}
+	base := prg.File.Base()
+	return int(fn.ParameterList.Closing)-base == paramsEnd && int(fn.Body.RightBrace)-base == bodyEnd
 }
 
 func (r *Runtime) builtin_Function(args []Value, proto *Object) *Object {
@@ -75,28 +105,34 @@ func (r *Runtime) functionproto_hasInstance(call FunctionCall) Value {
 	return valueFalse
 }
 
-func (r *Runtime) createListFromArrayLike(a Value) []Value {
+func (r *Runtime) createListFromArrayLike(a Value) ([]Value, *arrayObject) {
 	o := r.toObject(a)
 	if arr := r.checkStdArrayObj(o); arr != nil {
-		return arr.values
+		arr.copyOnChange = true
+		return arr.values[:len(arr.values):len(arr.values)], arr
 	}
 	l := toLength(o.self.getStr("length", nil))
 	res := make([]Value, 0, l)
 	for k := int64(0); k < l; k++ {
 		res = append(res, nilSafe(o.self.getIdx(valueInt(k), nil)))
 	}
-	return res
+	return res, nil
 }
 
 func (r *Runtime) functionproto_apply(call FunctionCall) Value {
 	var args []Value
-
+	f := r.toCallable(call.This)
 	argArray := call.Argument(1)
 	if !IsUndefined(argArray) && !IsNull(argArray) {
-		args = r.createListFromArrayLike(argArray)
+		var arr *arrayObject
+		args, arr = r.createListFromArrayLike(argArray)
+		if arr != nil {
+			defer func() {
+				arr.copyOnChange = false
+			}()
+		}
 	}
 
-	f := r.toCallable(call.This)
 	return f(FunctionCall{
 		This:      call.Argument(0),
 		Arguments: nilSafeArgs(args),

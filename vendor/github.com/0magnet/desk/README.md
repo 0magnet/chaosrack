@@ -312,6 +312,13 @@ Other approaches to a desktop or UI driven from the browser:
 - [Wanix](https://wanix.dev/) — a WebAssembly-native Unix desktop sandbox with Plan 9-style namespaces
 - [godom](https://www.anupshinde.com/why-i-built-godom/) — the opposite design: Go owns a virtual DOM on the server and patches the browser over a WebSocket
 
+## License
+
+desk is licensed under the [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0-only). A commercial license is also available for uses that cannot
+comply with the AGPL. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+Third-party code under `vendor/` keeps its own license.
+
 ## Dependency Graph
 
 Made with [goda](https://github.com/loov/goda):

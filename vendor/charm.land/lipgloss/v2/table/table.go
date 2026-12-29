@@ -326,23 +326,30 @@ func (t *Table) Wrap(w bool) *Table {
 
 // String returns the table as a string.
 func (t *Table) String() string {
+	// Render nil data as empty on a copy so the caller's table is untouched.
+	if t.data == nil {
+		tc := *t
+		tc.data = NewStringData()
+		return tc.String()
+	}
+
 	hasHeaders := len(t.headers) > 0
-	hasRows := t.data != nil && t.data.Rows() > 0
+	hasRows := t.data.Rows() > 0
 
 	if !hasHeaders && !hasRows {
 		return ""
 	}
 
-	// Add empty cells to the headers, until it's the same length as the longest
-	// row (only if there are at headers in the first place).
-	if hasHeaders {
-		for i := len(t.headers); i < t.data.Columns(); i++ {
-			t.headers = append(t.headers, "")
-		}
+	// Pad only for this render. Appending to t.headers can overwrite the
+	// caller's slice and leave extra columns when the data shrinks.
+	headers := t.headers
+	if hasHeaders && len(headers) < t.data.Columns() {
+		headers = make([]string, t.data.Columns())
+		copy(headers, t.headers)
 	}
 
 	// Do all the sizing calculations for width and height.
-	t.resize()
+	t.resize(headers)
 
 	var sb strings.Builder
 
@@ -352,7 +359,7 @@ func (t *Table) String() string {
 	}
 
 	if hasHeaders {
-		sb.WriteString(t.constructHeaders())
+		sb.WriteString(t.constructHeaders(headers))
 	}
 
 	var bottom string
@@ -436,9 +443,9 @@ func (t *Table) constructBottomBorder() string {
 
 // constructHeaders constructs the headers for the table given it's current
 // header configuration and data.
-func (t *Table) constructHeaders() string {
+func (t *Table) constructHeaders(headers []string) string {
 	var s strings.Builder
-	cells := make([]string, 0, len(t.headers)*2+1)
+	cells := make([]string, 0, len(headers)*2+1)
 	height := t.heights[0]
 
 	left := strings.Repeat(t.borderStyle.Render(t.border.Left)+"\n", height)
@@ -446,7 +453,7 @@ func (t *Table) constructHeaders() string {
 		cells = append(cells, left)
 	}
 
-	for j, header := range t.headers {
+	for j, header := range headers {
 		cellStyle := t.style(HeaderRow, j)
 
 		// NOTE(@andreynering): We always truncate headers.
@@ -459,7 +466,7 @@ func (t *Table) constructHeaders() string {
 				Render(header),
 		)
 
-		if j < len(t.headers)-1 && t.borderColumn {
+		if j < len(headers)-1 && t.borderColumn {
 			cells = append(cells, left)
 		}
 	}
@@ -479,9 +486,9 @@ func (t *Table) constructHeaders() string {
 		if t.borderLeft {
 			s.WriteString(t.borderStyle.Render(t.border.MiddleLeft))
 		}
-		for i := range t.headers {
+		for i := range headers {
 			s.WriteString(t.borderStyle.Render(strings.Repeat(t.border.Top, t.widths[i])))
-			if i < len(t.headers)-1 && t.borderColumn {
+			if i < len(headers)-1 && t.borderColumn {
 				s.WriteString(t.borderStyle.Render(t.border.Middle))
 			}
 		}
