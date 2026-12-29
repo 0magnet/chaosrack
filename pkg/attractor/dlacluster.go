@@ -17,7 +17,7 @@ var modelDLACluster = mathModel("dla", "DLA Cluster", soundFigureOf(newDLACluste
 	modelKnob("dla-chance", "chance", 1, 1, 99, 1),
 	modelDial("dla-color", "color", 0, []string{"time", "arm", "flow"}, nil),
 	modelDial("dla-dim", "dim", 0, flatOrSolid, nil),
-).reads("specks", "fill")
+).reads("pts", "fill")
 
 // dlaCluster is one at a panel's knobs.
 type dlaCluster struct {

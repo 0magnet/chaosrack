@@ -3898,7 +3898,7 @@ FEED lets the sound do it: the louder it is, the more of the specks above GROW c
 SEED is what it grows from: a dot, a line, a ring, or a ring that is grown into from its middle, in space a ball. STICK is how likely a speck stays where it touches. Below 1 it gets deeper into the gaps, and the branches are thick and close.
 WIND blows the specks down, or up below 0, and the cluster grows against it. CHANCE is another cluster of the same kind for each number. The same knobs always give the same cluster, on the page and in the native rack.
 DIM 3-D grows it in space. That is a cluster of its own, and its far side is dimmer. It ends at the edge of the picture, for some kinds before all specks are used.
-SPECKS under the knobs is how many there are. FILL is its dimension, how the cluster gets wider with more of them, measured from a dot only: 2 would fill the plane.
+PTS under the knobs is how many specks there are. FILL is its dimension, how the cluster gets wider with more of them, measured from a dot only: 2 would fill the plane.
 
 A note lights a twelfth of the specks by their age, C the first that came.
 COLOR says what the color goes by: when each speck came, which arm it is on, counted from the seed, or how many hang on it, as a river is wider downstream.
