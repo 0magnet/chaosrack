@@ -2,7 +2,7 @@
 
 # Models: Solids
 
-[← All models](README.md) · [Maps](maps.md) · [Geometry](geometry.md)
+[← All models](README.md) · [Fractals](fractals.md) · [Geometry](geometry.md)
 
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
