@@ -12,6 +12,8 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/0magnet/chaosrack/pkg/ffmpeg"
 )
 
 const songTestRate = 48000
@@ -128,15 +130,15 @@ func TestASongStartsWhereItIsAsked(t *testing.T) {
 }
 
 func TestWithoutFFmpegOnlyWAVPlays(t *testing.T) {
-	defer func(was string) { ffmpegNamed = was }(ffmpegNamed)
-	ffmpegNamed = "no-such-program-here"
+	defer func(was string) { ffmpeg.Program = was }(ffmpeg.Program)
+	ffmpeg.Program = "no-such-program-here"
 	if _, _, err := songRead(t, folderWith(t, "a.mp3", []byte("x")).Open("a.mp3", 0)); !errors.Is(err, ErrNoDecoder) {
 		t.Errorf("an mp3 without ffmpeg: %v", err)
 	}
 }
 
 func TestFFmpegReadsTheOthers(t *testing.T) {
-	if _, err := exec.LookPath(ffmpegNamed); err != nil {
+	if _, err := ffmpeg.Find(); err != nil {
 		t.Skip("no ffmpeg here")
 	}
 	f := folderWith(t, "a: b.flac", nil)
@@ -144,7 +146,7 @@ func TestFFmpegReadsTheOthers(t *testing.T) {
 	if err := os.WriteFile(wav, wavMade(wavPCM, 16, 44100, 2, 2), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := exec.Command(ffmpegNamed, "-y", "-loglevel", "error", "-i", wav, "file:"+f.files.Place("a: b.flac")).CombinedOutput(); err != nil { //nolint:gosec // the test's own files
+	if out, err := exec.Command(ffmpeg.Program, "-y", "-loglevel", "error", "-i", wav, "file:"+f.files.Place("a: b.flac")).CombinedOutput(); err != nil { //nolint:gosec // the test's own files
 		t.Fatalf("ffmpeg writes no flac: %s", out)
 	}
 	s := f.Open("a: b.flac", 50)
@@ -166,11 +168,11 @@ func TestNothingOutsideTheFolderPlays(t *testing.T) {
 // A video with no sound is as long in silence as its picture, and one that is
 // none is refused.
 func TestASilentVideoLastsAsLongAsItsPicture(t *testing.T) {
-	if _, err := exec.LookPath(ffmpegNamed); err != nil {
+	if _, err := ffmpeg.Find(); err != nil {
 		t.Skip("no ffmpeg here")
 	}
 	dir := t.TempDir()
-	if out, err := exec.Command(ffmpegNamed, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=64x36:r=10:d=2", filepath.Join(dir, "a.mkv")).CombinedOutput(); err != nil { //nolint:gosec // the test's own file
+	if out, err := exec.Command(ffmpeg.Program, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=64x36:r=10:d=2", filepath.Join(dir, "a.mkv")).CombinedOutput(); err != nil { //nolint:gosec // the test's own file
 		t.Skipf("ffmpeg writes no video: %s", out)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "b.mp4"), make([]byte, 4000), 0o600); err != nil {
@@ -209,7 +211,7 @@ func TestSamplesThatAreNoSoundAreLeftOut(t *testing.T) {
 			}
 		}
 		names := []string{"a.wav"}
-		if _, err := exec.LookPath(ffmpegNamed); err == nil {
+		if _, err := ffmpeg.Find(); err == nil {
 			names = append(names, "a.wma") // which ffmpeg reads, whatever its name
 		}
 		for _, name := range names {

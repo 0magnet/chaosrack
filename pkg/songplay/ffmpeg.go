@@ -6,48 +6,51 @@ import (
 	"bufio"
 	"context"
 	"encoding/binary"
-	"errors"
 	"fmt"
 	"io"
 	"math"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
-	"time"
+
+	"github.com/0magnet/chaosrack/pkg/ffmpeg"
 )
 
 // ErrNoDecoder is a song of a kind that takes ffmpeg, where there is none.
-var ErrNoDecoder = errors.New("needs ffmpeg, which is not installed")
-
-// ffmpegNamed is the program that reads what the rack cannot. Tests change it.
-var ffmpegNamed = "ffmpeg"
+var ErrNoDecoder = ffmpeg.ErrMissing
 
 // ffmpegRead reads the file at path to its end through ffmpeg.
 func (s *Song) ffmpegRead(ctx context.Context, path string, from float64, rate int) error {
-	bin, err := exec.LookPath(ffmpegNamed)
-	if err != nil {
-		return ErrNoDecoder
+	if _, err := ffmpeg.Find(); err != nil {
+		return err
 	}
-	// file: keeps a name with a colon in it from being an address.
-	in := "file:" + path
-	length := ffmpegLength(ctx, bin, in)
-	args := []string{"-nostdin", "-loglevel", "error"}
-	if start := s.lengthSet(length, from); start > 0 {
+	in := ffmpeg.Name(path)
+	var args []string
+	if start := s.lengthSet(ffmpegLength(ctx, in), from); start > 0 {
 		args = append(args, "-ss", strconv.FormatFloat(start, 'f', 3, 64))
 	}
-	args = append(args, "-i", in, "-map", "0:a:0", "-f", "f32le", "-ac", "2", "-ar", strconv.Itoa(rate), "-")
-	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // a song in the folder the operator named, as one argument
-	cmd.WaitDelay = time.Second
-	out, err := cmd.StdoutPipe()
+	args = append(args, "-i", in, "-map", "0:a:0", "-f", "f32le", "-ac", "2", "-ar", strconv.Itoa(rate), ffmpeg.Out(0))
+	run, err := ffmpeg.Start(ctx, 1, args...)
 	if err != nil {
 		return err
 	}
-	if err := cmd.Start(); err != nil {
-		return fmt.Errorf("ffmpeg: %w", err)
+	defer run.Wait() //nolint:errcheck // what it brought says whether it could
+	defer run.Stop()
+	brought := false
+	err = SamplesRead(run.Outs[0], func(p []float32) error {
+		brought = brought || len(p) > 0
+		return s.put(ctx, p, rate)
+	})
+	if err == nil && !brought && from == 0 {
+		return fmt.Errorf("%s is not a song ffmpeg reads", filepath.Base(path))
 	}
-	defer cmd.Wait() //nolint:errcheck // what it brought says whether it could
-	read, buf, brought := bufio.NewReader(out), make([]byte, 8*4096), false
+	return err
+}
+
+// SamplesRead gives put the samples of r, 32 bit floats, left and right in turn,
+// until its end or put's error.
+func SamplesRead(r io.Reader, put func([]float32) error) error {
+	read, buf := bufio.NewReader(r), make([]byte, 8*4096)
 	for {
 		n, err := io.ReadFull(read, buf)
 		p := make([]float32, n/8*2)
@@ -55,23 +58,18 @@ func (s *Song) ffmpegRead(ctx context.Context, path string, from float64, rate i
 			p[i] = math.Float32frombits(binary.LittleEndian.Uint32(buf[4*i:]))
 		}
 		samplesClean(p)
-		brought = brought || len(p) > 0
-		if perr := s.put(ctx, p, rate); perr != nil {
+		if perr := put(p); perr != nil {
 			return perr
 		}
 		if err != nil {
-			if !brought && from == 0 {
-				return fmt.Errorf("%s is not a song ffmpeg reads", filepath.Base(path))
-			}
-			return nil
+			return nil //nolint:nilerr // the end, whatever ended it
 		}
 	}
 }
 
 // ffmpegLength is how long ffmpeg says in is, in seconds, 0 if it does not.
-func ffmpegLength(ctx context.Context, bin, in string) float64 {
-	said, _ := exec.CommandContext(ctx, bin, "-nostdin", "-hide_banner", "-i", in).CombinedOutput() //nolint:errcheck,gosec // it wants an output, and says the length first
-	_, after, _ := strings.Cut(string(said), "Duration: ")
+func ffmpegLength(ctx context.Context, in string) float64 {
+	_, after, _ := strings.Cut(ffmpeg.Said(ctx, in), "Duration: ")
 	clock, _, _ := strings.Cut(after, ",")
 	var h, m int
 	var sec float64

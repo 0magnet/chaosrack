@@ -8,12 +8,13 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/ffmpeg"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
 
@@ -143,61 +144,53 @@ func y4mFileOpen(path string) (Source, error) {
 	return p, nil
 }
 
+// FitFilter is ffmpeg's filter that brings a picture down to WidthMax by
+// HeightMax, its shape kept.
+var FitFilter = fmt.Sprintf("scale='min(%d,iw)':'min(%d,ih)':force_original_aspect_ratio=decrease", WidthMax, HeightMax)
+
 // ffmpegOpen plays any video file ffmpeg reads, converted to y4m in a
 // pipe, scaled to fit, read as the options how say.
 func ffmpegOpen(path string, how ...string) (Source, error) {
 	if _, err := os.Stat(path); err != nil {
 		return nil, err
 	}
-	bin, err := exec.LookPath("ffmpeg")
-	if err != nil {
+	args := slices.Concat(how, []string{"-i", ffmpeg.Name(path), "-vf", FitFilter, "-an", "-f", "yuv4mpegpipe", "-pix_fmt", "yuv420p", ffmpeg.Out(0)})
+	run, err := ffmpeg.Start(context.Background(), 1, args...)
+	if errors.Is(err, ffmpeg.ErrMissing) {
 		return nil, fmt.Errorf("%s: only y4m files and stills are read without ffmpeg, which is not on the PATH", path)
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	scale := fmt.Sprintf("scale='min(%d,iw)':'min(%d,ih)':force_original_aspect_ratio=decrease", WidthMax, HeightMax)
-	args := append([]string{"-nostdin", "-loglevel", "error"}, how...)
-	args = append(args, "-i", path, "-vf", scale, "-an", "-f", "yuv4mpegpipe", "-pix_fmt", "yuv420p", "-")
-	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // the file the operator named, as one argument
-	out, err := cmd.StdoutPipe()
 	if err != nil {
-		cancel()
 		return nil, err
 	}
-	said := &headWriter{most: 2048}
-	cmd.Stderr = said
-	if err := cmd.Start(); err != nil {
-		cancel()
-		return nil, fmt.Errorf("ffmpeg: %w", err)
-	}
-	y, err := y4mOpen(out)
+	y, err := y4mOpen(run.Outs[0])
 	if err != nil {
-		cancel()
-		cmd.Wait() //nolint:errcheck,gosec // ffmpeg says why on stderr
-		if why := strings.TrimSpace(string(said.b)); why != "" {
-			return nil, fmt.Errorf("ffmpeg: %s", why)
+		run.Stop()
+		if why := run.Wait(); why != nil && why.Error() != "signal: killed" {
+			return nil, fmt.Errorf("ffmpeg: %w", why)
 		}
 		return nil, fmt.Errorf("%s through ffmpeg: %w", path, err)
 	}
 	p := &player{stop: make(chan struct{}), done: make(chan struct{})}
 	p.close = func() error {
-		cancel()
+		run.Stop()
 		return nil
 	}
 	go func() {
 		p.play(nil, y, false)
-		cancel()
-		cmd.Wait() //nolint:errcheck,gosec // stopped on purpose, or its error is the stream's
+		run.Stop()
+		run.Wait() //nolint:errcheck,gosec // stopped on purpose, or its error is the stream's
 	}()
 	return p, nil
 }
 
-// headWriter keeps the first most bytes written to it.
-type headWriter struct {
-	b    []byte
-	most int
+// Y4M is a picture as ffmpeg writes it to a pipe.
+type Y4M struct{ read *y4mReader }
+
+// Y4MOpen reads r's header.
+func Y4MOpen(r io.Reader) (*Y4M, error) {
+	y, err := y4mOpen(r)
+	return &Y4M{y}, err
 }
 
-func (w *headWriter) Write(p []byte) (int, error) {
-	w.b = append(w.b, p[:min(len(p), w.most-len(w.b))]...)
-	return len(p), nil
-}
+// Next is the next frame, io.EOF after the last.
+func (y *Y4M) Next() (*Frame, error) { return y.read.next() }
