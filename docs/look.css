@@ -1,0 +1,5 @@
+body{background:#0d1014;color:#d8dde3;font:14px/1.45 system-ui,sans-serif;margin:24px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 6px}h3{font-size:14px;margin:22px 0 6px}
+p.lead,.small{color:#9aa4ae;max-width:1000px}.small{font-size:12.5px}
+a{color:#7fb6ff;text-decoration:none}a:hover{text-decoration:underline}
+table{border-collapse:collapse}th,td{border:1px solid #232930;padding:3px 6px}

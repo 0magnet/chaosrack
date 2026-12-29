@@ -22,6 +22,7 @@ import (
 const (
 	compareDir          = "docs/compare"
 	comparePagePath     = "docs/compare.html"
+	lookPath            = "docs/look.css" // the look every page of docs/ shares
 	compareEvidencePath = compareDir + "/evidence.md"
 )
 
@@ -148,11 +149,15 @@ func comparisonRead(dir string) (*comparison, error) {
 			return nil, fmt.Errorf("%s: %w", part.file, err)
 		}
 	}
+	look, err := os.ReadFile(filepath.Join(dir, "..", filepath.Base(lookPath))) //nolint:gosec // the repository's own file
+	if err != nil {
+		return nil, err
+	}
 	style, err := os.ReadFile(filepath.Join(dir, "page.css")) //nolint:gosec // the repository's own file
 	if err != nil {
 		return nil, err
 	}
-	c.style = string(style)
+	c.style = string(look) + string(style)
 	return c, nil
 }
 
