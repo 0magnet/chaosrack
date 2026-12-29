@@ -121,7 +121,6 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 			screensRun(sc, &screensWanted, screens, stop, &screensSpent)
 		}()
 	}
-	var timing timingMeter
 	prompter, _ := rack.(Prompter)
 
 	refresh := time.NewTicker(opt.RefreshEvery)
@@ -129,7 +128,9 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 	next := time.NewTimer(0)
 	defer next.Stop()
 	var (
+		timing   timingMeter
 		stats    framestats.Recorder
+		shown    = framesShown{stats: &stats, timing: &timing}
 		drawTime time.Duration
 		frames   int
 		last     time.Time
@@ -193,6 +194,7 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 			dirty = true
 		case r := <-scenes:
 			c.SceneTake(r.img, r.err)
+			shown.modelTake(r)
 			dirty = true
 		case imgs := <-screens:
 			c.ScreensTake(imgs)
@@ -215,12 +217,11 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 			ts.Present(c.Image, changed)
 			drawTime += time.Since(start)
 			frames++
-			stats.Frame(start)
-			timing.frame(start)
 			// Only a frame presented holds the next one back: a look that
 			// found nothing changed (a screen as it was) does not.
 			last = start
 		}
+		shown.look(start, len(changed) > 0)
 		want.set(c.SceneSize())
 		if opt.ScenePaneSet != nil && c.scenePane != paneTold {
 			paneTold = c.scenePane
@@ -230,6 +231,29 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 		dirty = c.nextFrameArm(next)
 		armed = dirty
 	}
+}
+
+// framesShown counts the frames the window shows: the panel's, and the model's that the
+// front end draws over it, one that has both once.
+type framesShown struct {
+	stats  *framestats.Recorder
+	timing *timingMeter
+	at     time.Time // the last one counted
+	model  bool      // the front end was given a frame of the model since the last look
+}
+
+func (f *framesShown) modelTake(r sceneResult) { f.model = r.img == nil && r.err == nil }
+
+// look is a look at the panel at t, which presented a frame of it or not.
+func (f *framesShown) look(t time.Time, presented bool) {
+	shown := presented || f.model
+	f.model = false
+	if !shown || t.Sub(f.at) < frameGap {
+		return
+	}
+	f.at = t
+	f.stats.Frame(t)
+	f.timing.frame(t)
 }
 
 // screenWant is the screens wanted and at what sizes, which the canvas sets

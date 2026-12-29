@@ -182,14 +182,18 @@ func (c *Canvas) SceneSize() image.Point {
 	return image.Pt(c.scenePane.Dx()/2, c.scenePane.Dy()/2)
 }
 
-// SceneTake is a new picture of the model, or the error drawing it.
+// SceneTake is a new picture of the model, or the error drawing it. With no picture
+// the front end shows the model itself, and a pane left black for it stays as it is.
 func (c *Canvas) SceneTake(img *image.RGBA, err error) {
+	said := c.sceneErr
 	if err != nil {
 		c.sceneErr = err.Error()
 	} else {
-		c.scene, c.sceneErr = img, ""
+		c.sceneErr = ""
+		c.sceneFresh = c.sceneFresh || img != nil || c.scene != nil
+		c.scene = img
 	}
-	c.sceneFresh = true
+	c.sceneFresh = c.sceneFresh || c.sceneErr != said
 }
 
 // layout places the panes in a window of size.
