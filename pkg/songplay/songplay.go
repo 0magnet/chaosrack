@@ -238,3 +238,43 @@ func (s *Song) wavRead(ctx context.Context, w *wavFile, from float64, rate int) 
 		}
 	}
 }
+
+// filesPicked are files by their paths, as a person chose them.
+type filesPicked []string
+
+func (f filesPicked) Files() ([]string, error) { return f, nil }
+
+func (f filesPicked) Place(name string) string { return name }
+
+func (f filesPicked) Open(name string) (*os.File, fs.FileInfo, error) {
+	file, err := os.Open(name) //nolint:gosec // one that a person chose
+	if err != nil {
+		return nil, nil, err
+	}
+	is, err := file.Stat()
+	if err == nil && !is.Mode().IsRegular() {
+		err = fmt.Errorf("%s is no file", filepath.Base(name))
+	}
+	if err != nil {
+		file.Close() //nolint:errcheck,gosec // read only
+		return nil, nil, err
+	}
+	return file, is, nil
+}
+
+// FilesPicked are the songs among paths, or with videos the videos and pictures, to
+// play at rate samples a second.
+func FilesPicked(paths []string, videos bool, rate int) *Folder {
+	var picked filesPicked
+	for _, p := range paths {
+		wanted := songdeck.Song(p, "")
+		if videos {
+			wanted = videodeck.Video(p, "") || videodeck.Picture(p, "")
+		}
+		if wanted && len(picked) < songdeck.SongsMost {
+			picked = append(picked, p)
+		}
+	}
+	songdeck.Sort(picked, func(p string) string { return p })
+	return &Folder{files: picked, rate: rate, videos: videos}
+}
