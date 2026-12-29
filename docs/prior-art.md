@@ -66,6 +66,14 @@ Collections of chaotic systems, which also lead to the paper of each:
 - [Quaternion Julia sets](https://paulbourke.net/fractals/quatjulia/): the constants of Paul Bourke's
   gallery, and [Keenan Crane's](https://www.cs.cmu.edu/~kmcrane/Projects/QuaternionJulia/) way to draw
   them on a graphics card
+- [Indra's Pearls](https://en.wikipedia.org/wiki/Indra%27s_Pearls_(book)) by Mumford, Series and
+  Wright, 2002, whose recipes and search through the words the Kleinian Groups follow, by way of
+  [Heinrich Apfelmus's page on quasi-Fuchsian groups](https://diagrams.github.io/gallery/Quasifuchsian.html),
+  and the [Riley slice](https://en.wikipedia.org/wiki/Riley_slice) of Keen and Series, 1994
+- [Diffusion-limited aggregation](https://en.wikipedia.org/wiki/Diffusion-limited_aggregation) of
+  Witten and Sander, 1981, with the seeds and the stickiness of
+  [Paul Bourke's page](https://paulbourke.net/fractals/dla/), and
+  [Bowler and Ball](https://arxiv.org/abs/cond-mat/0404650) for its dimension in space
 - [Lyapunov fractals](https://en.wikipedia.org/wiki/Lyapunov_fractal) after
   [Markus and Hess](https://doi.org/10.1016/0097-8493%2889%2990019-8), 1989, and
   [Inigo Quilez's page](https://iquilezles.org/articles/lyapunovfractals/) on drawing them fast

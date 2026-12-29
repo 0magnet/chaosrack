@@ -68,7 +68,7 @@ The outer ring of the MODEL knob picks which kind, the inner ring which model, a
 Attractors — chaotic flows integrated in three dimensions: Lorenz, Rössler, Chua and the rest, then the nineteen simple systems of J. C. Sprott, 1994, a morph between them, and the system you type in yourself
 
 <!-- key: cat.Maps -->
-Maps — discrete iterated systems (Hénon, Ikeda, the standard map…) rather than flows, the bifurcation plot of one, and the Poincaré section that turns a flow into one; and two pictures of all of a rule at once, the Lyapunov Map and the Buddhabrot; and the solids whose rule goes on in space, the Mandelbulb, the Mandelbox and the Quaternion Julia
+Maps — discrete iterated systems (Hénon, Ikeda, the standard map…) rather than flows, the bifurcation plot of one, and the Poincaré section that turns a flow into one; and two pictures of all of a rule at once, the Lyapunov Map and the Buddhabrot; and the solids whose rule goes on in space, the Mandelbulb, the Mandelbox and the Quaternion Julia; and the Kleinian Groups, whose rule is two maps in every order
 
 <!-- key: cat.Scope -->
 Scope — what an oscilloscope draws: Lissajous figures, the Graphic Artist, Pong, Fourier Text, the Scope Clock, the Bouncing Ball and the X/Y scope
@@ -91,7 +91,7 @@ Audio — displays of the live signal: the spectrogram, the recurrence plot, the
 
 <!-- key: cat.Math -->
 Math — ideas from mathematics, drawn: the Number Tree, the Rubber Bands, the Unit Distances, the Chair Tiling, the Zeta Path, the Elliptic Curve, the Foldless Map, the Billiards, the Billiard Room,
-the Flat Chords, the Double Cover, the Mandelbrot Loop, the Basins of Attraction, the Escape Map, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing and the Coupled Pair. Notes light all but the last
+the Flat Chords, the Double Cover, the Mandelbrot Loop, the Basins of Attraction, the Escape Map, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing, the DLA Cluster and the Coupled Pair. Notes light all but the last
 
 <!-- key: cat.Video -->
 Video — what the Video bay has on, or the camera (CAM, on the Console): Video, the picture itself on a plane, and Rutt-Etra, the picture scanned into lines that stand out as far as it is bright;

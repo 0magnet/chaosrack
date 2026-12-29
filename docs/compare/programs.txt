@@ -14,7 +14,7 @@
 checked | 2026-12-27
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
-y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave lufs thd decay shader isf grid midi rec flame random basin buddha lyapmap solids
+y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave lufs thd decay shader isf grid midi rec flame random basin buddha lyapmap solids kleinian dla
 ios n: There is no app. The page opens in Safari on an iPad, which counts under Runs in a browser.
 browser y: Two more pages draw the panel on canvas: one with the whole rack, and an experiment that keeps the rest of the page.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
@@ -86,6 +86,7 @@ e livecode | docs/features.md | custom equations
 e flame basin | docs/models/README.md | the Fractal Flame under maps, the Basins of Attraction under math
 e buddha lyapmap | manual/models.md | the Buddhabrot and the Lyapunov Map under maps, with their equations and sources
 e solids | manual/models.md | the Mandelbulb, the Mandelbox and the Quaternion Julia under maps, with their rules and sources
+e kleinian dla | manual/models.md | the Kleinian Groups under maps and the DLA Cluster under math, with their rules and sources
 e random | manual/display.md | RANDOM, MUTATE and sixteen variations in the Grid
 e timeline | docs/scenes.md | interpolated keys and the page's key editor
 e pitch | docs/models/audio.md | "The notes heard in the sound say where the ribbon lies and what color it has"
@@ -928,7 +929,7 @@ e chaosm random | https://www.freelists.org/post/chaoscope/Finding-worthy-attrac
 e rest | https://www.chaoscope.org/ | the site answered 403, so its own feature list was not read
 
 P | JWildfire | https://jwildfire.overwhale.com | Java | LGPL-2.1 or later | $
-y: desktop attract equation models3d script modules rec flame timeline random
+y: desktop attract equation models3d script modules rec flame timeline random kleinian dla
 term p: Command-line programs for rendering and for random flames.
 bands p: Its Dancing Flames move to a sound file, not to live sound.
 shader p: It renders on the graphics card, and some of its formulas come from shaders.
@@ -956,3 +957,5 @@ e stl | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/mesh
 e term | https://github.com/thargor6/JWildfire cli | cliFlameRenderer.sh, cliRandomFlameGenerator.sh
 e buddha | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/AbstractFractWFFunc.java | the settings buddhabrot_mode and buddhabrot_min_iter; its CHANGES.txt: "buddhabrot (="ghostly") mode for all fractal variations"
 e solids | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/FlameBulbFunc.java | "adapted from the Mandelbulb3d code for IQBulb"
+e kleinian | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation/KleinGroupFunc.java | "meant to make it easier to create "interesting" Kleinian group limit sets"; its recipes include Grandma, Maskit and Riley
+e dla | https://github.com/thargor6/JWildfire src/org/jwildfire/create/tina/variation | DLAWFFunc.java and DLA3DWFFunc.java, with the settings max_iter, seed and jitter

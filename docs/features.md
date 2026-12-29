@@ -58,7 +58,10 @@ What the rack can do, how it does it, and where the methods come from.
   ways of all numbers that leave the Mandelbrot set, or of those that stay, as
   one count or as three in red, green and blue. The **Mandelbulb**, the
   **Mandelbox** and the **Quaternion Julia** sets are solids, lit and shaded, that
-  can be turned, cut open and picked on for a way to hear.
+  can be turned, cut open and picked on for a way to hear. The **Kleinian Groups**
+  are the limit sets of Indra's Pearls, spirals of circles drawn as one line, flat or
+  on the sphere, and the **DLA Cluster** grows branches of specks that wander until
+  they stick, as far as a knob or the sound says.
 - **Analysis**: largest Lyapunov exponent of whatever is on screen, per unit
   time for flows and per iterate for maps; a bifurcation explorer; a
   recurrence plot.

@@ -161,6 +161,16 @@ link | https://chaosrack.magnetosphere.net/#quatjulia
 what | Slices of Julia sets in four dimensions, 14 known ones and all between them
 like | [Keenan Crane's program](https://www.cs.cmu.edu/~kmcrane/Projects/QuaternionJulia/) drew them on a graphics card. Pictures only.
 
+Kleinian Groups
+link | https://chaosrack.magnetosphere.net/#kleinian
+what | Limit sets of groups of two maps, as in Indra's Pearls: spirals of circles as one line, in the plane or on the sphere, to turn, to change and to hear
+like | [JWildfire](https://jwildfire.overwhale.com) has recipes for many of them in its flames, as points. Pictures only.
+
+DLA Cluster
+link | https://chaosrack.magnetosphere.net/#dla
+what | A cluster that specks grow by wandering until they stick, in the plane or in space. A knob or the sound says how far it has grown
+like | [JWildfire](https://jwildfire.overwhale.com) has both kinds too, with up to a set count of specks in a flame. Pictures only.
+
 Hopf Rings
 link | https://chaosrack.magnetosphere.net/#hopf&lw=2&rot=30,25,0&p.hopf-ring=0
 what | Circles in space, any two of them linked

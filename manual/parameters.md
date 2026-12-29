@@ -1714,6 +1714,57 @@ z — where the picked place is from the back, -1, to the front, 1.
 <!-- key: p.quatjulia-hand -->
 hand — what a hand on the solid does: pick puts the place where you press and drag, turn turns the view as on other models. Beside the solid a hand always turns.
 
+### Kleinian Groups group
+
+<!-- key: p.kleinian-group -->
+group — which group it is, or which one the other knobs go from.
+They are: 1 Apollonian gasket, 2 cusp 1/15, 3 cusp 3/10, 4 cusp 2/5, 5 golden mean, 6 double cusp 1/10, 7 double cusp 1/3, 8 double spirals, 9 seahorses, 10 curls, 11 sails, 12 figure-eight knot, 13 Riley 1/3, 14 Riley 1/4, 15 Riley 2/5.
+
+### Kleinian Groups a re
+
+<!-- key: p.kleinian-ar -->
+a re — how much is added to the real part of the trace of a.
+
+### Kleinian Groups a im
+
+<!-- key: p.kleinian-ai -->
+a im — how much is added to the imaginary part of the trace of a. The spirals turn by it.
+
+### Kleinian Groups b re
+
+<!-- key: p.kleinian-br -->
+b re — how much is added to the real part of the trace of b.
+
+### Kleinian Groups b im
+
+<!-- key: p.kleinian-bi -->
+b im — how much is added to the imaginary part of the trace of b.
+
+### Kleinian Groups ab re
+
+<!-- key: p.kleinian-cr -->
+ab re — how much is added to the real part of the trace of a and b one after the other. Away from 0 the line is not closed any more.
+
+### Kleinian Groups ab im
+
+<!-- key: p.kleinian-ci -->
+ab im — how much is added to the imaginary part of that trace.
+
+### Kleinian Groups detail
+
+<!-- key: p.kleinian-detail -->
+detail — how often the line is made finer, 1 to 7. Each time its steps are half as long, until it has some 22000 places.
+
+### Kleinian Groups color
+
+<!-- key: p.kleinian-color -->
+color — what the color goes by: word is where each place's word stands in their order, letter its first letter, and depth how many letters it has.
+
+### Kleinian Groups dim
+
+<!-- key: p.kleinian-dim -->
+dim — the set in the plane, or on the sphere that the plane is a picture of.
+
 ### Fractal Curve type
 
 <!-- key: p.fractalcurve-type -->
@@ -1785,6 +1836,46 @@ size — how large the first circle is against the outer one. The second fills t
 
 <!-- key: p.circlepacking-count -->
 count — how many circles are drawn, the largest first.
+
+### DLA Cluster seed
+
+<!-- key: p.dla-seed -->
+seed — what the cluster grows from: a dot, a line, a ring, or a ring, in space a ball, that is grown into from its middle.
+
+### DLA Cluster grow
+
+<!-- key: p.dla-grow -->
+grow — how many specks there are, 10 to 10000. The cluster is shown as it was at that count.
+
+### DLA Cluster feed
+
+<!-- key: p.dla-feed -->
+feed — how many of the specks above GROW come with a loud sound: none at 0, all at 1.
+
+### DLA Cluster stick
+
+<!-- key: p.dla-stick -->
+stick — how likely a speck stays where it touches, 0.1 to 1. The lower, the closer the branches.
+
+### DLA Cluster wind
+
+<!-- key: p.dla-wind -->
+wind — how much the specks are blown down, or up below 0. The cluster grows against it.
+
+### DLA Cluster chance
+
+<!-- key: p.dla-chance -->
+chance — another cluster of the same kind for each number, 1 to 99.
+
+### DLA Cluster color
+
+<!-- key: p.dla-color -->
+color — what the color goes by: time is when each speck came, arm which speck on the seed it goes back to, and flow how many specks hang on it.
+
+### DLA Cluster dim
+
+<!-- key: p.dla-dim -->
+dim — a cluster in the plane, or another one in space.
 
 ### Chaos Game type
 
@@ -2778,7 +2869,7 @@ round the circuit, so at the same speed a longer figure is a lower note. A
 solid always sounds this way; a figure does while B is on.
 
 The Zeta Path, the Elliptic Curve, the Billiards, the Flat Chords, the Double Cover, the Mandelbrot Loop,
-the Basins of Attraction, the Escape Map, the Lyapunov Map, the Buddhabrot, the Mandelbulb, the Mandelbox, the Quaternion Julia, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing, the Remainder Circle and the Curlicues have a waveform of their own, which plays
+the Basins of Attraction, the Escape Map, the Lyapunov Map, the Buddhabrot, the Mandelbulb, the Mandelbox, the Quaternion Julia, the Kleinian Groups, the Hopf Rings, the Hilbert Curve, the Fractal Curve, the Rough Wave, the Fractal Tree, the Circle Packing, the DLA Cluster, the Remainder Circle and the Curlicues have a waveform of their own, which plays
 instead, on the page and in the native rack, until B is on. Their HZ is how
 often it comes round.
 
@@ -3377,6 +3468,19 @@ How many cells the line goes through.
 
 <!-- key: ro.long -->
 How long the line is, the side of the square or the cube being 1.
+
+### Kleinian Groups readouts
+
+<!-- key: ro.letters -->
+How many letters the longest word has that the line needed.
+
+<!-- key: ro.dimension -->
+The dimension of the fractal shown, as measured on it, or a dash where there is too little to measure. 1 is a line, 2 fills the plane.
+
+### DLA Cluster readout
+
+<!-- key: ro.specks -->
+How many specks the cluster has now.
 
 ### Lyapunov readout
 

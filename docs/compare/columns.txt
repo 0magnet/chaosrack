@@ -86,3 +86,5 @@ basin | Basins of attraction
 buddha | Buddhabrot
 lyapmap | Lyapunov fractal
 solids | Solid fractals (Mandelbulb, Mandelbox)
+kleinian | Kleinian limit sets
+dla | DLA growth
