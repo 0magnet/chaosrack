@@ -12,8 +12,8 @@ import (
 
 // The MODEL cell, a standard cell like the ones beside it: the encoder turns
 // through the categories and the small knob through the models of the one it is
-// on, each named on its own display. A press on a display, or a finger's tap on
-// its knob, opens its list; one on the cell's name lists every model.
+// on, each named on its own display. A press on the upper display, or a finger's tap
+// on its knob, lists the categories; one on the lower or on the cell's name every model.
 
 // buildBayRotary is the cell that picks which of this bay's models plays.
 func buildBayRotary(label string, bay int, modes []string) js.Value {
@@ -64,7 +64,7 @@ func buildBayRotary(label string, bay int, modes []string) js.Value {
 	cell.Call("appendChild", sel)
 	cell.Call("appendChild", picker)
 	displayTapAdd(cell.Call("querySelector", ".punit-top .ledpickwrap"), catSel)
-	small := smallSelector{sel: sel, help: doc("bay-model-knob"), resetHelp: doc("bay-model-first")}
+	small := smallSelector{sel: sel, list: picker, help: doc("bay-model-knob"), resetHelp: doc("bay-model-first")}
 	small.reset = func() { stepSelect(sel.Get("id").String(), 0) }
 	small.turn = func() smallKnobTurn {
 		if t := bayTurnOf(sel); t != nil {

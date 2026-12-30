@@ -158,14 +158,14 @@ func (b *fingerBench) rowAt(k int) (float64, float64) {
 }
 
 // A tap on the large knob or the upper display lists the categories, one on the
-// small knob or the lower display the models of the category.
+// small knob or the lower display every model under its category.
 func TestATapOnTheModelCellOpensItsLists(t *testing.T) {
 	b := fingerBenchNew(t)
 	was := b.value()
 	x, y, r := b.knob()
 	upper, lower, small, _ := b.cell()
 	up, low := middleOf(upper), middleOf(lower)
-	categories, models := []string{"off", "Classics", "Sprott"}, []string{"Polyhedron", "Chestahedron", "Sacred Geometry"}
+	categories, models := []string{"off", "Classics", "Sprott"}, []string{"off", "#CLASSICS", "Lorenz"}
 	for name, p := range map[string]struct {
 		at    [2]float64
 		first []string

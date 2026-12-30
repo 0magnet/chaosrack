@@ -985,6 +985,7 @@ func ledPickWire() {
 		return
 	}
 	ledPickWired = true
+	defer wirePanelLists() // after the list has its options, below
 	sel := func(e js.Value) (js.Value, js.Value) {
 		p := e.Get("target")
 		if !p.Truthy() || !p.Get("classList").Truthy() || !p.Get("classList").Call("contains", "ledpick").Bool() {

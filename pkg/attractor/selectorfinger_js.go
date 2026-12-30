@@ -14,8 +14,7 @@ import (
 // A finger on a selector's knob. A tap opens the knob's list and a turn steps
 // it, by the rules the native rack has too (pkg/controlhand finger.go).
 //
-// The list is the browser's own, from a select laid unseen over the knob: iPad
-// Safari opens one only for a finger that taps the select itself.
+// The list is of a select laid unseen over the knob (panellistopen_js.go).
 
 // fingersClass is on the document once a finger has touched it, or from the
 // start where fingers are what there is. It puts the lists over the knobs.

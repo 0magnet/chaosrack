@@ -277,13 +277,11 @@ func (d *dragsCheck) touchesLists(name string) {
 	at := d.seen("#touches-list")
 	d.c.Eval(`window.__mouse=[]`)
 	d.tap(at)
-	if d.yes(`!!document.querySelector('.panel-canvas')`) {
-		d.expect(d.yes(`!!document.querySelector('.panel-list')`), name+": a tap on a display opens the list on a canvas")
-		d.escape()
-		d.expect(d.yes(`!document.querySelector('.panel-list')`), name+": and Escape closes it")
-	} else {
-		d.expect(d.yes(`__mouse.some(function(m){return m[0].id==='touches-list'&&!m[1]})`), name+": a tap on a display's list is left to open it")
-	}
+	const open = `[].some.call(document.querySelectorAll('.panel-list,.optshade'),function(l){return l.getClientRects().length>0})`
+	d.expect(d.yes(open), name+": a tap on a display opens the list")
+	d.expect(d.yes(`!__mouse.some(function(m){return m[0].id==='touches-list'&&!m[1]})`), name+": and not the browser's")
+	d.escape()
+	d.expect(!d.yes(open), name+": and Escape closes it")
 	d.expect(d.yes(`document.querySelector('#touches-list').options.length>1`), name+": with its positions in it")
 	d.c.Eval(`(function(){var l=document.querySelector('#touches-list');l.selectedIndex=1;l.dispatchEvent(new Event('change',{bubbles:true}))})()`)
 	d.expect(d.yes(`document.activeElement!==document.querySelector('#touches-list')&&document.querySelector('#touches-list').previousElementSibling.ledSel.selectedIndex===1`), name+": a choice from it is taken, and it lets the keyboard go")

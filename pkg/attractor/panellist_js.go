@@ -3,7 +3,6 @@
 package attractor
 
 import (
-	"math"
 	"strconv"
 	"syscall/js"
 
@@ -13,12 +12,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 )
 
-// The lists of the hybrid page's selectors, drawn on a canvas over the page.
-// Each is a select's of the panel (selectorfinger_js.go), whose own list the
-// browser is kept from opening by a press. The keyboard still opens that one.
-
-// panelListSel is a select of the panel.
-const panelListSel = rackFrameSel + " select"
+// The lists of the hybrid page's selectors (panellistopen_js.go), drawn on a canvas over
+// the page.
 
 // panelList is the open list.
 type panelList struct {
@@ -40,61 +35,20 @@ var panelListKeys = map[string]glterm.Key{
 	"PageUp": glterm.KeyPageUp, "PageDown": glterm.KeyPageDown, "Home": glterm.KeyHome, "End": glterm.KeyEnd,
 }
 
-// wirePanelLists has a press on a select of the panel open its list here.
-func wirePanelLists() {
-	listen := func(name string, fn func(e js.Value)) {
-		dom.Doc.Call("addEventListener", name, js.FuncOf(func(_ js.Value, a []js.Value) any {
-			fn(a[0])
-			return nil
-		}), map[string]any{"capture": true, "passive": false})
-	}
-	listen("mousedown", func(e js.Value) {
-		if pick := touchClosest(e.Get("target"), panelListSel); pick.Truthy() && e.Get("button").Int() == 0 {
-			e.Call("preventDefault")
-			panelListOf(pick, false)
-		}
-	})
-	var downX, downY float64
-	listen("touchstart", func(e js.Value) {
-		t := e.Get("changedTouches").Index(0)
-		downX, downY = t.Get("clientX").Float(), t.Get("clientY").Float()
-	})
-	listen("touchend", func(e js.Value) {
-		pick, t := touchClosest(e.Get("target"), panelListSel), e.Get("changedTouches").Index(0)
-		if !pick.Truthy() || e.Get("defaultPrevented").Bool() || !e.Get("cancelable").Bool() || e.Get("touches").Length() > 0 {
-			return
-		}
-		// No mousedown after it: that would open the browser's list.
-		e.Call("preventDefault")
-		if math.Hypot(t.Get("clientX").Float()-downX, t.Get("clientY").Float()-downY) <= touchTapMost {
-			panelListOf(pick, true)
-		}
-	})
-}
+func panelListUp() bool { return panelListOpen != nil }
 
-// panelListOf opens pick's list, with rows for a finger or for the mouse.
-func panelListOf(pick js.Value, finger bool) {
-	options := pick.Get("options")
-	if panelListOpen != nil || options.Length() == 0 || pick.Get("disabled").Bool() {
-		return
-	}
-	list := rackcanvas.OptionSheetList{Chosen: pick.Get("selectedIndex").Int(), Finger: finger,
+// panelListShow opens list, which is pick's.
+func panelListShow(pick js.Value, of panelListOptions, finger bool) {
+	list := rackcanvas.OptionSheetList{Labels: of.labels, Headings: of.headings, Chosen: of.chosen, Finger: finger,
 		Window: [2]float64{js.Global().Get("innerWidth").Float(), js.Global().Get("innerHeight").Float()},
-		Scale:  js.Global().Get("devicePixelRatio").Float()}
-	grouped := false
-	for i := range options.Length() {
-		o, heading := options.Index(i), ""
-		if p := o.Get("parentElement"); p.Get("tagName").String() == "OPTGROUP" {
-			heading, grouped = p.Get("label").String(), true
-		}
-		list.Labels = append(list.Labels, o.Get("label").String())
-		list.Headings = append(list.Headings, heading)
+		Scale:  js.Global().Get("devicePixelRatio").Float(),
+
+		Near: [4]float64{of.near.Get("left").Float(), of.near.Get("top").Float(), of.near.Get("width").Float(), of.near.Get("height").Float()}}
+	led := LEDColors[ledColorIndex()]
+	for to, hex := range map[*int]string{&list.Ink: led.Col, &list.Ground: led.BG, &list.Border: led.BD} {
+		v, _ := strconv.ParseInt(hex[1:], 16, 32) //nolint:errcheck // the table's are all colors
+		*to = int(v)
 	}
-	if !grouped {
-		list.Headings = nil
-	}
-	r := pick.Call("getBoundingClientRect")
-	list.Near = [4]float64{r.Get("left").Float(), r.Get("top").Float(), r.Get("width").Float(), r.Get("height").Float()}
 	sheet, err := rackcanvas.OptionSheetNew(list)
 	if err != nil {
 		panelCanvasProblem(err)
@@ -199,9 +153,5 @@ func (l *panelList) settle(pressOver bool) {
 		return nil
 	})
 	js.Global().Call("setTimeout", gone, 50)
-	if option >= 0 {
-		l.pick.Set("selectedIndex", option)
-		dom.Fire(l.pick, "input")
-		dom.Fire(l.pick, "change")
-	}
+	panelListChosen(l.pick, option)
 }

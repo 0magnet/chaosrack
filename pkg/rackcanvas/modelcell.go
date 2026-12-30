@@ -10,8 +10,8 @@ import (
 )
 
 // A selector whose options stand under headings is the MODEL cell's: its large
-// knob and upper display are the headings', its small knob and lower display the
-// options' under the one it is on, and its name's list has them all
+// knob and upper display are the headings', and its small knob the options' under the
+// one it is on. The list of its lower display and of its name has every option
 // (pkg/attractor modelcell_js.go).
 
 // listKind is which of a selector's options a list has.
@@ -20,7 +20,6 @@ type listKind int
 const (
 	listAll      listKind = iota
 	listHeadings          // the headings alone, each for its first option
-	listUnder             // the options under the present heading
 )
 
 // headedPart is what is at a place in a headed selector's cell.
@@ -34,11 +33,8 @@ const (
 
 // lists is the list a press on p opens.
 func (p headedPart) lists() listKind {
-	switch p {
-	case headedLarge:
+	if p == headedLarge {
 		return listHeadings
-	case headedSmall:
-		return listUnder
 	}
 	return listAll
 }

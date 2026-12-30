@@ -31,6 +31,8 @@ type OptionSheetList struct {
 	Near   [4]float64
 	Window [2]float64
 	Scale  float64
+	// Ink, Ground and Border are the display's that the list opens from, 0xRRGGBB.
+	Ink, Ground, Border int
 }
 
 // optionSheetID is the one control of an OptionSheet's rack.
@@ -50,6 +52,9 @@ func OptionSheetNew(l OptionSheetList) (*OptionSheet, error) {
 	c.content = c.rack
 	c.finger = l.Finger
 	c.listOpen(0, listAll)
+	if c.list != nil {
+		c.list.ink, c.list.ground, c.list.border = rackpic.RGB(l.Ink), rackpic.RGB(l.Ground), rackpic.RGB(l.Border)
+	}
 	return &OptionSheet{canvas: c, rack: r}, nil
 }
 

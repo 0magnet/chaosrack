@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// The page's MODEL cell under a finger: a tap opens the browser's list of the
+// The page's MODEL cell under a finger: a tap opens the list of the
 // categories or of the models, a turn of each knob steps it, and the model
 // follows the finger's rest.
 
@@ -25,7 +25,7 @@ const modelCellJS = `(function(){
   window.__up=true;document.addEventListener('pointerdown',function(){__up=false},true);document.addEventListener('pointerup',function(){__up=true},true);
   window.__under=null;document.addEventListener('pointerdown',function(e){var s=e.target.closest('select');__under=s},true);
   c.scrollIntoView({block:'center',inline:'center'});
-  window.__open=function(){return !!document.querySelector(".panel-list")||[].some.call(document.querySelectorAll('select'),function(s){try{return s.matches(':open')}catch(e){return false}})};
+  window.__open=function(){return !!document.querySelector(".panel-list")||[].some.call(document.querySelectorAll(".optshade"),function(l){return l.getClientRects().length>0})||[].some.call(document.querySelectorAll('select'),function(s){try{return s.matches(':open')}catch(e){return false}})};
 })()`
 
 // modelPosition is where the MODEL list stands, and modelName what it says.

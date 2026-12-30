@@ -7,10 +7,13 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/0magnet/progterm/glterm"
 
 	"github.com/0magnet/chaosrack/pkg/controlhand"
+	"github.com/0magnet/chaosrack/pkg/dotmatrix"
+	"github.com/0magnet/chaosrack/pkg/rackpic"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -39,6 +42,9 @@ type optionList struct {
 	reveal int
 	cursor int // the option the keys or the mouse are on, or -1
 
+	// ink, ground and border are the colors of the display it opens from.
+	ink, ground, border color.RGBA
+
 	held      bool
 	moved     bool
 	caught    bool // the press stopped a moving list or came too soon, and chooses nothing
@@ -63,8 +69,8 @@ type listShown struct {
 // The list's looks, in screen pixels.
 const (
 	listRowMouse    = 26
-	listTextFinger  = 16
-	listTextMouse   = 13
+	listText        = 13 // of a name that the displays' font does not have all of
+	listDot         = 2  // the pitch of the dots of the rest
 	listPad         = 14
 	listNarrowest   = 200
 	listEdge        = 8
@@ -75,14 +81,15 @@ const (
 	listDeafFor = 250 * time.Millisecond
 )
 
+// The colors of a list on a rack with no display to take them from.
 var (
-	colorListBack    = color.RGBA{R: 0x0c, G: 0x0e, B: 0x12, A: 255}
-	colorListEdge    = color.RGBA{R: 0x3a, A: 255}
-	colorListChosen  = color.RGBA{R: 0x3a, A: 255}
-	colorListInk     = color.RGBA{R: 0xff, G: 0x3b, B: 0x30, A: 255}
-	colorListHeading = color.RGBA{R: 0xcc, G: 0xdd, B: 0xdd, A: 255}
-	colorListLine    = color.RGBA{R: 0x1c, G: 0x20, B: 0x26, A: 255}
+	colorListInk    = color.RGBA{R: 0xff, G: 0x3b, B: 0x30, A: 255}
+	colorListGround = color.RGBA{R: 0x17, A: 255}
+	colorListBorder = color.RGBA{R: 0x3a, A: 255}
 )
+
+// listFaint is how much of the ink a heading and a count have.
+const listFaint = 0.6
 
 // listOpen opens the list of selector i that kind says, at the present option.
 func (c *Canvas) listOpen(i int, kind listKind) {
@@ -95,6 +102,7 @@ func (c *Canvas) listOpen(i int, kind listKind) {
 		kind = listAll
 	}
 	l := &optionList{id: ctl.ID, finger: c.finger, cursor: -1, reveal: at}
+	l.ink, l.ground, l.border = c.listColors()
 	last := ""
 	for k, o := range ctl.Options {
 		label := o
@@ -118,10 +126,6 @@ func (c *Canvas) listOpen(i int, kind listKind) {
 			}
 			if headings[k] == headings[at] {
 				row.option = at // which leaves it as it is
-			}
-		case listUnder:
-			if headings[k] != headings[at] {
-				continue
 			}
 		default:
 			if starts {
@@ -152,23 +156,77 @@ func (c *Canvas) listChoose(k int) {
 	}
 }
 
-// listFaces is the faces the rows and the headings are written in.
-func (c *Canvas) listFaces() (row, heading *textFace) {
-	px := listTextMouse
-	if c.list.finger {
-		px = listTextFinger
+// listColors are those the rack's character displays are lit in now.
+func (c *Canvas) listColors() (ink, ground, border color.RGBA) {
+	if c.surf.Picture != nil {
+		for _, it := range c.surf.Picture.Items {
+			if it != nil && it.FontFace == "dmd" && it.Text != "" && it.TextGlow != nil && it.Ink != nil && it.Fill != nil && it.Border != nil {
+				return rackpic.RGB(*it.Ink), rackpic.RGB(*it.Fill), rackpic.RGB(*it.Border)
+			}
+		}
 	}
-	return c.faces.faceOf("b612", float64(px)*c.baseScale, false), c.faces.faceOf("chakra", float64(px)*0.8*c.baseScale, true)
+	return colorListInk, colorListGround, colorListBorder
+}
+
+// listWords is text of the list, in the characters of the rack's displays where their
+// font has them all.
+type listWords struct {
+	text  string
+	pitch float64   // of its dots, in device pixels
+	face  *textFace // or what it is written in, where the font has not
+}
+
+func (c *Canvas) listWords(text string) listWords {
+	w := listWords{text: text, pitch: max(1, math.Round(listDot*c.baseScale))}
+	if strings.ContainsFunc(text, func(r rune) bool { return r != ' ' && !dotmatrix.Has(r) }) {
+		w.face = c.faces.faceOf("b612", listText*c.baseScale, false)
+	}
+	return w
+}
+
+func (w listWords) width() int {
+	if w.face != nil {
+		return w.face.width(w.text)
+	}
+	return int(float64(dotmatrix.Width(utf8.RuneCountInString(w.text))) * w.pitch)
+}
+
+// draw writes the words from x on, in the middle of the row box.
+func (w listWords) draw(c *Canvas, x int, box image.Rectangle, ink color.RGBA, unlit float64, clip image.Rectangle) {
+	if w.face != nil {
+		w.face.draw(c.Image, image.Pt(x, box.Min.Y+(box.Dy()-w.face.height())/2), ink, w.text, clip)
+		return
+	}
+	y := float64(box.Min.Y) + math.Round((float64(box.Dy())-dotmatrix.Rows*w.pitch)/2)
+	dark := color.RGBA{ink.R, ink.G, ink.B, uint8(math.Round(255 * unlit))}
+	size := w.pitch * 0.8
+	for i, r := range []rune(w.text) {
+		g := dotmatrix.Glyph(r)
+		for row := range dotmatrix.Rows {
+			for col := range dotmatrix.Cols {
+				px := float64(x) + (float64(i*(dotmatrix.Cols+dotmatrix.Gap)+col)+0.1)*w.pitch
+				py, of := y+(float64(row)+0.1)*w.pitch, dark
+				if g[row]&(1<<(dotmatrix.Cols-1-col)) != 0 {
+					of = ink
+				}
+				if of.A > 0 {
+					fillCover(c.Image, px, py, px+size, py+size, of, clip)
+				}
+			}
+		}
+	}
+}
+
+// listMixed is share of a over b.
+func listMixed(a, b color.RGBA, share float64) color.RGBA {
+	mix := func(x, y uint8) uint8 { return uint8(math.Round(float64(x)*share + float64(y)*(1-share))) }
+	return color.RGBA{mix(a.R, b.R), mix(a.G, b.G), mix(a.B, b.B), 255}
 }
 
 // listLayout places the list over the panel beside its control, inside the
 // panel, and its rows down it.
 func (c *Canvas) listLayout(i int) {
 	l, bs := c.list, c.baseScale
-	face, headFace := c.listFaces()
-	if face == nil || headFace == nil {
-		return
-	}
 	px := func(v float64) int { return int(math.Round(v * bs)) }
 	rowH := px(listRowMouse)
 	if l.finger {
@@ -178,12 +236,9 @@ func (c *Canvas) listLayout(i int) {
 	for k := range l.rows {
 		r := &l.rows[k]
 		r.y, r.h = y, rowH
-		w := 0
-		if r.option < 0 {
-			r.h = rowH * 3 / 4
-			w = headFace.width(r.text)
-		} else if w = face.width(r.text); r.count != "" {
-			w += px(2*listPad) + face.width(r.count)
+		w := c.listWords(r.text).width()
+		if r.count != "" {
+			w += px(2*listPad) + c.listWords(r.count).width()
 		}
 		wide = max(wide, w+px(2*listPad))
 		y += r.h
@@ -406,13 +461,10 @@ func (c *Canvas) listDraw(changed []image.Rectangle) []image.Rectangle {
 // listPaint paints the list.
 func (c *Canvas) listPaint(ctl *racktui.Control) {
 	l, bs := c.list, c.baseScale
-	face, headFace := c.listFaces()
-	if face == nil || headFace == nil {
-		return
-	}
 	line := max(1, int(bs))
 	pad := int(listPad * bs)
-	fill(c.Image, l.rect, colorListBack)
+	faint := listMixed(l.ink, l.ground, listFaint)
+	fill(c.Image, l.rect, l.ground)
 	in := l.rect.Inset(line)
 	for _, r := range l.rows {
 		y := in.Min.Y + r.y - int(l.scroll)
@@ -421,30 +473,31 @@ func (c *Canvas) listPaint(ctl *racktui.Control) {
 		if clip.Empty() {
 			continue
 		}
+		words := c.listWords(r.text)
 		if r.option < 0 {
-			headFace.draw(c.Image, image.Pt(box.Min.X+pad, box.Max.Y-headFace.height()-int(4*bs)), colorListHeading, r.text, clip)
+			words.draw(c, box.Min.X+pad, box, faint, dotMatrixDark, clip)
+			fill(c.Image, image.Rect(box.Min.X, box.Max.Y-line, box.Max.X, box.Max.Y).Intersect(clip), l.ink)
 			continue
 		}
-		if ctl.Options[r.option] == ctl.Value {
-			fill(c.Image, clip, colorListChosen)
-			fill(c.Image, image.Rect(box.Min.X, box.Min.Y, box.Min.X+int(4*bs), box.Max.Y).Intersect(clip), colorListInk)
-		} else {
-			fill(c.Image, image.Rect(box.Min.X, box.Max.Y-line, box.Max.X, box.Max.Y).Intersect(clip), colorListLine)
+		ink, side, unlit := l.ink, faint, dotMatrixDark
+		if ctl.Options[r.option] == ctl.Value { // dark on lit
+			fill(c.Image, clip, l.ink)
+			ink, side, unlit = l.ground, l.ground, 0
 		}
 		if r.option == l.cursor {
-			frame(c.Image, box, line, colorListInk, clip)
+			frame(c.Image, box, line, l.ink, clip)
 		}
-		ty := box.Min.Y + (r.h-face.height())/2
-		face.draw(c.Image, image.Pt(box.Min.X+pad, ty), colorListInk, r.text, clip)
+		words.draw(c, box.Min.X+pad, box, ink, unlit, clip)
 		if r.count != "" {
-			face.draw(c.Image, image.Pt(box.Max.X-pad-face.width(r.count), ty), colorSilkscreen, r.count, clip)
+			count := c.listWords(r.count)
+			count.draw(c, box.Max.X-pad-count.width(), box, side, unlit, clip)
 		}
 	}
 	if l.total > in.Dy() {
 		pos, length := barOf(int(l.scroll), in.Dy(), l.total, in.Dy())
-		fill(c.Image, image.Rect(in.Max.X-int(4*bs), in.Min.Y+pos, in.Max.X, in.Min.Y+pos+length), colorListHeading)
+		fill(c.Image, image.Rect(in.Max.X-int(4*bs), in.Min.Y+pos, in.Max.X, in.Min.Y+pos+length), faint)
 	}
-	frame(c.Image, l.rect, line, colorListEdge, l.rect)
+	frame(c.Image, l.rect, line, l.border, l.rect)
 }
 
 // listStatus is the status line while the list is open.

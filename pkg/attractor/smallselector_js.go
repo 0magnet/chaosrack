@@ -23,6 +23,7 @@ type smallKnobTurn interface {
 // the ↺ goes back. help and resetHelp are what those two say of themselves.
 type smallSelector struct {
 	sel             js.Value
+	list            js.Value // what its display and a finger's tap open, where that is not sel
 	help, resetHelp string
 	resetID         string
 	reset           func() // nil where the control's own description wires resetID
@@ -50,6 +51,10 @@ func smallSelectorOf(d *ControlDesc) (s smallSelector) {
 // mount gives cell its lower row, and is the knob on it.
 func (s smallSelector) mount(cell js.Value) js.Value {
 	cell.Get("classList").Call("add", "smallsel")
+	list := s.list
+	if !list.Truthy() {
+		list = s.sel
+	}
 	for _, step := range []string{".u-step", ".stepknob", ".steprst"} {
 		cell.Call("querySelector", step).Call("remove")
 	}
@@ -58,8 +63,8 @@ func (s smallSelector) mount(cell js.Value) js.Value {
 	win := dotDisplayN("", false, bankValChars)
 	name.Call("appendChild", win)
 	cell.Call("appendChild", name)
-	ledPick(win, s.sel)
-	displayTapAdd(win.Get("parentNode"), s.sel)
+	ledPick(win, list)
+	displayTapAdd(win.Get("parentNode"), list)
 	nameScroll(win, s.sel)
 
 	knob := dom.Doc.Call("createElement", "span")
@@ -68,7 +73,7 @@ func (s smallSelector) mount(cell js.Value) js.Value {
 	knob.Call("setAttribute", "data-no-drag", "")
 	ptr := dom.Doc.Call("createElement", "i")
 	knob.Call("appendChild", ptr)
-	knob.Set("knobSel", s.sel) // whose list a finger's tap on it opens (knobTapAdd)
+	knob.Set("knobSel", list) // whose list a finger's tap on it opens (knobTapAdd)
 	knobTapAdd(knob)
 	cell.Call("appendChild", knob)
 	point := func() {

@@ -708,6 +708,20 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* An open list is in the LED colors, as the display over it is: the lit color on
    the unlit one, and a heading, which cannot be chosen, in the glow color. */
 .ledpick option{color:var(--led-col,#ff3b30);background:var(--led-bg,#170000);text-shadow:none;font-family:'B612 Mono',monospace;}
+/* The rack's own list of a selector's positions (optionlist_js.go): in the dots and the
+   colors of the display it opens from, the position in use dark on lit. */
+.optshade{position:fixed;inset:0;z-index:2147483001;display:none;}
+.optlist{position:absolute;box-sizing:border-box;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--led-bg,#170000);border:1px solid var(--led-bd,#3a0000);border-radius:2px;box-shadow:0 4px 24px #000;scrollbar-width:thin;scrollbar-color:var(--led-col,#ff3b30) transparent;cursor:pointer;user-select:none;-webkit-user-select:none;}
+.optrows{position:relative;}
+.optrow{--dmd-pitch:2px;position:absolute;left:0;right:0;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 14px;overflow:hidden;white-space:nowrap;border:1px solid transparent;font:13px 'B612 Mono',monospace;color:var(--led-col,#ff3b30);}
+.optrow .dmd{flex:none;}
+.optrow>em{margin-left:auto;opacity:.6;font-style:normal;}
+.opthead{cursor:default;border-bottom-color:var(--led-col,#ff3b30);}
+.opthead .dmd-on{opacity:.6;}
+.optrow:not(.opthead):hover,.optrow[data-cursor]{border-color:var(--led-col,#ff3b30);}
+.optrow[aria-selected="true"]{background:var(--led-col,#ff3b30);color:var(--led-bg,#170000);}
+.optrow[aria-selected="true"] .dmd .dmd-on{fill:var(--led-bg,#170000);filter:none;}
+.optrow[aria-selected="true"] .dmd .dmd-off{opacity:0;}
 /* A selector's name display that opens its whole list (ledPick, rackbank_js.go):
    the list is a select laid over the display and not seen until it opens. */
 .ledpickwrap{position:relative;display:inline-block;}

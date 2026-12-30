@@ -112,6 +112,5 @@ func panelCanvasStart() bool {
 		return imageDataOf(img.Pix, img.Rect.Dx())
 	}))
 	js.Global().Call("eval", panelCanvasSource).Invoke(sheet, js.Global().Call("eval", panelCaretSource))
-	wirePanelLists()
 	return true
 }

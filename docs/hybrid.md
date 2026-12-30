@@ -30,7 +30,7 @@ itself.
 | Reads what the panel's elements look like, and what changed since | pkg/rackpic (`PaintScript`) |
 | Paints any rectangle of that picture | pkg/rackcanvas sheet.go |
 | Keeps the painted tiles under the panel, and copies the screens | pkg/attractor panelcanvas.js, panelcanvas_js.go |
-| The lists | pkg/rackcanvas optionsheet.go, pkg/attractor panellist_js.go |
+| The lists | pkg/rackcanvas optionsheet.go, pkg/attractor panellistopen_js.go, panellist_js.go |
 | The caret of a field being typed in | pkg/attractor panelcaret.js |
 
 - The panel is painted in tiles of 512 by 256 of the screen's pixels. Those in
@@ -42,8 +42,8 @@ itself.
   to be added to `WATCHED` in pkg/rackpic/collect.js, or a test fails.
 - While two fingers size the panel its tiles are stretched. It is painted at the
   new size once the size has held for 160 ms.
-- A press on a selector opens the canvas-only rack's list. Opened from the
-  keyboard it is the browser's own.
+- A press on a selector opens the canvas-only rack's list, and so do Enter, Space
+  and Alt with an arrow on one that has the keyboard.
 - Nothing on the panel eases from one look to another, as its picture is read
   once, when it changes.
 

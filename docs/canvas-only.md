@@ -127,9 +127,11 @@ A click on a selector's display opens the list of what it can be set to, as
 the page's does, drawn by the rack over its panel (pkg/rackcanvas
 optionlist.go). It scrolls by a finger, the wheel and the arrow keys. A tap
 or Enter chooses, and a tap outside it or Escape closes it. The Gio, X11 and
-Android racks have it too. MODEL has three lists: the categories on its upper
-display, the models of the category on its lower one, and every model on its
-name.
+Android racks have it too. MODEL has two lists: the categories on its upper
+display, and every model under its category on its lower one and on its name.
+A list is written in the dots and the colors of the display it opens from, the
+option in use dark on lit. A name with a character that the displays' font does
+not have, as some radio stations', is in plain letters.
 
 A finger is treated as one, and a pen with it. `Rack.Touch` marks its events
 (`rackcanvas.ModFinger`), and the rules are in pkg/controlhand's finger.go.
@@ -138,7 +140,7 @@ A finger is treated as one, and a pen with it. `Rack.Touch` marks its events
   gone 8 pixels, so a finger that wanders a little steps nothing. A selector
   of two is thrown like a switch.
 - On MODEL a tap on the large knob lists the categories, and one on the small
-  knob the models of the category.
+  knob every model.
 - A turn steps one option for every 6 pixels along the rim, or the mouse's
   detent where that is more. A finger can start 14 pixels outside the knob
   and slide off it, where the same angle is a longer way and so finer.
@@ -150,9 +152,12 @@ A finger is treated as one, and a pen with it. `Rack.Touch` marks its events
   leaves it.
 
 The page (pkg/attractor selectorfinger_js.go) turns by the same rules. Its lists
-are the browser's own, from a select laid unseen over the knob, because iPad
-Safari opens one only for a finger that taps the select itself. A tap on a
-printed position there turns to it.
+look the same and are its own (optionlist_js.go), as a select's own list
+can be styled in full (`appearance: base-select`) only from Chrome 135 and Safari 27 on,
+which leaves out older iPads and Firefox. Each is of a select laid unseen over the
+display or the knob, which has the keyboard: Enter, Space and Alt with an arrow
+open it, the arrows and letters go through it. A tap on a printed position there
+turns to it.
 
 ### Sound out
 
