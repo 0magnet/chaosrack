@@ -1506,6 +1506,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	audio := figureEachFrame(key)
 	heard := r.hear(key, w)
 	r.oscilloscopeHear(key, &heard, &look, h, float64(w)/float64(max(h, 1))/shape)
+	heard.faced = r.scopeFaceShown(key)
 	heardLines, heardAnew := r.heardLinesNow(key)
 	refigure = refigure || heardAnew
 	// The Grid's cells, each worked out from what the models were just
@@ -1747,6 +1748,9 @@ func (heard heard) draw(fig attractor.Figure, o attractor.DrawOptions) *image.RG
 	}
 	if len(heard.grat.Edges) > 0 {
 		under(m, attractor.DrawFigure(heard.grat, 0, len(heard.grat.Edges), heard.graticuleLook(o)))
+	}
+	for _, face := range slices.Backward(heard.scopeFace(o)) {
+		under(m, face)
 	}
 	return m
 }

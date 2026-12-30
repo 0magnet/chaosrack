@@ -169,16 +169,10 @@ func (ph *phosphorState) updateCRTDim() {
 	}
 }
 
-// isScopeMode reports the modes the phosphor look applies to (the ones that
-// draw a scope-style trace through the attractor line pipeline).
-func isScopeMode(mode string) bool {
-	return mode == "lissajou" || mode == "graphicartist"
-}
-
 // crtLook reports whether the phosphor-tube look should be applied: either a
 // native scope trace, or any model with the CRT source selected.
 func (ph *phosphorState) crtLook() bool {
-	return isScopeMode(run.selectedMode) || ph.crtMode
+	return OnScopeFace(run.selectedMode) || ph.crtMode
 }
 
 // active: a phosphor is selected AND we're drawing a CRT/scope look.

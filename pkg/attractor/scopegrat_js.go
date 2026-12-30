@@ -20,20 +20,6 @@ import (
 // read against. The brightness ladder is what a photo-etched face does with
 // line width, which a one-pixel line renderer cannot do.
 
-// gratShade is how bright each weight is drawn, as a multiple of the base
-// graticule gray. The center axes sit above the division lines and the ticks
-// well below them — on a real face the ticks are hairlines you find when you
-// look for them and ignore otherwise.
-var gratShade = map[scope.Weight]float32{
-	scope.WeightAxis: 1.45,
-	scope.WeightDiv:  1.0,
-	scope.WeightTick: 0.6,
-}
-
-// gratBase is the graticule gray the shades multiply, matched to the stereo
-// goniometer's own so the two graticules read as the same instrument.
-var gratBase = [3]float32{0.22, 0.26, 0.32}
-
 // scopeGratBuf is the per-weight vertex scratch, kept between frames for the
 // reason gratBuf is: the figure is fixed and reallocating it every frame
 // would be the largest thing this function does.
@@ -67,12 +53,10 @@ func drawScopeGraticule(halfH float32) {
 		scopeGratBuf = make([]float32, 0, len(lines)*8)
 	}
 
-	// One pass per weight, in the order they stack: ticks first so the
-	// heavier lines land on top of them where they cross.
-	for _, w := range []scope.Weight{scope.WeightTick, scope.WeightDiv, scope.WeightAxis} {
+	for _, pass := range ScopeFacePasses {
 		v := scopeGratBuf[:0]
 		for _, l := range lines {
-			if l.W != w {
+			if l.W != pass.Weight {
 				continue
 			}
 			// The fourth float is the color coordinate, which the flat
@@ -85,9 +69,8 @@ func drawScopeGraticule(halfH float32) {
 		if len(v) == 0 {
 			continue
 		}
-		s := gratShade[w]
 		gpu.u.gradientColors.set1i(1)
-		gpu.u.baseColor.set3f(float32(gratBase[0]*s), float32(gratBase[1]*s), float32(gratBase[2]*s))
+		gpu.u.baseColor.set3f(pass.Color[0], pass.Color[1], pass.Color[2])
 		gpu.uploadVerticesOnly(v, glctx.Types.Lines, len(v)/4)
 	}
 

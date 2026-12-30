@@ -95,6 +95,7 @@ ones say by what.
 | 35 | SPD's B and C did nothing, solids and curves had no Model Out, and there was no HZ | closed: pkg/rackhost beam.go over the page's own path (attractor's beampath.go). The native view has no perspective, so C hears the figure a little otherwise than the page |
 | 36 | FORE did nothing | closed: pkg/rackhost fore.go cuts the model at the page's plane, and the frame carries the near part as a frame of its own (sceneframe.Frame.Front), which the Gio window lays over its panel and the canvas-only page over its own. The ▤ button brings the panel back over it. The X11 window and the terminal's rack have the scene above the panel and never over it, so there FORE shows only with BEHIND on water, whose surface is the plane |
 | 37 | The model had no waterline: no waves where it crosses the surface, no reflection of what is over it and no Foam | closed: pkg/rackhost waterline.go, with the page's own waterline and bubbles (attractor's waterline.go), drawn on the GPU by linedraw's foam.go and in a picture made on the CPU. With more than one Grid cell there is a reflection and no waterline |
+| 38 | No graticule stood under Lissajous and Graphic Artist, nor under a model shown with a phosphor | closed: pkg/rackhost scopeface.go draws the page's lines (attractor's scopeface.go). With a phosphor on, the native frame colors them with the trace, and the page keeps them gray |
 
 The GPU model view (phase 3 below) closed the rest of gap 6
 and freed much of the browser's thread for gap 15. The winbox-go Gio port

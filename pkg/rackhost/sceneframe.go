@@ -30,6 +30,7 @@ type sceneRecord struct {
 // record is fig and what was heard recorded for the GPU, as draw draws them:
 // the graticule first, under the trace, and LINE S's crossings last, over it.
 func (heard heard) record(fig attractor.Figure, n int, o attractor.DrawOptions) *image.RGBA {
+	heard.scopeFace(o)
 	if len(heard.grat.Edges) > 0 {
 		attractor.DrawFigure(heard.grat, 0, len(heard.grat.Edges), heard.graticuleLook(o))
 	}
