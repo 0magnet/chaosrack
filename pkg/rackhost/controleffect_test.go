@@ -175,32 +175,38 @@ func TestControlsAreFelt(t *testing.T) {
 // tries.
 const controlShare = 5
 
-// unfelt are the controls this test cannot see working, and why: id
-// prefixes, and the reason.
-var unfelt = []struct{ ids, why string }{
-	{"mixer-echo", "needs a capture of the speakers (apart_test.go)"},
-	{"cam-sw jam-sw mixer-mic midi-sw", "opens the camera, a microphone or the network"},
-	{"radio-pos radio-loop radio-shuffle", "plays the songs of --music, and there are none"},
-	{"video-pos video-loop video-sound video-power", "plays the videos of --videos, and there are none"},
-	{"video-monitor", "shows what the Video has on, and nothing is"},
-	{"video-all video-country video-kind", "chooses among the TV stations, whose list is not asked for here (stations_test.go)"},
-	{"rec-mon-on rec-gif-sw rec-region-sw rec-sw", "records what is there"},
-	{"room-level room-cal room-do-load", "is for a press of MEASURE and its microphone (room_test.go)"},
-	{"persist-model persist-sweep persist-fade", "the GPU keeps the lines, and this picture is drawn without one"},
-	{"shader-e shader-f shader-g shader-h", "the built-in shaders have four controls: these are for a file's"},
-	{"stlfile-path", "names a file"},
-	{"string-play string-note", "waits for a hand on the figure (handsound_test.go)"},
-	{"fvf-rout", "asks a server, and the native rack has none"},
-	{"syn-name", "names the preset being saved"},
-	{"syn-outl", "holds a frozen curve as text"},
-	{"measure-mode water-touch grid-back basins-hand escape-hand lyapunovmap-hand buddhabrot-hand mandelbulb-hand mandelbox-hand quatjulia-hand", "waits for the mouse on the picture"},
-	{"looks-bank looks-store looks-change looks-length looks-start looks-chain looks-every looks-carry looks-shape", "says how a look comes, or is the projector's (looks_test.go)"},
-	{"look-pad-", "brings its look on the next bar (looks_test.go)"},
-	{"xy-lag oscilloscope-lag", "is for a source of one channel, and a native capture has two"},
-	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},
-	{"desk-pass", "is where the mouse goes"},
-	{"handles-on", "adds the frame to the panel, and only what was there is compared (rackstand_test.go)"},
-	{"desk-contain", "is the page's alone: a native window stands on the person's own desktop"},
+// unfelt are the controls this test cannot see working: id
+// prefixes, the reason, and whether the page does what the native rack does not, as
+// testdata/differences.tsv then says.
+var unfelt = []struct {
+	ids, why string
+	differs  bool
+}{
+	{"mixer-echo", "needs a capture of the speakers (apart_test.go)", false},
+	{"midi-sw", "plays from a MIDI device, which a native rack cannot open", true},
+	{"cam-sw jam-sw mixer-mic", "opens the camera, a microphone or the network", false},
+	{"radio-pos radio-loop radio-shuffle", "plays the songs of --music, and there are none", false},
+	{"video-pos video-loop video-sound video-power", "plays the videos of --videos, and there are none", false},
+	{"video-monitor", "shows what the Video has on, and nothing is", false},
+	{"video-all", "chooses among the TV stations, whose list is not asked for here (stations_test.go)", false},
+	{"rec-mon-on", "powers the Record module's own screen", false},
+	{"rec-gif-sw rec-region-sw rec-sw", "says how a take is made, and a native one is a GIF of all there is", true},
+	{"room-level room-cal room-do-load", "is for a press of MEASURE and its microphone (room_test.go)", false},
+	{"persist-model persist-sweep persist-fade", "the GPU keeps the lines, and this picture is drawn without one", true},
+	{"shader-e shader-f shader-g shader-h", "the built-in shaders have four controls: these are for a file's", false},
+	{"stlfile-path midi-path", "names a file", false},
+	{"string-play string-note", "waits for a hand on the figure (handsound_test.go)", false},
+	{"fvf-rout", "asks a server, and the native rack has none", true},
+	{"syn-name", "names the preset being saved", false},
+	{"syn-outl", "holds a frozen curve as text", false},
+	{"measure-mode water-touch grid-back basins-hand escape-hand lyapunovmap-hand buddhabrot-hand mandelbulb-hand mandelbox-hand quatjulia-hand", "waits for the mouse on the picture", false},
+	{"looks-bank looks-store looks-change looks-length looks-start looks-chain looks-every looks-carry looks-shape", "says how a look comes, or is the projector's (looks_test.go)", false},
+	{"look-pad-", "brings its look on the next bar (looks_test.go)", false},
+	{"xy-lag oscilloscope-lag", "is for a source of one channel, and a native capture has two", true},
+	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture", false},
+	{"desk-pass", "is where the mouse goes", true},
+	{"handles-on", "adds the frame to the panel, and only what was there is compared (rackstand_test.go)", false},
+	{"desk-contain", "is the page's alone: a native window stands on the person's own desktop", true},
 }
 
 func unfeltReason(id string) string {

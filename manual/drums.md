@@ -4,7 +4,7 @@
 
 <!-- key: player -->
 Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys.
-Drop a file on the page, or press LOAD to choose one; natively, `chaosrack gio start --midi FILE`.
+Drop a file on the page, or press LOAD to choose one. The native rack's LOAD asks for the path of one, and `chaosrack gio start --midi FILE` opens with it.
 Agents send one over MCP (midi_play) or OSC (/chaosrack/midi/play).
 Where it is heard is the Mixer's: the KY and DR columns.
 
