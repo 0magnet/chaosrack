@@ -253,3 +253,9 @@ func (v InsideView) Fit(fit GridModelFit) GridModelFit {
 
 // InsideNoPicture is the picture of a model inside that would show one: none.
 func InsideNoPicture() *videoin.Frame { return videoin.TestPicture(0, 160, 120, nil) }
+
+// InsideListens reports whether model is drawn from the sound as the model inside, which
+// then has to be listened for though the model on the screen is not.
+func InsideListens(model string) bool {
+	return ModelOf(model).Sound || GridModelHears(model) || model == OscilloscopeModel
+}
