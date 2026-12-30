@@ -36,7 +36,7 @@ func controlHome(el js.Value) {
 	if !el.Truthy() {
 		return
 	}
-	for _, cs := range [][]*Control{builtControls, paramControls, catParamControls} {
+	for _, cs := range [][]*Control{builtControls, paramControls, catParamControls, insides.own.ctls} {
 		if i := slices.IndexFunc(cs, func(c *Control) bool { return c.slider.Equal(el) || c.sel.Equal(el) }); i >= 0 {
 			cs[i].resetToDefault()
 			return

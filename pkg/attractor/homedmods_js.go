@@ -126,6 +126,7 @@ func placeHomedGroups(used map[string]int, cells map[string][]js.Value, groups [
 			orphans = append(orphans, cs...)
 			continue
 		}
+		bankPaging.runs = append(bankPaging.runs, bankPagerRun{homedModules[i].key, starts[i], served[i]})
 		for j, c := range cs {
 			c.Call("setAttribute", "data-bank-for", strings.Join(served[i], " "))
 			p := starts[i] + j
@@ -236,4 +237,5 @@ func syncHomedModules(mode string) {
 	}
 	lightTrios("turtle-grav")
 	lightTrios("sect-axis")
+	bankPaging.follow() // a run in play on a page of its own has made one
 }

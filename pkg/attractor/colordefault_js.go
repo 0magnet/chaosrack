@@ -26,6 +26,7 @@ var (
 // Called on every change of model and once at boot, after a link has been
 // applied.
 func followModelColors(model string) {
+	colorsModelOn = model
 	def := ModelColorsNow(model, !opening.off)
 	if srcRing != nil {
 		srcRing.selDef = def.Src

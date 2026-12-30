@@ -55,8 +55,14 @@ func (k *colorKeyView) tick() {
 			axes = -1
 		}
 	}
-	key, ok := ColorKeyFor(style.gradientSource, run.selectedMode, axes, &acolor.AudioColor)
-	if !ok || !ColorKeyed(run.selectedMode) || !k.sw.Truthy() || !k.sw.Get("checked").Bool() || co.cols == 1 {
+	model, table := run.selectedMode, &acolor.AudioColor
+	if insideColored() && insides.stage != nil && insides.view.Knob != nil && InsideSourced(style.gradientSource) {
+		model, table = insides.model, &insides.stage.color
+		axes = ColorKeyAxes(model, insides.view.Knob)
+		co.phase = insides.rainbow
+	}
+	key, ok := ColorKeyFor(style.gradientSource, model, axes, table)
+	if !ok || !ColorKeyed(model) || !k.sw.Truthy() || !k.sw.Get("checked").Bool() || co.cols == 1 {
 		k.hide()
 		return
 	}

@@ -147,7 +147,7 @@ func linkKeyTaken(key string) bool {
 		return dom.Doc.Call("getElementById", run.selectedMode+"-"+suffix).Truthy() ||
 			dom.Doc.Call("getElementById", suffix).Truthy()
 	}
-	for _, c := range builtControls {
+	for _, c := range slices.Concat(builtControls, insides.own.ctls) {
 		if c.permaKey == key {
 			return true
 		}

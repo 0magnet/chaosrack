@@ -220,6 +220,7 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 		c.lines = *c.sound.Scan(scan, &c.lines)
 		return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, true)
 	}
+	src = attractor.RuttLineSource(src, r.insideColored())
 	scan := r.ruttScan(src)
 	c.lines = *scan.Scan(r.camPicture(), &c.lines)
 	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, false)

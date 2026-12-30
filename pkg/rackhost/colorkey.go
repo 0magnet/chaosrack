@@ -65,18 +65,17 @@ func (r *Rack) colorKeyPicture(w, h int) *image.RGBA {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	model, src := r.model(), int(r.number("gradient-source"))
+	knob, table := r.number, &r.color.tables[0]
+	if r.insideColored() && attractor.InsideSourced(src) {
+		n := &r.videoIn.inside
+		model, knob, table = n.model, n.knob(r), &r.color.tables[insideStage]
+		g.Phase = n.rainbow.turn(0, r.sound.now())
+	}
 	_, tube := r.tubePhosphor()
 	if r.value("color-key-sw") != "1" || tube || g.Colors <= 1 || !attractor.ColorKeyed(model) {
 		return nil
 	}
-	axes := int(r.number("stereo-axes") + 0.5)
-	if model == "takens" {
-		axes = int(r.number("takens-axes") + 0.5)
-		if r.number("takens-dim") > 3 && r.number("takens-turn") != 0 {
-			axes = -1
-		}
-	}
-	key, ok := attractor.ColorKeyFor(src, model, axes, &r.color.tables[0])
+	key, ok := attractor.ColorKeyFor(src, model, attractor.ColorKeyAxes(model, knob), table)
 	if !ok {
 		return nil
 	}

@@ -30,6 +30,7 @@ type ruttModel struct {
 	listened          bool
 
 	heightF     float32
+	colorF      float32
 	past        RuttPast // the sound's color, moment by moment
 	left, right []float32
 	pastAt      float64 // when it last heard
@@ -69,14 +70,19 @@ func (m *ruttModel) knob(id string) float64 {
 		return float64(m.stepF)
 	case RuttHeight:
 		return float64(m.heightF)
+	case RuttColor:
+		return float64(m.colorF)
 	}
 	return 0
 }
 
+// source is what colors the lines.
+func (m *ruttModel) source() int { return RuttLineSource(style.gradientSource, insideColored()) }
+
 // scan is the scan the knobs and the Colors module ask for.
 func (m *ruttModel) scan() videoin.RuttEtra {
 	s := RuttEtraOf(m.knob)
-	m.placed = RuttColored(m.knob, style.gradientSource)
+	m.placed = RuttColored(m.knob, m.source())
 	if !m.placed {
 		if RuttDeep(m.knob) {
 			if d := insides.depthNow(); d != nil {
@@ -129,7 +135,7 @@ func (m *ruttModel) generate() {
 	}
 	l := &m.lines
 	if shown := (ruttShown{f, f.Seq, insides.depthOf, [5]float32{m.linesF, m.dispF, m.threshF, m.contrastF, m.heightF}}); m.placed ||
-		!live || RuttColored(m.knob, style.gradientSource) || shown != m.shown {
+		!live || RuttColored(m.knob, m.source()) || shown != m.shown {
 		m.scan().Scan(f, l)
 		shown.relief = insides.depthOf
 		m.shown = shown
@@ -219,9 +225,9 @@ func (m *ruttModel) soundLines() {
 // lines' ages, which soundLines makes their notes. Other positions are any model's.
 func (m *ruttModel) colorsSet() {
 	switch gl := glctx.GL; {
-	case RuttNoted(style.gradientSource, m.listened), m.placed && RuttColored(m.knob, style.gradientSource):
+	case RuttNoted(style.gradientSource, m.listened), m.placed && RuttColored(m.knob, m.source()):
 		gpu.u.gradientSource.set1i(3)
-	case RuttPictured(style.gradientSource, m.listened) && m.lines.Aspect > 0:
+	case RuttPictured(m.source(), m.listened) && m.lines.Aspect > 0:
 		if !cam.traceBind() {
 			gl.Call("activeTexture", glctx.Types.Texture0.Int()+camUnit)
 			gl.Call("bindTexture", glctx.Types.Texture2D, cam.testTexture())

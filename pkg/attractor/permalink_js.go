@@ -167,10 +167,13 @@ func (pe *permalinkState) capturePermaDefaults() {
 // about color, and opens following the model the way the view did.
 func (pe *permalinkState) defaultOf(key string) string {
 	switch key {
-	case "gs":
-		return ModelColorsNow(run.selectedMode, !opening.off).Src
-	case "gc":
-		return ModelColorsNow(run.selectedMode, !opening.off).Map
+	case "gs", "gc":
+		// Chosen ones are said, for the model inside comes on after them.
+		if colorFollow.Chosen() && insideColored() {
+			return ""
+		}
+		c := ModelColorsNow(colorsModel(), !opening.off)
+		return map[string]string{"gs": c.Src, "gc": c.Map}[key]
 	case "ar":
 		// A model that comes up face-on comes up still (faceFlatModel), so
 		// turning is what its link has to say.
@@ -233,6 +236,7 @@ func (pe *permalinkState) serializeState() string {
 	}
 
 	writeParams(&b)
+	insides.own.linkWrite(&b)
 
 	if run.selectedMode == "bifurcation" {
 		bif.linkSweepWrite(&b)
@@ -807,6 +811,8 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			haveRK4 = haveRK4 || key == "crk"
 		case strings.HasPrefix(key, "p."):
 			applyParam(strings.TrimPrefix(key, "p."), val)
+		case strings.HasPrefix(key, InsideKnobLink):
+			insides.own.linked(key, val) // ivm, which says whose, is before them
 		case strings.HasPrefix(key, "vm."):
 			if m, ok := parseModRoute(val); ok {
 				pmod.params["view-"+strings.TrimPrefix(key, "vm.")] = m

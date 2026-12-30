@@ -17,8 +17,8 @@ type modelCell struct {
 	category, name, pointer int
 }
 
-// findModelCell finds the MODEL cell's parts in box, among items lo to hi.
-func (r *Rack) findModelCell(box [4]float64, lo, hi int) {
+// findModelCell finds the parts of MODEL cell id in box, among items lo to hi.
+func (r *Rack) findModelCell(id string, box [4]float64, lo, hi int) {
 	m := modelCell{-1, -1, -1}
 	for _, i := range r.partsIn(box, lo, hi) {
 		it := r.pic.Items[i]
@@ -35,21 +35,25 @@ func (r *Rack) findModelCell(box [4]float64, lo, hi int) {
 			m.name = i
 		}
 	}
-	r.modelAt = m
+	if r.modelAt == nil {
+		r.modelAt = map[string]modelCell{}
+	}
+	r.modelAt[id] = m
 	if m.name >= 0 {
-		r.reads[r.selector] = readout{item: m.name}
+		r.reads[id] = readout{item: m.name}
 	}
 }
 
 // modelCellTurn has the MODEL cell say the category that c is on, and points the
 // small knob at the model in it.
 func (r *Rack) modelCellTurn(c *racktui.Control) {
-	if r.modelAt.category >= 0 {
-		r.write(r.modelAt.category, attractor.ModelCategoryShown(c.Value))
+	m, ok := r.modelAt[c.ID]
+	if ok && m.category >= 0 {
+		r.write(m.category, attractor.ModelCategoryShown(c.Value))
 	}
-	if r.modelAt.pointer >= 0 {
+	if ok && m.pointer >= 0 {
 		under := modelsUnder(c)
-		r.point(r.modelAt.pointer, controlhand.StopDeg(slices.Index(under, c.Value), len(under)))
+		r.point(m.pointer, controlhand.StopDeg(slices.Index(under, c.Value), len(under)))
 	}
 }
 
@@ -67,7 +71,7 @@ func modelsUnder(c *racktui.Control) (under []string) {
 // ringPlace is which of how many positions a selector's ring has lit for value:
 // of the MODEL cell's, the category's.
 func (r *Rack) ringPlace(c *racktui.Control, value string) (at, count int) {
-	if c.ID != r.selector {
+	if !r.headed(c.ID) {
 		return max(slices.Index(c.Options, value), 0), len(c.Options)
 	}
 	last := ""

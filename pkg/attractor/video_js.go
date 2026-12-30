@@ -153,6 +153,11 @@ func (b *videoBay) wireVideoModule() {
 	dom.On(byID(videoAll), "change", func(js.Value, []js.Value) any { b.allSet(checkedOn(videoAll)); return nil })
 	dom.On(byID(videoSound), "change", func(js.Value, []js.Value) any { b.soundTurned(); return nil })
 	dom.On(byID(videoLoop), "change", func(js.Value, []js.Value) any { b.loopSync(); return nil })
+	onShown(b.list, "inside", func() {
+		if b.band == videodeck.BandModel {
+			insides.own.tunedFollow()
+		}
+	})
 	b.wireMonitor()
 	b.wireFiles()
 	js.Global().Call("setInterval", js.FuncOf(func(js.Value, []js.Value) any { b.watch(); return nil }), 1000)
@@ -168,6 +173,7 @@ func (b *videoBay) bandChoose(band string) {
 		b.setQuietly(b.bandSel, band)
 	}
 	insides.kindsFill(b)
+	defer bankPaging.follow()
 	if band == videodeck.BandTV {
 		b.tv.ask(b)
 	}

@@ -48,6 +48,9 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 	r.mu.Lock()
 	r.focusAll()
 	r.backLinkBegin(part, merge)
+	if !merge && part != attractor.LookPartSound {
+		r.insideKnobsReset()
+	}
 	r.mu.Unlock()
 	byKey, defaults := r.linkKeys()
 	defaults = r.linkDefaults(link, merge, part, byKey, defaults)
@@ -87,13 +90,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 		if !says {
 			continue // it says nothing any more
 		}
-		id, ok := byKey[k]
-		if name, param := strings.CutPrefix(k, "p."); param && model != "" {
-			// A knob of the panel, as Water's, has its whole id for a name.
-			if id, ok = model+"-"+name, true; !r.controlOn(id) && r.controlOn(name) {
-				id = name
-			}
-		}
+		id, ok := r.linkControl(byKey, model, k)
 		delete(defaults, id)
 		switch {
 		case k == attractor.LinkOpening, linkGridKey(k): // read above, and below once the grid is made
@@ -180,6 +177,24 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 	return applied, skipped, reset, nil
 }
 
+// linkControl is the control that key k of a link to model sets, byKey having those with
+// a key of their own.
+func (r *Rack) linkControl(byKey map[string]string, model, k string) (id string, ok bool) {
+	if strings.HasPrefix(k, attractor.InsideKnobLink) { // the model inside is chosen by now
+		return r.insideKnobLinked(k)
+	}
+	name, param := strings.CutPrefix(k, "p.")
+	if !param || model == "" {
+		id, ok = byKey[k]
+		return id, ok
+	}
+	// A knob of the panel, as Water's, has its whole id for a name.
+	if id = model + "-" + name; !r.controlOn(id) && r.controlOn(name) {
+		id = name
+	}
+	return id, true
+}
+
 // linkCellsSet gives the grid's cells what the link has for them, and is the
 // parts it read. A link merged in that has none leaves the cells.
 func (r *Rack) linkCellsSet(link string, parts []string, merge bool) (applied []string) {
@@ -214,7 +229,7 @@ func (r *Rack) linkRouteRow(k string) string {
 	name := strings.TrimPrefix(k, "m.")
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.modRow(name) >= 0 || attractor.EffectsKnob(name) {
+	if r.modRow(name) >= 0 || r.routeAnywhere(name) {
 		return name
 	}
 	return r.model() + "-" + name
@@ -398,7 +413,7 @@ func (r *Rack) linkModelSet(link, model string) error {
 	if err != nil {
 		return fmt.Errorf("the model: %w", err)
 	}
-	r.followMode(r.model())
+	r.followMode(r.colorsModel())
 	r.openingPose(r.model())
 	r.flatTurning = ""
 	return nil

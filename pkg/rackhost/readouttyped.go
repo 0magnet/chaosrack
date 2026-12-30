@@ -26,7 +26,7 @@ func (r *Rack) ReadoutTyped(id, text string) string {
 	}
 	if half := halfTurn[id]; half > 0 {
 		v *= half / 180
-	} else if d := attractor.ModuleControl(id); d != nil && d.SliderToVal != nil && d.ValToSlider != nil {
+	} else if d := attractor.ModuleControl(knobKind(id)); d != nil && d.SliderToVal != nil && d.ValToSlider != nil {
 		v = d.ValToSlider(v)
 	} else if _, part := genOf(id); part == "freq" {
 		v = attractor.KnobFromFreq(v)

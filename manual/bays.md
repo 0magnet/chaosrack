@@ -29,11 +29,12 @@ Its picture is a copy out of the drawing buffer every frame; off, the glass goes
 <!-- key: bay-model-cell -->
 Model — the model playing: its category on the upper display and its name on the lower one.
 The large knob turns through the categories and the small one through the models of the category; past the last model it goes on into the next category.
-A press on either display opens its list, and one on the name of the cell lists every model. By finger a tap on a knob does the same.
+A press on the upper display lists the categories, and one on the lower, or on the name of the cell, every model of every category. By finger a tap on a knob does the same.
+The name of the cell says which page of the bank is up, as pg 1/2, where the model has more knobs than there are places. The 0 button turns the page.
 At OFF, at the bottom of the large knob's ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off.
 
 <!-- key: bay-model -->
-Model — pick a model of this category from the list, or turn the small knob
+Model — pick a model of any category from the list, or turn the small knob
 
 <!-- key: bay-model-knob -->
 Model — turn, or drag up and down, through the models of this category; past the last it goes on into the next
@@ -50,8 +51,35 @@ Model — every model, by category. The number beside each is how many of the ba
 ### Model buttons
 
 - <!-- key: trio.bay-model=0 --> +: the next model, and past the last the first of the next category
-- <!-- key: trio.bay-model=1 --> 0: the first model of the category (lit while it plays)
+- <!-- key: trio.bay-model=1 --> 0: the next page of the bank, and after the last the first (lit while a page after the first is up). It is dark, and does nothing, where all the knobs fit on one. A knob on a page that is not up keeps its value, and so do its routes
 - <!-- key: trio.bay-model=2 --> −: the model before, and before the first the last of the category before
+
+### The TV's knobs in the bank
+
+With Video or Rutt-Etra as the model, the bank has the knobs of the Video bay that say what picture it is: SOURCE, and KIND and TUNE where the source has them. Each is the same control as the one on the Video bay, and turning either turns the other.
+With SOURCE on MODEL a second cell like MODEL stands in the place of KIND, and picks the model that is the picture. After it come X, Y, Z, SIZE and FRAME of the Inside module, on Rutt-Etra its COLOR, and the knobs of that model itself. On Rutt-Etra those are on the second page.
+What the source does not use is dark, and stays in its place.
+
+<!-- key: bank-inside-cell -->
+Inside — the model that is the picture on the Video plane or under the Rutt-Etra: its category on the upper display and its name on the lower one.
+The large knob turns through the categories and the small one through the models. It turns KIND and TUNE of the Video bay, and MODEL of the Inside module follows.
+The knobs of that model are after X, Y, Z, SIZE and FRAME, with values of their own, apart from those of the same model on the screen. Another model starts with its knobs where it has them at first.
+The Spectrogram has no knobs of its own there: the rack has one analysis, and its knobs in the bank turn it for the picture too
+
+<!-- key: bank-inside-category -->
+Category — which kind of model the small knob turns through
+
+<!-- key: bank-inside-model -->
+Model — pick the model that is the picture from the list, or turn the small knob
+
+<!-- key: bank-inside-knob -->
+Model — turn, or drag up and down, through the models that can be the picture; past the last of the category it goes on into the next
+
+<!-- key: bank-inside-all -->
+Model — every model that can be the picture, by category
+
+- <!-- key: trio.bank-inside=0 --> +: the next model as the picture, and past the last the first of the next category
+- <!-- key: trio.bank-inside=2 --> −: the model before, and before the first the last of the category before
 
 ## Families
 

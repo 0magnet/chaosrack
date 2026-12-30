@@ -222,6 +222,8 @@ type InsideView struct {
 	Size   float64    // in percent
 	// ByRack has it stand still in the rack while what shows the picture turns.
 	ByRack bool
+	// Knob is where the knobs of the model stand, or nil where it has them at first.
+	Knob func(id string) float64
 }
 
 // InsideViewOf is the view the module's knobs ask for.
@@ -237,7 +239,11 @@ func InsideViewOf(number func(id string) float64, frame string) InsideView {
 // stands there, seen square to that plane. A flat analyzer is a picture and no thing in
 // the rack, and stands so whatever FRAME is on.
 func (v InsideView) Turn(model string, outer Turn) Turn {
-	pose, _ := OpeningPose(model, GridModelFlat(model, InsideKnob(model)))
+	knob := v.Knob
+	if knob == nil {
+		knob = InsideKnob(model)
+	}
+	pose, _ := OpeningPose(model, GridModelFlat(model, knob))
 	angles := v.Angles
 	for i := range angles {
 		angles[i] *= math.Pi / 180

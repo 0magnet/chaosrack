@@ -8,4 +8,5 @@ const (
 	SelectHome     = "@home"  // its default
 	SelectFirst    = "@first" // the first under its heading
 	SelectPrevious = "@previous"
+	SelectPage     = "@page" // no position: the next page of the model bank
 )

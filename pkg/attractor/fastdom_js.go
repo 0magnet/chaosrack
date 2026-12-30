@@ -307,6 +307,44 @@ const fastSource = `(function () {
         }
       }
     },
+    // bankPage shows page of the bank in grid, after bankShow has shown its
+    // model's cells: spots are the positions that turn, as row*100+column, extra
+    // the TV's cells that are in play, and a position without a cell has an
+    // unassigned one. Not paged, it only puts away what a paged model had.
+    bankPage: function (grid, page, spots, extra, paged, unassigned) {
+      var i, c, key, was = grid.querySelectorAll(".bankextra");
+      for (i = 0; i < was.length; i++) was[i].style.display = "none";
+      if (!paged) return;
+      for (i = 0; i < extra.length; i++) extra[i].style.display = "";
+      var free = {}, blanks = {}, cs = grid.children;
+      for (i = 0; i < spots.length; i++) free[spots[i]] = true;
+      for (i = 0; i < cs.length; i++) {
+        c = cs[i];
+        if (c.style.display === "none") continue;
+        key = parseInt(c.style.gridRowStart, 10) * 100 + parseInt(c.style.gridColumnStart, 10);
+        if (!(key in free)) continue;
+        if (c.classList.contains("bankblank")) blanks[key] = c;
+        else if (+(c.getAttribute("data-bank-page") || 0) !== page) c.style.display = "none";
+        else free[key] = false;
+      }
+      for (key in free) {
+        var b = blanks[key];
+        if (!free[key]) { if (b) b.style.display = "none"; continue; }
+        if (b) continue;
+        b = grid.querySelector('.bankblank.bankextra[data-blank="' + key + '"]');
+        if (!b) {
+          b = grid.querySelector(".bankblank").cloneNode(true);
+          b.removeAttribute("data-bank-for");
+          b.classList.add("bankextra");
+          b.setAttribute("data-blank", key);
+          b.style.gridRow = Math.floor(key / 100) + " / span 1";
+          b.style.gridColumn = (key % 100) + " / span 1";
+          grid.appendChild(b);
+        }
+        b.style.display = "";
+        b.title = unassigned;
+      }
+    },
     // mxRetarget relabels the Mod matrix's rows as Go decided
     // (modMxRowsShow): each entry is a row's index, its legend's dots
     // (markup), its tooltip and the control it targets ("" for none, which

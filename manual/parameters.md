@@ -2575,6 +2575,14 @@ step — with SRC on sound, the milliseconds from one line to the next: LINE tim
 <!-- key: p.rutt-height -->
 height — what lifts the lines: the brightness of the picture, or the color SRC gives them.
 
+### Rutt-Etra color
+
+<!-- key: p.rutt-paints -->
+color — what the Colors module colors while the picture is a model of the rack: that model, or the lines.
+
+<!-- key: rst-rutt-paints -->
+Reset — model
+
 ### Oscilloscope input
 
 <!-- key: p.oscilloscope-input -->
@@ -3499,6 +3507,11 @@ Step size for {label} — turn for ten times finer or coarser
 - <!-- key: p.rutt-height=0 --> bright — how bright the picture is there, or how far the wave of a sound swings
 - <!-- key: p.rutt-height=1 --> color — how far up the ramp the line's color is, so the relief moves with the colors
 - <!-- key: p.rutt-height=2 --> depth — how near the model inside stands there, a true relief, with the Video bay's SOURCE on MODEL. A flat picture of the sound, as the spectrogram, stands as near as it is loud. On any other source there is no depth and it is as bright
+
+### Rutt-Etra COLOR positions
+
+- <!-- key: p.rutt-paints=0 --> model — the model inside, as it would be colored by itself, and the lines have the colors of the picture. They have no ramp of their own then, so HEIGHT on color lifts them by brightness
+- <!-- key: p.rutt-paints=1 --> lines — the lines, as with any other picture, and the model inside has the colors it opens with
 
 ### Scanimate ART positions
 

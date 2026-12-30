@@ -303,6 +303,16 @@ func (g *GridModel) fitReachOnce(reach float64) {
 // Changed counts the figures made, so that one that stands is sent once.
 func (g *GridModel) Changed() string { return g.madeOf }
 
+// Knob is where Set had knob id last, or where the model has it at first.
+func (g *GridModel) Knob(id string) float64 {
+	for i, k := range ModelOf(g.Model).Knobs {
+		if k.ID == id && i < len(g.knobs) {
+			return float64(g.knobs[i])
+		}
+	}
+	return InsideKnob(g.Model)(id)
+}
+
 // Set turns the model's knobs to value's, once a frame.
 func (g *GridModel) Set(value func(id string) float64) {
 	g.fit.Flat = GridModelFlat(g.Model, value)

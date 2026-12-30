@@ -143,6 +143,9 @@ func (e *effectsRack) knobValue(id string) *float32 {
 	if k := insides.knobs[id]; k != nil {
 		return k
 	}
+	if k := insides.own.value(id); k != nil {
+		return k
+	}
 	if id == LooksDim {
 		return &looks.out.dim
 	}
@@ -203,9 +206,14 @@ func (r EffectRoutes) up() bool {
 	return !fvf.bypass
 }
 
+// effectsRoutesNow are effectsRoutes and the model inside's.
+func effectsRoutesNow() []EffectRoutes {
+	return append(slices.Clip(effectsRoutes), insides.own.routes)
+}
+
 // effectsParams are every knob of the bay a route can turn.
 func effectsParams() (out []paramDef) {
-	for _, r := range effectsRoutes {
+	for _, r := range effectsRoutesNow() {
 		out = append(out, r.paramDefs()...)
 	}
 	return out
@@ -214,7 +222,7 @@ func effectsParams() (out []paramDef) {
 // effectsDests are they while there is something for a route to turn: their
 // effect is on, or a route to one of its knobs is there already.
 func effectsDests() (out []paramDef) {
-	for _, r := range effectsRoutes {
+	for _, r := range effectsRoutesNow() {
 		if r.up() || slices.ContainsFunc(r.Knobs, func(k ModelKnob) bool { m := pmod.params[k.ID]; return m.channel != "" && m.level != 0 }) {
 			out = append(out, r.paramDefs()...)
 		}

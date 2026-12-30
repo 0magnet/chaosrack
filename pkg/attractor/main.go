@@ -598,6 +598,7 @@ func resetAll() {
 		}
 		c.resetToDefault()
 	}
+	insides.own.reset()
 
 	// Reset all parameters to defaults, and the Turtle's weight, which is no
 	// model's parameter (turtlePhysParams).
@@ -1887,7 +1888,7 @@ func capturePermalinkAndRestore() {
 	applyStateFromHash()
 	// The model's colors, unless the link named them (colordefault_js.go).
 	watchColorChoice()
-	followModelColors(run.selectedMode)
+	followModelColors(colorsModel())
 	perma.startPermalinkSync()
 
 	// Final tooltip pass now that every selector (gradient / model / style) is

@@ -39,6 +39,7 @@ func (r *Rack) LinkNow() string {
 			say(key, url.QueryEscape(v))
 		}
 	}
+	r.insideKnobsSay(say)
 	for _, s := range r.effectPanel.Link() {
 		say(s.ID, s.Value)
 	}

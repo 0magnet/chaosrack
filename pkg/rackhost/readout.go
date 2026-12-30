@@ -50,12 +50,12 @@ func (ro readout) written(c *racktui.Control) string {
 		return c.Value
 	}
 	// A knob with an off has its readout as its description has it, words and all.
-	if d := attractor.ModuleControl(c.ID); d != nil && (d.Off != "" || d.Words != nil) {
+	if d := attractor.ModuleControl(knobKind(c.ID)); d != nil && (d.Off != "" || d.Words != nil) {
 		return d.Reading(v)
 	}
 	// A generator's FREQ spans tenths of a hertz to tens of thousands: the page
 	// moves its point to keep four figures (led.Floating), and so does this.
-	if d := attractor.ModuleControl(c.ID); d != nil && d.LEDFloat {
+	if d := attractor.ModuleControl(knobKind(c.ID)); d != nil && d.LEDFloat {
 		digits, dec := led.IntDigits(d.LEDMin, d.LEDMax), led.Decimals(d.LEDStep, controlhand.FineRatio)
 		text := strings.Repeat(" ", ro.lead) + led.Floating(v, digits, dec, d.Signed) + ro.suffix
 		return attractor.ModuleReadoutText(c.ID, text)
@@ -162,7 +162,7 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 		if c.IsSelect {
 			// An empty value reads as its label ("off" for none), not as nothing.
 			t := strings.TrimSpace(it.Text)
-			model := c.ID == r.selector && value != "" && t == r.modelName(value)
+			model := r.headed(c.ID) && value != "" && t == r.modelName(value)
 			name := r.displayed(c, value)
 			if name == "—" {
 				name = "none" // as the page's display has it
@@ -175,7 +175,7 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 			}
 			continue
 		}
-		if d := attractor.ModuleControl(c.ID); d != nil && (d.Off != "" || d.Words != nil) && numErr == nil && strings.TrimSpace(it.Text) == strings.TrimSpace(d.Reading(want)) {
+		if d := attractor.ModuleControl(knobKind(c.ID)); d != nil && (d.Off != "" || d.Words != nil) && numErr == nil && strings.TrimSpace(it.Text) == strings.TrimSpace(d.Reading(want)) {
 			best, bestLen = readout{item: i, dots: i == display}, len(it.Text)
 			continue
 		}
@@ -215,7 +215,7 @@ func shown(id, value string) string {
 			return strconv.FormatFloat(v*180/half, 'f', -1, 64)
 		}
 	}
-	if d := attractor.ModuleControl(id); d != nil && d.SliderToVal != nil {
+	if d := attractor.ModuleControl(knobKind(id)); d != nil && d.SliderToVal != nil {
 		if v, err := strconv.ParseFloat(value, 64); err == nil {
 			return strconv.FormatFloat(d.SliderToVal(v), 'f', -1, 64)
 		}

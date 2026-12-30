@@ -4310,6 +4310,7 @@ It scans what the Video bay has on, or the camera CAM turns on (Console, Video):
 With neither it scans a test picture, color bars under a disc going round, and says how to put something on.
 LINE is how many lines, DISP how far the brightest point stands out, THR the darkness below which a line is not drawn, and CONT the contrast the brightness is read with.
 SRC in the Colors module colors the lines, as on every model. On VIDEO each point has the color of the picture under it.
+With a model of the rack as the picture, COLOR says what the Colors module colors. On model it is that model, each source meaning there what it means on that model by itself, and the lines have the picture's colors. On lines it is the lines, and that model has the colors it opens with.
 The lines are drawn as a wireframe is, so they turn, persist and export as the globe's do.
 
 HEIGHT is what lifts the lines. On bright it is how bright the picture is, whatever the colors do.
@@ -4317,7 +4318,7 @@ On color each point stands as high as its color is up the ramp, after MAP, PERIO
 In a rainbow, which has no top, red is the lowest and the cyan opposite it the highest. DISP is still how far, CONT how steep, and THR still leaves out the dark of the picture.
 With SRC on X or Y the picture is a ramp or a wave across it or down it, which SHIFT and DRIFT roll along. On Z the color is that of the brightness, so MAP and PERIOD fold bright's relief. TRAIL goes down the picture as Y does, along the scan.
 On AUDIO, LEVEL, DB, CORRELATION, BALANCE, NOTE and the other sources of sound each line is one moment. The lowest is now, and what the source says moves up a line every STEP, so correlation is a landscape that rolls away from you.
-On VIDEO the colors are the picture's own and have no ramp, so the lines are lifted by how bright they are, as on bright. With SRC off there is one color and the lines lie flat.
+On VIDEO the colors are the picture's own and have no ramp, so the lines are lifted by how bright they are, as on bright, and so they are with COLOR on model. With SRC off there is one color and the lines lie flat.
 On depth the lines are a true relief of the model that the Inside module has in the picture, as the face on a coin is: each point stands as near as that part of the model does. At DISP 2 it is as deep as the model, and less makes it shallower.
 CONT makes it steeper too, and it is still the brightness that THR leaves lines out by, so THR 0 shows the flat ground round the model.
 The effects of the Picture module change the colors and not the relief. With any other picture there is no depth to follow, and the lines are lifted by brightness.

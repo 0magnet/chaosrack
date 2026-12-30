@@ -419,12 +419,16 @@ func (r *Rack) press(mark string) bool {
 		// A button that is the face of several controls: each to its value.
 		for _, kv := range f[1:] {
 			id, v, _ := strings.Cut(kv, "=")
+			if r.pageButton("set " + kv) {
+				r.bankTurn()
+				continue
+			}
 			if sets, ok := r.effectPanel.Press(id, v); ok {
 				r.effectsPut(sets)
 				continue
 			}
 			if i, ok := r.byID[id]; ok {
-				if id == r.selector {
+				if r.headed(id) {
 					v = modelTurned(&r.ctls[i], v)
 				} else {
 					v = selectorTurned(&r.ctls[i], v)

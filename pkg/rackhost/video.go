@@ -319,6 +319,7 @@ func (b *songBank) pass(now float64, n int) {
 // one before. Its picture is the camera's, so CAM is on with it, and a hand that
 // turns CAM off turns the video off. Called with r.mu held, once a frame.
 func (r *Rack) videoSync() {
+	r.colorsModelFollow()
 	test := r.videoTestSync() || r.insideSync()
 	test = r.televisionSync() || test
 	test = r.screenSync() || test

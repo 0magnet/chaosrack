@@ -55,6 +55,8 @@ type analyzers struct {
 	// colors is whether the SRC and MAP rings still follow the model
 	// (followMode), or a knob in the Colors module has been turned.
 	colors attractor.ColorFollow
+	// colorsOf is the model they last followed (colorsModelFollow).
+	colorsOf string
 	// lastFlow is the flow the panel drew last, whose trajectory the
 	// recurrence plot's traj source plots, as the page's lastFlowMode.
 	lastFlow string
@@ -551,6 +553,7 @@ func (r *Rack) mapNow() colormap.Map {
 // does: on every change of model, until a knob in the Colors module is turned
 // (attractor.ColorFollow). Called with r.mu held.
 func (r *Rack) followMode(model string) {
+	r.analyzers.colorsOf = model
 	c, ok := r.analyzers.colors.For(model, r.opening.on())
 	if !ok {
 		return

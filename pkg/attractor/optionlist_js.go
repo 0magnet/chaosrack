@@ -62,7 +62,7 @@ func panelListShow(pick js.Value, of panelListOptions, finger bool) {
 	l.pick, l.chosen, l.rows, l.typed, l.first, l.last = pick, of.chosen, l.rows[:0], "", 0, 0
 	wide, under := 0, ""
 	for i, label := range of.labels {
-		if of.headings != nil && of.headings[i] != under {
+		if i < len(of.headings) && of.headings[i] != under {
 			under = of.headings[i]
 			l.rows = append(l.rows, optionListRow{option: -1, text: strings.ToUpper(under)})
 		}

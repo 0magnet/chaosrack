@@ -234,7 +234,7 @@ func (r *Rack) effectsSourceName() {
 // effectsDests are the effects' knobs as the Mod matrix has them, each effect's
 // while it is on or a route to one of them is there. Called with r.mu held.
 func (r *Rack) effectsDests() (out []attractor.ModelParam) {
-	for _, e := range attractor.EffectsRoutes() {
+	for _, e := range append(slices.Clip(attractor.EffectsRoutes()), attractor.InsideKnobRoutes(r.insideModel())) {
 		if !e.UpWith(r.value) && !slices.ContainsFunc(e.Knobs, func(k attractor.ModelKnob) bool { return r.mod.routes[k.ID].on() }) {
 			continue
 		}

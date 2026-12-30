@@ -3,6 +3,7 @@ package rackhost
 import (
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 )
 
@@ -17,6 +18,8 @@ const customIntID = "custom-int-select"
 func (r *Rack) mirrorIntegrator(id, v string) {
 	var euler bool
 	switch {
+	case attractor.InsideKnobOf(id) != "": // the picture's own
+		return
 	case id == customIntID:
 		euler = v == "0"
 	case strings.HasSuffix(id, dynamics.IntegratorSuffix):
@@ -27,7 +30,7 @@ func (r *Rack) mirrorIntegrator(id, v string) {
 	for other, i := range r.byID {
 		c := &r.ctls[i]
 		switch {
-		case other == id:
+		case other == id || attractor.InsideKnobOf(other) != "":
 			continue
 		case other == customIntID:
 			c.Value = map[bool]string{true: "0", false: "1"}[euler]

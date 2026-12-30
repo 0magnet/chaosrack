@@ -13,7 +13,7 @@ func modelCellSays(r *Rack) (angle float64, lit []int, category, name string) {
 			lit = append(lit, n)
 		}
 	}
-	m := r.modelAt
+	m := r.modelAt[r.selector]
 	return *r.pic.Items[m.pointer].Angle, lit, r.pic.Items[m.category].Text, r.pic.Items[m.name].Text
 }
 

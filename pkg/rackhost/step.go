@@ -70,7 +70,7 @@ func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool
 			return true, nil
 		}
 		return true, r.reset(c)
-	case id == r.selector && (word == "steprst" || word == "stepknob"):
+	case r.headed(id) && (word == "steprst" || word == "stepknob"):
 		return r.modelCellHand(c, word, kind, delta < 0)
 	case word == "steprst" && r.smallSelector(c) != nil:
 		if kind != "click" {
@@ -166,7 +166,7 @@ func (r *Rack) smallSelector(c *racktui.Control) *racktui.Control {
 // smallKnobFind notes the pointer in box, among items lo to hi, of selector c that is
 // on a small knob: a selector's knob has no value to find its pointer by.
 func (r *Rack) smallKnobFind(c *racktui.Control, box [4]float64, lo, hi int) {
-	if !c.IsSelect || c.ID == r.selector || box[2] >= stepKnobUnder {
+	if !c.IsSelect || r.headed(c.ID) || box[2] >= stepKnobUnder {
 		return
 	}
 	for _, i := range r.partsIn(box, lo, hi) {
@@ -179,11 +179,19 @@ func (r *Rack) smallKnobFind(c *racktui.Control, box [4]float64, lo, hi int) {
 // stepBase is the step control id was built with.
 func (r *Rack) stepBase(id string) (float64, bool) {
 	for i := range r.cat.Controls {
-		if c := &r.cat.Controls[i]; c.ID == id {
+		if c := &r.cat.Controls[i]; c.ID == knobKind(id) {
 			return c.Step, c.Step > 0
 		}
 	}
 	return 0, false
+}
+
+// stepBuilt is stepBase, or step where the catalog does not say.
+func (r *Rack) stepBuilt(id string, step float64) float64 {
+	if base, ok := r.stepBase(id); ok {
+		return base
+	}
+	return step
 }
 
 // stepTo sets c's step to v, held to its range as the page's field takes

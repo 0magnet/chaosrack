@@ -26,12 +26,12 @@ func (r *Rack) KnobHand(id string, k controlhand.Knob) controlhand.Knob {
 	if rg, ok := r.rings[id]; ok {
 		ring = rg.spec
 	}
-	return attractor.KnobHand(id, ring, k)
+	return attractor.KnobHand(knobKind(id), ring, k)
 }
 
 // held is v where control id over lo..hi can be: in its range, or where its laps go.
 func (r *Rack) held(id string, lo, hi, v float64) float64 {
-	if rg, ok := r.rings[id]; ok {
+	if rg, ok := r.ringOf(id); ok {
 		if l, h, laps := rg.spec.Domain(); laps {
 			lo, hi = l, h
 		}

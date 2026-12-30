@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -69,6 +70,9 @@ func (r *Rack) insideStart(model string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	n := &r.videoIn.inside
+	if r.insideModel() != model {
+		r.insideKnobsLeave()
+	}
 	*n = insideFeed{on: true, model: model, made: n.made}
 }
 
@@ -145,13 +149,15 @@ func (r *Rack) insideSync() bool {
 // draw is the model since seconds on, in a frame of its own. Called with r.mu held.
 func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	view := attractor.InsideViewOf(r.number, r.value(attractor.InsideFrame))
+	knob := n.knob(r)
+	view.Knob = knob
 	outer := attractor.Turn(poseOf([3]float64{}))
 	if attractor.InsideContains(r.model(), r.value("spect-fill") == "1", r.number) {
 		outer = attractor.Turn(poseOf(r.viewAngle))
 	}
 	turn := view.Turn(n.model, outer)
 	angles := eulerOf(mat3(turn))
-	fig, fit, sound := n.figure(r, n.knob(r), turn, since)
+	fig, fit, sound := n.figure(r, knob, turn, since)
 	if len(fig.Points) == 0 || fit.Reach <= 0 {
 		return nil
 	}
@@ -176,18 +182,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 		n.depth.Figure(of)
 	}
 
-	src, many := attractor.InsideColors(n.model)
-	g := rasterview.DefaultGradient()
-	setSource(&g, src)
-	if many >= 2 && g.Colors != 1 {
-		g.Colors = many
-	}
-	flow := 0.0
-	if r.value("pause-sw") != "1" && attractor.RainbowFlows(n.model, src) {
-		flow = attractor.RainbowFlow
-	}
-	g.Phase = n.rainbow.turn(flow, r.sound.now())
-
+	g, src := n.gradient(r)
 	const aspect = float64(attractor.InsideWide) / attractor.InsideHigh
 	o := attractor.DrawOptions{
 		Width: attractor.InsideWide, Height: attractor.InsideHigh, Gradient: g, Fit: fitAround(fit.Mid, fit.Reach),
@@ -208,13 +203,16 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	return &videoin.Frame{W: m.Rect.Dx(), H: m.Rect.Dy(), Pix: m.Pix}
 }
 
-// knob is where the model's knobs stand: where it opens, but for those it shares with the
-// rack's own and that the panel has.
+// knob is where the model's knobs stand, routes and all: those of its own, the rack's
+// where it shares them, and else where it opens.
 func (n *insideFeed) knob(r *Rack) func(id string) float64 {
 	opens := attractor.InsideKnob(n.model)
 	return func(id string) float64 {
 		if attractor.InsideKnobsShared(n.model) && r.value(id) != "" {
 			return r.number(id)
+		}
+		if own := attractor.InsideKnobPrefix + id; r.value(own) != "" {
+			return r.number(own)
 		}
 		return opens(id)
 	}
@@ -224,7 +222,7 @@ func (n *insideFeed) knob(r *Rack) func(id string) float64 {
 // drawn from.
 func (n *insideFeed) figure(r *Rack, knob func(id string) float64, turn attractor.Turn, since float64) (fig attractor.Figure, fit attractor.GridModelFit, sound [3][]float32) {
 	if attractor.GridPathed(n.model) {
-		fig, fit = n.pathFigure(r, since)
+		fig, fit = n.pathFigure(r, knob, since)
 		return fig, fit, sound
 	}
 	if n.run == nil {
@@ -235,7 +233,7 @@ func (n *insideFeed) figure(r *Rack, knob func(id string) float64, turn attracto
 	s.frameNow(r)
 	s.frame.Rows, s.frame.Cells, s.frame.Dots = turn, 1, false
 	s.frame.Picture = attractor.InsideNoPicture
-	s.frame.Source, _ = attractor.InsideColors(n.model)
+	_, s.frame.Source = n.gradient(r)
 	n.run.Set(knob)
 	fig = n.run.Next(&s.frame, knob)
 	sound[0], sound[1], sound[2] = n.run.Heard()
@@ -243,7 +241,7 @@ func (n *insideFeed) figure(r *Rack, knob func(id string) float64, turn attracto
 }
 
 // pathFigure is a flow's trail or a map's points, with the model's own constants.
-func (n *insideFeed) pathFigure(r *Rack, since float64) (attractor.Figure, attractor.GridModelFit) {
+func (n *insideFeed) pathFigure(r *Rack, knob func(id string) float64, since float64) (attractor.Figure, attractor.GridModelFit) {
 	p := &n.path
 	if p.params == nil {
 		p.key, p.params = n.model, r.params.Copy()
@@ -254,12 +252,22 @@ func (n *insideFeed) pathFigure(r *Rack, since float64) (attractor.Figure, attra
 				opens[k.Value] = k.Def
 			}
 		}
-		p.params.ValuesSet(opens)
+		p.params.ValuesSet(opens) // which the box is of, as it is of a cell's
 		p.params.Use(func() { p.box = attractor.GridPathBoxOf(n.model) })
 		p.cloud.within = p.box
 		p.framing.Follow(n.model, p.box, nil)
 	}
-	p.params.IntegratorSet(r.params.Integrator())
+	stands := map[*float32]float32{}
+	for _, k := range dynamics.Params(n.model) {
+		switch _, steers := dynamics.SteerParam(k.ID); {
+		case k.Value == nil || steers:
+		case strings.HasSuffix(k.ID, dynamics.IntegratorSuffix):
+			p.params.IntegratorSet(map[bool]dynamics.Integrator{true: dynamics.EulerIntegrator, false: dynamics.RK4Integrator}[knob(k.ID) > 0.5])
+		default:
+			stands[k.Value] = float32(knob(k.ID))
+		}
+	}
+	p.params.ValuesSet(stands)
 	fig := attractor.Figure{Kind: attractor.FigurePath}
 	paused, run := r.value("pause-sw") == "1", int(r.number("trail-slider"))
 	pts := [][3]float64(nil)

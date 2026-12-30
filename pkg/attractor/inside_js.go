@@ -23,7 +23,8 @@ import (
 // insideRack is the module.
 type insideRack struct {
 	knobs map[string]*float32
-	frame string // where FRAME stands
+	own   insideKnobSet // the model's own
+	frame string        // where FRAME stands
 
 	on      bool
 	model   string
@@ -104,6 +105,7 @@ func (n *insideRack) picked(model string) {
 			video.show()
 		}
 		video.play(at())
+		n.own.modelSet(model) // with no power on the rack it is not on yet
 	}
 }
 
@@ -167,6 +169,7 @@ func (n *insideRack) show(b *videoBay, model string) {
 		n.ctx = n.canvas.Call("getContext", "2d", map[string]any{"alpha": false})
 	}
 	n.on, n.model, n.rainbow, n.wantedAt = true, model, 0, frameNowMs
+	n.own.modelSet(model)
 	b.faceShow(n.canvas)
 	cam.givePattern(n.canvas)
 	n.selectorShow(model)
@@ -237,12 +240,17 @@ func (n *insideRack) underBack(wide, high int) {
 // viewNow is the view the knobs and their routes ask for.
 func (n *insideRack) viewNow() InsideView {
 	over := maps.Collect(insideRouting.routed)
-	return InsideViewOf(func(id string) float64 {
+	v := InsideViewOf(func(id string) float64 {
 		if v, ok := over[id]; ok {
 			return float64(v)
 		}
 		return float64(*n.knobs[id])
 	}, n.frame)
+	if n.own.model == n.model {
+		knobs := n.own.now()
+		v.Knob = func(id string) float64 { return float64(knobs[id]) }
+	}
+	return v
 }
 
 // outer is how what shows the picture is turned.
@@ -272,15 +280,11 @@ func (n *insideRack) draw(wide, high int) {
 	lineWas, modeWas := gpu.lineWidth, gpu.drawMode
 	styleWas, cameraWas, passWas, tintWas := style, *view, viewPass, passTint
 	shiftWas, driftWas, phosWas, projWas, pointsWas := gradientShift, paletteDrift.phase, phos.index, gpu.proj, pointCount
-	src, many := InsideColors(n.model)
-	style = traceStyle{
-		baseColor: [3]float32{1, 0, 0}, midColor: [3]float32{0, 1, 0}, topColor: [3]float32{0, 0, 1},
-		gradientSource: src, gradientColors: many, gradientFreq: 1, gradientPhase: n.rainbow, trailModFrac: 1,
-	}
-	gradientShift, paletteDrift.phase, phos.index, pointCount = 0, 0, 0, 0
+	style, gradientShift, paletteDrift.phase = n.styleNow()
+	phos.index, pointCount = 0, 0
 	viewPass, passTint = GridMax, nil
 	knobs := n.knobsApply()
-	if RainbowFlows(n.model, src) && !run.paused {
+	if RainbowFlows(n.model, style.gradientSource) && !run.paused {
 		n.rainbow += 0.003
 		if n.rainbow >= 1 {
 			n.rainbow--
@@ -328,22 +332,20 @@ func (n *insideRack) draw(wide, high int) {
 	n.stage.draw(gridStagePass{path: GridMax, aspect: float64(wide) / float64(high), turned: true, sized: n.view.Fit})
 }
 
-// knobsApply puts the model's knobs where it has them at first, and is what puts them
-// back. The spectrogram's are the rack's, and stay (InsideKnobsShared).
+// knobsApply puts the model's knobs where those of the model inside stand, and is what
+// puts them back. The spectrogram's are the rack's, and stay (InsideKnobsShared).
 func (n *insideRack) knobsApply() (undo func()) {
 	type kept struct {
 		at *float32
 		v  float32
 	}
 	var was []kept
-	knobs := ModelOf(n.model).Knobs
-	if InsideKnobsShared(n.model) {
-		knobs = nil
-	}
-	for _, k := range knobs {
-		if at := cellParam(n.model, k.ID); at != nil {
-			was = append(was, kept{at, *at})
-			*at = k.Def
+	if n.own.model == n.model {
+		for id, v := range n.own.now() {
+			if at := cellParam(n.model, id); at != nil {
+				was = append(was, kept{at, *at})
+				*at = v
+			}
 		}
 	}
 	return func() {

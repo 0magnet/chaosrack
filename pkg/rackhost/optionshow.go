@@ -14,7 +14,7 @@ func (r *Rack) OptionHeadings(id string) []string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	i, ok := r.byID[id]
-	if !ok || id != r.selector {
+	if !ok || !r.headed(id) {
 		return nil
 	}
 	out := make([]string, len(r.ctls[i].Options))
@@ -27,6 +27,7 @@ func (r *Rack) OptionHeadings(id string) []string {
 // OptionShow has selector id's cell show value without choosing it, while a
 // hand turns to it: its displays and its ring. Its own value shows it as it was.
 func (r *Rack) OptionShow(id, value string) error {
+	id = bankFaceOf(id)
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	i, ok := r.byID[id]

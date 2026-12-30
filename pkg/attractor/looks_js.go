@@ -442,6 +442,10 @@ func (pe *permalinkState) keyForget(key string) {
 		delete(pmod.params, modRouteParamID(run.selectedMode, id))
 		return
 	}
+	if strings.HasPrefix(key, InsideKnobLink) {
+		insides.own.linked(key, "")
+		return
+	}
 	if id, ok := strings.CutPrefix(key, "p."); ok {
 		if p := paramLinked(id); p != nil {
 			applyParam(id, permaFmt(p.Def))

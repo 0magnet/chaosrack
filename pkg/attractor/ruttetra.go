@@ -21,6 +21,7 @@ const (
 	RuttWindow   = "rutt-win"
 	RuttStep     = "rutt-step"
 	RuttHeight   = "rutt-height"
+	RuttColor    = "rutt-paints"
 )
 
 // RuttHeightNames label RuttHeight's positions: what lifts the lines.

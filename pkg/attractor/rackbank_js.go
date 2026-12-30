@@ -122,6 +122,7 @@ func buildBankRow(label string, own []string, cells map[string][]js.Value, steps
 	for _, m := range own {
 		used[m] = len(cells[m])
 	}
+	over := bankOverflowTake(own, cells)
 	bankTail(own, cells, tail)
 	// How many of the bay's controls each model has, for the MODEL list
 	// (bayPicker): its step, or the cell standing in for one, and every
@@ -149,7 +150,9 @@ func buildBankRow(label string, own []string, cells map[string][]js.Value, steps
 	var bankGrid js.Value
 	if bank.Truthy() {
 		bankGrid = bank.Call("querySelector", ".catbank")
+		bankPaging.grid = bankGrid
 	}
+	bankOverflowPut(used, over)
 	head := buildBayHead(label, 0, own, steps, bankGrid)
 	var blankFor []string
 	for _, m := range free {
@@ -191,6 +194,40 @@ func buildBankRow(label string, own []string, cells map[string][]js.Value, steps
 	return out
 }
 
+// bankOverflowTake takes the cells out of the bank that a model has past those of a
+// page, which stand on its next ones.
+func bankOverflowTake(own []string, cells map[string][]js.Value) map[string][]js.Value {
+	over := map[string][]js.Value{}
+	for _, m := range own {
+		if cs := cells[m]; len(cs) > BankPagePositions {
+			cells[m], over[m] = cs[:BankPagePositions:BankPagePositions], cs[BankPagePositions:]
+		}
+	}
+	return over
+}
+
+// bankOverflowPut stands them there, and notes how many positions each model takes, used
+// being those before them.
+func bankOverflowPut(used map[string]int, over map[string][]js.Value) {
+	for m, n := range used {
+		bankPaging.own[m] = n + len(over[m])
+	}
+	for m, cs := range over {
+		bankControls[m] += len(cs)
+		for i, c := range cs {
+			if !c.Truthy() {
+				continue
+			}
+			c.Get("classList").Call("add", "bankcell")
+			c.Call("setAttribute", "data-bank", m)
+			if !bankIsPlaceholder(c) {
+				bankPosition(c)
+			}
+			bankPaging.spotted(c, BankSpot{1 + i/BankPagePositions, i % BankPagePositions})
+		}
+	}
+}
+
 // The head of the bank: its first column is the bay's MODEL knob, then the
 // first position, then the step (buildBayHead), and the positions carry on
 // down the next column. Where the knob and the step stood under the monitor
@@ -198,18 +235,10 @@ func buildBankRow(label string, own []string, cells map[string][]js.Value, steps
 const (
 	bankRotaryRow = 1
 	bankStepRow   = 3
-	bankHeadCells = 2 // positions in the first column kept for those two
 )
 
-// bankCell is the bank's i-th position, as a grid row and column: down each
-// column, around the two kept for the head.
-func bankCell(i int) (row, col int) {
-	if i == 0 {
-		return 2, 1 // under the MODEL knob
-	}
-	i += bankHeadCells
-	return 1 + i%catCellsPerCol, 1 + i/catCellsPerCol
-}
+// bankCell is the bank's i-th position, as a grid row and column.
+func bankCell(i int) (row, col int) { return BankSpotPlace(i) }
 
 // eqSlotID is the place under a bank row's monitor that holds the running
 // model's equation (mountEquation).
@@ -535,7 +564,7 @@ func unassignedControl(model js.Value) js.Value {
 // bankTrioSel is the buttons of model's positions in a bay: its own, its step
 // position's, and the shared and unassigned positions that name it.
 func bankTrioSel(model string) string {
-	return `.bankcell[data-bank="` + model + `"] .trio, .stepcell[data-mode="` + model + `"] .trio, [data-bank-for~="` + model + `"] .trio`
+	return `.bankcell[data-bank="` + model + `"] .trio, .stepcell[data-mode="` + model + `"] .trio, [data-bank-for~="` + model + `"] .trio, .bankextra .trio, .catcell .trio`
 }
 
 // syncBankCells shows, in every bay, the step cell and the bank controls of
@@ -573,6 +602,7 @@ func syncBankCells() {
 		bankMaterialize(model) // its cells, the first time it is shown
 		// An unassigned position still answers a hover: with what it is not.
 		h.Call("bankShow", parts, model, "Unassigned — "+modeLabel(model)+" has no control in this position.")
+		bankPaging.sync(model)
 	}
 	shaderBankBuild() // the shader BEHIND or on SKIN: its knobs are the rack's
 	// The head's switches and readouts follow the same model.

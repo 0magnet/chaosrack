@@ -117,7 +117,7 @@ func onModeChange(this js.Value, args []js.Value) any {
 		setActiveCategory(run.selectedMode)
 		// Before the panel rebuild, so the SRC and MAP rings are drawn at the
 		// colors the mode comes up on (colordefault.go).
-		followModelColors(run.selectedMode)
+		followModelColors(colorsModel())
 		// Whether the model is drawn in two halves depends on the mode as well as
 		// the knob, so the canvases have to be reconsidered here — not only when
 		// the knob moves.

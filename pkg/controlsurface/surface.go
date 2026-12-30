@@ -70,15 +70,15 @@ func New(rack Rack) (*Surface, error) {
 	if err != nil {
 		return nil, err
 	}
-	ctls, err := rack.Controls()
-	if err != nil {
-		return nil, err
-	}
+	s := &Surface{rack: rack, items: items, slots: slots, chosen: map[string]string{}, itemsChanged: map[int]bool{}}
 	pic, err := rack.Picture()
 	if err != nil {
 		return nil, err
 	}
-	s := &Surface{rack: rack, items: items, slots: slots, chosen: map[string]string{}, itemsChanged: map[int]bool{}}
+	ctls, err := s.controlsRead()
+	if err != nil {
+		return nil, err
+	}
 	s.controlsTake(ctls)
 	s.onShowTake(pic)
 	s.gen = pic.Gen

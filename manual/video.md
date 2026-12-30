@@ -142,12 +142,16 @@ Loop — on, the video plays again and again. Off, the next video starts when on
 <!-- key: inside -->
 Inside — a model of the rack as the picture of the Video bay, and how it is turned there.
 The model is drawn out of sight and is then what a station or a video is: it is on the monitor and on the Video model's plane, the Rutt-Etra scans it, and the Broadcast, the Picture's effects, KEY, BEHIND, SKIN, SRC's video, the shaders and the Video scopes have it.
-It is a second model, apart from the one on the screen. Its own knobs stand where they are when it is first chosen, but for the spectrogram, and the bank beside MODEL turns those of the model on the screen alone.
+It is a second model, apart from the one on the screen, with knobs of its own.
+With Video or Rutt-Etra on the screen and the bay's SOURCE on MODEL they are in the bank beside MODEL, with the module's own.
+They stand where the model has them at first until they are turned, links have them, and routes on the Mod matrix turn them. The spectrogram has the rack's own settings.
 TRAIL, SPEED, PAUSE and the LINE of the Display module are for both: a line inside is as thick on the Video plane as LINE says where the picture fills the view, and thinner as the plane is smaller.
 It moves only as the model itself does, as these knobs and their routes on the Mod matrix turn it, and as the rack turns what shows it. A model that is drawn from the sound listens to the rack, whatever the model on the screen does.
 The bay's SOURCE on MODEL has the same models on TUNE, and KIND picks their category.
 The Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are there as flat pictures of the rack's sound, seen straight on: at SIZE 100 the first fills the picture to its edges, time across and pitch up.
-They have colors of their own, brighter the louder it is, so that the Rutt-Etra's lines rise with the level whatever MAP is on. The spectrogram has the settings of the rack's own (AXIS, MIN, MAX and the rest).
+The Colors module colors the model inside, as it would by itself, while the Video model shows it, and while the Rutt-Etra does with its COLOR on model. SRC and MAP then follow that model until they are turned.
+SRC on VIDEO would be its own picture, and it has the colors it opens with. It has those too with any other model on the screen, with COLOR on lines, and in a grid of several views. What is behind it is always black.
+The flat pictures are brighter the louder it is, in the colors they open with, so that the Rutt-Etra's lines rise with the level. The spectrogram has the settings of the rack's own (AXIS, MIN, MAX and the rest).
 What there can be only one of is not among them, such as a game, a terminal or the desk, and neither are the models drawn from this very picture: Video, Rutt-Etra, Color Cloud, Waveform 3-D, Oscilloscope and Slow-scan TV. Popcorn is not there either, as it walks out of any picture. Scanimate is there with its text.
 It is drawn while something shows it. Its sound is not heard; Model Out plays the model on the screen.
 
@@ -555,7 +559,7 @@ Turn — which way the magnet lies, in degrees counterclockwise. It matters with
 Levels — how bright and how colorful the picture of the Video bay is, and its negative. With all six at rest the picture is as it came.
 They come first, before MIRROR, KEY and the rest of the Picture module. So a key finds its color in the leveled picture, and EDGES, FEEDBACK, TRAILS and the Rutt-Etra work on it. The FEEDBACK does not go through them again, as INVERT would then turn it over at every picture.
 Among themselves they go COLOR, CONTRAST, BRIGHT, GAMMA, STEPS and then INVERT. What KEY makes transparent stays transparent, in the negative as well.
-[The Rutt-Etra from a negative](https://chaosrack.magnetosphere.net/#ruttetra&ivm=mandelbulb&gc=8&lw=2&rot=-40,0,0&xli=1) opens with INVERT up, so that the dark is what stands out.
+[The Rutt-Etra from a negative](https://chaosrack.magnetosphere.net/#ruttetra&ivm=mandelbulb&gc=8&p.rutt-paints=1&lw=2&rot=-40,0,0&xli=1) opens with INVERT up, so that the dark is what stands out.
 With any of them off its rest they are on the Mod matrix, by lev. However fast a route turns them, the picture goes there and back at most three times a second, as more can bring on a seizure in photosensitive epilepsy. A turn by hand is followed as it is.
 
 ### Invert

@@ -138,6 +138,9 @@ func TestControlsAreFelt(t *testing.T) {
 	}
 	var ctls []racktui.Control
 	for i, c := range r.ctls {
+		if bankOnly(c.ID) || r.paging.insideOf[c.ID] != "" {
+			continue // as the control or the model's knob that it stands for (bankpages_test.go)
+		}
 		share := controlShare
 		if key, _, _ := strings.Cut(c.ID, "-"); named[key] {
 			share *= 5
@@ -492,6 +495,7 @@ var trialRules = []trialRule{
 	{"scanimate-", trial{model: "scanimate", mute: true, size: 20}},
 	{"videomusic-rate videomusic-scan", trial{model: "videomusic", sets: []string{"videomusic-shape", "4"}, size: 60}},
 	{"videomusic-", trial{model: "videomusic", size: 20}},
+	{"rutt-paints", trial{model: "ruttetra", mute: true, sets: []string{"inside-model", "globe"}, size: 20}},
 	{"rutt-height", trial{model: "ruttetra", mute: true, sets: []string{"gradient-source", "0"}, size: 20}},
 	{"rutt-", trial{model: "ruttetra", sets: []string{"rutt-src", "1"}, size: 20}},
 	{"lattice-shape", trial{model: "lattice", sets: []string{"lattice-src", "solid:sphere"}, tries: []string{"0"}, size: 20}},

@@ -48,6 +48,8 @@ type trioProgram struct {
 	// for a button that is the face of several at once: press is made from
 	// it, and a rack without the page presses it by setting them.
 	sets [][]string
+	// idle reports that button i has nothing to do as things are, if not nil.
+	idle func(i int) bool
 }
 
 // setParamSlider sets a parameter through its own control, the way the knob
@@ -107,42 +109,52 @@ func init() {
 	// MORPH's named solids are stops along it; + and − walk to the next one
 	// either way, 0 goes back to the solid. The knob still reaches everything
 	// in between.
-	trioPrograms["polyhedron-morph"] = trioProgram{
+	trioPrograms["polyhedron-morph"] = morphTrio("polyhedron-morph", func() float64 { return float64(poly.morphF) })
+	trioPrograms["polyhedron-kis"] = kisTrio("polyhedron-kis", func() float64 { return float64(poly.kisF) })
+}
+
+// morphTrio is the buttons of the morph knob id, which stands at at.
+func morphTrio(id string, at func() float64) trioProgram {
+	return trioProgram{
 		help: []string{
 			"the next named solid along the morph: truncated, rectified, the dual's truncation, the dual",
 			"back to the solid itself",
 			"the previous named solid along the morph",
 		},
 		press: func(i int) {
-			m, v := float64(poly.morphF), 0.0
+			m, v := at(), 0.0
 			switch i {
 			case 0:
 				v = conway.MorphNext(m)
 			case 2:
 				v = conway.MorphPrevious(m)
 			}
-			setParamSlider("polyhedron-morph", v)
+			setParamSlider(id, v)
 		},
 		lit: func() int {
-			if poly.morphF < 1e-3 {
+			if at() < 1e-3 {
 				return 1
 			}
 			return -1
 		},
 	}
-	// KIS: pyramids out, none, pyramids in — Conway's own height either way.
-	trioPrograms["polyhedron-kis"] = trioProgram{
+}
+
+// kisTrio is KIS's, the knob id at at: pyramids out, none, pyramids in — Conway's own
+// height either way.
+func kisTrio(id string, at func() float64) trioProgram {
+	return trioProgram{
 		help: []string{
 			"raise a pyramid on every face",
 			"flat faces, no pyramids",
 			"press a pyramid into every face",
 		},
-		press: func(i int) { setParamSlider("polyhedron-kis", []float64{0.25, 0, -0.25}[i]) },
+		press: func(i int) { setParamSlider(id, []float64{0.25, 0, -0.25}[i]) },
 		lit: func() int {
 			switch {
-			case poly.kisF > 1e-3:
+			case at() > 1e-3:
 				return 0
-			case poly.kisF < -1e-3:
+			case at() < -1e-3:
 				return 2
 			default:
 				return 1
@@ -390,7 +402,7 @@ func (p trioProgram) do(i int) {
 // what, and a legend to say it with. The rest are inert.
 func (p trioProgram) assigned(i int) bool {
 	l := p.legends()
-	return i >= 0 && i < len(p.help) && i < len(l) && l[i] != ""
+	return i >= 0 && i < len(p.help) && i < len(l) && l[i] != "" && !(p.idle != nil && p.idle(i))
 }
 
 func (p trioProgram) legends() []string {

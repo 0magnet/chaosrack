@@ -129,6 +129,7 @@ func (p *pictureRack) keyed() bool { return p.media.Truthy() && p.as.Keyed() }
 // is on, whoever reads it. With the monitor off it is made only for who does.
 func (p *pictureRack) frame() {
 	videoTests.advance()
+	colorsModelFollow()
 	insides.advance()
 	switch {
 	case !cam.ready():

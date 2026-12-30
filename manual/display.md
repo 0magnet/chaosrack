@@ -155,6 +155,8 @@ Source — what decides the color at each place of the figure, such as its heigh
 - <!-- key: gradient-source=14 --> VIDEO — what the Video bay has on, or the camera (CAM, on the Console): each line takes the color of the picture where it lands on the screen, the picture cut to the stage as BEHIND's video is. With CAM off the lines are colored by Z.
   Rutt-Etra's lines take the color of the place each point was scanned from, and of its test picture with nothing on
 
+With a model of the rack as the picture of the Video bay, this module colors that model while Video shows it, and while Rutt-Etra does with its COLOR on model.
+
 Each model comes up on its own colors: Z through 2-color for a figure in space, AUDIO through turbo for Takens and polar, which draw one channel, and CORRELATION through diverge for stereo, which draws two and is a goniometer: there Z is a delayed channel or the time sweep, an axis already drawn, while the correlation is the reading the drawing can lose (WIDE squeezes it out of the figure, and side-on the L/R plane is edge on). Correlation is on a fixed scale — red agreeing, gray unrelated, blue out of phase — so a color always means the same thing; audio is auto-ranged, so it says which parts of the trail were brighter than which. Neither map reaches black, where heat would lose quiet passages and draw out-of-phase material invisibly, and heat for the spectrogram. The rings follow the model only until you turn a knob in this module — from then on a change of model leaves them where you put them, until Reset All. A ring's reset button returns it to the running model's position.
 
 ### Map

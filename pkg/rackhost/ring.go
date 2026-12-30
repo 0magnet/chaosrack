@@ -30,6 +30,11 @@ type ledRing struct {
 // marked with the same place, the one nearest the box's middle, since a box
 // can hold a neighbor's ring as well.
 func (r *Rack) findRing(box [4]float64, lo, hi int) (ledRing, bool) {
+	return ringAmong(r.pic.Items, box, r.partsIn(box, lo, hi))
+}
+
+// ringAmong is findRing among the items numbered so.
+func ringAmong(items []*rackpic.Item, box [4]float64, among []int) (ledRing, bool) {
 	mx, my := box[0]+box[2]/2, box[1]+box[3]/2
 	type led struct {
 		item int
@@ -37,8 +42,8 @@ func (r *Rack) findRing(box [4]float64, lo, hi int) (ledRing, bool) {
 	}
 	at := map[int]led{}
 	var spec attractor.RingSpec
-	for _, i := range r.partsIn(box, lo, hi) {
-		it := r.pic.Items[i]
+	for _, i := range among {
+		it := items[i]
 		if it == nil || !strings.HasPrefix(it.Mark, "ring ") || !inside(it, box) {
 			continue
 		}

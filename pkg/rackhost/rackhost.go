@@ -87,7 +87,8 @@ type Rack struct {
 	effectPanel *attractor.EffectPanel // the effects' knobs that have an off
 	lamps       map[string]int         // each Mixer pin's lamp, by control id
 	rings       map[string]ledRing     // each knob's LED ring, by control id
-	modelAt     modelCell              // the MODEL cell's parts
+	modelAt     map[string]modelCell   // the MODEL cells' parts, by selector
+	paging      bankPager              // the bank's pages (bankpages.go)
 	optRings    map[string]optionRing  // each selector's ring of option words, by control id
 	smallKnobs  map[string]int         // the pointer of each selector on a small knob, by control id
 	ladders     featureLadders         // the Features module's ladders
@@ -366,12 +367,13 @@ func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 	r.addModControls()
 	r.findLegends()
 	r.panelKeys = panelKeysAll()
+	r.bankControls()
 	r.useBank(r.model())
 	r.scene.start()
 	r.sound = newSound(c)
 	r.sound.model.params = r.params
 	r.soundStart()
-	r.followMode(r.model())
+	r.followMode(r.colorsModel())
 	r.showModelSwitches(r.model())
 	r.gridTargets(r.model())
 	r.gridCells()
@@ -402,6 +404,7 @@ func (r *Rack) useBank(model string) {
 	if b == nil {
 		return
 	}
+	b = r.bankPaged(model, b)
 	for id := range r.inBank {
 		delete(r.ptrs, id)
 		delete(r.reads, id)
@@ -421,20 +424,24 @@ func (r *Rack) useBank(model string) {
 	// The bank was captured with each control at its default, and the
 	// selector on this model.
 	captured := func(c *racktui.Control) string {
-		if c.ID == r.selector {
+		switch c.ID {
+		case r.selector:
 			return model
+		case bankInside:
+			return c.Value
 		}
 		return r.calib[c.ID]
 	}
 	r.findCaps()
-	r.calibrate(r.outside, len(r.pic.Items), func(id string) bool { return r.inBank[id] }, captured)
+	r.calibrate(r.outside, len(r.pic.Items), func(id string) bool { return r.inBank[id] && bankFaceOf(id) == id }, captured)
+	r.bankFacesFind()
 	for id := range r.inBank {
 		i, ok := r.byID[id]
-		if !ok {
+		if !ok || bankFaceOf(id) != id {
 			continue
 		}
 		c := &r.ctls[i]
-		if id == r.selector || c.Value != captured(c) {
+		if r.headed(id) || c.Value != captured(c) {
 			r.turn(c)
 		}
 	}
@@ -479,14 +486,24 @@ func (r *Rack) Modules() ([]racksurface.Item, int, error) {
 	return r.stand.items(r.cat.Modules), r.cat.SlotsPerRow, nil
 }
 
-// Controls is every control with its value now.
-func (r *Rack) Controls() ([]racktui.Control, error) { return r.ControlsInto(nil) }
+// Controls is every control with its value now. Of the models that can be inside, it has
+// the knobs of the one that is.
+func (r *Rack) Controls() ([]racktui.Control, error) {
+	all, err := r.ControlsInto(nil)
+	return slices.DeleteFunc(all, func(c racktui.Control) bool { return bankOnly(c.ID) }), err
+}
 
-// ControlsInto is Controls in the storage of into, which is written over.
+// ControlsInto is Controls in the storage of into, which is written over, and with them
+// the bank's faces of controls that stand elsewhere, for a front end with a panel.
 func (r *Rack) ControlsInto(into []racktui.Control) ([]racktui.Control, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	into = append(into[:0], r.ctls...)
+	into = into[:0]
+	for i := range r.ctls {
+		if id := r.ctls[i].ID; !r.insideKnobRefused(id) && (!bankOnly(id) || r.inBank[id]) {
+			into = append(into, r.ctls[i])
+		}
+	}
 	r.viewControlsShow(into)
 	if r.stand.moved {
 		for i := range into {
@@ -500,6 +517,7 @@ func (r *Rack) ControlsInto(into []racktui.Control) ([]racktui.Control, error) {
 // refused, as the page refuses it: a select takes one of its options, a
 // switch 1 or 0, and a dial a number, held to its travel.
 func (r *Rack) Set(id, value string) error {
+	id = bankFaceOf(id)
 	r.mu.Lock()
 	r.effectPanel.Asked(id)
 	r.mu.Unlock()
@@ -593,8 +611,14 @@ func (r *Rack) lookSet(id string) {
 }
 
 // setElsewhere is set for what is no control of the catalog's: a pad of the Looks, the
-// view, and the Grid's old controls.
+// view, the bank's second MODEL cell, and the Grid's old controls.
 func (r *Rack) setElsewhere(id, value string) (handled bool, err error) {
+	if id == bankInside {
+		return true, r.set(attractor.InsideModel, value)
+	}
+	if r.insideKnobRefused(id) {
+		return true, fmt.Errorf("%q is a knob of %s, and the model inside is %s", id, r.paging.insideOf[id], r.insideModel())
+	}
 	if i, ok := attractor.LooksPadOf(id); ok {
 		if value == "0" {
 			return true, nil
@@ -609,7 +633,7 @@ func (r *Rack) setElsewhere(id, value string) (handled bool, err error) {
 
 // set is Set with r.mu held.
 func (r *Rack) set(id, value string) error {
-	if id == "mode-select" && r.selector != "" {
+	if id = bankFaceOf(id); id == "mode-select" && r.selector != "" {
 		id = r.selector // the page's model select, which this rack keeps in a bay
 	}
 	if taken, err := r.backTakes(id, value); taken {
@@ -729,7 +753,7 @@ func (r *Rack) modelEntered(id, v string) error {
 	}
 	m := r.model()
 	r.opening.chosen(m)
-	r.followMode(m)
+	r.followMode(r.colorsModel())
 	r.openingPose(m)
 	r.gridTargets(m)
 	// Takens measures τ once on entry, as the page re-arms it on every
@@ -768,7 +792,7 @@ func (r *Rack) settle(c *racktui.Control, value string) (string, error) {
 	if c.IsText {
 		return value, nil // as it was typed
 	}
-	value = attractor.SettleText(c.ID, strings.TrimSpace(value))
+	value = attractor.SettleText(knobKind(c.ID), strings.TrimSpace(value))
 	switch {
 	case c.IsSwitch:
 		switch strings.ToLower(value) {
@@ -892,11 +916,11 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 			r.ptrs[c.ID] = p
 		}
 		names, ringed := r.findOptionRing(c, v, box, lo, hi)
-		if ringed && c.ID != r.selector {
+		if ringed && !r.headed(c.ID) {
 			r.optRings[c.ID] = names
 		}
-		if c.ID == r.selector {
-			r.findModelCell(box, lo, hi)
+		if r.headed(c.ID) {
+			r.findModelCell(c.ID, box, lo, hi)
 		} else if ringed && !names.skirt {
 			delete(r.reads, c.ID) // the lit name alone says it
 		} else if ro, ok := r.findDisplay(c, v, box, lo, hi); ok {
@@ -985,8 +1009,9 @@ func (p pointer) angle(c *racktui.Control, v float64) float64 {
 	if isFullTurn(c.ID) {
 		return math.Mod(math.Mod(p.at+360*(v-p.v0)/(c.Max-c.Min), 360)+360, 360)
 	}
-	turned := func(v float64) float64 { return controlhand.TurnOf(controlhand.Taper(c.ID), v, c.Min, c.Max) }
-	sweep := controlhand.SweepDeg(c.ID)
+	of := knobKind(c.ID)
+	turned := func(v float64) float64 { return controlhand.TurnOf(controlhand.Taper(of), v, c.Min, c.Max) }
+	sweep := controlhand.SweepDeg(of)
 	return min(max(p.at+sweep*(turned(v)-turned(p.v0)), -sweep/2), sweep/2)
 }
 
@@ -1026,7 +1051,7 @@ func (r *Rack) turn(c *racktui.Control) {
 			r.turn(&r.ctls[i])
 		}
 	}
-	if c.ID == r.selector {
+	if r.headed(c.ID) {
 		r.modelCellTurn(c)
 	}
 	if or, ok := r.optRings[c.ID]; ok {
@@ -1129,6 +1154,7 @@ func (r *Rack) Picture() (*rackpic.Picture, error) {
 	r.showSongs()
 	r.showVideo()
 	r.showLooper()
+	r.bankFollow()
 	r.runMeters(float64(r.sound.now().UnixNano()) / 1e6)
 	return r.panel(), nil
 }
@@ -1172,6 +1198,7 @@ func (r *Rack) panelRun() {
 	r.showSongs()
 	r.showVideo()
 	r.showLooper()
+	r.bankFollow()
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6
 	r.runMeters(nowMs)
 	r.runLadders()
@@ -1293,7 +1320,7 @@ func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 			s = -s
 		}
 		to := f + s
-		if d := attractor.ModuleControl(id); d != nil {
+		if d := attractor.ModuleControl(knobKind(id)); d != nil {
 			to = d.Stepped(f, to)
 		}
 		return r.Set(id, strconv.FormatFloat(to, 'f', -1, 64))
@@ -1328,7 +1355,7 @@ func (r *Rack) controlAt(x, y float64) string {
 			best, area = id, b[2]*b[3]
 		}
 	}
-	return best
+	return bankFaceOf(best)
 }
 
 // ── the scene ───────────────────────────────────────────────────────────

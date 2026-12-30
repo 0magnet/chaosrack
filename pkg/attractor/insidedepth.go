@@ -241,7 +241,7 @@ func (d *InsideDepth) Model(run *GridModel) (sheet bool) {
 	if run == nil {
 		return false
 	}
-	if verts, faces, solid := SkinMesh(run.Model, InsideKnob(run.Model), run.roll); solid {
+	if verts, faces, solid := SkinMesh(run.Model, run.Knob, run.roll); solid {
 		d.mesh(verts, faces)
 	}
 	s, ok := run.Sound.(spotted)

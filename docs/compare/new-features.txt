@@ -328,7 +328,7 @@ what | A video, or the sound itself, as lines in space that rise where it is bri
 like | [ImWeb](https://github.com/imweb-project/ImWeb): a video instrument in the browser. Its Rutt-Etra has more settings.
 
 Model inside the picture
-link | https://chaosrack.magnetosphere.net/#ruttetra&gc=8&lw=2&rot=-40,0,0&p.rutt-height=2&p.rutt-thresh=0&ivm=mandelbulb
+link | https://chaosrack.magnetosphere.net/#ruttetra&gc=8&lw=2&rot=-40,0,0&p.rutt-height=2&p.rutt-paints=1&p.rutt-thresh=0&ivm=mandelbulb
 what | A second model drawn out of sight is the video: the video effects, the plane, the scopes and the Rutt-Etra all take it, and the Rutt-Etra can be a true relief of it, as the face on a coin is. The rack's own spectrogram can be the picture too, a landscape of the sound
 like | [TouchDesigner](https://docs.derivative.ca/Depth_TOP): draws a scene to a picture and reads how deep it is, from which the same can be built. Not in a browser.
 

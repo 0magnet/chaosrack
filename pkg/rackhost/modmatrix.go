@@ -658,7 +658,7 @@ func (r *Rack) modulate(model string) {
 		c := r.ctls[i]
 		_, err := strconv.ParseFloat(r.value(id), 64)
 		lo = c.Min
-		if k := attractor.ModuleControl(id); k != nil {
+		if k := attractor.ModuleControl(knobKind(id)); k != nil {
 			lo = k.Lowest() // none of its off
 		}
 		return max(r.knob(id), lo), lo, c.Max, c.Step, err == nil && c.Max > c.Min
@@ -685,7 +685,7 @@ func (r *Rack) modulate(model string) {
 	// The routes of the models that are drawn but have no row now, with a cell
 	// of another in focus.
 	for id, m := range mv.routes {
-		if !m.on() || slices.Contains(mv.rows, id) || !attractor.EffectsKnob(id) && !r.modelsAny(func(model string) bool {
+		if !m.on() || slices.Contains(mv.rows, id) || !r.routeAnywhere(id) && !r.modelsAny(func(model string) bool {
 			return slices.ContainsFunc(attractor.ModelParams(model), func(p attractor.ModelParam) bool { return p.ID == id })
 		}) {
 			continue

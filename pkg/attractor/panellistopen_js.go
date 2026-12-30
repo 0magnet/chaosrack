@@ -14,7 +14,7 @@ import (
 // browser is kept from opening: it can be styled in full (appearance: base-select) only
 // from Chrome 135 and Safari 27 on, caniuse.com/mdn-css_properties_appearance_base-select_single_dropdown.
 // The rack's is in the characters of the display it opens from. panelListShow draws it: on
-// a canvas on the hybrid page (panellist_js.go), and else in the page (optionlist_js.go).
+// a canvas on the hybrid page, and else in the page (optionlist_js.go).
 
 // panelListSel is a select of the panel.
 const panelListSel = rackFrameSel + " select"

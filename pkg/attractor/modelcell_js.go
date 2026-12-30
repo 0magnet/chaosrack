@@ -74,6 +74,7 @@ func buildBayRotary(label string, bay int, modes []string) js.Value {
 	}
 	small.mount(cell)
 	everyModelListMount(cell, picker)
+	bankPaging.name = cell.Call("querySelector", ".dmdwin.dmdv")
 
 	selOverflow[baySelectID(label, bay)] = func(dir int) { onBayModelOverflow(label, bay, dir) }
 	dom.On(catSel, "change", func(js.Value, []js.Value) any {
@@ -105,27 +106,14 @@ func modelHome() string {
 }
 
 // modelTrio is the MODEL cell's buttons: + and − step the models as the small
-// knob does, and 0 goes to the first of the category, lit while there.
+// knob does, and 0 turns the page of the bank.
 func modelTrio(label string, bay int) trioProgram {
 	id, all := baySelectID(label, bay), baySelectID(label, bay)+"-all"
-	return trioProgram{
-		help: []string{doc("trio.bay-model=0"), doc("trio.bay-model=1"), doc("trio.bay-model=2")},
-		sets: [][]string{{all + "=" + SelectNext}, {all + "=" + SelectFirst}, {all + "=" + SelectPrevious}},
-		press: func(i int) {
-			if i == 1 {
-				stepSelect(id, 0)
-				return
-			}
-			selStep(dom.Doc.Call("getElementById", id), 1-i, false)
-		},
-		lit: func() int {
-			if selectAt(id) == 0 {
-				return 1
-			}
-			return -1
-		},
+	return pageTurn(trioProgram{
+		help:  []string{doc("trio.bay-model=0"), doc("trio.bay-model=1"), doc("trio.bay-model=2")},
+		sets:  [][]string{{all + "=" + SelectNext}, {all + "=" + SelectPage}, {all + "=" + SelectPrevious}},
 		drive: []string{id},
-	}
+	}, func(dir int) { selStep(dom.Doc.Call("getElementById", id), dir, false) })
 }
 
 // everyModelListMount lays the list of every model, by category, over the

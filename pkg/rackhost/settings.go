@@ -66,7 +66,7 @@ func (r *Rack) reading(ro readout, c *racktui.Control) string {
 	switch {
 	case c.ID == "sweep-lo" || c.ID == "sweep-hi":
 		return r.sweepReading(c.Value)
-	case c.ID == r.selector && c.Value != "":
+	case r.headed(c.ID) && c.Value != "":
 		return r.modelName(r.familyShown(c.Value))
 	case c.IsSelect:
 		return dotsName(r.pic.Items[ro.item], r.displayed(c, c.Value))

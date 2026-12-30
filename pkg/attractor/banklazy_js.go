@@ -80,6 +80,9 @@ func bankMaterialize(model string) {
 		if !l.step {
 			c.Get("classList").Call("add", "bankcell")
 			c.Call("setAttribute", "data-bank", model)
+			if page := l.ph.Call("getAttribute", "data-bank-page"); page.Truthy() {
+				c.Call("setAttribute", "data-bank-page", page)
+			}
 		}
 		// Where the placeholder stood, and whether it was showing.
 		ps, cs := l.ph.Get("style"), c.Get("style")
