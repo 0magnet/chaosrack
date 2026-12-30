@@ -44,6 +44,7 @@ type controlTried struct {
 	best              effect
 	turns             []string // each value it was turned to, and what that changed
 	failed            error
+	took              time.Duration
 }
 
 // controlsTry turns each of ctls low and high in the state it matters in,
@@ -77,7 +78,9 @@ func controlsTry(t *testing.T, ctls []racktui.Control) []controlTried {
 					c.Value = tr.sets[j+1]
 				}
 			}
+			began := time.Now()
 			out[i] = controlTry(&c, tr, still(tr))
+			out[i].took = time.Since(began)
 		})
 	}
 	wg.Wait()
@@ -149,6 +152,10 @@ func TestControlsAreFelt(t *testing.T) {
 	start := time.Now()
 	tried := controlsTry(t, ctls)
 	t.Logf("%d controls in %v", len(tried), time.Since(start).Round(time.Second))
+	slow := slices.SortedFunc(slices.Values(tried), func(a, b controlTried) int { return cmp.Compare(b.took, a.took) })
+	for _, c := range slow[:min(len(slow), 12)] {
+		t.Logf("%v for %s", c.took.Round(time.Millisecond), c.id)
+	}
 	var rows strings.Builder
 	for _, c := range tried {
 		why := unfeltReason(c.id)
@@ -470,9 +477,10 @@ var trialRules = []trialRule{
 	{"knobmap-y", trial{model: "knobmap", mute: true, sets: []string{"knobmap-flow", "18", "knobmap-run", "0"}, tries: []string{"2"}, size: 40}},
 	{"knobmap-", trial{model: "knobmap", mute: true, sets: []string{"knobmap-flow", "17", "knobmap-run", "0"}, size: 40}},
 	{"buddhabrot-", trial{model: "buddhabrot", mute: true, size: 40}},
-	{"quatjulia-", trial{model: "quatjulia", mute: true, size: 40}},
-	{"mandelbox-", trial{model: "mandelbox", mute: true, size: 40}},
-	{"mandelbulb-", trial{model: "mandelbulb", mute: true, size: 40}},
+	// Each frame of these is worked out whole as the figure turns, for seconds.
+	{"quatjulia-", trial{model: "quatjulia", mute: true, size: 2}},
+	{"mandelbox-", trial{model: "mandelbox", mute: true, size: 2}},
+	{"mandelbulb-", trial{model: "mandelbulb", mute: true, size: 2}},
 	{"kleinian-", trial{model: "kleinian", mute: true, size: 40}},
 	{"dla-feed", trial{model: "dla", keys: true, mute: true, sets: []string{"dla-grow", "1000"}, size: 40}},
 	{"dla-", trial{model: "dla", mute: true, size: 40}},
