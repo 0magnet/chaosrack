@@ -14,38 +14,58 @@ package attractor
 
 import (
 	"slices"
-	"strings"
 	"syscall/js"
 )
 
-const bayOrderKey = "wasmstuff-bayorder"
+// bayOrderNow is the bays as packing last laid them out, by key, top first, and
+// bayPacked where each was packed before the screws' order was applied.
+var (
+	bayOrderNow []string
+	bayPacked   []int
+)
 
-// bayOrderNow is the bays as packing last laid them out, by key, top first.
-var bayOrderNow []string
-
-// savedBayOrder is the order the screws left, or nothing.
-func savedBayOrder() []string {
-	v, ok := lsGet(bayOrderKey)
-	if !ok || v == "" {
-		return nil
+// openingsPacked is the openings, or the racks in them, in the order they were packed.
+// Packing them again in the order they stand would move the moved bays back.
+func openingsPacked[T any](opens []T) []T {
+	if len(opens) != len(bayPacked) {
+		return opens
 	}
-	return strings.Split(v, ",")
+	out := make([]T, len(opens))
+	for i, at := range bayPacked {
+		out[at] = opens[i]
+	}
+	return out
 }
 
-// arrangeUnits puts the packed bays, units, in the saved order.
+// sectsPacked is the modules els in the order they were packed in: that of the page,
+// but for the bays somebody has moved. One in no opening comes last.
+func sectsPacked(els js.Value) []js.Value {
+	var out, stray []js.Value
+	if slices.IsSorted(bayPacked) {
+		for i := range els.Get("length").Int() {
+			out = append(out, els.Index(i))
+		}
+		return out
+	}
+	for _, open := range openingsPacked(unitOpenings()) {
+		in := open.Call("querySelectorAll", ".sect")
+		for i := range in.Get("length").Int() {
+			out = append(out, in.Index(i))
+		}
+	}
+	for i := range els.Get("length").Int() {
+		if m := els.Index(i); !m.Call("closest", "."+unitOpenCls).Truthy() {
+			stray = append(stray, m)
+		}
+	}
+	return append(out, stray...)
+}
+
+// arrangeUnits puts the packed bays, units, in the order the screws left.
 func arrangeUnits(items []packItem, units [][]int) [][]int {
-	secs := make([]string, len(units))
-	for i, idx := range units {
-		secs[i] = unitSection(items, idx)
-	}
-	keys := bayKeys(secs)
-	order := arrangeBays(keys, bayOrderOwn(keys, savedBayOrder()))
-	out := make([][]int, 0, len(units))
-	for _, k := range order {
-		out = append(out, units[slices.Index(keys, k)])
-	}
-	bayOrderNow = order
-	return out
+	v, _ := lsGet(BayOrderKey)
+	units, bayOrderNow, bayPacked = bayUnitsArrange(items, units, bayOrderDecode(v))
+	return units
 }
 
 // bayScrewsWired is set once the frame listens for its screws.
@@ -73,7 +93,7 @@ func wireBayScrews(f js.Value) {
 			return nil
 		}
 		moved := bayOrderNow[i]
-		lsSet(bayOrderKey, bayOrderMark+","+strings.Join(moveBay(bayOrderNow, i, dir), ","))
+		lsSet(BayOrderKey, BayOrderMoved(bayOrderNow, i, dir))
 		relayoutUnits()
 		layoutRackHandles()
 		lastRack.sig = fastDOM().Call("rackSig").String()

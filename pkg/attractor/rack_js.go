@@ -398,7 +398,7 @@ func rackAllModules() []js.Value {
 // rackOrder is the flat order, by key.
 func rackOrder() []string {
 	var out []string
-	for _, r := range unitRacks {
+	for _, r := range openingsPacked(unitRacks) {
 		out = append(out, r.Order()...)
 	}
 	return out

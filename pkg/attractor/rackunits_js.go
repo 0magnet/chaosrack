@@ -234,15 +234,14 @@ func relayoutUnits() {
 	if !f.Truthy() {
 		return
 	}
-	// Every module in the frame, in document order — which is the flat
-	// order, because the units are in order and each opening is in order.
+	// Every module in the frame. Document order is the flat order until a
+	// screw moves a bay, and sectsPacked is it after one has.
 	els := f.Call("querySelectorAll", ".sect")
 	audioRackCut(els)
 	var mods []js.Value
 	var slots []int
 	var items []packItem
-	for i := range els.Get("length").Int() {
-		m := els.Index(i)
+	for _, m := range sectsPacked(els) {
 		// A module that is switched off takes no slots but keeps its
 		// PLACE: packed at width zero, so putting it back does not move
 		// it to the front of the rack, and it reserves nothing in the
@@ -453,12 +452,12 @@ func setRackBay(on bool) {
 	if on {
 		v = "1"
 	}
-	lsSet("wasmstuff-handles", v)
+	lsSet(RackBayKey, v)
 }
 
 // restoreRackBay puts the stored choice back at boot.
 func restoreRackBay() {
-	if v, ok := lsGet("wasmstuff-handles"); ok {
+	if v, ok := lsGet(RackBayKey); ok {
 		bayOn = v == "1"
 	}
 	if sw := dom.Doc.Call("getElementById", "handles-on"); sw.Truthy() {

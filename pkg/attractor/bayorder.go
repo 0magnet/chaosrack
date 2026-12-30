@@ -4,6 +4,9 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/racklayout"
+	"github.com/0magnet/chaosrack/pkg/racksurface"
 )
 
 // The order of the rack's bays, as somebody has rearranged it: the screws on
@@ -90,6 +93,82 @@ func bayOrderVideoLast(order []string) []string {
 		at = len(rest)
 	}
 	return slices.Insert(rest, at, video...)
+}
+
+// BayOrderKey is where a page or a rack keeps its bays' order, and RackBayKey whether
+// the frame round them is drawn ("1").
+const (
+	BayOrderKey = "wasmstuff-bayorder"
+	RackBayKey  = "wasmstuff-handles"
+)
+
+// bayOrderDecode is the order kept as record, or nothing.
+func bayOrderDecode(record string) []string {
+	if record == "" {
+		return nil
+	}
+	return strings.Split(record, ",")
+}
+
+// BayOrderMoved is the record of the bays keys with the one at i moved a place, up for
+// dir < 0 and down for dir > 0.
+func BayOrderMoved(keys []string, i, dir int) string {
+	return bayOrderMark + "," + strings.Join(moveBay(keys, i, dir), ",")
+}
+
+// bayUnitsArrange puts the packed bays of items, units, in the order saved, and says each
+// one's name and where it was packed.
+func bayUnitsArrange(items []packItem, units [][]int, saved []string) (arranged [][]int, names []string, packed []int) {
+	secs := make([]string, len(units))
+	for i, idx := range units {
+		secs[i] = racksurface.SectionOf(items, idx)
+	}
+	keys := bayKeys(secs)
+	names = arrangeBays(keys, bayOrderOwn(keys, saved))
+	for _, k := range names {
+		at := slices.Index(keys, k)
+		arranged, packed = append(arranged, units[at]), append(packed, at)
+	}
+	return arranged, names, packed
+}
+
+// RackBays is the rack's modules as they stand in its bays, the top one first.
+type RackBays struct {
+	Bays [][]racksurface.Item
+	Keys []string // each bay's, as a saved order names it
+	Flat []string // the modules' keys as they were dragged, before the bays were moved
+}
+
+// RackArrange stands items in bays as the page does (relayoutUnits): in the order saved,
+// section by section, and the bays in the order record bays says.
+func RackArrange(items []racksurface.Item, order []string, bays string) RackBays {
+	present, at := make([]string, len(items)), make(map[string]int, len(items))
+	for i, it := range items {
+		present[i], at[it.Key] = it.Key, i
+	}
+	taken := make([]racksurface.Item, 0, len(items))
+	for _, k := range racklayout.MergeModuleOrder(order, present) {
+		it := items[at[k]]
+		it.Break = false // markBayLeads says it anew
+		taken = append(taken, it)
+	}
+	sorted := make([]racksurface.Item, 0, len(taken))
+	var out RackBays
+	for _, i := range sectionOrderOf(taken) {
+		sorted = append(sorted, taken[i])
+		out.Flat = append(out.Flat, taken[i].Key)
+	}
+	units := packBySection(sorted, racksurface.UnitCapacity(), bayMonitorSlots)
+	units, out.Keys, _ = bayUnitsArrange(sorted, units, bayOrderDecode(bays))
+	for _, idx := range units {
+		bay := make([]racksurface.Item, len(idx))
+		for i, k := range idx {
+			bay[i] = sorted[k]
+			bay[i].Break, bay[i].Lead = i == 0, false // so packing again gives these bays
+		}
+		out.Bays = append(out.Bays, bay)
+	}
+	return out
 }
 
 // moveBay moves the bay at i one place, up for dir < 0 and down for dir > 0.

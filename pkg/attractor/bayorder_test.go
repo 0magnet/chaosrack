@@ -136,3 +136,20 @@ func TestASavedBayOrderTakesTheLooksIn(t *testing.T) {
 		t.Errorf("%v, want %v", got, want)
 	}
 }
+
+// Packing the bays as they stand gives them again: a page that lays itself out twice
+// leaves a moved bay where it is.
+func TestAMovedBayIsPackedWhereItStands(t *testing.T) {
+	items := []packItem{{Key: "keys", Section: secGen, Slots: 12}, {Key: "looper", Section: secGen, Slots: 12}, {Key: "drums", Section: secGen, Slots: 11}}
+	units := [][]int{{0}, {1}, {2}}
+	saved := []string{bayOrderMark, "gen#2", "gen#0", "gen#1"}
+	arranged, names, packed := bayUnitsArrange(items, units, saved)
+	if !slices.Equal(names, saved[1:]) || !slices.Equal(packed, []int{2, 0, 1}) {
+		t.Fatalf("names %v, packed %v", names, packed)
+	}
+	for i, at := range packed {
+		if !slices.Equal(arranged[i], units[at]) {
+			t.Errorf("bay %d holds %v, packed at %d as %v", i, arranged[i], at, units[at])
+		}
+	}
+}
