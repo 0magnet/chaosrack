@@ -21,12 +21,6 @@ import (
 // often as the sound does. It is drawn on the panel clock, and only when what
 // it would show has changed.
 
-// Its size, in CSS pixels.
-const (
-	colorKeyW = 232
-	colorKeyH = 46
-)
-
 // colorKeyView is the key's canvas and what it last drew.
 type colorKeyView struct {
 	cv, g, sw js.Value
@@ -40,7 +34,7 @@ type colorKeyView struct {
 
 // keyShown is a key as drawn: its labels and its colors.
 type keyShown struct {
-	key   colorKey
+	key   ColorKey
 	co    coloringKey
 	drawn bool
 }
@@ -61,8 +55,8 @@ func (k *colorKeyView) tick() {
 			axes = -1
 		}
 	}
-	key, ok := colorKeyFor(style.gradientSource, run.selectedMode, axes, &acolor.AudioColor)
-	if !ok || !keyApplies(run.selectedMode) || !k.sw.Truthy() || !k.sw.Get("checked").Bool() || co.cols == 1 {
+	key, ok := ColorKeyFor(style.gradientSource, run.selectedMode, axes, &acolor.AudioColor)
+	if !ok || !ColorKeyed(run.selectedMode) || !k.sw.Truthy() || !k.sw.Get("checked").Bool() || co.cols == 1 {
 		k.hide()
 		return
 	}
@@ -89,10 +83,10 @@ func (k *colorKeyView) make() bool {
 	k.dpr = math.Max(js.Global().Get("devicePixelRatio").Float(), 1)
 	cv := dom.Doc.Call("createElement", "canvas")
 	cv.Set("id", "color-key")
-	cv.Set("width", int(colorKeyW*k.dpr))
-	cv.Set("height", int(colorKeyH*k.dpr))
+	cv.Set("width", int(ColorKeyWide*k.dpr))
+	cv.Set("height", int(ColorKeyHigh*k.dpr))
 	st := cv.Get("style")
-	st.Set("cssText", fmt.Sprintf("position:fixed;left:0;top:0;width:%dpx;height:%dpx;pointer-events:none;z-index:var(--z-hud);", colorKeyW, colorKeyH))
+	st.Set("cssText", fmt.Sprintf("position:fixed;left:0;top:0;width:%dpx;height:%dpx;pointer-events:none;z-index:var(--z-hud);", ColorKeyWide, ColorKeyHigh))
 	body.Call("appendChild", cv)
 	k.cv, k.g = cv, cv.Call("getContext", "2d")
 	bw, bh := k.barSize()
@@ -105,7 +99,7 @@ func (k *colorKeyView) make() bool {
 // place moves the key to the stage's top left, if the stage has moved.
 func (k *colorKeyView) place() {
 	w, h := js.Global().Get("innerWidth").Float(), js.Global().Get("innerHeight").Float()
-	at := [2]int{int(stage.x0*w) + 12, int(stage.y0*h) + 12}
+	at := [2]int{int(stage.x0*w) + ColorKeyMargin, int(stage.y0*h) + ColorKeyMargin}
 	if k.visible && at == k.at {
 		return
 	}
@@ -129,18 +123,18 @@ func (k *colorKeyView) hide() {
 
 // barSize is the color bar in device pixels.
 func (k *colorKeyView) barSize() (int, int) {
-	return int((colorKeyW - 16) * k.dpr), int(8 * k.dpr)
+	return int((ColorKeyWide - 16) * k.dpr), int(8 * k.dpr)
 }
 
 // draw paints the key: the source over the bar, the bar through the map as
 // the trace has it, and what the bottom, middle and top mean under it.
-func (k *colorKeyView) draw(key colorKey, co traceColoring) {
+func (k *colorKeyView) draw(key ColorKey, co traceColoring) {
 	g, d := k.g, k.dpr
 	g.Call("setTransform", 1, 0, 0, 1, 0, 0)
-	g.Call("clearRect", 0, 0, colorKeyW*d, colorKeyH*d)
+	g.Call("clearRect", 0, 0, ColorKeyWide*d, ColorKeyHigh*d)
 	g.Call("setTransform", d, 0, 0, d, 0, 0)
 	g.Set("fillStyle", "rgba(0,0,0,0.55)")
-	g.Call("fillRect", 0, 0, colorKeyW, colorKeyH)
+	g.Call("fillRect", 0, 0, ColorKeyWide, ColorKeyHigh)
 
 	g.Set("font", "11px monospace")
 	g.Set("textBaseline", "top")
@@ -169,15 +163,6 @@ func (k *colorKeyView) draw(key colorKey, co traceColoring) {
 		g.Call("fillText", s, x, 30)
 	}
 	label(key.Lo, "left", 8)
-	label(key.Mid, "center", colorKeyW/2)
-	label(key.Hi, "right", colorKeyW-8)
-}
-
-// keyApplies reports whether mode draws a trace colored by the SRC ring, the
-// thing the key explains. The spectrogram, the RTA and the transfer function
-// map a quantity of their own (modeUsesGradientSource), and the pictures on a
-// plane — the recurrence plot, the terminals and the desk — have no
-// trace: over them a key titled "Z" named a source nothing was colored by.
-func keyApplies(mode string) bool {
-	return modeUsesGradientSource(mode) && !isTexturePlane(mode)
+	label(key.Mid, "center", ColorKeyWide/2)
+	label(key.Hi, "right", ColorKeyWide-8)
 }

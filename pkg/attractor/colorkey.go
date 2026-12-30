@@ -19,33 +19,33 @@ import (
 // middle and top of the ramp with what they stand for NOW — a fixed scale's
 // marks, or the live span an auto-ranged source is being mapped across.
 
-// colorKey is what the key says: the source, and the ramp's bottom, middle
+// ColorKey is what the key says: the source, and the ramp's bottom, middle
 // and top. An empty label is an end with nothing worth saying.
-type colorKey struct{ Title, Lo, Mid, Hi string }
+type ColorKey struct{ Title, Lo, Mid, Hi string }
 
-// colorKeyFor is the key for source src on model (axes is the Stereo or
+// ColorKeyFor is the key for source src on model (axes is the Stereo or
 // Takens Embedding's AXES position, -1 for a Takens that is turning), reading the live range from a. False when
 // there is nothing to key: the source is OFF.
-func colorKeyFor(src int, model string, axes int, a *AudioColor) (colorKey, bool) {
+func ColorKeyFor(src int, model string, axes int, a *AudioColor) (ColorKey, bool) {
 	switch src {
 	case GradientSourceOff:
-		return colorKey{}, false
+		return ColorKey{}, false
 	case 0, 1, 2:
 		name := axisName(model, axes, src)
 		if name == "time" {
-			return colorKey{Title: "Z · time", Lo: "older", Hi: "newer"}, true
+			return ColorKey{Title: "Z · time", Lo: "older", Hi: "newer"}, true
 		}
-		return colorKey{Title: name, Lo: "low", Hi: "high"}, true
+		return ColorKey{Title: name, Lo: "low", Hi: "high"}, true
 	case gradientSourceTrail:
 		if model == modelScanimate.Key {
-			return colorKey{Title: "brightness", Lo: "dark", Hi: "bright"}, true
+			return ColorKey{Title: "brightness", Lo: "dark", Hi: "bright"}, true
 		}
-		return colorKey{Title: "trail age", Lo: "older", Hi: "newer"}, true
+		return ColorKey{Title: "trail age", Lo: "older", Hi: "newer"}, true
 	}
 	if gradientSourceNeedsStereo(src) && model != "stereo" {
-		return colorKey{Title: sourceTitle(src), Mid: "needs two channels"}, true
+		return ColorKey{Title: sourceTitle(src), Mid: "needs two channels"}, true
 	}
-	k := colorKey{Title: sourceTitle(src)}
+	k := ColorKey{Title: sourceTitle(src)}
 	switch src {
 	case gradientSourceCorr:
 		k.Lo, k.Mid, k.Hi = "−1 inverted", "0", "+1 same"
@@ -162,3 +162,36 @@ func fmtDBFS(v float32) string {
 
 // minus sets a number's sign as the key's other labels do: −, not a hyphen.
 func minus(s string) string { return strings.ReplaceAll(s, "-", "−") }
+
+// The key's size, in CSS pixels, and how far it stands from the top left of
+// the part of the window the model is drawn in.
+const (
+	ColorKeyWide   = 232
+	ColorKeyHigh   = 46
+	ColorKeyMargin = 12
+)
+
+// modeUsesGradientSource reports whether the model on screen reads the SRC ring
+// at all.
+//
+// The geometry does: an attractor, an embedding, the waterfall surface — the
+// color follows a coordinate, an age, or the sound, and which one is a choice.
+// A display built from one quantity does not: there is nothing to choose. The
+// panel has never said which is which, so the src knob sat there looking live
+// in modes that ignore it.
+func modeUsesGradientSource(mode string) bool {
+	switch mode {
+	case "spectrogram", "rta", "xfer":
+		return false
+	}
+	return true
+}
+
+// ColorKeyed reports whether mode draws a trace colored by the SRC ring, the
+// thing the key explains. The spectrogram, the RTA and the transfer function
+// map a quantity of their own (modeUsesGradientSource), and the pictures on a
+// plane — the recurrence plot, the terminals and the desk — have no
+// trace: over them a key titled "Z" named a source nothing was colored by.
+func ColorKeyed(mode string) bool {
+	return modeUsesGradientSource(mode) && !isTexturePlane(mode)
+}

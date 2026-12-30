@@ -153,6 +153,8 @@ type Rack struct {
 	loopPic   loopPic
 	// color is what the audio gradient sources color from (audiocolor.go).
 	color colorFeed
+	// colorKey is the color key as last drawn (colorkey.go).
+	colorKey colorKeyDrawn
 	// mod is the Mod module's matrix and what its routes make (modmatrix.go).
 	mod modView
 	// knobParts are the picture's knobs, which KNOB restyles (knobstyle.go).
@@ -1262,6 +1264,8 @@ type scene struct {
 	// with no camera.
 	scale  float64
 	framed [][3]float64
+	// gradient is the coloring of the last frame, for the color key.
+	gradient rasterview.Gradient
 	// bands is a hand on the Rubber Bands' dots (bandsdrag.go).
 	bands bandsDrag
 	// persist is model persistence (modelpersist.go).
@@ -1483,6 +1487,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.params.ValuesSet(consts)
 	}
 	s.scale, s.framed, s.trail.ring = 0, nil, ring
+	s.gradient = look.gradient
 	dt := s.frameTime(r.sound.now(), tbc)
 	if rollRate != 0 {
 		// The page turns the tube rate/20 a frame, at sixty frames a second.

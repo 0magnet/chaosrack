@@ -164,6 +164,7 @@ func (r *Rack) sceneNotesDraw(m *rackpic.Image) {
 		return
 	}
 	marks := r.sceneNotes(m.W, m.H)
+	r.colorKeyDraw(m)
 	gridLabelMu.Lock()
 	defer gridLabelMu.Unlock()
 	for _, k := range marks {
@@ -206,8 +207,12 @@ func (r *Rack) gridMarkCells(w, h int, take bool) []sceneframe.Cell {
 	if !take {
 		marks = append(marks, r.sceneNotes(w, h)...)
 	}
+	var key []sceneframe.Cell
+	if pic := r.colorKeyPicture(w, h); pic != nil && !take {
+		key = []sceneframe.Cell{noteCell(pic, colorKeyAt(w))}
+	}
 	if slices.Equal(marks, r.grid.marks) {
-		return r.grid.markCells // the same pictures, which the GPU holds already
+		return append(key, r.grid.markCells...) // the same pictures, which the GPU holds already
 	}
 	gridLabelMu.Lock()
 	defer gridLabelMu.Unlock()
@@ -216,12 +221,7 @@ func (r *Rack) gridMarkCells(w, h int, take bool) []sceneframe.Cell {
 		if k.lineH > 0 {
 			pic := image.NewRGBA(image.Rect(0, 0, 1, 1))
 			copy(pic.Pix, []uint8{k.ink[0], k.ink[1], k.ink[2], 255})
-			size := image.Pt(k.right-k.x, k.lineH)
-			sx, sy := float32(size.X), float32(size.Y)
-			cells = append(cells, sceneframe.Cell{
-				At:    image.Rectangle{Max: size}.Add(image.Pt(k.x, k.y)),
-				Quads: []sceneframe.Quad{{Pic: pic, BL: [2]float32{0, sy}, BR: [2]float32{sx, sy}}},
-			})
+			cells = append(cells, noteCell(pic, image.Rect(k.x, k.y, k.right, k.y+k.lineH)))
 			continue
 		}
 		size := gridLabelBox(k.face(), k.text)
@@ -235,14 +235,18 @@ func (r *Rack) gridMarkCells(w, h int, take bool) []sceneframe.Cell {
 		for i := range size.X * size.Y {
 			copy(pic.Pix[4*i:], []uint8{band.Px[3*i], band.Px[3*i+1], band.Px[3*i+2], 255})
 		}
-		sx, sy := float32(size.X), float32(size.Y)
-		cells = append(cells, sceneframe.Cell{
-			At:    image.Rectangle{Max: size}.Add(image.Pt(k.x, k.y)),
-			Quads: []sceneframe.Quad{{Pic: pic, BL: [2]float32{0, sy}, BR: [2]float32{sx, sy}}},
-		})
+		cells = append(cells, noteCell(pic, image.Rectangle{Max: size}.Add(image.Pt(k.x, k.y))))
 	}
 	r.grid.marks, r.grid.markCells = marks, cells
-	return cells
+	return append(key, cells...)
+}
+
+// noteCell is pic, which is not drawn into again, stretched over at.
+func noteCell(pic *image.RGBA, at image.Rectangle) sceneframe.Cell {
+	sx, sy := float32(at.Dx()), float32(at.Dy())
+	return sceneframe.Cell{At: at, Quads: []sceneframe.Quad{{
+		Pic: pic, BL: [2]float32{0, sy}, BR: [2]float32{sx, sy}, Note: true,
+	}}}
 }
 
 // gridLabelMu guards the faces, which are not safe to share.

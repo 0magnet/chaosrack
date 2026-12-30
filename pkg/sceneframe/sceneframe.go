@@ -89,6 +89,9 @@ type Quad struct {
 	Average bool
 	// Smooth runs the picture's texels together, as a photograph's are.
 	Smooth bool
+	// Note says Pic is a plain plane never drawn into again, as the words
+	// over the scene are: the same Pic is the same picture.
+	Note bool
 }
 
 // Water is a water surface the picture is seen through (rackhost's

@@ -159,22 +159,6 @@ func gradientColorsUniform() int {
 	return style.gradientColors
 }
 
-// modeUsesGradientSource reports whether the model on screen reads the SRC ring
-// at all.
-//
-// The geometry does: an attractor, an embedding, the waterfall surface — the
-// color follows a coordinate, an age, or the sound, and which one is a choice.
-// A display built from one quantity does not: there is nothing to choose. The
-// panel has never said which is which, so the src knob sat there looking live
-// in modes that ignore it.
-func modeUsesGradientSource(mode string) bool {
-	switch mode {
-	case "spectrogram", "rta", "xfer":
-		return false
-	}
-	return true
-}
-
 // mapColorAt is the MAP ring applied to a 0..1 value, as the panel has it set:
 // colormap.Map.At over the ring's position, the Palette module's swatches and
 // the hue sweep's period.

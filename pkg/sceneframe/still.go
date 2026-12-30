@@ -8,24 +8,30 @@ import (
 )
 
 // Still reports whether f, drawn after before, leaves the picture as it is: the same
-// lines in the same places, and nothing that runs on by itself or wants the picture.
+// lines and notes in the same places, and nothing that runs on by itself or wants the picture.
 func (f *Frame) Still(before *Frame) bool {
 	if before == nil || !f.linesAlone() || !before.linesAlone() {
 		return false
 	}
 	return f.Size == before.Size && f.Background == before.Background && f.Tint == before.Tint &&
 		slices.EqualFunc(f.Cells, before.Cells, func(a, b Cell) bool {
-			return a.At == b.At && linesSame(&a.Lines, &b.Lines)
+			return a.At == b.At && linesSame(&a.Lines, &b.Lines) && slices.EqualFunc(a.Quads, b.Quads, noteSame)
 		})
 }
 
-// linesAlone reports whether f is lines on a plain ground, each frame drawn afresh.
+// linesAlone reports whether f is lines and notes on a plain ground, each frame drawn afresh.
 func (f *Frame) linesAlone() bool {
 	if f.Image != nil || f.Glow != 0 || f.Persist || f.Backdrop != nil || f.Shader != nil || f.Water != nil ||
 		f.Phosphor != nil || f.Capture != nil || f.Crossfade != nil || f.ModelPersist != nil {
 		return false
 	}
-	return !slices.ContainsFunc(f.Cells, func(c Cell) bool { return len(c.Quads) > 0 || len(c.Skin) > 0 })
+	return !slices.ContainsFunc(f.Cells, func(c Cell) bool {
+		return len(c.Skin) > 0 || slices.ContainsFunc(c.Quads, func(q Quad) bool { return !q.Note })
+	})
+}
+
+func noteSame(a, b Quad) bool {
+	return a.Pic == b.Pic && a.BL == b.BL && a.BR == b.BR && a.TL == b.TL
 }
 
 func linesSame(a, b *rasterview.Lines) bool {

@@ -147,12 +147,12 @@ func TestResetHandlesBothControlVariants(t *testing.T) {
 // not shown where nothing is colored by it.
 func TestTheKeyIsOnlyOverATrace(t *testing.T) {
 	for _, m := range []string{"spectrogram", "rta", "xfer", "recurrence", "terminal", "desk"} {
-		if keyApplies(m) {
+		if ColorKeyed(m) {
 			t.Errorf("%s: the key is shown, but nothing there is colored by SRC", m)
 		}
 	}
 	for _, m := range []string{"takens", "stereo", "polar", "lorenz", "waterfall", "xy"} {
-		if !keyApplies(m) {
+		if !ColorKeyed(m) {
 			t.Errorf("%s: a trace colored by SRC, but no key", m)
 		}
 	}

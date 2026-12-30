@@ -48,3 +48,18 @@ func TestAFrameOfTheSameLinesIsStill(t *testing.T) {
 		}
 	}
 }
+
+func TestAFrameWithTheSameNoteIsStill(t *testing.T) {
+	pic := image.NewRGBA(image.Rect(0, 0, 2, 2))
+	noted := func(p *image.RGBA) *Frame {
+		f := lineFrame()
+		f.Cells = append(f.Cells, Cell{Quads: []Quad{{Pic: p, Note: true}}})
+		return f
+	}
+	if !noted(pic).Still(noted(pic)) {
+		t.Error("the same note is not still")
+	}
+	if noted(pic).Still(noted(image.NewRGBA(pic.Rect))) || noted(pic).Still(lineFrame()) {
+		t.Error("another note, or none before, is still")
+	}
+}
