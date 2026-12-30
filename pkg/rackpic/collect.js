@@ -36,7 +36,7 @@
   R.stale = function () { return R.full || R.dirty.size > 0 || R.rescan.size > 0; };
   // WATCHED are the attributes a part's look follows: those the panel's
   // stylesheet asks for (TestCollectorWatchesTheStylesheet), and what it says.
-  var WATCHED = ["class", "style", "hidden", "disabled", "placeholder", "type", "aria-label", "data-lit", "data-under",
+  var WATCHED = ["data-bank-spot", "data-cursor", "aria-selected", "class", "style", "hidden", "disabled", "placeholder", "type", "aria-label", "data-lit", "data-under",
     "data-mode", "data-param", "data-bay", "data-section", "data-doc"];
 
   function frameEl() { return document.querySelector(".rack-frame"); }

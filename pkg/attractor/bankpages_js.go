@@ -156,8 +156,11 @@ func (b *bankPager) turn() {
 // show turns to the page that has the control id, and says at which address it then
 // is, or "" where nothing was turned.
 func (b *bankPager) show(id string) (address string) {
+	if !b.grid.Truthy() {
+		return ""
+	}
 	el := dom.Doc.Call("getElementById", id)
-	if !el.Truthy() || !b.grid.Truthy() {
+	if !el.Truthy() {
 		return ""
 	}
 	cell := el.Call("closest", "[data-bank-page]")
