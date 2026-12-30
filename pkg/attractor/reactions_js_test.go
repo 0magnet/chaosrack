@@ -12,9 +12,8 @@ import (
 // A reaction is kept with the audio clock's time, and read back from a
 // time on.
 func TestReactionsAreKeptOnTheAudioClock(t *testing.T) {
-	oldCtx, oldKept := sharedAudioCtx, reactionStrip.kept
-	defer func() { sharedAudioCtx, reactionStrip.kept = oldCtx, oldKept }()
-	reactionStrip.kept = nil
+	oldCtx := sharedAudioCtx
+	defer func() { sharedAudioCtx = oldCtx }()
 	sharedAudioCtx = js.ValueOf(map[string]any{"currentTime": 3.5})
 	reactionAdd("up")
 	reactionAdd("note") // no note written: nothing to keep

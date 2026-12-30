@@ -73,9 +73,11 @@ type Rack struct {
 	synthPresetQuiet bool
 
 	pic   *rackpic.Picture
-	stand rackStand          // where the modules stand (rackstand.go)
-	ptrs  map[string]pointer // each dial's pointer, by control id
-	reads map[string]readout // each control's display, by control id
+	stand rackStand // where the modules stand (rackstand.go)
+	// reactions is the reaction strip's (reactions.go).
+	reactions reactions
+	ptrs      map[string]pointer // each dial's pointer, by control id
+	reads     map[string]readout // each control's display, by control id
 
 	effectPanel *attractor.EffectPanel // the effects' knobs that have an off
 	lamps       map[string]int         // each Mixer pin's lamp, by control id

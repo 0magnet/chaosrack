@@ -46,6 +46,8 @@ type Fronted interface {
 type ChromeEvent struct {
 	ID    string
 	Value string
+	// Reaction is a press of the reaction strip, if it was one.
+	Reaction *ReactionPress
 }
 
 // EquationLine is one of the custom equations: its control and its text.

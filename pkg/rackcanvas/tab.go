@@ -190,7 +190,7 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 			}
 		case e, ok := <-chromeEvents:
 			if ok {
-				c.setOf(e.ID, e.Value)
+				c.chromeEventTake(e, rack)
 			}
 			dirty = true
 		case r := <-scenes:
@@ -397,6 +397,7 @@ type chromeState struct {
 	info      bool
 	infoPage  string
 	equations string
+	reactions bool
 }
 
 // sync opens, updates and closes the chrome's windows as the rack's values
@@ -406,6 +407,7 @@ func (s *chromeState) sync(c *Canvas, rack controlsurface.Rack) {
 	if c.chrome == nil {
 		return
 	}
+	s.reactionsSync(c, rack)
 	on := false
 	if i, ok := c.surf.Index(infoSwitch); ok {
 		on = controlsurface.SwitchOn(&c.surf.Controls[i])

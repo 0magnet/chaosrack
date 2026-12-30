@@ -119,6 +119,8 @@ type Chrome struct {
 	// that last moved it in a fade, zero when it is not fading.
 	toggleAlpha float64
 	toggleAt    time.Time
+	// strip is the reaction strip (reactions.go).
+	strip reactionStrip
 	// phoneDepth is the panel's body depth, in Dp, the phone layout asked
 	// for (PhoneSet), 0 when it is not on.
 	phoneDepth float64
@@ -471,6 +473,7 @@ func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
 	c.desk.Layout(dgtx)
 	shift.Pop()
 	c.frontLayout(gtx)
+	c.stripLayout(gtx)
 	c.panelToggleLayout(gtx)
 	c.tipLayout(gtx)
 
@@ -480,7 +483,7 @@ func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
 	for _, e := range c.eqEdits {
 		typing = typing || gtx.Focused(e)
 	}
-	if (typing && (c.equation == nil || !c.equation.Focused)) || (c.keysBack && !typing) {
+	if (typing && (c.equation == nil || !c.equation.Focused)) || (c.keysBack && !typing) || (!c.strip.shown && gtx.Focused(&c.strip.note)) {
 		gtx.Execute(key.FocusCmd{Tag: keys})
 	}
 	c.keysBack = false

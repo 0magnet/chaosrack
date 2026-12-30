@@ -115,6 +115,7 @@ func rackFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&rackOSC, "osc", "", "serve the rack's controls over OSC on this UDP address: 9000 or :9000 is loopback, 0.0.0.0:9000 the LAN (docs/osc.md)")
 	fs.StringVar(&rackOSCOut, "osc-out", "", "send the sound and camera measures over OSC to HOST:PORT, 30 times a second (docs/osc.md)")
 	fs.StringVar(&rackMCP, "mcp", "", "serve the rack to AI agents over MCP's streamable HTTP at http://ADDR/mcp, on loopback only: 7400 or 127.0.0.1:7400 (docs/mcp.md)")
+	fs.BoolVar(&rackReactions, "reactions", false, "show the reaction strip always and not only while an agent plays the rack over --mcp; in the Gio window (docs/mcp.md)")
 	fs.Var(&rackMIDI, "midi", "a Standard MIDI File (.mid) to load into the Player and play from the start: channel 10 on the Drums, the rest on the Keys (docs/midi.md)")
 	rackMusic = nil // a window's tab may start one rack after another
 	fs.Var(&rackMusic, "music", "a folder whose songs stand on the Radio's FILE band, again for more: WAV files play by themselves, others through ffmpeg, which must be installed (docs/audio.md)")
@@ -234,6 +235,9 @@ func shaderStart(r *rackhost.Rack) error {
 	return r.ShaderLoad(filepath.Base(file), src, beside)
 }
 
+// rackReactions is --reactions: the reaction strip up with no agent.
+var rackReactions bool
+
 // rackPose is --pose: the model's X, Y and Z to start on, in degrees.
 var rackPose string
 
@@ -279,6 +283,7 @@ func controlsStart(r *rackhost.Rack) error {
 	if err := videosStart(r); err != nil {
 		return err
 	}
+	r.ReactionsAlways(rackReactions)
 	if s, err := rackStoreOpen(); err == nil {
 		r.StoreSet(s)
 	}

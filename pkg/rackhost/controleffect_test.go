@@ -200,7 +200,7 @@ var unfelt = []struct{ ids, why string }{
 	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},
 	{"desk-pass", "is where the mouse goes"},
 	{"handles-on", "adds the frame to the panel, and only what was there is compared (rackstand_test.go)"},
-	{"desk-contain agent-reactions", "only the page has it"},
+	{"desk-contain", "only the page has it"},
 }
 
 func unfeltReason(id string) string {

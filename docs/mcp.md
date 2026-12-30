@@ -105,7 +105,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `picture_measures` | `width`, `height` (optional) | measures the scene now: how much is lit, how much it changes, its colors, where it sits and how detailed it is |
 | `render_passage` | a passage, `seed`, `link`, `model`, `set`, `routes` | draws a passage offline on a rack of its own, the same each time for the same seed; native only |
 | `compare_passages` | `variants`: 2 or 3 passages | renders each and puts them in one filmstrip and one spectrogram, row by row; native only |
-| `reactions_read` | `since` (optional) | what the person watching the page pressed on its reaction strip, on the page's audio clock |
+| `reactions_read` | `since` (optional) | what the person watching pressed on the reaction strip, on the audio clock |
 | `scene_write` | `name`, `source` | checks and builds a scene from Go source, plays a second of it, and keeps it; says what is wrong by line |
 | `scene_run` | `name` | plays a kept scene |
 | `scene_set` | `names`, `each`, `crossfade`, `transition` (all but names optional) | plays kept scenes one after another as a live set in a page, each crossfading into the next, round and round ([scenes.md](scenes.md#a-set-in-the-page)) |
@@ -316,8 +316,9 @@ its panel: 👍, 👎, "more of this" and a short note. The person watching
 presses them, and `reactions_read` gives each with its time on the page's
 audio clock, the clock perform_observe reports on, so the agent can tell
 which passage it was about. The strip shows for ten minutes after the
-agent's last call, or always with `?reactions` in the page's address. It
-is on the page only, not in the Gio window.
+agent's last call, or always with `?reactions` in the page's address. The
+Gio window has the same strip for an agent on its `--mcp`, or always with
+`--reactions`. The X11 window, the terminal and `chaosrack mcp` have none.
 
 ## Scenes
 
@@ -347,8 +348,8 @@ them.
    again. `controls` with `at_ms` tries a change inside the passage.
 3. Compare. When two ideas are close, `compare_passages` with the same seed
    shows them side by side with nothing else different.
-4. Listen to the person. On a page, read `reactions_read` after each
-   passage and do more of what they liked.
+4. Listen to the person. On a page or in the Gio window, read
+   `reactions_read` after each passage and do more of what they liked.
 5. Save. Keep what works as a permalink, or write it as a scene with
    `scene_write` so it plays again with `scene_run`.
 

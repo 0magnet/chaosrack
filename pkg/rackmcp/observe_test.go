@@ -338,9 +338,22 @@ func TestReactionsAreThePagesStrip(t *testing.T) {
 	if len(rs) != 1 || rs[0].(map[string]any)["note"] != "the hats" {
 		t.Errorf("since 100: %v", since)
 	}
-	native, _ := connect(t)
-	if got := toolErr(t, native, "reactions_read", nil); !strings.Contains(got, "page") {
-		t.Errorf("a native rack's reactions: %q", got)
+}
+
+// A native rack's strip comes up with an agent's first call.
+func TestReactionsAreTheWindowsStrip(t *testing.T) {
+	cs, r := connect(t)
+	if r.ReactionsShown() {
+		t.Error("the strip is up before an agent called")
+	}
+	structured(t, call(t, cs, "models_list", nil))
+	if !r.ReactionsShown() {
+		t.Error("the strip is not up after an agent called")
+	}
+	r.ReactionAdd("up", "that one")
+	got := structured(t, call(t, cs, "reactions_read", nil))
+	if rs := got["reactions"].([]any); len(rs) != 1 || rs[0].(map[string]any)["note"] != "that one" {
+		t.Errorf("read %v", got)
 	}
 }
 

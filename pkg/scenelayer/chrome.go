@@ -34,6 +34,13 @@ type chromeClosing struct {
 	ts *glterm.TabSurface
 }
 
+// ReactionsShow is rackcanvas.ReactionStrip's.
+func (c chromeClosing) ReactionsShow(on bool) {
+	if s, ok := c.Chrome.(rackcanvas.ReactionStrip); ok {
+		s.ReactionsShow(on)
+	}
+}
+
 // FrontShown is rackcanvas.Fronted's.
 func (c chromeClosing) FrontShown() bool {
 	f, ok := c.Chrome.(rackcanvas.Fronted)

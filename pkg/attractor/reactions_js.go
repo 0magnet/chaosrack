@@ -4,7 +4,6 @@ package attractor
 
 import (
 	"strconv"
-	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/racklink"
@@ -19,24 +18,17 @@ import (
 // or always with ?reactions in the page's address.
 var _ racklink.PageReactor = inPageRack{}
 
-// The strip's limits.
-const (
-	reactionsShowFor = 10 * 60 * 1000 // milliseconds after an agent's last call
-	reactionsKept    = 500
-	reactionNoteMax  = 200
-)
-
 var reactionStrip struct {
 	bar   js.Value
 	note  js.Value
-	kept  []racklink.Reaction
+	log   racklink.ReactionLog
 	timer js.Value
 	hide  js.Func
 	built bool
 }
 
 // reactionsAgentCalled shows the strip, and hides it again once no agent
-// has called for reactionsShowFor.
+// has called for racklink.ReactionsShownFor.
 func reactionsAgentCalled() {
 	bar := reactionBar()
 	if !bar.Truthy() {
@@ -55,7 +47,7 @@ func reactionsAgentCalled() {
 			return nil
 		})
 	}
-	reactionStrip.timer = js.Global().Call("setTimeout", reactionStrip.hide, reactionsShowFor)
+	reactionStrip.timer = js.Global().Call("setTimeout", reactionStrip.hide, racklink.ReactionsShownFor.Milliseconds())
 }
 
 // reactionsForced reports whether the address asks for the strip always.
@@ -92,7 +84,7 @@ func reactionBar() js.Value {
 	doc.Get("body").Call("appendChild", bar)
 	note := doc.Call("createElement", "input")
 	note.Set("type", "text")
-	note.Set("maxLength", reactionNoteMax)
+	note.Set("maxLength", racklink.ReactionNoteMax)
 	note.Set("placeholder", "note")
 	note.Set("title", "A short note, sent with the next button or with Enter")
 	note.Get("style").Set("cssText", "width:9em;font:12px sans-serif;background:#0a1016;color:#cde;border:1px solid #2a3a4a;border-radius:3px;padding:1px 3px;")
@@ -101,22 +93,18 @@ func reactionBar() js.Value {
 		e := a[0]
 		e.Call("stopPropagation")
 		if e.Get("key").String() == "Enter" {
-			reactionAdd("note")
+			reactionAdd(racklink.ReactionNote)
 		}
 		return nil
 	}))
 	reactionStrip.note = note
-	for _, b := range []struct{ kind, label, tip string }{
-		{"up", "👍", "I like this"},
-		{"down", "👎", "I do not like this"},
-		{"more", "more of this", "More of this"},
-	} {
+	for _, b := range racklink.ReactionButtons {
 		btn := doc.Call("createElement", "button")
-		btn.Set("textContent", b.label)
-		btn.Set("title", b.tip)
-		btn.Set("data-reaction", b.kind)
+		btn.Set("textContent", b.Label)
+		btn.Set("title", b.Tip)
+		btn.Set("data-reaction", b.Kind)
 		btn.Get("style").Set("cssText", "font:12px sans-serif;background:#1c2a36;color:#cde;border:1px solid #2a3a4a;border-radius:3px;padding:1px 5px;cursor:pointer;")
-		kind := b.kind
+		kind := b.Kind
 		btn.Call("addEventListener", "click", js.FuncOf(func(js.Value, []js.Value) any {
 			reactionAdd(kind)
 			return nil
@@ -132,23 +120,15 @@ func reactionBar() js.Value {
 func reactionAdd(kind string) {
 	text := ""
 	if n := reactionStrip.note; n.Truthy() {
-		text = strings.TrimSpace(n.Get("value").String())
+		text = n.Get("value").String()
 		n.Set("value", "")
-	}
-	if kind == "note" && text == "" {
-		return
-	}
-	if len(text) > reactionNoteMax {
-		text = text[:reactionNoteMax]
 	}
 	at := -1.0
 	if sharedAudioCtx.Truthy() {
 		at = sharedAudioCtx.Get("currentTime").Float()
 	}
-	r := racklink.Reaction{At: at, Wall: int64(js.Global().Get("Date").Call("now").Float()), Kind: kind, Note: text}
-	reactionStrip.kept = append(reactionStrip.kept, r)
-	if over := len(reactionStrip.kept) - reactionsKept; over > 0 {
-		reactionStrip.kept = reactionStrip.kept[over:]
+	if !reactionStrip.log.Add(kind, text, at) {
+		return
 	}
 	if bar := reactionStrip.bar; bar.Truthy() && bar.Get("animate").Truthy() {
 		// A moment's flash says it was taken.
@@ -158,16 +138,11 @@ func reactionAdd(kind string) {
 
 // Reactions are the reactions at or after audio clock time since.
 func (inPageRack) Reactions(since float64) (racklink.Reactions, error) {
-	out := racklink.Reactions{Now: -1, Reactions: []racklink.Reaction{}}
+	now := -1.0
 	if sharedAudioCtx.Truthy() {
-		out.Now = sharedAudioCtx.Get("currentTime").Float()
+		now = sharedAudioCtx.Get("currentTime").Float()
 	}
-	for _, r := range reactionStrip.kept {
-		if r.At >= since {
-			out.Reactions = append(out.Reactions, r)
-		}
-	}
-	return out, nil
+	return reactionStrip.log.Since(since, now), nil
 }
 
 // reactionPlace puts the strip just above the panel's top left corner when

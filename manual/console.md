@@ -493,5 +493,6 @@ The model, in a window of its own: closing it is OFF on the MODEL knob, and open
 
 <!-- key: agent-reactions -->
 Reactions — while an AI agent plays the page over MCP, this strip lets you tell it what you think: 👍, 👎, more of this, and a short note sent with Enter.
-Each is kept with the time on the page's audio clock, so the agent can match it to what it played (reactions_read, docs/mcp.md).
+Each is kept with the time on the rack's audio clock, so the agent can match it to what it played (reactions_read, docs/mcp.md).
 The strip shows while an agent has called in the last ten minutes, or always with ?reactions in the page's address.
+The Gio window has it too, for an agent on its --mcp, or always with --reactions.
