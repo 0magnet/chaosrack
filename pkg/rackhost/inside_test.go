@@ -285,3 +285,18 @@ func BenchmarkAModelInside(b *testing.B) {
 		})
 	}
 }
+
+// A model that is drawn from the sound opens the capture inside another that is not.
+func TestAModelInsideOpensTheCapture(t *testing.T) {
+	for model, opens := range map[string]bool{"spectrogram": true, "takens": true, "lorenz": false} {
+		f := &fakeCapture{}
+		withCapture(t, f)
+		r, _ := idleRack(t, "ruttetra")
+		insideControls(r)
+		set(t, r, attractor.InsideModel, model)
+		look(t, r)
+		if (f.write != nil) != opens {
+			t.Errorf("%s inside: the capture is open: %v, want %v", model, f.write != nil, opens)
+		}
+	}
+}

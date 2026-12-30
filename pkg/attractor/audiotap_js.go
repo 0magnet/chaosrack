@@ -94,7 +94,7 @@ func (a *audioTap) pump() {
 	// The bus as it is (activeAudioSource): a per-frame call that made the
 	// capture asked a plain visit for the microphone at load.
 	src := aud.activeAudioSource()
-	if modelListens(run.selectedMode) || slowScan.listens() || grid.apartNow() && grid.modelsAny(GridModelHears) {
+	if modelListens(run.selectedMode) || insides.on && InsideListens(insides.model) || slowScan.listens() || grid.apartNow() && grid.modelsAny(GridModelHears) {
 		src = aud.ensureAudioSource() // it reads the tap alone
 	}
 	replay.update()
