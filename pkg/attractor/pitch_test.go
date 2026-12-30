@@ -32,7 +32,7 @@ func TestPitchAnchors(t *testing.T) {
 func TestPitchRoundTrip(t *testing.T) {
 	for s := float64(genKnobLo); s <= genKnobHi; s += 0.25 {
 		hz := FreqFromKnob(s)
-		back := knobFromFreq(hz)
+		back := KnobFromFreq(hz)
 		if math.Abs(back-s) > 0.001 {
 			t.Errorf("round-trip %v semis → %v Hz → %v semis", s, hz, back)
 		}
@@ -45,7 +45,7 @@ func TestTheFreqEncoderReachesBelowThePiano(t *testing.T) {
 	if hz := FreqFromKnob(genKnobLo); math.Abs(hz-27.5/256) > 1e-9 {
 		t.Errorf("the bottom is %v Hz, want %v", hz, 27.5/256)
 	}
-	if got := knobFromFreq(0.001); got != genKnobLo {
+	if got := KnobFromFreq(0.001); got != genKnobLo {
 		t.Errorf("a frequency under the bottom types as %v, want %v", got, genKnobLo)
 	}
 	s := genFreqTurns

@@ -34,8 +34,8 @@ func FreqFromKnob(v float64) float64 {
 	return genFreqLo * math.Pow(genFreqHi/genFreqLo, v/genSemitones)
 }
 
-// knobFromFreq is the inverse (for typing a frequency into the LED).
-func knobFromFreq(hz float64) float64 {
+// KnobFromFreq is the inverse (for typing a frequency into the LED).
+func KnobFromFreq(hz float64) float64 {
 	if lo := FreqFromKnob(genKnobLo); hz < lo {
 		hz = lo
 	}

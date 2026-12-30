@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"slices"
+	"strconv"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/controlhand"
@@ -41,7 +42,16 @@ func controlHome(el js.Value) {
 			return
 		}
 	}
-	if id := el.Get("id").String(); id != "" && resetPress(id) {
+	id := el.Get("id").String()
+	// One knob of a pair, as a color's level: their ↺ puts back both.
+	if i := slices.IndexFunc(controlRegistry, func(c ControlInfo) bool { return c.ID == id && c.Max > c.Min }); id != "" && i >= 0 {
+		if !grid.cellRelease(id) {
+			el.Set("value", strconv.FormatFloat(controlRegistry[i].Def, 'g', -1, 64))
+			dom.Fire(el, "input")
+		}
+		return
+	}
+	if id != "" && resetPress(id) {
 		return
 	}
 	// The list a setting's knob turns through has no name: its slider has.

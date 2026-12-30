@@ -31,6 +31,7 @@ import (
 // knobTurn is a knob being turned, by the mouse or by one finger.
 // Document-level move/up listeners (initKnobDrag) turn it.
 type knobTurn struct {
+	left    float64 // what the slider stood at after the last move
 	slider  js.Value
 	knobEl  js.Value // the knob element being turned (for the grab highlight)
 	cx, cy  float64
@@ -143,8 +144,8 @@ func initKnobDrag() {
 			return
 		}
 		v := dom.Num(kb.slider)
-		if kb.turn.Straight() {
-			kb.turn.At(v) // from where the slider rounded the last move to
+		if v != kb.left {
+			kb.turn.At(v) // something else has moved it
 		}
 		v, moved := kb.turn.Turned(v, d, js.Global().Get("performance").Call("now").Float(), shiftShare(e) < 1)
 		if !moved {
@@ -152,6 +153,7 @@ func initKnobDrag() {
 		}
 		kb.slider.Set("value", strconv.FormatFloat(v, 'g', -1, 64))
 		dom.Fire(kb.slider, "input")
+		kb.left = dom.Num(kb.slider)
 	})
 	release := dom.FuncOf(func(this js.Value, args []js.Value) any {
 		id := pointerOf(args[0])
@@ -772,7 +774,8 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 			if k.Detents == 0 {
 				k.Lap = nil // only an encoder turns round and round
 			}
-			kb.turn = controlhand.KnobTurnStart(k, dom.Num(slider), fineMode)
+			kb.left = dom.Num(slider)
+			kb.turn = controlhand.KnobTurnStart(k, kb.left, fineMode)
 			el.Get("classList").Call("add", "knob-grab")
 			return nil
 		})

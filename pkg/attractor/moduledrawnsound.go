@@ -65,7 +65,7 @@ var moduleDrawnSound = RackModule{
 
 func drawnSoundPitchCell(id, label string, at float64, key string) ControlDesc {
 	return ControlDesc{ID: id, Label: label, Max: drawnSoundPitch, Step: 1, Def: at, PermaKey: key,
-		SliderToVal: FreqFromKnob, ValToSlider: knobFromFreq, LEDMax: 20000, LEDStep: 1, LEDFloat: true}
+		SliderToVal: FreqFromKnob, ValToSlider: KnobFromFreq, LEDMax: 20000, LEDStep: 1, LEDFloat: true}
 }
 
 // drawnSoundSeconds is how long TIME at v is.

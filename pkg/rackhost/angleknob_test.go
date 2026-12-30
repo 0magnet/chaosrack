@@ -72,6 +72,12 @@ func TestTheViewsDisplaysFollow(t *testing.T) {
 			t.Errorf("%s says %s, want %s", id, got, want)
 		}
 	}
+	if err := r.set("pan-x", "-1.6"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(r.pic.Items[r.reads["pan-x"].item].Text); got != "-036.0" && got != "-36.0" {
+		t.Errorf("X says %q at -1.6", got)
+	}
 	if err := r.set("camera-zoom", "47.5"); err != nil {
 		t.Fatal(err)
 	}

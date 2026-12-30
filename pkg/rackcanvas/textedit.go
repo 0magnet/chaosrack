@@ -21,6 +21,7 @@ type textEdit struct {
 	cell    int    // its cell, or -1 to type on the status line
 	ask     string // what the rack asked, if it did
 	buf     []rune
+	opened  string // the text it opened with
 	caret   int
 	drawn   image.Rectangle // where the field was drawn last
 	// page is the control's box on the page, where onPage says the field
@@ -39,14 +40,26 @@ var (
 // editWidest is how many slots wide the field grows for a long text.
 const editWidest = 8
 
+// ReadoutTyper is a rack whose displays write some controls in units of their
+// own, as ZOOM in degrees: what one shows for a value, and the value of what is
+// typed there. *rackhost.Rack is one.
+type ReadoutTyper interface {
+	ReadoutShown(id, value string) string
+	ReadoutTyped(id, text string) string
+}
+
 // editOpen opens text control i for typing, on cell (or -1), saying ask.
 func (c *Canvas) editOpen(i, cell int, ask string) {
 	if i < 0 || i >= len(c.surf.Controls) {
 		return
 	}
 	c.editClose()
-	buf := []rune(c.surf.Controls[i].Value)
-	c.edit = &textEdit{control: i, cell: cell, ask: ask, buf: buf, caret: len(buf)}
+	text := c.surf.Controls[i].Value
+	if rack, ok := c.surf.Rack().(ReadoutTyper); ok {
+		text = rack.ReadoutShown(c.surf.Controls[i].ID, text)
+	}
+	buf := []rune(text)
+	c.edit = &textEdit{control: i, cell: cell, ask: ask, buf: buf, opened: text, caret: len(buf)}
 	c.editDamage()
 }
 
@@ -146,6 +159,12 @@ func (c *Canvas) editKey(k glterm.KeyEvent) {
 	case glterm.KeyEnter:
 		i, text := e.control, string(e.buf)
 		c.editClose()
+		if text == e.opened {
+			return
+		}
+		if rack, ok := c.surf.Rack().(ReadoutTyper); ok {
+			text = rack.ReadoutTyped(c.surf.Controls[i].ID, text)
+		}
 		c.set(i, text)
 		return
 	case glterm.KeyBackspace:

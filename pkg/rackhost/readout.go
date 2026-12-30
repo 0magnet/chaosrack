@@ -198,13 +198,17 @@ func (r *Rack) onButton(it *rackpic.Item) bool {
 	})
 }
 
+// halfTurn is how far from 0 a knob of the View that the page writes in degrees
+// goes in half a turn (pkg/attractor degreesOf).
+var halfTurn = map[string]float64{"camera-zoom": 95, "pan-x": 8, "pan-y": 8}
+
 // shown is the number a control's display writes for value, where that is
 // not the value itself: a generator's frequency knob counts semitones and
 // its LED says hertz.
 func shown(id, value string) string {
-	if id == "camera-zoom" { // which the page writes as an angle of half a turn
+	if half := halfTurn[id]; half > 0 {
 		if v, err := strconv.ParseFloat(value, 64); err == nil {
-			return strconv.FormatFloat(v*180/95, 'f', -1, 64)
+			return strconv.FormatFloat(v*180/half, 'f', -1, 64)
 		}
 	}
 	if d := attractor.ModuleControl(id); d != nil && d.SliderToVal != nil {

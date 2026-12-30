@@ -557,7 +557,7 @@ func sonifySliderFromFreq(hz float64) float64 {
 	if hz <= 0 {
 		return genKnobLo
 	}
-	v := knobFromFreq(hz)
+	v := KnobFromFreq(hz)
 	if v < genKnobLo {
 		v = genKnobLo
 	} else if v > float64(genSemitones) {

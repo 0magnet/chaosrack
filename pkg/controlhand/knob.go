@@ -112,9 +112,6 @@ func KnobTurnStart(k Knob, v float64, fine bool) KnobTurn {
 // At says that the knob stands at v, whatever the hand did.
 func (t *KnobTurn) At(v float64) { t.turned = TurnOf(t.knob.Taper, v, t.knob.Lo, t.knob.Hi) }
 
-// Straight reports whether the knob is a potentiometer whose travel is not bent.
-func (t *KnobTurn) Straight() bool { return t.knob.Detents == 0 && t.knob.Taper == 1 }
-
 // Turned is where the knob at v is after the hand turned it by rad at nowMs, and
 // whether that moved it: an encoder waits for a detent.
 func (t *KnobTurn) Turned(v, rad, nowMs float64, fine bool) (float64, bool) {

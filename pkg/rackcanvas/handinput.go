@@ -52,19 +52,21 @@ func (c *Canvas) handAct(at [2]float64, kind string, delta float64) {
 	}
 }
 
-// homePress puts back what a small knob or an angle knob at x, y of the image
-// turns, for a click with Ctrl, and reports whether there was one. Any other knob
-// is its control's own (pagePress).
+// homePress puts back what a small knob at x, y of the image turns, or the angle
+// and its rate, for a click with Ctrl, and reports whether there was one. Any
+// other knob is its control's own (pagePress).
 func (c *Canvas) homePress(x, y float64) bool {
 	mark, _ := c.pageHandAt(x, y)
-	i := c.pageControlAt(c.deviceToPage(x, y))
+	px, py := c.deviceToPage(x, y)
+	i := c.pageControlAt(px, py)
 	if i < 0 {
 		return false
 	}
 	ctl := &c.surf.Controls[i]
 	if mark != "stepknob" {
-		_, angle := c.angleKnobAt(ctl, x, y)
-		return angle && c.resetPress(ctl.ID, "rst")
+		// The page's ↺ of either puts both back.
+		turner, ok := c.surf.Rack().(AngleTurner)
+		return ok && turner.AngleKnob(ctl.ID) && c.pageKnobAt(px, py) && c.resetPress(ctl.ID, "rst")
 	}
 	if ctl.IsSelect {
 		c.set(i, controlsurface.Default(ctl))
