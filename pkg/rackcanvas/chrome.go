@@ -116,3 +116,6 @@ func rectRing(r, hole image.Rectangle) []image.Rectangle {
 
 // infoSwitch is Console's Info switch, which opens the Info window.
 const infoSwitch = "show-info"
+
+// ReactionPress is a press of the reaction strip: racklink's Kind, and the note.
+type ReactionPress struct{ Kind, Note string }

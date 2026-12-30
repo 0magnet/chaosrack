@@ -1,3 +1,5 @@
+//go:build unix || js
+
 package rackcanvas
 
 import "github.com/0magnet/chaosrack/pkg/controlsurface"
@@ -15,9 +17,6 @@ type Reactor interface {
 type ReactionStrip interface {
 	ReactionsShow(on bool)
 }
-
-// ReactionPress is a press of the reaction strip: racklink's Kind, and the note.
-type ReactionPress struct{ Kind, Note string }
 
 // reactionsSync brings the chrome's reaction strip up or takes it away.
 func (s *chromeState) reactionsSync(c *Canvas, rack controlsurface.Rack) {
