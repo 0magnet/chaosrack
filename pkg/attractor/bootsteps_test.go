@@ -4,19 +4,19 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
+	"slices"
 	"strings"
 	"testing"
 )
 
-// The boot preview counts the boot marks as the program reaches them, out of
-// a number written in assets/bootpreview.js.
+// The boot preview has words for each boot mark the program reaches, and for no
+// other (SAYS in assets/bootpreview.js).
 func TestBootSteps(t *testing.T) {
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
 	}
-	marks := 0
+	var marks, said []string
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
@@ -25,17 +25,24 @@ func TestBootSteps(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		marks += strings.Count(string(b), "\tbootMark(")
+		for _, m := range regexp.MustCompile(`\tbootMark\("([^"]+)"\)`).FindAllSubmatch(b, -1) {
+			marks = append(marks, string(m[1]))
+		}
 	}
 	js, err := os.ReadFile("../../assets/bootpreview.js")
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := regexp.MustCompile(`var STEPS = (\d+)`).FindSubmatch(js)
-	if m == nil {
-		t.Fatal("assets/bootpreview.js has no STEPS")
+	says := regexp.MustCompile(`(?s)var SAYS = \{(.*?)\n  \};`).FindSubmatch(js)
+	if says == nil {
+		t.Fatal("assets/bootpreview.js has no SAYS")
 	}
-	if steps := string(m[1]); steps != strconv.Itoa(marks) {
-		t.Errorf("assets/bootpreview.js counts %s steps, the program marks %d", steps, marks)
+	for _, m := range regexp.MustCompile(`(?m)^    '([^']+)': `).FindAllSubmatch(says[1], -1) {
+		said = append(said, string(m[1]))
+	}
+	slices.Sort(marks)
+	slices.Sort(said)
+	if len(marks) == 0 || !slices.Equal(marks, said) {
+		t.Errorf("the program marks %v, assets/bootpreview.js has words for %v", marks, said)
 	}
 }

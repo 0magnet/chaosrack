@@ -455,12 +455,25 @@ window.addEventListener('error', function (e) {
     return res;
   };
 
-  // __crBootStep is the program reaching the next of its boot marks.
-  // STEPS is how many it has; pkg/attractor's TestBootSteps counts them.
-  var STEPS = 11, stepped = 0;
-  window.__crBootStep = function () {
+  // __crBootStep is the program reaching the boot mark called name; SAYS is what
+  // comes after each. pkg/attractor's TestBootSteps holds the two together.
+  var SAYS = {
+    'fonts': 'loading the lettering',
+    'knobs-start': 'making the knobs',
+    'knobs-done': 'wiring the controls',
+    'params': "making the model's knobs",
+    'rack-start': 'putting up the rack',
+    'rack-done': 'wiring the view',
+    'quantize': 'lining up the modules',
+    'commit': 'mounting the panel',
+    'permalink': 'setting the knobs',
+    'bg-start': 'starting the monitors',
+    'run-end': 'switching on'
+  };
+  var STEPS = Object.keys(SAYS).length, stepped = 0;
+  window.__crBootStep = function (name) {
     stepped++;
-    farSay('building ' + Math.min(stepped, STEPS) + ' of ' + STEPS, stepped / STEPS);
+    farSay(SAYS[name] || 'building the panel', Math.min(stepped / STEPS, 1));
   };
 
   // __crBootDone is the rack saying it is up: the preview is gone at once,
