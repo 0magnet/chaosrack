@@ -1590,7 +1590,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	densConsts := r.constantsAt(key, "")
 	inOpening := r.opening.on()
 	inLat := (r.value("lat-on") == "1" || r.value(r.selector) == "lattice") && key != "lattice"
-	run, speed := int(r.number("trail-slider")), r.number("speed-slider")
+	run, speed := r.beamRun(key, int(r.number("trail-slider"))), r.number("speed-slider")
 	beamSet := r.beamSettings(key, look.dots, ring, inLat)
 	refigure := r.refigure.Swap(false)
 	rollRate := r.rollRate(key)
@@ -1764,6 +1764,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.analyzers.ro.hold = *holdTexts
 	r.modFollow(fig.Points, o.Fit)
 	o.View.Scale = s.framing.scale(key, inLat, zoom)
+	heard.face = s.framing.reach / max(s.framing.far, 1e-9)
 	r.mu.Unlock()
 	heard.tubeView(&o.View, inLat, float64(w)/float64(max(h, 1))/shape)
 	s.scale, s.framed = o.View.Scale, o.Fit

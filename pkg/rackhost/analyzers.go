@@ -218,6 +218,7 @@ type heard struct {
 	fit       [][3]float64
 	reached   [][3]float64 // what an opening view is fitted to, when it is known
 	faced     bool         // it is drawn on the ruled face of a tube (scopeface.go)
+	face      float64      // how high half of that is, in what the view is fitted to
 	glow      float64
 	spot      int // how many pixels wide the Oscilloscope's beam is, 0 for another model
 	plot      []plotPass

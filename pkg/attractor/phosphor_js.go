@@ -122,11 +122,6 @@ type phosphorState struct {
 
 var phos phosphorState
 
-// crtBeamLen is how many trajectory points the CRT beam draws per frame; the
-// phosphor persistence (afterglow) turns that short advancing segment into the
-// visible trail. Small = a tight moving dot with a long persistence tail.
-var crtBeamLen = 600
-
 // crtBeam reports whether to draw the short advancing-beam scope trace (a
 // phosphor is selected on an attractor model). Scope modes (Lissajous / Graphic
 // Artist) already draw a closed figure, so they keep their whole-curve draw.
@@ -146,7 +141,7 @@ var crtBeamLen = 600
 // hides it, because successive frames decimate at different offsets and pile up
 // into something that looks complete.
 func crtBeam() bool {
-	return phos.active() && isAttractorMode(run.selectedMode) && !isAudioEmbedding(run.selectedMode)
+	return phos.active() && PhosphorBeamed(run.selectedMode)
 }
 
 // isAudioEmbedding names the modes whose trail is a window of the live audio

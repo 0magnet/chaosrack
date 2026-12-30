@@ -158,6 +158,14 @@ func isAttractorMode(mode string) bool {
 	return false
 }
 
+// PhosphorBeam is how many points of a trail are drawn a frame on a phosphor. Its afterglow
+// makes the trail of that short piece moving on.
+const PhosphorBeam = 600
+
+// PhosphorBeamed reports whether mode is drawn so: one whose points are how far it has run,
+// and not how finely a window of the sound is drawn.
+func PhosphorBeamed(mode string) bool { return isAttractorMode(mode) && !ModelOf(mode).Window }
+
 // isSpectroSurface: audio modes drawn as the textured spectrogram plane.
 func isSpectroSurface(mode string) bool { return mode == "spectrogram" } //nolint:unused // only the js build draws, so the native one never calls it
 

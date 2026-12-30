@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
@@ -28,6 +29,15 @@ func (r *Rack) phosphor() (linedraw.Phosphor, bool) {
 		return linedraw.Phosphor{}, false
 	}
 	return linedraw.Phosphors[i], true
+}
+
+// beamRun is how much of its trail of run model key draws: on a phosphor only a short beam,
+// whose light, dying, is the trail. Called with r.mu held.
+func (r *Rack) beamRun(key string, run int) int {
+	if _, on := r.phosphor(); on && attractor.PhosphorBeamed(key) {
+		return min(run, attractor.PhosphorBeam)
+	}
+	return run
 }
 
 // crt traces frame m on phosphor p: each pixel's brightness in the

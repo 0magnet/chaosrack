@@ -795,8 +795,8 @@ func renderLoop(this js.Value, args []js.Value) any {
 	// Implemented by shrinking `steps` (which the generators use for both the
 	// integrate-count and the draw-count) just around generateForMode.
 	realSteps := sim.steps
-	if crtBeam() && crtBeamLen < sim.steps {
-		sim.steps = crtBeamLen
+	if crtBeam() && PhosphorBeam < sim.steps {
+		sim.steps = PhosphorBeam
 	}
 	// With the Fore knob at either end this is one pass, exactly as it always
 	// was. In between, the model is drawn twice — near half onto the canvas

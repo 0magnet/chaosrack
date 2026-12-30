@@ -39,13 +39,14 @@ var scopeFaceLines = sync.OnceValue(func() (faces [len(attractor.ScopeFacePasses
 	return faces
 })
 
-// scopeFace draws the face for a model drawn as o says, as high as the model reaches:
+// scopeFace draws the face for a model drawn as o says, as high as it reaches along an axis:
 // one picture a pass, or into o's Record. The part in front of the panel has none.
 func (heard heard) scopeFace(o attractor.DrawOptions) (passes []*image.RGBA) {
 	if !heard.faced || o.View.Cut.Side > 0 {
 		return nil
 	}
 	o.Fit = axes(1)
+	o.View.Scale *= heard.face
 	o.View.AngleX, o.View.AngleY, o.View.AngleZ, o.View.Cut = 0, 0, 0, rasterview.Cut{}
 	for i, f := range scopeFaceLines() {
 		o.Gradient = rasterview.Gradient{Colors: 1, Base: attractor.ScopeFacePasses[i].Color}
