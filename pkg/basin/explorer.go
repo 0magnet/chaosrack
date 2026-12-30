@@ -29,6 +29,7 @@ type Explorer struct {
 	X, Y     float64 // the point, -1 to 1 across the map and up it
 	Shade    float64 // how much darker a point is that takes long
 	Solid    bool    // how long it takes is a height
+	Height   float64 // and how high, 1 as it comes
 	Last     bool    // the sound is the final pattern's alone, not the way there
 
 	// Budget is how long a frame may be at work on the map.
@@ -55,7 +56,7 @@ type Explorer struct {
 func NewExplorer() *Explorer {
 	return &Explorer{
 		Listener: harmony.NewListener(), Atlas: Atlas{Side: 256, First: 16},
-		X: -0.62, Y: 0.55, Shade: 0.7, Budget: 5 * time.Millisecond, voice: NewVoice(),
+		X: -0.62, Y: 0.55, Shade: 0.7, Height: 1, Budget: 5 * time.Millisecond, voice: NewVoice(),
 	}
 }
 
@@ -66,7 +67,12 @@ func (e *Explorer) Hear(x []float32, rate int) { e.Listener.Hear(x, rate) }
 func (e *Explorer) Press(held, struck []int) { e.Listener.Press(held, struck) }
 
 // Reach is how far the figure goes from its middle.
-func (e *Explorer) Reach() float64 { return Extent }
+func (e *Explorer) Reach() float64 {
+	if e.View.Of != nil {
+		return planeReach
+	}
+	return Extent
+}
 
 // Advance works on the map and moves the notes' light and the sound's loudness
 // on dt seconds.
@@ -126,6 +132,10 @@ func (e *Explorer) follow() {
 			e.shown, e.begun = e.begun[i], e.begun[i+1:]
 			break
 		}
+	}
+	if e.View.Of != nil {
+		e.planeFollow()
+		return
 	}
 	e.wayFollow()
 }
@@ -272,7 +282,7 @@ func (e *Explorer) spot(v State) (x, y float64) {
 func (e *Explorer) level(x, y, left float64) float64 {
 	switch {
 	case !e.Solid:
-	case e.shown.sum != nil:
+	case e.shown.sum != nil, e.View.Of != nil:
 		x, y = min(max(x, -1), 1), min(max(y, -1), 1)
 		return e.shown.near((x+1)/2, (y+1)/2, 1.0/terrainAcross)
 	case SystemOf(e.View).Exponent:
@@ -283,10 +293,14 @@ func (e *Explorer) level(x, y, left float64) float64 {
 
 // lift is the place of the point at x, y of the map that takes ticks to settle.
 func (e *Explorer) lift(x, y, ticks float64) beampath.Point {
-	if !e.Solid {
-		return beampath.Point{half * x, half * y, 0}
+	aside := 0.0
+	if e.View.Of != nil {
+		aside = planeAside
 	}
-	return beampath.Point{flat * half * x, floor + rise*e.shown.Shade(ticks), -flat * half * y}
+	if !e.Solid {
+		return beampath.Point{half*x - aside, half * y, 0}
+	}
+	return beampath.Point{flat*half*x - aside, floor + rise*e.Height*e.shown.Shade(ticks), -flat * half * y}
 }
 
 const (
@@ -306,6 +320,10 @@ const (
 // Beam puts the ends, the way and the point in path. The map lies under them.
 func (e *Explorer) Beam(path *beampath.Path) {
 	e.follow()
+	if e.View.Of != nil {
+		e.planeBeam(path)
+		return
+	}
 	e.ends.follow(e.chart.Known)
 	path.Reset()
 	system, known := SystemOf(e.View), e.chart.Known
@@ -422,9 +440,8 @@ func cut(x0, y0, x1, y1 float64) (from, to float64, inside bool) {
 	return from, to, from < to
 }
 
-// point marks the point with a cross around a spot, and the map's edge is drawn
-// dimly.
-func (e *Explorer) point(path *beampath.Path) {
+// edge draws the map's edge dimly.
+func (e *Explorer) edge(path *beampath.Path) {
 	corners := [5][2]float64{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}, {-1, -1}}
 	for i, c := range corners {
 		p := e.lift(c[0], c[1], 0)
@@ -434,6 +451,11 @@ func (e *Explorer) point(path *beampath.Path) {
 		}
 		path.To(p, pointHue, edgeLight)
 	}
+}
+
+// point marks the point with a cross around a spot, and draws the edge.
+func (e *Explorer) point(path *beampath.Path) {
+	e.edge(path)
 	high := e.level(e.X, e.Y, e.way.settled)
 	at := e.lift(e.X, e.Y, high)
 	path.Rest(at, spotWide, pointHue, 2.6)
@@ -449,6 +471,7 @@ func (e *Explorer) point(path *beampath.Path) {
 type terrain struct {
 	surface rasterview.Surface
 	solid   bool
+	height  float64
 	chart   *Chart
 	change  int
 	row     int // of a sum the hills are made anew some rows at a time, from this on
@@ -466,7 +489,7 @@ func (e *Explorer) Surface() *rasterview.Surface {
 	e.follow()
 	m := &e.mesh
 	m.surface.Painting = e.shown.Painting(e.Shade)
-	if m.surface.Verts != nil && m.solid == e.Solid && (!e.Solid || m.chart == e.shown && m.change == e.shown.Change) {
+	if m.surface.Verts != nil && m.solid == e.Solid && m.height == e.Height && (!e.Solid || m.chart == e.shown && m.change == e.shown.Change) {
 		return &m.surface
 	}
 	if e.Solid && m.solid && e.shown.sum != nil && m.chart == e.shown && e.Budget < time.Second {
@@ -482,7 +505,7 @@ func (e *Explorer) Surface() *rasterview.Surface {
 		return &m.surface
 	}
 	m.row = 0
-	m.solid, m.chart, m.change = e.Solid, e.shown, e.shown.Change
+	m.solid, m.height, m.chart, m.change = e.Solid, e.Height, e.shown, e.shown.Change
 	across := 2
 	if e.Solid {
 		across = terrainAcross

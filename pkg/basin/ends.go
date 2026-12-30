@@ -56,7 +56,11 @@ type Ends struct {
 // NewEnds are the ends of system with its knobs at a and b, seen by the drive
 // at slice. None is known yet.
 func NewEnds(system *System, a, b, slice float64) *Ends {
-	e := &Ends{system: system, law: system.Law(system.A.At(a), system.B.At(b), system.Slice.At(slice))}
+	e := &Ends{system: system}
+	if system.Plane != nil {
+		return e // it has a law at every place
+	}
+	e.law = system.Law(system.A.At(a), system.B.At(b), system.Slice.At(slice))
 	for i, s := range system.Size {
 		if s > 0 {
 			e.unit[i] = 1 / s

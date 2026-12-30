@@ -73,6 +73,8 @@ type System struct {
 	Exponent bool
 	// Density is what is added up of it, for the Buddhabrot (density.go).
 	Density DensityKind
+	// Plane is what it is a Knob Map of (plane.go).
+	Plane *Plane
 	// Seen is where a state is drawn, from -1 to 1 each way, where that is not its
 	// place on the map.
 	Seen func(v State) (x, y float64)
@@ -156,7 +158,7 @@ func systemFirst(so func(s *System) bool) int {
 }
 
 // open is whether nothing is looked for that the points settle in.
-func (s *System) open() bool { return s.Escapes || s.Exponent || s.Density != 0 }
+func (s *System) open() bool { return s.Escapes || s.Exponent || s.Density != 0 || s.Plane != nil }
 
 // magnets is a pendulum over three magnets, one apart from another: x, y and
 // their speeds.

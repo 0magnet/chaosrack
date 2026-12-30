@@ -13,11 +13,14 @@ import (
 // View is what a map is of, as the knobs have it: a system, its constants, the
 // slice through its starting points, and the map's middle and size.
 type View struct {
-	System     int
+	System int
+	// Of is what a Knob Map is of, in the place of a System.
+	Of         *Plane
 	A, B       float64
 	Slice      float64
 	MidX, MidY float64 // in halves of the map as it opens
 	Zoom       float64 // how many times over it is halved
+	ZoomUp     float64 // and how many times more from bottom to top
 }
 
 // Chart is a map being made, coarse at first and then finer.
@@ -29,7 +32,7 @@ type Chart struct {
 	// Ends is what the points end in, by rows from the top: a number in
 	// Known.List, EndNone or EndGone. One not run yet has the nearest one's.
 	Ends  []uint8
-	Ticks []float32 // how long they took
+	Ticks []float32 // how long they took, or a Knob Map's exponents
 	// Quick and Slow are the times the shade goes from and to.
 	Quick, Slow float64
 	// Change is another number whenever a point has been run.
@@ -47,6 +50,7 @@ type Chart struct {
 	painted *rasterview.Painting
 	paint   chartPaint
 	sum     *density // of a system with a Density, whose Ticks go from 0 to 1
+	runs    []*planeRun
 }
 
 // chartCount is what Count last said, and as of which change.
@@ -60,7 +64,12 @@ type chartCount struct {
 type Span struct{ Side, From, Count int }
 
 // SystemOf is the system v is of.
-func SystemOf(v View) *System { return &Systems[min(max(v.System, 0), len(Systems)-1)] }
+func SystemOf(v View) *System {
+	if v.Of != nil {
+		return v.Of.system
+	}
+	return &Systems[min(max(v.System, 0), len(Systems)-1)]
+}
 
 // newChart is a map with most points a side in the end, begun with first across.
 func newChart(v View, known *Ends, most, first int) *Chart {
@@ -111,20 +120,23 @@ func (c *Chart) Next(count int) Span {
 func (v View) Place(x, y float64) (px, py float64) {
 	s := SystemOf(v)
 	half := s.Half * math.Pow(2, -v.Zoom)
-	return s.MidX + s.Half*v.MidX + half*x, s.MidY + s.Half*v.MidY + half*y
+	return s.MidX + s.Half*v.MidX + half*x, s.MidY + s.Half*v.MidY + half*math.Pow(2, -v.ZoomUp)*y
 }
 
 // Spot is where in the map, from -1 to 1 each way, the system's place is.
 func (v View) Spot(px, py float64) (x, y float64) {
 	s := SystemOf(v)
 	half := s.Half * math.Pow(2, -v.Zoom)
-	return (px - s.MidX - s.Half*v.MidX) / half, (py - s.MidY - s.Half*v.MidY) / half
+	return (px - s.MidX - s.Half*v.MidX) / half, (py - s.MidY - s.Half*v.MidY) / (half * math.Pow(2, -v.ZoomUp))
 }
 
 // Start is the state that the point at x, y of the map starts from.
 func (v View) Start(x, y float64) State {
 	s := SystemOf(v)
 	px, py := v.Place(x, y)
+	if s.Plane != nil {
+		return State{px, py}
+	}
 	if s.Start == nil {
 		return s.escapeStart(px, py, s.A.At(v.A), s.B.At(v.B), s.Slice.At(v.Slice))
 	}
@@ -198,6 +210,10 @@ const shadeAcross = 64
 // shadeFit takes the shade's range from the points, from the quickest to the
 // slowest but a few.
 func (c *Chart) shadeFit() {
+	if c.View.Of != nil {
+		c.planeFit()
+		return
+	}
 	var all []float32
 	for i, end := range c.Ends {
 		if end != EndNone {
@@ -232,6 +248,10 @@ func (e *Ends) found(v State, ticks float32) (uint8, float32) {
 func (c *Chart) Work(long time.Duration) {
 	if c.sum != nil {
 		c.sumWork(long)
+		return
+	}
+	if c.View.Of != nil {
+		c.planeWork(long)
 		return
 	}
 	begin := time.Now()
@@ -322,6 +342,11 @@ func (c *Chart) Painting(shade float64) *rasterview.Painting {
 		return c.painted
 	}
 	c.fresh = [2]int{c.Side, 0}
+	if c.View.Of != nil {
+		c.planePaint(from*c.Side, to*c.Side, shade)
+		c.painted.Changed(from, to)
+		return c.painted
+	}
 	if c.sum != nil || c.Known.system.Exponent {
 		c.paintTicks(from*c.Side, to*c.Side, shade)
 		c.painted.Changed(from, to)
@@ -465,7 +490,7 @@ const (
 
 // ends are those of v's system at its constants.
 func (a *Atlas) ends(v View) *Ends {
-	of := View{System: v.System, A: v.A, B: v.B}
+	of := View{System: v.System, Of: v.Of, A: v.A, B: v.B}
 	if SystemOf(v).Name == "duffing" {
 		of.Slice = v.Slice // where the drive is when it is looked at
 	}

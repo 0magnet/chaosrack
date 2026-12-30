@@ -166,7 +166,7 @@ func (e *Explorer) soundMake() {
 // the third coordinate of a flow that has one on Z.
 func (e *Explorer) Cycle() beampath.Cycle {
 	e.follow()
-	if e.heardLast != e.Last {
+	if e.heardLast != e.Last && e.View.Of == nil {
 		e.soundMake()
 	}
 	return e.voice.Cycle()
