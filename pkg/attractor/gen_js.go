@@ -87,19 +87,7 @@ func addPianoKeys(freq js.Value) js.Value {
 		el.Call("setAttribute", "data-pc", strconv.Itoa(pc))
 		el.Set("title", owner+" — set note "+name+" (in the octave currently shown)")
 		dom.On(el, "click", func(this js.Value, a []js.Value) any {
-			// Set this note in the octave currently shown on the keyboard (the C..B
-			// register the current note is in), snapping out any detune.
-			cur := math.Round(fgFloat(freq))           // current note, semitones above A0
-			off := ((pc-3)%12 + 12) % 12               // this key's offset above the register's C
-			regC := 3 + 12*int(math.Floor((cur-3)/12)) // C of the current note's octave
-			s := float64(regC + off)
-			for s < genKnobLo {
-				s += 12
-			}
-			for s > genKnobHi {
-				s -= 12
-			}
-			freq.Set("value", strconv.FormatFloat(s, 'f', 0, 64))
+			freq.Set("value", strconv.FormatFloat(GenNoteAt(fgFloat(freq), pc), 'f', 0, 64))
 			dom.Fire(freq, "input")
 			return nil
 		})

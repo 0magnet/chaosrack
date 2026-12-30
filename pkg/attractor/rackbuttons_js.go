@@ -117,19 +117,9 @@ func init() {
 			m, v := float64(poly.morphF), 0.0
 			switch i {
 			case 0:
-				v = conway.MorphStops[len(conway.MorphStops)-1]
-				for _, s := range conway.MorphStops {
-					if s > m+1e-3 {
-						v = s
-						break
-					}
-				}
+				v = conway.MorphNext(m)
 			case 2:
-				for _, s := range conway.MorphStops {
-					if s < m-1e-3 {
-						v = s
-					}
-				}
+				v = conway.MorphPrevious(m)
 			}
 			setParamSlider("polyhedron-morph", v)
 		},

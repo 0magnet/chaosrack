@@ -275,3 +275,24 @@ func faceKey(f []complex128) [2]int64 {
 	}
 	return pointKey(c / complex(float64(len(f)), 0))
 }
+
+// MorphNext is the named solid along the morph after m, or the last.
+func MorphNext(m float64) float64 {
+	for _, s := range MorphStops {
+		if s > m+1e-3 {
+			return s
+		}
+	}
+	return MorphStops[len(MorphStops)-1]
+}
+
+// MorphPrevious is the named solid along the morph before m, or the solid itself.
+func MorphPrevious(m float64) float64 {
+	v := 0.0
+	for _, s := range MorphStops {
+		if s < m-1e-3 {
+			v = s
+		}
+	}
+	return v
+}

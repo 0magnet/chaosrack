@@ -76,7 +76,7 @@ func TestWrapTwoPi(t *testing.T) {
 func TestNormalPoseFacesTheAxis(t *testing.T) {
 	for axis := range 3 {
 		for _, back := range []bool{false, true} {
-			p := normalPose(axis, back)
+			p := NormalPose(axis, back)
 			m := mgl32.HomogRotate3DX(p[0]).Mul4(mgl32.HomogRotate3DY(p[1])).Mul4(mgl32.HomogRotate3DZ(p[2]))
 			var v mgl32.Vec4
 			v[axis], v[3] = 1, 1

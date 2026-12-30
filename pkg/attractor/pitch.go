@@ -41,3 +41,17 @@ func knobFromFreq(hz float64) float64 {
 	}
 	return genSemitones * math.Log(hz/genFreqLo) / math.Log(genFreqHi/genFreqLo)
 }
+
+// GenNoteAt is where a generator's freq goes, from at, for the key of note pc (0 is A,
+// 3 is C): that note in the octave shown, C to B, with no detune.
+func GenNoteAt(at float64, pc int) float64 {
+	c := 3 + 12*math.Floor((math.Round(at)-3)/12)
+	s := c + float64(((pc-3)%12+12)%12)
+	for s < genKnobLo {
+		s += 12
+	}
+	for s > genKnobHi {
+		s -= 12
+	}
+	return s
+}

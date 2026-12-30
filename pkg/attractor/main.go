@@ -1138,7 +1138,7 @@ func wirePanelSwitches() {
 	} {
 		for end, id := range ids {
 			dom.On(dom.Doc.Call("getElementById", id), "click", func(this js.Value, args []js.Value) any {
-				setPose(normalPose(axis, end == 1))
+				setPose(NormalPose(axis, end == 1))
 				return nil
 			})
 		}

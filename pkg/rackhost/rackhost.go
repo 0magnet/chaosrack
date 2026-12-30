@@ -209,9 +209,11 @@ type Rack struct {
 	// does with no lock held (Act).
 	still stillShot
 	views presetDeck
-	// measured is MEASURE.
-	measured figureMeasure
-	pressed  func() error
+	// measured is MEASURE, and keysAt the small keys of the panel (panelkeys.go).
+	measured  figureMeasure
+	panelKeys []panelKey
+	keysAt    []panelKeyAt
+	pressed   func() error
 	// persistSaved is where PERSIST's E last wrote its STL (persistexport.go).
 	persistSaved string
 	// video is the scene as live video, nil without --video-out (videoout.go).
@@ -350,6 +352,7 @@ func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 	r.addTextControls()
 	r.addModControls()
 	r.findLegends()
+	r.panelKeys = panelKeysAll()
 	r.useBank(r.model())
 	r.scene.start()
 	r.sound = newSound(c)
@@ -363,6 +366,7 @@ func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 	r.findKeys()
 	r.findDrums()
 	r.findLooper()
+	r.panelKeysMark(0, r.outside)
 	r.presetParts()
 	return r, nil
 }
@@ -443,6 +447,7 @@ func (r *Rack) useBank(model string) {
 	r.findMod()
 	r.modRetarget(model)
 	r.placeSweptMarks()
+	r.panelKeysMark(r.outside, len(r.pic.Items))
 }
 
 var (
@@ -1109,6 +1114,7 @@ func (r *Rack) PictureChanges(gen int) (*rackpic.Patch, error) {
 
 // panelRun brings the panel up to now. Called with r.mu held.
 func (r *Rack) panelRun() {
+	r.panelKeysLight()
 	r.playGames()
 	r.needCapture()
 	r.sound.busLook()

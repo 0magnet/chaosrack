@@ -327,7 +327,11 @@ func (r *Rack) paintLane(d int, v matrixView) {
 // markAt is the mark of the smallest marked part drawn at x, y, or "".
 func (r *Rack) markAt(x, y float64) string {
 	best, area := "", -1.0
-	for _, i := range append(r.mx.marked[:len(r.mx.marked):len(r.mx.marked)], r.analyzers.ro.btns...) {
+	try := slices.Concat(r.mx.marked, r.analyzers.ro.btns)
+	for _, k := range r.keysAt {
+		try = append(try, k.item)
+	}
+	for _, i := range try {
 		it := r.pic.Items[i]
 		if it == nil || x < it.X || x > it.X+it.W || y < it.Y || y > it.Y+it.H {
 			continue
@@ -410,7 +414,7 @@ func (r *Rack) press(mark string) bool {
 		if len(f) > 1 && f[1] == synthPresetDeleteID {
 			return r.synthPresetDelete()
 		}
-		return len(f) > 1 && (r.viewPresetPress(f[1]) || r.remeasure(f[1]))
+		return len(f) > 1 && (r.panelKeyPress(f[1]) || r.viewPresetPress(f[1]) || r.remeasure(f[1]))
 	case "set":
 		// A button that is the face of several controls: each to its value.
 		for _, kv := range f[1:] {
