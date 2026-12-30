@@ -4,26 +4,26 @@ go 1.27.1
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/audioprism-go v0.0.1-0.20261226115108-3a5688239352
+	github.com/0magnet/audioprism-go v0.0.1-0.20261230130148-f1fa653b900d
 	github.com/0magnet/calvin v0.0.1-0.20261209190639-8ddf7a030c9a
 	github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
-	github.com/0magnet/desk v0.0.3-0.20261229135815-d8d564e41350
-	github.com/0magnet/desk/panes v0.0.1-0.20261229135448-557718191f74
+	github.com/0magnet/desk v0.0.3-0.20261230131222-163f7a9e9dad
+	github.com/0magnet/desk/panes v0.0.1-0.20261230130739-307e923e41d9
 	github.com/0magnet/gio v0.10.4-0.20261217162117-bc442ee43a8e
 	github.com/0magnet/go-dsp v0.0.1-0.20261013221717-1ec76fa9affb
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
-	github.com/0magnet/pisano v0.0.0-20261229134339-6c9ed312a61e
-	github.com/0magnet/progterm v0.0.0-20261230050328-36ce52f046ec
+	github.com/0magnet/pisano v0.0.0-20261230125851-4a262c756a0a
+	github.com/0magnet/progterm v0.0.0-20261230131202-48c1c1619f74
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
-	github.com/0magnet/tuiwasm v0.0.0-20261229140349-50129a7afccb
-	github.com/0magnet/websh v0.0.1-0.20261229134735-3a0ecc43f824
-	github.com/0magnet/winbox-go v0.0.1-0.20261229134504-47874856f67e
-	github.com/0magnet/winbox-go/gio v0.0.0-20261229134504-47874856f67e
+	github.com/0magnet/tuiwasm v0.0.0-20261230131533-b9551c060b9b
+	github.com/0magnet/websh v0.0.1-0.20261230130233-03b1c38d545b
+	github.com/0magnet/winbox-go v0.0.1-0.20261230125948-e2ba8362cf32
+	github.com/0magnet/winbox-go/gio v0.0.0-20261230125948-e2ba8362cf32
 	github.com/0magnet/xterm-go v0.0.1-0.20261227102636-f2e36c7e4839
 	github.com/andybalholm/brotli v1.3.0
 	github.com/creack/pty v1.1.24
-	github.com/dop251/goja v0.0.0-20261229123615-bc4beeab621b
+	github.com/dop251/goja v0.0.0-20261230123208-ecee7c350258
 	github.com/gdamore/tcell/v2 v2.13.10
 	github.com/gdamore/tcell/v3 v3.6.0
 	github.com/gin-gonic/gin v1.13.0
@@ -55,7 +55,7 @@ require (
 	github.com/0magnet/img2txt-go v0.0.1-0.20261209190716-9fb33547bf7e // indirect
 	github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3 // indirect
 	github.com/0magnet/proxima5 v0.0.0-20261203212554-35f614405355 // indirect
-	github.com/0magnet/termanim v0.0.1-0.20261229140228-815eb5b37170 // indirect
+	github.com/0magnet/termanim v0.0.1-0.20261230131254-981309f99954 // indirect
 	github.com/0magnet/toilet-go v0.0.0-20261209190811-48c169291d6a // indirect
 	github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
@@ -75,7 +75,7 @@ require (
 	github.com/charmbracelet/x/windows v0.2.2 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
-	github.com/cloudwego/base64x v0.1.7 // indirect
+	github.com/cloudwego/base64x v0.1.8 // indirect
 	github.com/coder/websocket v1.8.17 // indirect
 	github.com/dlclark/regexp2/v2 v2.19.0 // indirect
 	github.com/dunglas/httpsfv v1.1.2 // indirect
@@ -93,7 +93,7 @@ require (
 	github.com/goccy/go-yaml v1.19.2 // indirect
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0 // indirect
 	github.com/google/jsonschema-go v0.4.4 // indirect
-	github.com/google/pprof v0.0.0-20261228195408-5a52a5d4ca5e // indirect
+	github.com/google/pprof v0.0.0-20261229172543-bc282936bd86 // indirect
 	github.com/guptarohit/asciigraph v0.10.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/itchyny/gojq v0.12.21 // indirect
@@ -119,7 +119,7 @@ require (
 	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/ugorji/go/codec v1.3.2 // indirect
-	github.com/xo/terminfo v1.4.0 // indirect
+	github.com/xo/terminfo v1.7.0 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	go.mongodb.org/mongo-driver/v2 v2.11.0 // indirect
 	golang.org/x/arch v0.34.0 // indirect

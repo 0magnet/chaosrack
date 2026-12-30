@@ -11,7 +11,7 @@ gioui.org/shader/gio
 github.com/0magnet/afero
 github.com/0magnet/afero/internal/common
 github.com/0magnet/afero/mem
-# github.com/0magnet/audioprism-go v0.0.1-0.20261226115108-3a5688239352
+# github.com/0magnet/audioprism-go v0.0.1-0.20261230130148-f1fa653b900d
 ## explicit; go 1.26.10
 github.com/0magnet/audioprism-go/pkg/spectrogram
 github.com/0magnet/audioprism-go/pkg/wsaudio
@@ -25,11 +25,11 @@ github.com/0magnet/calvin/clihelp
 # github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
 ## explicit; go 1.26.0
 github.com/0magnet/cdp
-# github.com/0magnet/desk v0.0.3-0.20261229135815-d8d564e41350
+# github.com/0magnet/desk v0.0.3-0.20261230131222-163f7a9e9dad
 ## explicit; go 1.26.6
 github.com/0magnet/desk
 github.com/0magnet/desk/dom
-# github.com/0magnet/desk/panes v0.0.1-0.20261229135448-557718191f74
+# github.com/0magnet/desk/panes v0.0.1-0.20261230130739-307e923e41d9
 ## explicit; go 1.27.0
 github.com/0magnet/desk/panes/files
 github.com/0magnet/desk/panes/hostagent
@@ -108,10 +108,10 @@ github.com/0magnet/lattice
 # github.com/0magnet/lolcat-go v0.0.1-0.20261125222059-e56e4561ced3
 ## explicit; go 1.25.0
 github.com/0magnet/lolcat-go/lol
-# github.com/0magnet/pisano v0.0.0-20261229134339-6c9ed312a61e
+# github.com/0magnet/pisano v0.0.0-20261230125851-4a262c756a0a
 ## explicit; go 1.26.6
 github.com/0magnet/pisano/pkg/pisano
-# github.com/0magnet/progterm v0.0.0-20261230050328-36ce52f046ec
+# github.com/0magnet/progterm v0.0.0-20261230131202-48c1c1619f74
 ## explicit; go 1.27.1
 github.com/0magnet/progterm/gioterm
 github.com/0magnet/progterm/glterm
@@ -127,7 +127,7 @@ github.com/0magnet/rack-go
 # github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 ## explicit; go 1.26
 github.com/0magnet/seat
-# github.com/0magnet/termanim v0.0.1-0.20261229140228-815eb5b37170
+# github.com/0magnet/termanim v0.0.1-0.20261230131254-981309f99954
 ## explicit; go 1.26.0
 github.com/0magnet/termanim/aquarium
 github.com/0magnet/termanim/atom
@@ -172,7 +172,7 @@ github.com/0magnet/toilet-go/canvas
 github.com/0magnet/toilet-go/figlet
 github.com/0magnet/toilet-go/fonts
 github.com/0magnet/toilet-go/toilet
-# github.com/0magnet/tuiwasm v0.0.0-20261229140349-50129a7afccb
+# github.com/0magnet/tuiwasm v0.0.0-20261230131533-b9551c060b9b
 ## explicit; go 1.27.0
 github.com/0magnet/tuiwasm/demos
 github.com/0magnet/tuiwasm/demos/anim
@@ -192,7 +192,7 @@ github.com/0magnet/tuiwasm/xwrite
 # github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3
 ## explicit; go 1.27.0
 github.com/0magnet/u-root/pkg/ls
-# github.com/0magnet/websh v0.0.1-0.20261229134735-3a0ecc43f824
+# github.com/0magnet/websh v0.0.1-0.20261230130233-03b1c38d545b
 ## explicit; go 1.27.0
 github.com/0magnet/websh/console
 github.com/0magnet/websh/progressive
@@ -200,11 +200,11 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261229134504-47874856f67e
+# github.com/0magnet/winbox-go v0.0.1-0.20261230125948-e2ba8362cf32
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
 github.com/0magnet/winbox-go/wm
-# github.com/0magnet/winbox-go/gio v0.0.0-20261229134504-47874856f67e
+# github.com/0magnet/winbox-go/gio v0.0.0-20261230125948-e2ba8362cf32
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go/gio
 # github.com/0magnet/xterm-go v0.0.1-0.20261227102636-f2e36c7e4839
@@ -315,7 +315,7 @@ github.com/clipperhouse/displaywidth
 # github.com/clipperhouse/uax29/v2 v2.7.0
 ## explicit; go 1.18
 github.com/clipperhouse/uax29/v2/graphemes
-# github.com/cloudwego/base64x v0.1.7
+# github.com/cloudwego/base64x v0.1.8
 ## explicit; go 1.17
 github.com/cloudwego/base64x
 github.com/cloudwego/base64x/internal/native
@@ -337,7 +337,7 @@ github.com/creack/pty
 github.com/dlclark/regexp2/v2
 github.com/dlclark/regexp2/v2/helpers
 github.com/dlclark/regexp2/v2/syntax
-# github.com/dop251/goja v0.0.0-20261229123615-bc4beeab621b
+# github.com/dop251/goja v0.0.0-20261230123208-ecee7c350258
 ## explicit; go 1.26.0
 github.com/dop251/goja
 github.com/dop251/goja/ast
@@ -498,7 +498,7 @@ github.com/golang/freetype/truetype
 # github.com/google/jsonschema-go v0.4.4
 ## explicit; go 1.23.0
 github.com/google/jsonschema-go/jsonschema
-# github.com/google/pprof v0.0.0-20261228195408-5a52a5d4ca5e
+# github.com/google/pprof v0.0.0-20261229172543-bc282936bd86
 ## explicit; go 1.26.0
 github.com/google/pprof/profile
 # github.com/guptarohit/asciigraph v0.10.0
@@ -699,7 +699,7 @@ github.com/twitchyliquid64/golang-asm/unsafeheader
 # github.com/ugorji/go/codec v1.3.2
 ## explicit; go 1.21
 github.com/ugorji/go/codec
-# github.com/xo/terminfo v1.4.0
+# github.com/xo/terminfo v1.7.0
 ## explicit; go 1.25
 github.com/xo/terminfo
 # github.com/yosida95/uritemplate/v3 v3.0.2
