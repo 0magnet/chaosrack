@@ -3,6 +3,7 @@ package rackhost
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
@@ -18,7 +19,9 @@ import (
 const cellOffLight = 0.4
 
 // cellSwitches are what brings such cells into play, but for the model.
-var cellSwitches = []string{"sect-sw", "phys-sw", "bif-drive", "sweep-p", "sweep2-p", "grid-log", "view-n"}
+var cellSwitches = []string{
+	"sect-sw", "phys-sw", "bif-drive", "sweep-p", "sweep2-p", "grid-log", "view-n", "gradient-source", "gradient-colors", "phosphor", attractor.RuttColor, attractor.InsideModel,
+}
 
 // cellLight is how much of its light control id's display keeps now, and whether
 // that ever changes. Called with r.mu held.
@@ -34,8 +37,11 @@ func (r *Rack) cellLight(id string) (light float64, changes bool) {
 		return lit(r.panelModel() == "poincare" || r.value("sect-sw") == "1", cellOffLight)
 	case slices.ContainsFunc(attractor.TurtlePhysicsKnobs, func(k attractor.TurtlePhysicsKnob) bool { return k.ID == id }):
 		return lit(r.value("phys-sw") == "1", cellOffLight)
+	case slices.Contains(colorCells, id):
+		return lit(r.colorCellUsed(id), 0)
 	case id == "trail-slider":
-		return lit(attractor.IsAttractorMode(r.model()), 0)
+		_, tube := r.phosphor()
+		return lit(attractor.IsAttractorMode(r.model()) && !tube, 0)
 	case id == "bif-depth":
 		return lit(r.value("bif-drive") == "1", 0)
 	case id == "sweep-lo" || id == "sweep-hi":
@@ -46,6 +52,22 @@ func (r *Rack) cellLight(id string) (light float64, changes bool) {
 	return 1, false
 }
 
+// colorCells are the dials of the Colors module that not every model, SRC and MAP use.
+var colorCells = []string{"gradient-source", "gradient-colors", "rainbow-freq", "palette-shift"}
+
+// colorCellUsed reports whether such a cell, or a swatch by its color's id, does something
+// now. Called with r.mu held.
+func (r *Rack) colorCellUsed(id string) bool {
+	if _, on := r.phosphor(); on && slices.Contains(attractor.ColorCellPhosphor, id) {
+		return false
+	}
+	model := r.panelModel()
+	if model == r.model() {
+		model = r.colorsModel()
+	}
+	return attractor.ColorCellUsed(id, model, int(r.number("gradient-source")), int(r.number("gradient-colors")))
+}
+
 // displayLight gives c's display the light it has now, if that changes. Called
 // with r.mu held.
 func (r *Rack) displayLight(c *racktui.Control) {
@@ -54,23 +76,40 @@ func (r *Rack) displayLight(c *racktui.Control) {
 	if !changes || !shown {
 		return
 	}
+	r.itemLight(ro.item, light)
+	r.stepLight(c, light > 0)
+}
+
+// itemLight gives the writing of item i that much of its light. Called with r.mu held.
+func (r *Rack) itemLight(i int, light float64) {
 	look := attractor.LEDColors[r.ledColorIndex()]
-	it := *r.pic.Items[ro.item]
+	it := *r.pic.Items[i]
 	ink, glow := hexColor(look.Col), hexColor(look.Glow)
 	it.Ink, it.TextGlow = &ink, &glow
 	if light < 1 {
 		dim := mixRGB(hexColor(look.BG), ink, light)
 		it.Ink, it.TextGlow = &dim, nil
 	}
-	if old := r.pic.Items[ro.item]; !eqInt(old.Ink, it.Ink) || !eqInt(old.TextGlow, it.TextGlow) {
-		r.setItem(ro.item, &it)
+	if old := r.pic.Items[i]; !eqInt(old.Ink, it.Ink) || !eqInt(old.TextGlow, it.TextGlow) {
+		r.setItem(i, &it)
 	}
-	r.stepLight(c, light > 0)
 }
 
 // cellsLight shows every cell whose light changes as it is now: after a switch,
 // or a new model. Called with r.mu held.
 func (r *Rack) cellsLight() {
+	for i, it := range r.pic.Items {
+		if it == nil {
+			continue
+		}
+		if swatch, one := strings.CutPrefix(it.Mark, "hex "); one {
+			light := 0.0
+			if r.colorCellUsed(swatch) {
+				light = 1
+			}
+			r.itemLight(i, light)
+		}
+	}
 	for id, i := range r.byID {
 		if _, changes := r.cellLight(id); changes {
 			if _, shown := r.pic.Ctls[id]; shown {

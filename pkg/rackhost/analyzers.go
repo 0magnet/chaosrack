@@ -554,6 +554,7 @@ func (r *Rack) mapNow() colormap.Map {
 // (attractor.ColorFollow). Called with r.mu held.
 func (r *Rack) followMode(model string) {
 	r.analyzers.colorsOf = model
+	defer r.cellsLight()
 	c, ok := r.analyzers.colors.For(model, r.opening.on())
 	if !ok {
 		return

@@ -5,8 +5,10 @@ import (
 	"image/color"
 	"image/draw"
 	"math"
+	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/basicfont"
@@ -307,13 +309,19 @@ type monitorView struct {
 	part image.Rectangle
 }
 
+// monitorPictureEvery is how often a frame with pictures is drawn small: ten times a second,
+// as the page copies its canvas.
+const monitorPictureEvery = 100 * time.Millisecond
+
 // monitorPixels is a frame's lines in a monitor, whose storage the next frame's take.
 type monitorPixels struct {
 	f   *sceneframe.Frame // a frame that still looks so
 	pix []byte
+	at  time.Time // when it was drawn, for one with pictures; zero else
 }
 
-// draw draws part of f's cells' lines into m, fitted and centered, over m as it is.
+// draw draws part of f's cells, their pictures and lines, into m, fitted and centered, over
+// m as it is.
 func (mr *monitorRaster) draw(m *image.RGBA, f *sceneframe.Frame, part image.Rectangle) {
 	mr.mu.Lock()
 	defer mr.mu.Unlock()
@@ -323,7 +331,7 @@ func (mr *monitorRaster) draw(m *image.RGBA, f *sceneframe.Frame, part image.Rec
 	w, h := m.Rect.Dx(), m.Rect.Dy()
 	view := monitorView{image.Pt(w, h), part}
 	kept := mr.pix[view]
-	if kept != nil && kept.f == mr.f {
+	if kept != nil && (kept.f == mr.f || !kept.at.IsZero() && pictured(f) && time.Since(kept.at) < monitorPictureEvery) {
 		copy(m.Pix, kept.pix)
 		return
 	}
@@ -334,7 +342,14 @@ func (mr *monitorRaster) draw(m *image.RGBA, f *sceneframe.Frame, part image.Rec
 	on, _ := m.SubImage(glass).(*image.RGBA)
 	for i := range f.Cells {
 		c := &f.Cells[i]
-		c.Lines.Raster(on, k, at.Add(image.Pt(int(float64(c.At.Min.X)*k), int(float64(c.At.Min.Y)*k))))
+		from := at.Add(image.Pt(int(float64(c.At.Min.X)*k), int(float64(c.At.Min.Y)*k)))
+		cell, _ := on.SubImage(image.Rectangle{Min: from, Max: from.Add(image.Pt(int(math.Ceil(float64(c.At.Dx())*k)), int(math.Ceil(float64(c.At.Dy())*k))))}).(*image.RGBA)
+		for q := range c.Quads {
+			if !c.Quads[q].Note { // words too small to read
+				c.Quads[q].Raster(cell, k, from)
+			}
+		}
+		c.Lines.Raster(on, k, from)
 	}
 	if kept == nil {
 		if mr.pix == nil || len(mr.pix) >= monitorPicturesMost {
@@ -344,6 +359,16 @@ func (mr *monitorRaster) draw(m *image.RGBA, f *sceneframe.Frame, part image.Rec
 		mr.pix[view] = kept
 	}
 	kept.f, kept.pix = mr.f, append(kept.pix[:0], m.Pix...)
+	if kept.at = (time.Time{}); pictured(f) {
+		kept.at = time.Now()
+	}
+}
+
+// pictured reports whether f has pictures besides the words over it.
+func pictured(f *sceneframe.Frame) bool {
+	return slices.ContainsFunc(f.Cells, func(c sceneframe.Cell) bool {
+		return slices.ContainsFunc(c.Quads, func(q sceneframe.Quad) bool { return !q.Note })
+	})
 }
 
 // part is the part of a picture of size the monitor shows: all of it with no rec.

@@ -5,7 +5,6 @@ package attractor
 import (
 	"syscall/js"
 
-	"github.com/0magnet/chaosrack/pkg/colormap"
 	"github.com/0magnet/chaosrack/pkg/colorspace"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
@@ -82,38 +81,18 @@ func updateGradientUI() {
 			el.Get("classList").Call("toggle", "pal-dim", inactive)
 		}
 	}
-	dim("grp-cstart", style.gradientColors == 4 && style.gradientSource != GradientSourceOff) // no fixed colors in a hue sweep
-	dim("grp-cmid", style.gradientColors != 3 || style.gradientSource == GradientSourceOff)   // mid only in 3-color
-	dim("grp-cend", !(style.gradientColors == 2 || style.gradientColors == 3) ||
-		style.gradientSource == GradientSourceOff) // end in 2- / 3-color
-	// The period is the map WINDOW's width, and a window is something the hue
-	// sweep and the colormaps both have — it stopped being the rainbow's private
-	// knob when the colormaps gained a shift to slide along it. The shift, as
-	// the drift, turns every map.
-	dim("grp-rainbow", style.gradientColors != 4 && style.gradientColors < colormap.First)
-	dim("grp-pshift", style.gradientSource == GradientSourceOff)
-	dim("grp-foam", !waterActive()) // foam floats on the water, and only there
-	// The two rings, blank when the model on screen cannot use them.
-	//
-	// Both rules now fall out of what the knobs MEAN rather than being special
-	// cases bolted on. SRC is blank where there is no source to choose: the
-	// spectrogram, the RTA and the transfer function are each built from one
-	// quantity, so nothing about them is a choice of what the color follows,
-	// and the knob sat there looking live in those modes. MAP is blank where
-	// the source is OFF and the model reads the source at all — a trace that
-	// follows nothing has no value to map — but NOT in those same three modes,
-	// which keep mapping their own quantity whatever the src ring says.
-	//
-	// A selected phosphor overrides both, and that is covered where it belongs:
-	// src-cell and map-cell are in crtOverriddenIDs, so the whole cell takes
-	// crt-dim without this function knowing about phosphors at all.
 	model := grid.panelMode()
 	if model == run.selectedMode {
 		model = colorsModel()
 	}
-	usesSrc := modeUsesGradientSource(model)
-	dim("src-cell", !usesSrc)
-	dim("map-cell", usesSrc && style.gradientSource == GradientSourceOff)
+	// A phosphor blanks more of them: src-cell and map-cell are in crtOverriddenIDs.
+	for cell, id := range map[string]string{
+		"grp-cstart": "color-base", "grp-cmid": "color-mid", "grp-cend": "color-top", "src-cell": "gradient-source",
+		"map-cell": "gradient-colors", "grp-rainbow": "rainbow-freq", "grp-pshift": "palette-shift",
+	} {
+		dim(cell, !ColorCellUsed(id, model, style.gradientSource, style.gradientColors))
+	}
+	dim("grp-foam", !waterActive()) // foam floats on the water, and only there
 	if lbl := dom.Doc.Call("getElementById", "lbl-cstart"); lbl.Truthy() {
 		if style.gradientSource == GradientSourceOff {
 			lbl.Set("textContent", "color")

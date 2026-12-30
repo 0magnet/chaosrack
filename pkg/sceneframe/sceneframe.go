@@ -241,3 +241,16 @@ type Crossfade struct {
 	Number   int
 	Uniforms linedraw.TransitionUniforms
 }
+
+// Raster draws q small into dst, at scale k from at, for a monitor's copy of the frame.
+func (q *Quad) Raster(dst *image.RGBA, k float64, at image.Point) {
+	tris := q.Triangles
+	if len(tris) == 0 {
+		x, y := q.BR[0]+q.TL[0]-q.BL[0], q.BR[1]+q.TL[1]-q.BL[1]
+		tris = []float32{
+			q.BL[0], q.BL[1], 0, 0, q.BR[0], q.BR[1], 1, 0, q.TL[0], q.TL[1], 0, 1,
+			q.TL[0], q.TL[1], 0, 1, q.BR[0], q.BR[1], 1, 0, x, y, 1, 1,
+		}
+	}
+	rasterview.TrianglesRaster(dst, tris, q.Pic, k, at, float64(q.Shift))
+}
