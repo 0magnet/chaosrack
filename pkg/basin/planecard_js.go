@@ -117,6 +117,7 @@ func (d *Card) planeSet(program *cardwork.Program, j *planeJob) {
 	set("given", "uniform1fv", p.Params...)
 	set("sides", "uniform4fv", p.Axes[0].Low, p.Axes[0].High, p.Axes[1].Low, p.Axes[1].High)
 	d.GL.Call("uniform2i", d.At(program, "on"), p.Axes[0].Param, p.Axes[1].Param)
+	d.GL.Call("uniform1i", d.At(program, "steps"), planeBlock)
 	set("start", "uniform4fv", p.Start[:]...)
 	set("rate", "uniform1fv", p.Step)
 	set("rest", "uniform1fv", float64(p.Rest))
@@ -144,13 +145,17 @@ func (p *Plane) shader() string {
 	forward := ""
 	if p.Step != 0 {
 		forward = `void go(inout vec4 v, inout vec4 d) {
-  vec4 f1, g1, f2, g2, f3, g3, f4, g4;
-  field(v, d, f1, g1);
-  field(v + 0.5 * rate * f1, d + 0.5 * rate * g1, f2, g2);
-  field(v + 0.5 * rate * f2, d + 0.5 * rate * g2, f3, g3);
-  field(v + rate * f3, d + rate * g3, f4, g4);
-  v += rate / 6.0 * (f1 + 2.0 * (f2 + f3) + f4);
-  d += rate / 6.0 * (g1 + 2.0 * (g2 + g3) + g4);
+  vec4 f = vec4(0.0), g = vec4(0.0), up = vec4(0.0), off = vec4(0.0);
+  for (int i = 0; i < 4; i++) {
+    float on = i == 0 ? 0.0 : i == 3 ? rate : 0.5 * rate;
+    vec4 at = v + on * f, by = d + on * g;
+    field(at, by, f, g);
+    float weight = i == 0 || i == 3 ? 1.0 : 2.0;
+    up += weight * f;
+    off += weight * g;
+  }
+  v += rate / 6.0 * up;
+  d += rate / 6.0 * off;
 }`
 	} else {
 		keep := ""
@@ -171,6 +176,9 @@ uniform float rate;
 uniform float rest;
 uniform float count;
 uniform float edge;
+// steps is no constant: a compiler that knew it wrote the equations out sixteen times,
+// and the page stood still for as long.
+uniform int steps;
 float param[` + strconv.Itoa(many) + `];
 const vec4 apart = vec4(` + difference + `);
 const float least = ` + strconv.FormatFloat(planeLeast, 'e', -1, 64) + `;
@@ -198,7 +206,7 @@ void main() {
   vec4 v = stage(0), d = stage(1), s = stage(2);
   if (first == 0) { v = start; d = apart; s = vec4(0.0, 0.0, there ? 0.0 : 1.0, 0.0); }
   for (int block = first; block < last && s.z == 0.0; block++) {
-    for (int i = 0; i < ` + strconv.Itoa(planeBlock) + `; i++) go(v, d);
+    for (int i = 0; i < steps; i++) go(v, d);
     if (gone(v)) { s.z = 1.0; break; }
     float grown = max(max(abs(d.x), abs(d.y)), max(abs(d.z), abs(d.w)));
     if (grown > least) { d /= grown; float l = length(d); d /= l; grown *= l; } else { grown = least; d = apart; }
