@@ -99,6 +99,7 @@ fx-phs-fbk	6.6
 fx-phs-freq	5.7	
 fx-phs-rate	6.1	
 fx-phs-wide	6.3	
+fx-pit-from	7.6	a small knob alone: its pointer and edge
 fx-pit-harm	4.3	
 fx-pit-tune	4.1	
 fx-shf-fbk	5.0	
@@ -560,7 +561,7 @@ vfx-key-hue	3.6
 vfx-key-wide	3.4	
 vfx-lev-brt	4.0	
 vfx-lev-col	4.0	
-vfx-lev-con	4.0	
+vfx-lev-con	4.4	
 vfx-lev-gam	4.0	
 vfx-lev-inv	4.0	
 vfx-lev-stp	4.0	
