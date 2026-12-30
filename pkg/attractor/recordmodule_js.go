@@ -230,21 +230,16 @@ func (r *recordModule) drawRecOSD(pw, ph, sw, sh float64) {
 	}
 
 	// Bottom strip: what would be written if you pressed record now.
-	area := strconv.Itoa(int(sw)) + "×" + strconv.Itoa(int(sh))
-	if recRegion.w <= 1 || recRegion.h <= 1 {
-		area += "  FULL"
-	} else {
-		area += "  REGION"
-	}
-	format := "WEBM"
+	format, frames := "webm", -1
 	if sw := dom.ByID(&r.gifSw, "rec-gif-sw"); sw.Truthy() && sw.Get("checked").Bool() {
-		format = "GIF"
+		format = "gif"
 		if live {
-			area += "  " + strconv.Itoa(len(gif.frames)) + "f"
+			frames = len(gif.frames)
 		}
 	}
+	foot := RecMonitorFoot(format, int(sw), int(sh), recRegion.w > 1 && recRegion.h > 1, frames)
 	ctx.Set("fillStyle", "#7c93a8")
-	ctx.Call("fillText", format+"  "+area, 4, ph-11)
+	ctx.Call("fillText", foot, 4, ph-11)
 
 	r.updateRecChrome(live, tc)
 }
@@ -291,7 +286,7 @@ func (r *recordModule) updateRecChrome(live bool, tc string) {
 func (r *recordModule) updateRecMeter(live bool) {
 	pct, warn := 0, ""
 	if live && gif.recording {
-		frac := min(float64(len(gif.frames))/float64(gifMaxFrames), 1)
+		frac := min(float64(len(gif.frames))/RecGIFFramesMost, 1)
 		switch {
 		case frac >= 0.9:
 			warn = "full"

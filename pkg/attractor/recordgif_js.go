@@ -28,41 +28,18 @@ import (
 	"github.com/0magnet/chaosrack/pkg/gifenc"
 )
 
-// gifFPS is how often frames are taken. Twelve is a compromise: the delay
-// gifenc writes is 12/100s, so this plays back at about the speed it was
-// recorded, and every extra frame is a full palettization at stop time.
-const gifFPS = 12
-
-// gifMaxFrames caps a clip at about a minute, so a forgotten recording cannot
-// fill the tab. Reaching it stops the recording rather than dropping frames,
-// because a clip that silently skips is worse than a short one.
-const gifMaxFrames = 720
-
-// gifMaxDim is the longest side a recorded GIF will have.
+// Twelve frames a second (RecGIFRate) is a compromise: the delay gifenc writes is
+// 12/100s, so this plays back at about the speed it was recorded, and every extra
+// frame is a full palettization at stop time. RecGIFFramesMost caps a clip at about a
+// minute, so a forgotten recording cannot fill the tab. Reaching it stops the recording
+// rather than dropping frames, because a clip that silently skips is worse than a short
+// one.
 //
-// Not a preference — a limit the format and the runtime both need. Frames are
-// held as raw RGBA until the clip ends, and at the canvas's own size that is
-// about 7MB each: four seconds at 12fps is 350MB of wasm heap, which is where
-// the first attempt at this quietly died and produced no file at all. It would
-// not have been usable even if it had survived, since palettizing two million
-// pixels a frame single-threaded takes far longer than anyone will wait.
-//
-// 640 across is also simply what a GIF should be. The scratch canvas scales in
-// the drawImage it was already doing, so this costs nothing.
-const gifMaxDim = 640.0
-
-// gifScale is how much to shrink a region to fit gifMaxDim, never enlarging —
-// a small region should stay its own size rather than being blown up.
-func gifScale(w, h float64) float64 {
-	longest := w
-	if h > longest {
-		longest = h
-	}
-	if longest <= gifMaxDim || longest == 0 {
-		return 1
-	}
-	return gifMaxDim / longest
-}
+// RecGIFSideMost is a limit the format and the runtime both need. Frames are held as raw
+// RGBA until the clip ends, and at the canvas's own size that is about 7MB each: four
+// seconds at 12fps is 350MB of wasm heap, which is where the first attempt at this
+// quietly died and produced no file at all. The scratch canvas scales in the drawImage
+// it was already doing, so shrinking costs nothing.
 
 // gifRecorder is a recording to GIF in progress.
 type gifRecorder struct {
@@ -141,9 +118,9 @@ func (g *gifRecorder) startGIFRecording() {
 		return
 	}
 	sx, sy, sw, sh := recRegionRect(canvas)
-	// Destination size: the region, shrunk to fit gifMaxDim. The crop and the
+	// Destination size: the region, shrunk to fit RecGIFSideMost. The crop and the
 	// scale both happen in one drawImage below.
-	k := gifScale(sw, sh)
+	k := RecGIFScale(sw, sh)
 	dw, dh := float64(int(sw*k)), float64(int(sh*k))
 	ensureScratch(dw, dh)
 	g.frames = g.frames[:0]
@@ -176,7 +153,7 @@ func (g *gifRecorder) startGIFRecording() {
 			js.CopyBytesToGo(frame.Pix, js.Global().Get("Uint8Array").New(data.Get("buffer")))
 		}
 		g.frames = append(g.frames, frame)
-		if len(g.frames) >= gifMaxFrames {
+		if len(g.frames) >= RecGIFFramesMost {
 			// Stop rather than drop: a clip that silently skips frames looks
 			// like the app stuttering.
 			g.stopGIFRecording()
@@ -186,7 +163,7 @@ func (g *gifRecorder) startGIFRecording() {
 		}
 		return nil
 	})
-	g.timer = js.Global().Call("setInterval", g.tickFn, 1000/gifFPS)
+	g.timer = js.Global().Call("setInterval", g.tickFn, 1000/RecGIFRate)
 }
 
 // stopGIFRecording encodes what was collected and hands it to the browser as a

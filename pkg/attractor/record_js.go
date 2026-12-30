@@ -57,7 +57,7 @@ func (c *canvasRecorder) startRecording() {
 	if !mr.Truthy() {
 		return
 	}
-	const fps = 60
+	const fps = RecVideoRate
 	src := c.streamSource(canvas)
 	stream := src.Call("captureStream", fps)
 	c.audioAttach(stream)
@@ -184,17 +184,7 @@ func recWantsGIF() bool {
 // keeps a large one from asking for more than the encoder can deliver in real
 // time, which would put the frame drops back.
 func recBitrate(canvas js.Value, fps int) int {
-	w := canvas.Get("width").Float()
-	h := canvas.Get("height").Float()
-	if w <= 0 || h <= 0 {
-		return 12_000_000
-	}
-	const bitsPerPixelPerFrame = 0.10
-	bps := max(int(w*h*float64(fps)*bitsPerPixelPerFrame), 8_000_000)
-	if bps > 40_000_000 {
-		bps = 40_000_000
-	}
-	return bps
+	return RecBitrate(canvas.Get("width").Float(), canvas.Get("height").Float(), fps)
 }
 
 // streamSource returns the element to capture, building the region feed when
