@@ -48,6 +48,7 @@ jobs:
           # The videos, beside the scripts that render them.
           if ls _media/docs/video/*.mp4 >/dev/null 2>&1; then cp _media/docs/video/*.mp4 docs/video/; fi
           rm -rf _media
+          ./scripts/loops-named.sh
       - name: add the wasm builds
         # They are not in the repository: the ci workflow publishes them as
         # assets of the "wasm" release, a bundle a commit. This commit's, or
