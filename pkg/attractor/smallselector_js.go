@@ -103,7 +103,9 @@ func (s smallSelector) turns(knob js.Value) {
 	knob.Call("addEventListener", "wheel", dom.FuncOf(func(_ js.Value, a []js.Value) any {
 		a[0].Call("preventDefault")
 		a[0].Call("stopPropagation")
-		step(a[0].Get("deltaY").Float() < 0)
+		if n := wheelNotch(a[0]); n != 0 {
+			step(n > 0)
+		}
 		return nil
 	}), map[string]any{"passive": false})
 	registerKnobHover(knob, step)
@@ -114,6 +116,9 @@ func (s smallSelector) turns(knob js.Value) {
 	dom.On(knob, "pointerdown", func(_ js.Value, a []js.Value) any {
 		e := a[0]
 		if !onKnobTap(e) {
+			if !knobTakes(e, func() { controlHome(s.sel) }) {
+				return nil
+			}
 			e.Call("preventDefault")
 		}
 		e.Call("stopPropagation")

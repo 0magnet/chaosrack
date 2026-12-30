@@ -357,7 +357,10 @@ func wireWheelBindings() {
 		dom.On(el, "wheel", func(this js.Value, args []js.Value) any {
 			e := args[0]
 			e.Call("preventDefault")
-			deltaY := e.Get("deltaY").Float()
+			n := wheelNotch(e)
+			if n == 0 {
+				return nil
+			}
 			// One step of the control (controlspec_js.go): a slider's own step
 			// attribute is its snapping, which a fine ring divides.
 			step := specOf(el).step
@@ -365,11 +368,7 @@ func wireWheelBindings() {
 				step = 1
 			}
 			cur := dom.Num(el)
-			if deltaY < 0 {
-				cur += step
-			} else {
-				cur -= step
-			}
+			cur += float64(n) * step
 			if minS := el.Get("min").String(); minS != "" {
 				if mn, err := strconv.ParseFloat(minS, 64); err == nil && cur < mn {
 					cur = mn
@@ -410,11 +409,7 @@ func wireWheelBindings() {
 			e.Call("preventDefault")
 			idx := el.Get("selectedIndex").Int()
 			n := el.Get("options").Get("length").Int()
-			if e.Get("deltaY").Float() > 0 {
-				idx++
-			} else {
-				idx--
-			}
+			idx -= wheelNotch(e)
 			if idx < 0 {
 				idx = 0
 			}

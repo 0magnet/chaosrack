@@ -14,7 +14,6 @@ lattice- lat-	The Lattice's cells	a letter or a block in each, as large as its c
 -	Recorder's monitor	has the running time, the format and the size written in it	has the model's name, and REC GIF during a take	not made	left	small
 -	TV and radio	the browser decodes a station	ffmpeg decodes it, and has to be installed: without it the status line says so	there is no browser to decode it	meant	-
 -	Lists	a click on a selector's readout opens its list	the same in the window; in a terminal each click is the next position	a terminal has no list	meant	-
--	Shift and Ctrl	Shift does nothing	Shift turns a tenth as far, and a click with Ctrl puts the default back	asked of the owner	left	small
 -	The terminal's size	Ctrl with the wheel, + or − makes its letters larger	nothing	those keys zoom the panel natively	left	small
 desk-pass desk-contain	Desk	the panel is a desk's window over the browser tab	nothing	a native window stands on the person's own desktop	meant	-
 -	Build	the Console chooses between the two wasm builds	no such section	there is one build	meant	-

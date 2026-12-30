@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/controlsurface"
 	"github.com/0magnet/chaosrack/pkg/panelatlas"
 )
@@ -77,10 +78,11 @@ type Canvas struct {
 	hover        int // the cell under the pointer, or -1
 	hoverControl int // the lamp or pin under the pointer, or -1
 	drag         dragState
-	pinch        pinchState   // two fingers on the panel
-	touched      bool         // a hand has been on the panel, which ends the touch hint
-	touchDown    touchPress   // what the finger now down began, with touch first
-	held         map[int]bool // buttons held, by glterm.Button
+	roll         controlhand.WheelRoll // a touchpad's slide not yet a notch
+	pinch        pinchState            // two fingers on the panel
+	touched      bool                  // a hand has been on the panel, which ends the touch hint
+	touchDown    touchPress            // what the finger now down began, with touch first
+	held         map[int]bool          // buttons held, by glterm.Button
 	errText      string
 	soundErrText string // why the rack's sound is off (SoundErrer)
 

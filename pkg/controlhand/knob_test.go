@@ -95,3 +95,20 @@ func TestKnobOfSettings(t *testing.T) {
 		t.Errorf("a third of a turn went from 2 to %v", v)
 	}
 }
+
+// Shift turns a knob of whole steps, with no fine cap, a tenth as far too.
+func TestShiftOnAKnobOfWholeSteps(t *testing.T) {
+	detents := func(shift bool) (v float64) {
+		turn := KnobTurnStart(Knob{Lo: 0, Hi: 100, Step: 1, Sweep: 270, Taper: 1, Detents: 24}, 0, false)
+		for i := range 240 {
+			v, _ = turn.Turned(v, 2*math.Pi/24, float64(i)*1000, shift)
+		}
+		return v
+	}
+	if v := detents(false); v != 100 {
+		t.Errorf("240 detents came to %v, want 100", v)
+	}
+	if v := detents(true); math.Abs(v-24) > 1 {
+		t.Errorf("240 detents with Shift came to %v, want 24", v)
+	}
+}

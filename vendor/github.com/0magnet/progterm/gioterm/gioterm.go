@@ -18,7 +18,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/0magnet/gio/app"
-	"github.com/0magnet/gio/f32"
 	"github.com/0magnet/gio/io/clipboard"
 	"github.com/0magnet/gio/io/event"
 	"github.com/0magnet/gio/io/input"
@@ -407,6 +406,7 @@ func handle(src input.Source, tag *int, ts *glterm.Tabs, s glterm.Strip, stripH 
 		pointer.Filter{
 			Target:  tag,
 			Kinds:   pointer.Press | pointer.Release | pointer.Drag | pointer.Move | pointer.Scroll | pointer.Cancel,
+			ScrollX: pointer.ScrollRange{Min: -1 << 20, Max: 1 << 20}, // Shift's
 			ScrollY: pointer.ScrollRange{Min: -1 << 20, Max: 1 << 20},
 		},
 		transfer.TargetFilter{Target: tag, Type: "application/text"},
@@ -744,21 +744,18 @@ func termMouse(e pointer.Event, held *pointer.Buttons, notchesOnly bool) []glter
 	case pointer.Drag, pointer.Move:
 		out = append(out, at(glterm.ButtonNone, glterm.Move))
 	case pointer.Scroll:
-		if e.Scroll != (f32.Point{}) {
+		dist := e.Scroll.Y
+		if dist == 0 && e.Modifiers.Contain(key.ModShift) {
+			dist = e.Scroll.X // Shift turns the wheel sideways
+		}
+		if dist != 0 {
 			b := glterm.WheelDown
-			if e.Scroll.Y < 0 {
+			if dist < 0 {
 				b = glterm.WheelUp
 			}
 			m := at(b, glterm.Press)
-			if m.Scroll = e.Scroll.Y; m.Scroll == 0 {
-				m.Scroll = e.Scroll.X // Shift turns the wheel sideways
-			}
-			if notchesOnly {
-				// The sign says the way, and Shift's sideways notch has only X.
-				if m.Scroll < 0 {
-					m.Button = glterm.WheelUp
-				}
-				m.Scroll = 0
+			if !notchesOnly {
+				m.Scroll = dist
 			}
 			out = append(out, m)
 		}

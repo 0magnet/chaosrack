@@ -83,6 +83,7 @@ type handStep struct {
 const (
 	handShift = 1 << iota
 	handCtrl
+	handRight // not a key: the right button in the left one's place
 )
 
 // handMove is a movement on one part of a control's cell.
@@ -163,8 +164,7 @@ func handKey(key string) func(float64) []handStep {
 	return handFromOff(handStep{kind: "move", x: x, y: y}, handStep{kind: "key", x: x, y: y, key: key})
 }
 
-// handFromOff brings the pointer from outside the knob: the page's arrows do
-// nothing on a knob that the pointer came to over its fine cap.
+// handFromOff brings the pointer from outside the knob.
 func handFromOff(ss ...handStep) func(float64) []handStep {
 	return handSteps(append([]handStep{{kind: "move", y: -2}}, ss...)...)
 }
@@ -208,6 +208,7 @@ var handMoves = []handMove{
 	{"round fast", "knob", "mid", handArc(-100, 200, 25, handFast, 0), 0.95},
 	{"round in one jump", "knob", "mid", handArc(0, 105, 105, 0, 0), 0.05},
 	{"round with Shift", "knob", "mid", handArc(-60, 45, 4, handSlow, handShift), 0.05},
+	{"round with the right button", "knob", "mid", handArc(-60, 45, 8, handFast, handRight), 0},
 	{"across to the right, above the middle", "knob", "mid", handLine(0, -52.5, 52.5), 0.06},
 	{"across to the left, above the middle", "knob", "mid", handLine(0, 52.5, -52.5), 0.06},
 	{"straight up, right of the middle", "knob", "mid", handLine(90, 52.5, -52.5), 0.06},
@@ -232,12 +233,17 @@ var handMoves = []handMove{
 	{"notches past the top, and one down", "knob", "high", handThen(handWheel(5, 0), handWheel(-1, 0)), 0},
 	{"notches past the bottom, and one up", "knob", "low", handThen(handWheel(-5, 0), handWheel(1, 0)), 0},
 	{"a notch up with Shift", "knob", "mid", handWheel(1, handShift), 0},
+	{"a notch down with Shift", "knob", "mid", handWheel(-1, handShift), 0},
 	{"a touchpad's twelve small events up", "knob", "mid", handSteps(handStep{kind: "slide", x: 0.6, y: -0.7, n: 12}), 0},
+	{"a touchpad's fifty small events up", "knob", "mid", handSteps(handStep{kind: "slide", x: 0.6, y: -0.7, n: 50}), 0},
 	{"arrow up", "knob", "mid", handKey("up"), 0},
 	{"arrow right", "knob", "mid", handKey("right"), 0},
 	{"arrow down", "knob", "mid", handKey("down"), 0},
 	{"arrow left", "knob", "mid", handKey("left"), 0},
 	{"arrow up on the fine cap", "fine", "mid", handFromOff(handStep{kind: "move"}, handStep{kind: "key", key: "up"}), 0},
+	{"arrow up, come to the knob over its fine cap", "fine", "mid", handThen(handFromOff(handStep{kind: "move"}), func(float64) []handStep {
+		return []handStep{{kind: "move", part: "knob"}, {kind: "key", part: "knob", key: "up"}}
+	}), 0},
 	{"a click", "knob", "mid", handClick(0, 1), 0},
 	{"a double-click", "knob", "mid", handClick(0, 2), 0},
 	{"a click with Ctrl", "knob", "mid", handClick(handCtrl, 1), 0},
@@ -763,6 +769,7 @@ func (k *handKnown) is(s *handSpot, m *handMove) bool {
 func handPrepare() {
 	parityPrepare()
 	browserLook.query = "?panelgl=off#globe"
+	browserLook.angle = *parityAngle
 	if _, err := fmt.Sscanf(*handsSize, "%dx%d", &handW, &handH); err != nil {
 		fail("hands: --hands-size: %v", err)
 	}

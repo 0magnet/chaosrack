@@ -1622,6 +1622,9 @@ func buildPanelKnobs() {
 		}
 		dom.On(kn, "pointerdown", func(this js.Value, args []js.Value) any {
 			e := args[0]
+			if !knobTakes(e, func() { resetPress(spin.Get("id").String()) }) {
+				return nil
+			}
 			e.Call("preventDefault")
 			r := kn.Call("getBoundingClientRect")
 			knobCX = r.Get("left").Float() + r.Get("width").Float()/2
@@ -1645,11 +1648,7 @@ func buildPanelKnobs() {
 			e := args[0]
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
-			step := float32(controlhand.AngleNotch)
-			if e.Get("deltaY").Float() > 0 {
-				step = -step
-			}
-			addAngleAxis(axis, step)
+			addAngleAxis(axis, float32(wheelNotch(e))*controlhand.AngleNotch)
 			return nil
 		})
 	}
@@ -1669,7 +1668,7 @@ func buildPanelKnobs() {
 			d += 2 * math.Pi
 		}
 		knobPrevAng = cur
-		addAngleAxis(knobAxis, float32(d))
+		addAngleAxis(knobAxis, float32(d*shiftShare(e)))
 	})
 	knobRelease := dom.FuncOf(func(this js.Value, args []js.Value) any {
 		if pointerOf(args[0]) == knobHand {

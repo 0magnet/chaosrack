@@ -605,9 +605,9 @@ func mixGrid() js.Value {
 			pin.Call("addEventListener", "wheel", dom.FuncOf(func(_ js.Value, a []js.Value) any {
 				e := a[0]
 				e.Call("preventDefault")
-				step := float32(0.05)
-				if e.Get("deltaY").Float() > 0 {
-					step = -step
+				step := 0.05 * float32(wheelNotch(e))
+				if step == 0 {
+					return nil
 				}
 				mixer.selRow, mixer.selSrc = row, src
 				mixSetPin(row, src, mixer.pin[row][src]+step)

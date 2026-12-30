@@ -13,7 +13,7 @@ require (
 	github.com/0magnet/go-dsp v0.0.1-0.20261013221717-1ec76fa9affb
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261230125851-4a262c756a0a
-	github.com/0magnet/progterm v0.0.0-20261230131202-48c1c1619f74
+	github.com/0magnet/progterm v0.0.0-20261230165743-d687a494b722
 	github.com/0magnet/rack-go v0.0.0-20261123111229-1f25c9a8c8de
 	github.com/0magnet/seat v0.0.0-20261123110925-c4459967b4de
 	github.com/0magnet/tuiwasm v0.0.0-20261230131533-b9551c060b9b

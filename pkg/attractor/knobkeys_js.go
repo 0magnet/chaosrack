@@ -3,6 +3,7 @@
 package attractor
 
 import (
+	"slices"
 	"strings"
 	"syscall/js"
 
@@ -29,11 +30,16 @@ import (
 // so the two can never drift apart — including the tenth-of-a-step fine nudge when
 // the pointer is over a nested knob's inner disc.
 
-// hoverNudge is the knob currently under the pointer, or nil. It is a function
-// rather than an element because what a nudge means belongs to the knob that
-// registered it: a value knob steps its slider, a selector knob steps its
-// options, and the inner disc of a nested knob steps by the fine ratio.
-var hoverNudge func(up bool)
+// hoverKnob is a knob under the pointer and what a nudge does to it: a value
+// knob steps its slider, a selector its options, a fine cap a tenth.
+type hoverKnob struct {
+	el    js.Value
+	nudge func(up bool)
+}
+
+// hoverKnobs are the knobs under the pointer, the fine cap after the knob it
+// is on. The last is the live one, and a knob is again once its cap is left.
+var hoverKnobs []hoverKnob
 
 // registerKnobHover wires a knob element so that pointing at it makes its
 // nudge the live one. Both the outer knob and a nested fine disc call this
@@ -44,21 +50,20 @@ func registerKnobHover(el js.Value, nudge func(up bool)) {
 		return
 	}
 	dom.On(el, "pointerenter", func(js.Value, []js.Value) any {
-		hoverNudge = func(up bool) {
+		// Only what this one is inside of stays: a knob a rebuild took away
+		// from under the pointer is never left.
+		hoverKnobs = slices.DeleteFunc(hoverKnobs, func(k hoverKnob) bool {
+			return k.el.Equal(el) || !k.el.Call("contains", el).Bool()
+		})
+		hoverKnobs = append(hoverKnobs, hoverKnob{el, func(up bool) {
 			if !rackPowerRefuses(el) {
 				nudge(up)
 			}
-		}
+		}})
 		return nil
 	})
 	dom.On(el, "pointerleave", func(js.Value, []js.Value) any {
-		// Only clear if this knob is still the live one. A pointerleave on the
-		// outer knob arrives when the pointer crosses onto the inner disc,
-		// which has already claimed the nudge — clearing unconditionally would
-		// disarm the disc the instant it was pointed at.
-		if hoverNudge != nil {
-			hoverNudge = nil
-		}
+		hoverKnobs = slices.DeleteFunc(hoverKnobs, func(k hoverKnob) bool { return k.el.Equal(el) })
 		return nil
 	})
 }
@@ -66,7 +71,7 @@ func registerKnobHover(el js.Value, nudge func(up bool)) {
 // wireKnobArrowKeys installs the one document-level key listener.
 func wireKnobArrowKeys() {
 	dom.On(dom.Doc, "keydown", func(this js.Value, a []js.Value) any {
-		if hoverNudge == nil {
+		if len(hoverKnobs) == 0 {
 			return nil
 		}
 		e := a[0]
@@ -101,7 +106,7 @@ func wireKnobArrowKeys() {
 		// whenever the pointer happened to rest anywhere other than a knob.
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
-		hoverNudge(up)
+		hoverKnobs[len(hoverKnobs)-1].nudge(up)
 		return nil
 	})
 }

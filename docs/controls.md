@@ -6,6 +6,23 @@ Every knob on the rack is always there, because the rack is a fixed panel and a
 control that comes and goes is a control nobody learns. The cost is that some of
 them do nothing on some models and the panel does not say so. This is the map.
 
+## Turning a knob
+
+The same on the page, on the canvas-only page and in the native window:
+
+| What the hand does | What the knob does |
+|---|---|
+| Drag round it, with the left button or a finger | turns. No other button turns a knob |
+| Drag with **Shift** held | turns a tenth as far. A knob of whole steps goes a step every ten detents |
+| Drag its fine cap | the same, a tenth of a step at a time |
+| Turn the wheel over it | a step a notch, up for up, with Shift held too |
+| Slide two fingers on a touchpad over it | a step for every 100 pixels |
+| Press an arrow key over it | a step |
+| Click it with **Ctrl** held | puts its default back. On a step knob, the step it came with |
+
+Under X11 the native window gets a touchpad as notches of a wheel, already
+counted by the X server, so a slide there may go further than on the page.
+
 ## The global controls
 
 | Control | What it sets | Where it does nothing |

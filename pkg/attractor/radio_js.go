@@ -643,10 +643,8 @@ func (r *radioTuner) wireScale() {
 	dom.On(r.scale, "wheel", func(_ js.Value, a []js.Value) any {
 		e := a[0]
 		e.Call("preventDefault")
-		if e.Get("deltaY").Float() < 0 {
-			r.turn(1)
-		} else {
-			r.turn(-1)
+		if n := wheelNotch(e); n != 0 {
+			r.turn(n)
 		}
 		return nil
 	})

@@ -127,13 +127,17 @@ func (t *KnobTurn) Turned(v, rad, nowMs float64, fine bool) (float64, bool) {
 		}
 		return to, to != v
 	}
-	fine = fine || t.fine
 	if k.Detents > 0 {
+		if fine && !t.fine && !k.FineCap {
+			// Whole steps only, as of a count: ten detents to a step.
+			rad *= FineRatio
+			fine = false
+		}
 		n := t.enc.Turn(rad, nowMs)
-		return k.Held(v + float64(n)*k.stepOf(fine)), n != 0
+		return k.Held(v + float64(n)*k.stepOf(fine || t.fine)), n != 0
 	}
 	scale := 1.0
-	if fine {
+	if fine || t.fine {
 		scale = FineRatio
 	}
 	t.turned = Clamp(DialTurned(t.turned, 0, 1, k.Sweep, rad, scale), 0, 1)

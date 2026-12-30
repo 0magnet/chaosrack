@@ -261,11 +261,11 @@ func modMxGrid() js.Value {
 					return nil
 				}
 				e.Call("preventDefault")
-				modMxSelect(id)
-				step := 0.05
-				if e.Get("deltaY").Float() > 0 {
-					step = -step
+				step := 0.05 * float64(wheelNotch(e))
+				if step == 0 {
+					return nil
 				}
+				modMxSelect(id)
 				v := dom.Num(modMx.depth)
 				modMx.depth.Set("value", strconv.FormatFloat(v+step, 'g', -1, 64))
 				dom.Fire(modMx.depth, "input")

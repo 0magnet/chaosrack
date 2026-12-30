@@ -58,7 +58,6 @@ Left to close, most noticed first:
 | A link of a station | a link carries the station or the address on air | a link says neither, and one that does is skipped | not made: LinkLoad would have the station looked up by its id | small |
 | Several scenes in a row | scene_set crossfades one into the next | one scene at a time | not made | middle |
 | Recorder's monitor | has the running time, the format and the size written in it | has the model's name, and REC GIF during a take | not made | small |
-| Shift and Ctrl | Shift does nothing | Shift turns a tenth as far, and a click with Ctrl puts the default back | asked of the owner | small |
 | The terminal's size | Ctrl with the wheel, + or − makes its letters larger | nothing | those keys zoom the panel natively | small |
 
 Meant:

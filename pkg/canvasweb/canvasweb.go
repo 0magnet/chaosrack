@@ -23,6 +23,7 @@ import (
 	"github.com/0magnet/progterm/glterm"
 
 	"github.com/0magnet/chaosrack/pkg/canvasrack"
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/linedraw"
 )
 
@@ -230,25 +231,21 @@ func inputBind(canvas js.Value, r *canvasrack.Rack) {
 	on("contextmenu", false, func(e js.Value) { e.Call("preventDefault") })
 	on("wheel", false, func(e js.Value) {
 		e.Call("preventDefault")
-		dy := e.Get("deltaY").Float()
-		if dy == 0 {
+		down, click := controlhand.WheelMoved(e)
+		if down == 0 {
 			return
 		}
 		button := glterm.WheelDown
-		if dy < 0 {
+		if down < 0 {
 			button = glterm.WheelUp
 		}
-		px := math.Abs(dy)
-		switch e.Get("deltaMode").Int() {
-		case 1: // lines
-			px *= 16
-		case 2: // pages
-			px *= 400
+		if click { // a notch, however short the browser makes it
+			down = math.Copysign(max(math.Abs(down), controlhand.WheelNotchPx), down)
 		}
 		s := scale()
 		r.Event(glterm.TabSurfaceEvent{Kind: glterm.TabSurfacePointer, Mouse: glterm.MouseEvent{
 			X: float32(e.Get("offsetX").Float()) * s, Y: float32(e.Get("offsetY").Float()) * s,
-			Button: button, Action: glterm.Press, Mods: modsOf(e), Scroll: float32(px) * s,
+			Button: button, Action: glterm.Press, Mods: modsOf(e), Scroll: float32(down) * s,
 		}})
 	})
 	on("keydown", false, func(e js.Value) {

@@ -150,6 +150,9 @@ func (c *Canvas) knobDragTo(ctl *racktui.Control, x, y float64, shift bool) {
 	c.drag.angle = cur
 	switch {
 	case c.drag.turner != nil:
+		if shift {
+			d *= controlhand.FineRatio
+		}
 		c.drag.turner.AngleTurn(ctl.ID, d)
 	case controlsurface.HueRing(ctl):
 		c.set(c.drag.control, controlsurface.HueAt(ctl, x-c.drag.center[0], y-c.drag.center[1]))

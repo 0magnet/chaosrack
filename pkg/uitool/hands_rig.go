@@ -42,6 +42,9 @@ func (b *handBrowser) mouse(kind string, x, y float64, mods int, more map[string
 	if b.down {
 		// Chromium ends a pointer's capture at a move that names no button.
 		p["buttons"], p["button"] = 1, "left"
+		if mods&handRight != 0 {
+			p["buttons"], p["button"] = 2, "right"
+		}
 	}
 	for k, v := range more {
 		p[k] = v
@@ -65,10 +68,10 @@ func (b *handBrowser) do(s handStep, x, y float64) {
 		}
 		b.mouse("mouseMoved", x, y, s.mods, nil)
 		b.down, b.pressed = true, time.Now()
-		b.mouse("mousePressed", x, y, s.mods, map[string]any{"button": "left", "clickCount": b.clicks})
+		b.mouse("mousePressed", x, y, s.mods, map[string]any{"clickCount": b.clicks})
 	case "up":
+		b.mouse("mouseReleased", x, y, s.mods, map[string]any{"clickCount": b.clicks, "buttons": 0})
 		b.down = false
-		b.mouse("mouseReleased", x, y, s.mods, map[string]any{"button": "left", "clickCount": b.clicks})
 	case "wheel", "slide":
 		b.mouse("mouseMoved", x, y, s.mods, nil)
 		n, by := s.n, -float64(handNotchPx)
@@ -307,9 +310,7 @@ func (g *handProbed) note(s handStep) {
 	case "key":
 		g.sent.Keys++
 	case "wheel":
-		if s.mods&handShift == 0 { // which Gio may turn sideways, and drop
-			g.sent.Wheels += max(s.n, -s.n)
-		}
+		g.sent.Wheels += max(s.n, -s.n)
 	}
 }
 

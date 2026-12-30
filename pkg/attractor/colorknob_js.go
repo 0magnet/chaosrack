@@ -55,6 +55,9 @@ func makeHueKnob(slider js.Value) js.Value {
 	}
 	dom.On(knob, "pointerdown", func(this js.Value, a []js.Value) any {
 		e := a[0]
+		if !knobTakes(e, func() { controlHome(slider) }) {
+			return nil
+		}
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
 		dragging = true
@@ -75,9 +78,9 @@ func makeHueKnob(slider js.Value) js.Value {
 		e := a[0]
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
-		notches := -1
-		if e.Get("deltaY").Float() < 0 {
-			notches = 1
+		notches := wheelNotch(e)
+		if notches == 0 {
+			return nil
 		}
 		h := controlhand.HueNudged(dom.Num(slider), notches)
 		slider.Set("value", strconv.FormatFloat(h, 'f', 0, 64))

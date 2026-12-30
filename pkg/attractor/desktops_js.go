@@ -602,8 +602,8 @@ func (de *desktops) wireDeskGestures() {
 		// single keystroke. Steering the cube quietly edited the model.
 		//
 		// The hovered knob wins because it is the specific target and the cube
-		// is the ambient one; hoverNudge is exactly "the pointer is on a knob".
-		if hoverNudge != nil {
+		// is the ambient one; hoverKnobs are exactly "the pointer is on a knob".
+		if len(hoverKnobs) > 0 {
 			return nil
 		}
 		e := a[0]

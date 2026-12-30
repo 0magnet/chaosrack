@@ -146,7 +146,7 @@ func initKnobDrag() {
 		if kb.turn.Straight() {
 			kb.turn.At(v) // from where the slider rounded the last move to
 		}
-		v, moved := kb.turn.Turned(v, d, js.Global().Get("performance").Call("now").Float(), false)
+		v, moved := kb.turn.Turned(v, d, js.Global().Get("performance").Call("now").Float(), shiftShare(e) < 1)
 		if !moved {
 			return
 		}
@@ -316,6 +316,9 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	dom.On(knob, "pointerdown", func(this js.Value, args []js.Value) any {
 		e := args[0]
 		if !onKnobTap(e) {
+			if !knobTakes(e, func() { controlHome(sel) }) {
+				return nil
+			}
 			e.Call("preventDefault") // the browser opens a list for a finger's tap
 		}
 		e.Call("stopPropagation")
@@ -341,7 +344,9 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 		e := args[0]
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
-		step(e.Get("deltaY").Float() < 0)
+		if n := wheelNotch(e); n != 0 {
+			step(n > 0)
+		}
 		return nil
 	})
 	// Up steps the same way scrolling up does — towards the earlier option —
@@ -746,6 +751,9 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 	grab := func(fineMode bool, el js.Value) js.Func {
 		return dom.FuncOf(func(this js.Value, args []js.Value) any {
 			e := args[0]
+			if !knobTakes(e, func() { controlHome(slider) }) {
+				return nil
+			}
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
 			r := knob.Call("getBoundingClientRect")
@@ -792,7 +800,9 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 			e := args[0]
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
-			step(e.Get("deltaY").Float() < 0)
+			if n := wheelNotch(e); n != 0 {
+				step(n > 0)
+			}
 			return nil
 		})
 	}

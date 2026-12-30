@@ -158,24 +158,24 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 
 // wheelEvent takes one turn of the wheel over the model or the panel.
 func (c *Canvas) wheelEvent(e glterm.MouseEvent, x, y float64, at image.Point) {
-	notches := 1
-	if e.Button == glterm.WheelDown {
-		notches = -1
-	}
 	// How far, in device pixels down: what the window says, or a notch.
 	dist := float64(e.Scroll)
-	switch {
-	case dist > 0:
-		notches = -1
-	case dist < 0:
-		notches = 1
-	default:
-		dist = -float64(notches) * wheelNotch * c.baseScale
+	click := dist == 0
+	if click {
+		dist = wheelNotch * c.baseScale
+		if e.Button == glterm.WheelUp {
+			dist = -dist
+		}
 	}
 	if c.onScene(x, y) {
 		c.sceneAct(x, y, "wheel", dist/max(c.baseScale, 1e-6))
 		return
 	}
+	when := c.eventAt
+	if when.IsZero() {
+		when = c.now()
+	}
+	notches := c.roll.Notches(dist/max(c.baseScale, 1e-6), float64(when.UnixMicro())/1000, click)
 	c.wheel(e.Mods, x, y, at, notches, dist)
 }
 
@@ -294,6 +294,9 @@ func (c *Canvas) press(e glterm.MouseEvent, x, y float64, at image.Point) {
 // is thrown, a text control opened, a selector stepped when let go without
 // a turn, and anything else turned by a drag. A press on no control pans.
 func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState) {
+	if e.Button == glterm.ButtonLeft && e.Mods&glterm.Ctrl != 0 && c.homePress(x, y) {
+		return
+	}
 	if e.Button == glterm.ButtonLeft && (c.headedPress(x, y) || c.smallKnobPress(x, y) || c.handPress(x, y) || c.optionPress(x, y) || c.readoutPress(x, y)) {
 		return
 	}
@@ -312,9 +315,7 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 	c.infoBayFollow(ctl)
 	switch {
 	case e.Button == glterm.ButtonRight:
-		if ctl.IsSelect {
-			c.set(i, controlsurface.Stepped(ctl, -1))
-		}
+		// The left button alone works the panel, as on the page.
 	case e.Mods&glterm.Ctrl != 0:
 		c.set(i, controlsurface.Default(ctl))
 	case ctl.IsSwitch:
@@ -405,12 +406,13 @@ func (c *Canvas) dragTo(mods glterm.Mods, x, y float64) {
 	c.set(c.drag.control, controlsurface.Dragged(ctl, c.drag.from, dx/c.scale, dy/c.scale, mods&glterm.Shift != 0))
 }
 
-// wheel turns the control under the wheel a step a notch, or scrolls the
-// rack when there is none; with Ctrl held it zooms.
+// wheel turns the control under the wheel a step a notch, none while a
+// touchpad's slide is short of one, or scrolls the rack when there is no
+// control; with Ctrl held it zooms.
 func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches int, dist float64) {
 	if mods&glterm.Ctrl != 0 {
 		z := c.zoom * 1.1
-		if notches < 0 {
+		if dist > 0 {
 			z = c.zoom / 1.1
 		}
 		c.zoomTo(z, x-float64(c.rack.Min.X), y-float64(c.rack.Min.Y))
@@ -429,6 +431,9 @@ func (c *Canvas) wheel(mods glterm.Mods, x, y float64, at image.Point, notches i
 		i = -1
 	}
 	if i >= 0 && !c.surf.Controls[i].IsText && !c.surf.Controls[i].IsSwitch {
+		if notches == 0 {
+			return
+		}
 		if c.pageOn() {
 			mark, _ := c.pageHandAt(x, y)
 			c.knobNudge(i, notches, mark == "fine")

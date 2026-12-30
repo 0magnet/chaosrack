@@ -52,6 +52,43 @@ func (c *Canvas) handAct(at [2]float64, kind string, delta float64) {
 	}
 }
 
+// homePress puts back what a small knob or an angle knob at x, y of the image
+// turns, for a click with Ctrl, and reports whether there was one. Any other knob
+// is its control's own (pagePress).
+func (c *Canvas) homePress(x, y float64) bool {
+	mark, _ := c.pageHandAt(x, y)
+	i := c.pageControlAt(c.deviceToPage(x, y))
+	if i < 0 {
+		return false
+	}
+	ctl := &c.surf.Controls[i]
+	if mark != "stepknob" {
+		_, angle := c.angleKnobAt(ctl, x, y)
+		return angle && c.resetPress(ctl.ID, "rst")
+	}
+	if ctl.IsSelect {
+		c.set(i, controlsurface.Default(ctl))
+		return true
+	}
+	return c.resetPress(ctl.ID, "steprst")
+}
+
+// resetPress presses the ↺ marked mark in control id's cell, and reports whether
+// there was one.
+func (c *Canvas) resetPress(id, mark string) bool {
+	box := c.surf.Picture.Ctls[id]
+	for _, it := range c.surf.Picture.Items {
+		if it == nil || !itemIn(it.X+it.W/2, it.Y+it.H/2, box) {
+			continue
+		}
+		if word, _, _ := strings.Cut(it.Mark, " "); word == mark {
+			c.handAct([2]float64{it.X + it.W/2, it.Y + it.H/2}, "click", 0)
+			return true
+		}
+	}
+	return false
+}
+
 // handPress acts on a press on a reset or a step knob, and reports whether
 // it was on one.
 func (c *Canvas) handPress(x, y float64) bool {
@@ -93,6 +130,9 @@ func (c *Canvas) handWheel(x, y float64, notches int) bool {
 	mark, at := c.pageHandAt(x, y)
 	if mark != "stepknob" {
 		return false
+	}
+	if notches == 0 {
+		return true
 	}
 	if i := c.pageControlAt(c.deviceToPage(x, y)); c.headed(i) {
 		c.set(i, c.headedNudged(i, x, y, notches))
@@ -145,6 +185,9 @@ func (c *Canvas) readoutWheel(x, y float64, notches int) bool {
 	i, found := c.surf.Index(id)
 	if !ok || !found {
 		return false
+	}
+	if notches == 0 {
+		return true
 	}
 	knob := c.knobHand(&c.surf.Controls[i])
 	built := knob

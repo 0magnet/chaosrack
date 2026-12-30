@@ -84,7 +84,11 @@ func wheelNudge(readout, slider js.Value, step, mn, mx float64) {
 		e := args[0]
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
-		v := controlhand.Clamp(controlhand.Nudged(dom.Num(slider), step, e.Get("deltaY").Float() < 0), mn, mx)
+		n := wheelNotch(e)
+		if n == 0 {
+			return nil
+		}
+		v := controlhand.Clamp(controlhand.Nudged(dom.Num(slider), step, n > 0), mn, mx)
 		slider.Set("value", strconv.FormatFloat(v, 'g', -1, 64))
 		dom.Fire(slider, "input")
 		return nil
@@ -375,6 +379,10 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 	}
 	show(cur())
 
+	stepHome := func() {
+		stepInput.Set("value", stepStr)
+		dom.Fire(stepInput, "input")
+	}
 	dom.On(stepInput, "input", func(this js.Value, args []js.Value) any {
 		if val, err := strconv.ParseFloat(stepInput.Get("value").String(), 64); err == nil && val > 0 {
 			cs.setStep(slider, val)
@@ -386,7 +394,9 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 		e := a[0]
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
-		decade(e.Get("deltaY").Float() < 0)
+		if n := wheelNotch(e); n != 0 {
+			decade(n > 0)
+		}
 		return nil
 	}), map[string]any{"passive": false})
 	// Dragged: one decade per twelve pixels, up for coarser.
@@ -394,6 +404,9 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 	var dragging bool
 	dom.On(knob, "pointerdown", func(_ js.Value, a []js.Value) any {
 		e := a[0]
+		if !knobTakes(e, stepHome) {
+			return nil
+		}
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
 		knob.Call("setPointerCapture", e.Get("pointerId"))
@@ -424,8 +437,7 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 	rst.Set("title", docf("reset-step", "label", label, "step", stepStr))
 	rst.Set("textContent", "↺")
 	dom.On(rst, "click", func(js.Value, []js.Value) any {
-		stepInput.Set("value", stepStr)
-		dom.Fire(stepInput, "input")
+		stepHome()
 		return nil
 	})
 
@@ -809,10 +821,11 @@ func buildTwoWaySwitch(sel js.Value, labels []string, label string) js.Value {
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
 		idx := 1
-		if e.Get("deltaY").Float() < 0 {
+		n := wheelNotch(e)
+		if n > 0 {
 			idx = 0
 		}
-		if sel.Get("selectedIndex").Int() == idx {
+		if n == 0 || sel.Get("selectedIndex").Int() == idx {
 			return nil
 		}
 		sel.Set("selectedIndex", idx)

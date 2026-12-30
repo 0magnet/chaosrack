@@ -108,11 +108,15 @@ func (g *handNative) do(s handStep, x, y float64) {
 		g.fake(xproto.KeyPress, k)
 	}
 	g.x.pointerMove(int(math.Round(x)), int(math.Round(y)))
+	button := byte(1)
+	if s.mods&handRight != 0 {
+		button = 3
+	}
 	switch s.kind {
 	case "down":
-		g.fake(xproto.ButtonPress, 1)
+		g.fake(xproto.ButtonPress, button)
 	case "up":
-		g.fake(xproto.ButtonRelease, 1)
+		g.fake(xproto.ButtonRelease, button)
 	case "wheel":
 		n, button := s.n, byte(4)
 		if n < 0 {
