@@ -367,6 +367,8 @@ https://github.com/openai/cdc-lean.
 
 ## Basins of Attraction
 
+[![Basins of Attraction parameters](../img/model/basins-params.jpg)](https://chaosrack.magnetosphere.net/#basins)
+
 | Basins of Attraction | moving |
 | --- | --- |
 | [![Basins of Attraction](../img/model/basins.jpg)](https://chaosrack.magnetosphere.net/#basins&lw=2) | [![Basins of Attraction, moving](https://chaosrack.magnetosphere.net/docs/img/model/basins.gif)](https://chaosrack.magnetosphere.net/#basins&lw=2) |

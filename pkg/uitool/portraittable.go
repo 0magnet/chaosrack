@@ -336,10 +336,10 @@ var rackPortraits = map[string]rackPortrait{
 		},
 	},
 	"knobmap": {
-		link: "lw=2", warm: 20, seconds: 12, still: 0, loopPx: 360, whole: true,
-		move: func(s float64) [][2]string { // the setting goes from chaos over a rest into the great round and back
-			sin, cos := math.Sincos(2 * math.Pi * s)
-			return knobs("lorenz-r", 32+math.Round(200*sin)/10, "lorenz-s", 10+math.Round(60*(1-cos))/10)
+		link: "lw=1&p.knobmap-flow=18&z=25", warm: 20, seconds: 12, still: 0, loopPx: 360, aspect: 1.4, whole: true, lineOwn: true,
+		move: func(s float64) [][2]string { // the setting goes round Clifford's map, through chaos and rest
+			sin, cos := math.Sincos(2 * math.Pi * (s + 0.36))
+			return knobs("clifford-a", math.Round(240*cos)/100, "clifford-b", math.Round(240*sin)/100)
 		},
 	},
 	"buddhabrot": {

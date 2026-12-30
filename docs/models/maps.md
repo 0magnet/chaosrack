@@ -1283,7 +1283,7 @@ Source: K. Kaneko, Progress of Theoretical Physics 69 (1983), pages 1427 to 1442
 
 | Metzler Map | moving |
 | --- | --- |
-| [![Metzler Map](../img/model/metzlermap.jpg)](https://chaosrack.magnetosphere.net/#metzlermap&gs=1&gc=4&rot=0,0,0&lw=3) | [![Metzler Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/metzlermap.gif)](https://chaosrack.magnetosphere.net/#metzlermap&gs=1&gc=4&rot=0,0,0&lw=3) |
+| [![Metzler Map](../img/model/metzlermap.jpg)](https://chaosrack.magnetosphere.net/#metzlermap) | [![Metzler Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/metzlermap.gif)](https://chaosrack.magnetosphere.net/#metzlermap) |
 
 Metzler Map — two parabolas that each lean on the other, a flow taken in steps that are too long, h. An ellipse with a cone in it.
 
@@ -1761,6 +1761,7 @@ The two differ in Cathedral Attractor, where γ is −0.05 in the first, as here
 - <a name="fractal-flame"></a>[Fractal Flame](fractals.md#fractal-flame)
 - <a name="buddhabrot"></a>[Buddhabrot](fractals.md#buddhabrot)
 - <a name="lyapunov-map"></a>[Lyapunov Map](fractals.md#lyapunov-map)
+- <a name="knob-map"></a>[Knob Map](fractals.md#knob-map)
 - <a name="mandelbulb"></a>[Mandelbulb](fractals.md#mandelbulb)
 - <a name="mandelbox"></a>[Mandelbox](fractals.md#mandelbox)
 - <a name="quaternion-julia"></a>[Quaternion Julia](fractals.md#quaternion-julia)

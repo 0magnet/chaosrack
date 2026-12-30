@@ -50,7 +50,7 @@ On AUDIO, LEVEL, DB, CORRELATION, BALANCE, NOTE and the other sources of sound e
 On VIDEO the colors are the picture's own and have no ramp, so the lines are lifted by how bright they are, as on bright. With SRC off there is one color and the lines lie flat.
 On depth the lines are a true relief of the model that the Inside module has in the picture, as the face on a coin is: each point stands as near as that part of the model does. At DISP 2 it is as deep as the model, and less makes it shallower.
 CONT makes it steeper too, and it is still the brightness that THR leaves lines out by, so THR 0 shows the flat ground round the model.
-The effects of the Picture module change the colors and not the relief. A native rack sees the model with no perspective. With any other picture there is no depth to follow, and the lines are lifted by brightness.
+The effects of the Picture module change the colors and not the relief. With any other picture there is no depth to follow, and the lines are lifted by brightness.
 
 SRC on sound draws what the rack hears instead, with no camera: each line is the wave of one moment, WIN milliseconds of it across, and a new one comes in at the bottom every STEP and moves up.
 Each is held in step with the one before, so a note is a row of even ridges, and a chord is ridges that cross and lean where its notes slide past one another.
@@ -169,7 +169,7 @@ It is a picture on a plane, which X, Y and Z turn and ZOOM brings nearer. It has
 
 | Oscilloscope | moving |
 | --- | --- |
-| [![Oscilloscope](../img/model/oscilloscope.jpg)](https://chaosrack.magnetosphere.net/#oscilloscope&ivm=globe&p.oscilloscope-input=1) | [![Oscilloscope, moving](https://chaosrack.magnetosphere.net/docs/img/model/oscilloscope.gif)](https://chaosrack.magnetosphere.net/#oscilloscope&ivm=globe&p.oscilloscope-input=1) |
+| [![Oscilloscope](../img/model/oscilloscope.jpg)](https://chaosrack.magnetosphere.net/#oscilloscope&ivm=lorenz&p.oscilloscope-input=1) | [![Oscilloscope, moving](https://chaosrack.magnetosphere.net/docs/img/model/oscilloscope.gif)](https://chaosrack.magnetosphere.net/#oscilloscope&ivm=lorenz&p.oscilloscope-input=1) |
 
 Oscilloscope — one beam on a tube with one phosphor, which a picture, a model or the sound steers.
 INPUT on video draws what the Video bay has on line by line, the beam as bright as the picture is there. With nothing on it is a test picture.

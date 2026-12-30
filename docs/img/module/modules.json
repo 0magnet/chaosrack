@@ -555,7 +555,7 @@
       },
       {
         "label": "Rack bay",
-        "title": "2.12.2.b · Rack bay — draw the 19-inch frame each ROW of modules sits in: rails above and below, an ear each side, and blank panels filling the leftover at the end of the row on the same slot pitch.\nThe modules wrap, and a row is a bay, so a rack that has spilled onto a second row gets a second frame.\nWhile it is on, a click on one of a bay's top screws moves the bay up a place, on a bottom screw down one;\nthe order is kept in this browser, and the addresses on a moved bay follow it."
+        "title": "2.12.2.b · Rack bay — draw the 19-inch frame each ROW of modules sits in: rails above and below, an ear each side, and blank panels filling the leftover at the end of the row on the same slot pitch.\nThe modules wrap, and a row is a bay, so a rack that has spilled onto a second row gets a second frame.\nWhile it is on, a click on one of a bay's top screws moves the bay up a place, on a bottom screw down one;\nthe order is kept on this machine, and the addresses on a moved bay follow it.\nA module can be carried by its header, with the frame shown or not. Most have a set place in their bay and go back to it as you let go. Sweep, Crush, Blend, Freeze, Keys, Player, Drums, Looper, Voice and Equation stay where you put them."
       },
       {
         "label": "Info",
@@ -567,7 +567,7 @@
       },
       {
         "label": "Desk",
-        "title": "2.12.2.e · Desk — run this app inside a desktop: the desk becomes the environment, its panel takes the bottom of the screen, and the rack floats as a window on it with a task button beside the desk's own.\nThe scene keeps running behind.\nOpen a terminal, the host shell or the file manager from the desk's Applications menu.\nThe OTHER way to have the desk is as a MODEL (Solids → desk), where the whole desktop is drawn into the scene and turns with it."
+        "title": "2.12.2.e · Desk — run this app inside a desktop: the desk becomes the environment, its panel takes the bottom of the screen, and the rack floats as a window on it with a task button beside the desk's own.\nThe scene keeps running behind.\nOpen a terminal, the host shell or the file manager from the desk's Applications menu.\nThe OTHER way to have the desk is as a MODEL (Solids → desk), where the whole desktop is drawn into the scene and turns with it.\nThis switch is the page's alone. A native window already stands on your own desktop, so there it does nothing."
       },
       {
         "label": "Auto-rot",
@@ -1078,23 +1078,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "001.8550.0",
+        "label": "002.4425.0",
         "title": "4.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "416.7683.2",
+        "label": "400.0449.9",
         "title": "4.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "050.0533.50",
+        "label": "000.0405.40",
         "title": "4.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "14.5500.70",
+        "label": "16.8000.80",
         "title": "4.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "01.20 TBC",
+        "label": "01.95 TBC",
         "title": "4.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
@@ -4799,7 +4799,7 @@
   {
     "id": "mp",
     "label": "Player",
-    "title": "14.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys.\nDrop a file on the page, or press LOAD to choose one; natively, chaosrack gio start --midi FILE.\nAgents send one over MCP (midi_play) or OSC (/chaosrack/midi/play).\nWhere it is heard is the Mixer's: the KY and DR columns.",
+    "title": "14.1 · Player — plays a Standard MIDI File (.mid, formats 0 and 1) on the Keys and the Drums: channel 10 on the Drums, every other channel on the Keys.\nDrop a file on the page, or press LOAD to choose one. The native rack's LOAD asks for the path of one, and chaosrack gio start --midi FILE opens with it.\nAgents send one over MCP (midi_play) or OSC (/chaosrack/midi/play).\nWhere it is heard is the Mixer's: the KY and DR columns.",
     "image": "docs/img/module/mp.jpg",
     "mode": "lorenz",
     "controls": [

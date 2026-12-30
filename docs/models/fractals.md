@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Chaos Game](#chaos-game) · [Fractal Flame](#fractal-flame) · [Fractal Curve](#fractal-curve) · [Fractal Tree](#fractal-tree) · [Circle Packing](#circle-packing) · [DLA Cluster](#dla-cluster) · [Kleinian Groups](#kleinian-groups) · [Mandelbrot Loop](#mandelbrot-loop) · [Escape Map](#escape-map) · [Buddhabrot](#buddhabrot) · [Lyapunov Map](#lyapunov-map) · [Mandelbulb](#mandelbulb) · [Mandelbox](#mandelbox) · [Quaternion Julia](#quaternion-julia)
+[Chaos Game](#chaos-game) · [Fractal Flame](#fractal-flame) · [Fractal Curve](#fractal-curve) · [Fractal Tree](#fractal-tree) · [Circle Packing](#circle-packing) · [DLA Cluster](#dla-cluster) · [Kleinian Groups](#kleinian-groups) · [Mandelbrot Loop](#mandelbrot-loop) · [Escape Map](#escape-map) · [Buddhabrot](#buddhabrot) · [Lyapunov Map](#lyapunov-map) · [Knob Map](#knob-map) · [Mandelbulb](#mandelbulb) · [Mandelbox](#mandelbox) · [Quaternion Julia](#quaternion-julia)
 
 ## Chaos Game
 
@@ -31,6 +31,8 @@ The tiles, the maple leaf, the labyrinth, and all from the dendrites on are on M
 `#pointfractal` · discrete map
 
 ## Fractal Flame
+
+[![Fractal Flame parameters](../img/model/flame-params.jpg)](https://chaosrack.magnetosphere.net/#flame)
 
 | Fractal Flame | moving |
 | --- | --- |
@@ -198,6 +200,8 @@ Sources: D. Mumford, C. Series and D. Wright, Indra's Pearls, Cambridge 2002, ht
 
 ## Mandelbrot Loop
 
+[![Mandelbrot Loop parameters](../img/model/mandelbrot-params.jpg)](https://chaosrack.magnetosphere.net/#mandelbrot)
+
 | Mandelbrot Loop | moving |
 | --- | --- |
 | [![Mandelbrot Loop](../img/model/mandelbrot.jpg)](https://chaosrack.magnetosphere.net/#mandelbrot&lw=2&gs=3&gc=4&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8) | [![Mandelbrot Loop, moving](https://chaosrack.magnetosphere.net/docs/img/model/mandelbrot.gif)](https://chaosrack.magnetosphere.net/#mandelbrot&lw=2&gs=3&gc=4&p.mandelbrot-bulb=5&p.mandelbrot-edge=0.8) |
@@ -319,6 +323,40 @@ Sources: M. Markus and B. Hess, Lyapunov exponents of the logistic map with peri
 Fractint's help has the same picture as its type lyapunov, after A. K. Dewdney, Scientific American, September 1991. I. Quilez, https://iquilezles.org/articles/lyapunovfractals/, has the logarithm taken once for many steps.
 
 `#lyapunovmap` · parametric
+
+## Knob Map
+
+[![Knob Map parameters](../img/model/knobmap-params.jpg)](https://chaosrack.magnetosphere.net/#knobmap)
+
+| Knob Map | moving |
+| --- | --- |
+| [![Knob Map](../img/model/knobmap.jpg)](https://chaosrack.magnetosphere.net/#knobmap&lw=1&p.knobmap-flow=18) | [![Knob Map, moving](https://chaosrack.magnetosphere.net/docs/img/model/knobmap.gif)](https://chaosrack.magnetosphere.net/#knobmap&lw=1&p.knobmap-flow=18) |
+
+Knob Map — a landscape of two knobs. Take a flow, Lorenz for example, and two of its knobs. Each place on the map is one setting of the two, and its color says what the figure does there. So you see where the good settings are before you turn anything.
+Blue is a figure that comes to rest at a point. Green goes round and round. Orange to red is chaos, redder the wilder. Dark gray runs away for good. These are the colors as the model opens, and MAP under Colors changes them.
+
+The cross is where the two knobs stand in the rack now, and beside the map is the figure they make, in the color of what it does.
+Press on the map and drag, and the two knobs go there. They are the flow's own knobs: choose that flow with MODEL, and it stands at the setting you picked. With HAND at go the rack changes to the flow by itself when you let the mouse button go. Come back to the Knob Map and the cross is where you left the knobs.
+FLOW has seventeen flows and ten maps. X and Y say which of its constants go across and up, and their names and ends are written along the map. The other constants are as the rack has them: set the Lorenz's β on the Lorenz, and its Knob Map is another.
+MID X, ZOOM X, MID Y and ZOOM Y choose the part of each knob's range that is shown. Black is past the end of a knob.
+The map comes coarse at first and gets finer by itself. Without a graphics card, as on the native rack, that is a few large squares within a second, shapes you can read after five, and minutes until it is as fine as it gets. RUN is how long each place is followed. HEIGHT lifts chaos into hills, and SHADE darkens faint chaos and slow rests.
+
+What is counted is the largest Lyapunov exponent: how fast two runs that begin side by side part, as a logarithm for one unit of time, or for one step of a map.
+EXP under the knobs has it for the cross. More than 0 is chaos, 0 is a round of a flow, less than 0 a rest. A map that goes round between a few places has less than 0 too, and is told from a rest by whether it moves.
+
+The sound: Model Out plays the figure beside the map, 10,000 of a flow's steps a second or 2640 of a map's. The Keys play it with SHP on outline, and a note lights a part of it.
+
+What is known, and what the map has: with σ at 10 and β at 8/3 the Lorenz system is chaotic for good from ρ 24.74 on, and its exponent at ρ 28 is 0.906. The Hénon map at a 1.4 and b 0.3 has 0.419. We checked these and the periodic windows of both.
+What to be careful with: a run that ends can not prove chaos. Each place is called chaos when two runs have parted e³, about 20, times farther than they began, on average over the time counted. A longer RUN tells more.
+Near an edge between two colors a place may still be on its way: just below ρ 24.74 the Lorenz system can look chaotic for a long time and then come to rest. It also depends on where a run starts, and here that is where the rack starts the flow. Another start may end elsewhere.
+The exponent of chaos, EXP too, is right to about a tenth at RUN 1 and nearer the longer the RUN. The page's graphics card counts in fewer digits than the native rack, so single dots in the chaos differ. EXP and the color of the figure are of the very setting, and where the map is in fine streaks the dot under the cross may be another.
+What is only our picture: the colors, the hills, and the size of the figure beside the map, which is always fitted to its place.
+
+Sources: E. N. Lorenz, Deterministic nonperiodic flow, Journal of the Atmospheric Sciences 20 (1963), page 130. C. Sparrow, The Lorenz Equations, Springer 1982, for its periodic windows, and J. C. Sprott, Chaos and Time-Series Analysis, Oxford 2003, for the exponents, both of which we know from others.
+S. Das, Y. Saiki, E. Sander and J. A. Yorke, Quantitative quasiperiodicity, https://arxiv.org/abs/1601.06051, for the weights that make a round's exponent come out at 0 soon.
+ChaosVision, https://github.com/Sheng254/ChaosVision, has such a map of any of its 27 systems, in blue and amber, whose dot is dragged.
+
+`#knobmap` · parametric
 
 ## Mandelbulb
 
