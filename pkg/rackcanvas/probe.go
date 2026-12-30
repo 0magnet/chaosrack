@@ -3,8 +3,6 @@ package rackcanvas
 import (
 	"encoding/json"
 	"strings"
-
-	"github.com/0magnet/progterm/glterm"
 )
 
 // ProbeRequest is a question of `chaosrack uitool hands` for a rack drawn by
@@ -91,18 +89,4 @@ func (c *Canvas) probePlace(id string) ProbePlace {
 	c.offset[1] = (box[1]+box[3]/2)*c.scale - float64(c.rack.Dy())/2
 	c.clampOffset()
 	return ProbePlace{X: float64(c.rack.Min.X) + box[0]*c.scale - c.offset[0], Y: float64(c.rack.Min.Y) + box[1]*c.scale - c.offset[1], W: box[2] * c.scale, Scale: c.scale}
-}
-
-func (h *ProbeHeard) count(e glterm.TabSurfaceEvent) {
-	switch {
-	case e.Kind == glterm.TabSurfaceKey:
-		h.Keys++
-	case e.Kind != glterm.TabSurfacePointer:
-	case e.Mouse.Button == glterm.WheelUp || e.Mouse.Button == glterm.WheelDown:
-		h.Wheels++
-	case e.Mouse.Action == glterm.Press:
-		h.Presses++
-	case e.Mouse.Action == glterm.Release:
-		h.Releases++
-	}
 }

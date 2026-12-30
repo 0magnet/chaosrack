@@ -126,6 +126,8 @@ jobs:
       - run: make readme-check
       # The naming and init rules of AGENTS.md; their allowlists only shrink.
       - run: make check-names check-inits
+      # The release's other systems, which nothing else here compiles for.
+      - run: for os in windows darwin; do CGO_ENABLED=0 GOOS=$os go build -o /dev/null . || exit 1; done
 
   tinygo:
     runs-on: ubuntu-latest

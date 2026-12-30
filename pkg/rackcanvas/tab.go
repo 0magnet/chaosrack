@@ -527,3 +527,17 @@ func (c *Canvas) nextFrameArm(next *time.Timer) bool {
 	next.Reset(frameGap)
 	return true
 }
+
+func (h *ProbeHeard) count(e glterm.TabSurfaceEvent) {
+	switch {
+	case e.Kind == glterm.TabSurfaceKey:
+		h.Keys++
+	case e.Kind != glterm.TabSurfacePointer:
+	case e.Mouse.Button == glterm.WheelUp || e.Mouse.Button == glterm.WheelDown:
+		h.Wheels++
+	case e.Mouse.Action == glterm.Press:
+		h.Presses++
+	case e.Mouse.Action == glterm.Release:
+		h.Releases++
+	}
+}
