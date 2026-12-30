@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whitney&#39;s Dots — parametric, drawn live in the browser · chaosrack</title>
+<meta name="description" content="Whitney&#39;s Dots — while the first dot goes round once, the second goes round twice, the third three times, and so on.">
+<meta name="author" content="0magnet">
+<link rel="canonical" href="https://chaosrack.magnetosphere.net/models/whitney.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="magnetosphere">
+<meta property="og:title" content="Whitney&#39;s Dots — parametric, drawn live in the browser · chaosrack">
+<meta property="og:description" content="Whitney&#39;s Dots — while the first dot goes round once, the second goes round twice, the third three times, and so on.">
+<meta property="og:url" content="https://chaosrack.magnetosphere.net/models/whitney.html">
+<meta property="og:image" content="https://chaosrack.magnetosphere.net/docs/img/model/whitney.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Whitney&#39;s Dots — parametric, drawn live in the browser · chaosrack">
+<meta name="twitter:description" content="Whitney&#39;s Dots — while the first dot goes round once, the second goes round twice, the third three times, and so on.">
+<meta name="twitter:image" content="https://chaosrack.magnetosphere.net/docs/img/model/whitney.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Whitney's Dots — parametric, drawn live in the browser · chaosrack","url":"https://chaosrack.magnetosphere.net/models/whitney.html",
+"description":"Whitney's Dots — while the first dot goes round once, the second goes round twice, the third three times, and so on.","primaryImageOfPage":"https://chaosrack.magnetosphere.net/docs/img/model/whitney.jpg",
+"isPartOf":{"@type":"WebSite","name":"chaosrack","url":"https://chaosrack.magnetosphere.net/"}}
+</script>
+<style>
+:root { color-scheme: light dark;
+        --bg:#ffffff; --fg:#15171c; --muted:#5c6470; --line:#e4e7ec; --accent:#7b4cd8; --card:#f7f8fa; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0f14; --fg:#e6e9ee; --muted:#8b94a3; --line:#232833; --accent:#b08cff; --card:#141821; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin:0 auto; padding: 2rem 1.1rem 5rem; }
+a { color:var(--accent); }
+header nav { font-size:.86rem; color:var(--muted); margin-bottom:2rem; }
+header nav a { color:var(--muted); text-decoration:none; }
+header nav a:hover { color:var(--accent); text-decoration:underline; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .3rem; letter-spacing:-.01em; }
+.class { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:1.6rem; }
+.shots { display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:0 0 2rem; }
+figure { margin:0; }
+figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:9px; background:#000; }
+figcaption { color:var(--muted); font-size:.78rem; margin-top:.4rem; text-transform:uppercase; letter-spacing:.07em; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:9px;
+      padding:1rem; overflow-x:auto; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.open { display:inline-block; margin:1.6rem 0; padding:.75rem 1.3rem; border-radius:8px;
+        background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+.open:hover { filter:brightness(1.1); }
+.pager { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+         border-top:1px solid var(--line); margin-top:3rem; padding-top:1.2rem; font-size:.9rem; }
+.grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); margin:.6rem 0 2.6rem; }
+.card { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card);
+        text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.card:hover { border-color:var(--accent); }
+.card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#000; }
+.card .body { padding:.6rem .75rem .8rem; }
+.card b { display:block; font-size:.95rem; }
+.card span { color:var(--muted); font-size:.76rem; }
+h2 { font-size:1.15rem; margin:2.4rem 0 .2rem; padding-bottom:.45rem; border-bottom:1px solid var(--line); }
+.lead { color:var(--muted); max-width:68ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><nav><a href="../">chaosrack</a> › <a href="./">models</a> › Math</nav></header>
+<h1>Whitney&#39;s Dots</h1>
+<div class="class">parametric · <code>#whitney</code></div>
+<div class="shots">
+<figure><a href="https://chaosrack.magnetosphere.net/#whitney&amp;gs=3&amp;gc=4&amp;lw=2&amp;p.whitney-join=2"><img src="../docs/img/model/whitney.jpg" alt="Whitney&#39;s Dots drawn by chaosrack" loading="lazy"></a><figcaption>Whitney&#39;s Dots</figcaption></figure>
+<figure><a href="https://chaosrack.magnetosphere.net/#whitney&amp;gs=3&amp;gc=4&amp;lw=2&amp;p.whitney-join=2"><img src="../docs/img/model/whitney.gif" alt="Whitney&#39;s Dots, animated" loading="lazy"></a><figcaption>animated</figcaption></figure>
+<figure><img src="../docs/img/model/whitney-params.jpg" alt="The parameter knobs for Whitney&#39;s Dots" loading="lazy"><figcaption>parameters</figcaption></figure>
+</div>
+<p>Whitney&#39;s Dots — while the first dot goes round once, the second goes round twice, the third three times, and so on. John Whitney, who made some of the first computer films, called it differential motion.
+All DOTS start on the line to the right. PHASE is how far the first dot has come. Turn it: the dots fan out into spirals, and at a third of a round they stand in three arms, at two fifths in five. Every simple fraction is a star.
+At a whole round all of them are back. The second half is the first in a mirror, backward.
+Nothing moves by itself. RUN has the first dot go round, in rounds a minute. AT under the knobs is where it is, and ARMS how many arms there are, when there are some.</p>
+<p>SPRD at 1 has the fastest dot outermost, as Whitney drew it, and at -1 the slowest, as in the Whitney Music Box. At 0 all are on one circle.
+LOBES has the distance from the middle swing as well as the angle, as Whitney also did. With SPRD at 0 all dots are then on one rose, a flower with that many petals, or twice as many if the number is even.
+LIFT gives the third dimension: the faster a dot, the higher it is. Its angle grows with its speed too, so all dots are on one screw, wound tighter as PHASE grows. The stars are that screw seen from its end. JOIN at curve draws the screw, and at lines joins each dot to the next.</p>
+<p>PLAY gives each dot a key of the Keys, which it plays when it comes to the line. It is off until you turn it. Then turn PHASE by hand, or RUN: 0.33 is the three minutes a round of the Music Box.
+Dot 1 is the lowest note, which LOW sets, and the scale goes up from there. Dots that meet on the line are a chord, so the stars are heard as well as seen: every other dot at half a round, every third at a third.
+A jump to another PHASE plays nothing. Of more than 16 notes at once 16 are played. The Keys&#39; own knobs set the sound and how loud it is, and with no level there they are silent.
+A note, played by a dot or not, lights the dots of its name, and a dot lights up on the line.</p>
+<p>The sound: Model Out goes through the dots from the slowest to the fastest, across on X, up on Y and LIFT on Z, 110 times a second at the default SPD. The Keys play it with SHP on outline.</p>
+<p>What is known: at a fraction p/q in lowest terms the dots stand in q arms, and dot k comes to the line k times in a round. We check both by computer, and the places against the program in Whitney&#39;s book.
+What is only our choice: LIFT, the lights, and which dot has the low note.</p>
+<p>Sources: J. Whitney, Digital Harmony, 1980, page 50 and chapters VI and XII, https://archive.org/details/DigitalHarmony_201611.
+J. Bumgardner, The Whitney Music Box, https://jbum.com/papers/whitney_paper.pdf, and the thing itself, https://whitneymusicbox.org/.</p>
+
+
+<a class="open" href="https://chaosrack.magnetosphere.net/#whitney">Open Whitney&#39;s Dots in chaosrack →</a>
+<p class="lead">It opens running, on the model selector, with its own knobs. Rotate it by dragging,
+zoom with the wheel, and turn the parameters to see what the figure does when the system changes.</p>
+<div class="pager">
+<span>← <a href="roughwave.html">Rough Wave</a></span>
+<span><a href="./">all models</a></span>
+<span><a href="coupled.html">Coupled Pair</a> →</span>
+</div>
+</div>
+</body>
+</html>

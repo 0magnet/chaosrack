@@ -382,7 +382,7 @@
       },
       {
         "label": "focus",
-        "title": "2.6.3 · Focus — whose settings the knobs turn: all, for every cell of the grid, or one cell, from A at the top left.\nWith a cell chosen it has an outline, and MODEL, the model's knobs and the Colors module's SRC, MAP, PERIOD, SHIFT and START, MID and END colors show that cell's settings and change that cell only.\nA click on a cell chooses it, and a click on the one chosen goes back to all. A drag still turns the figures.\nMODEL turned with a cell chosen gives that cell a model of its own, with all of its knobs, and Focus stays there. With all, MODEL is the model of every cell without one of its own. MODEL's reset, ↺, gives the cell the shared one again.\nEach model is framed for its cell and holds. They all turn together, but for the flat ones, as the maps and the scopes: those are seen face-on, or they would turn into a line.\nEvery cell hears the same sound at the same moment, and the Keys light in each that shows notes. Model Out plays the chosen cell's model at its settings. With all, it plays the shared model.\nSome models stand only once, and are shown with Focus on all. A cell that asks for one stays empty and says so. They are the games, the terminals and the Desk, the Lattice, the Shader, Custom and STL File,\nand Bifurcation, Poincaré Section, Spectrogram, Recurrence Plot, Video, Slow-scan TV, Rutt-Etra, RTA and Transfer Function.\nTwo or four models run nearly as smoothly as one flow. With nine or more, and with sound, the picture may run at half its rate.\nWhat is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.\nThe blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own, and B-P stands for all from B to P.\nA knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.\nOf the shared model, so are knobs that go on from the frame before, as Sound Tube's do, and those of a model that stands only once. A cell with a model of its own has all of that one's knobs.\nA flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when the cell gets it, and then holds, so that a knob shows how much larger it makes the figure. A flow that settles on a point shows the way it came there. With many cells the trails run on more slowly, so that the picture stays smooth.\nA route moves a knob in every cell, each about its own setting.\nThe knobs set for a cell are kept with their model, and are there again when it is chosen again. With fewer cells the settings of those left out are kept for when they return.\nLinks, presets and scenes keep the settings of the cells shown.\nIt needs a grid of more than one cell."
+        "title": "2.6.3 · Focus — whose settings the knobs turn: all, for every cell of the grid, or one cell, from A at the top left.\nWith a cell chosen it has an outline, and MODEL, the model's knobs and the Colors module's SRC, MAP, PERIOD, SHIFT and START, MID and END colors show that cell's settings and change that cell only.\nA click on a cell chooses it, and a click on the one chosen goes back to all. A drag still turns the figures.\nMODEL turned with a cell chosen gives that cell a model of its own, with all of its knobs, and Focus stays there. With all, MODEL is the model of every cell without one of its own. MODEL's reset, ↺, gives the cell the shared one again.\nEach model is framed for its cell and holds. They all turn together, but for the flat ones, as the maps and the scopes: those are seen face-on, or they would turn into a line.\nEvery cell hears the same sound at the same moment, and the Keys light in each that shows notes. Model Out plays the chosen cell's model at its settings. With all, it plays the shared model.\nSome models stand only once, and are shown with Focus on all. A cell that asks for one stays empty and says so. They are the games, the terminals and the Desk, the Lattice, the Shader, Custom and STL File,\nand Bifurcation, Poincaré Section, Spectrogram, Recurrence Plot, Video, Slow-scan TV, Oscilloscope, Rutt-Etra, RTA and Transfer Function.\nTwo or four models run nearly as smoothly as one flow. With nine or more, and with sound, the picture may run at half its rate.\nWhat is set for a cell by hand beats the sweep there. So a dial can be at positions far apart: Number Tree's LEVEL at 1 in A, 4 in B and 8 in C. Its reset, ↺, gives that one knob back to the sweep, or to what every cell has.\nThe blue marks say whose a knob is. With a cell chosen, a dashed rim is a knob the cell can have for itself, and a whole rim with the cell's letter one it has. With all, the letters are of the cells that have their own, and B-P stands for all from B to P.\nA knob without a blue mark is every cell's, and stays so whatever Focus is on: the view and its turning, zoom, the sound and its modules, the Mixer, the Modulation routes, Model Out, TRAIL, SPEED and INTG.\nOf the shared model, so are knobs that go on from the frame before, as Sound Tube's do, and those of a model that stands only once. A cell with a model of its own has all of that one's knobs.\nA flow or a map with a constant of its own in a cell runs a path of its own there. It is fitted to its cell when the cell gets it, and then holds, so that a knob shows how much larger it makes the figure. A flow that settles on a point shows the way it came there. With many cells the trails run on more slowly, so that the picture stays smooth.\nA route moves a knob in every cell, each about its own setting.\nThe knobs set for a cell are kept with their model, and are there again when it is chosen again. With fewer cells the settings of those left out are kept for when they return.\nLinks, presets and scenes keep the settings of the cells shown.\nIt needs a grid of more than one cell."
       }
     ]
   },
@@ -1078,23 +1078,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "000.113066.1",
+        "label": "001.8550.0",
         "title": "4.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "13066.113066.1",
+        "label": "416.7683.2",
         "title": "4.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.013040.10",
+        "label": "050.0533.50",
         "title": "4.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "19.0004.80",
+        "label": "14.5500.70",
         "title": "4.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "02.20 TBC",
+        "label": "01.20 TBC",
         "title": "4.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
@@ -1106,7 +1106,7 @@
   {
     "id": "video",
     "label": "Video",
-    "title": "5.1 · Video — a monitor for pictures of every kind: public TV stations, videos and photos of your own, a screen or a window, the camera, a folder of the server's, and test patterns.\nIt shares its bay with the Radio, as one receiver. Each has controls of its own and works without the other, so the Radio can play while the monitor shows a camera or a test pattern.\nWhat is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.\nIts sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last.\nTV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.\nSome stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so.\nTV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them.\nA still picture stands in for a video wherever one is used. It stays until TUNE turns, so a folder of photos can be gone through with the knob. It is a PNG, JPEG, WebP or GIF, or an AVIF where the browser reads it.\nA photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown.\nWhat follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest.\nA native rack has TV through ffmpeg, which has to be installed, the folder given with --videos on HOST, videos by ffmpeg, the camera on CAM, the test patterns on TEST and the rack's models on MODEL. Pictures are at most 640 by 480 there, and AVIF needs ffmpeg too.\nFILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST and MODEL alone.",
+    "title": "5.1 · Video — a monitor for pictures of every kind: public TV stations, videos and photos of your own, a screen or a window, the camera, a folder of the server's, and test patterns.\nIt shares its bay with the Radio, as one receiver. Each has controls of its own and works without the other, so the Radio can play while the monitor shows a camera or a test pattern.\nWhat is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.\nIts sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last.\nTV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.\nSome stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so.\nTV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them.\nA still picture stands in for a video wherever one is used. It stays until TUNE turns, so a folder of photos can be gone through with the knob. It is a PNG, JPEG, WebP or GIF, or an AVIF where the browser reads it.\nA photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown.\nWhat follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest.\nA native rack has TV through ffmpeg, which has to be installed, the folder given with --videos on HOST, videos by ffmpeg, the camera on CAM, the test patterns on TEST and the rack's models on MODEL. Pictures are at most 640 by 480 there, and AVIF needs ffmpeg too.\nIts LOAD opens the desktop's file chooser for FILE, and its SCREEN shows the whole screen or a window through ffmpeg, under X11 and not under Wayland. The page at /canvas/ has TEST and MODEL alone.",
     "image": "docs/img/module/video.jpg",
     "mode": "lorenz",
     "controls": [
@@ -1181,7 +1181,7 @@
   {
     "id": "radio",
     "label": "Radio",
-    "title": "5.9 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them.\nChoose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air.\nA station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.\nServed by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.\nThe station on air is in the page's link, as station= and its directory id, so a link opens on that station.\nFIND also takes the address of a sound or of a stream, and plays it as a station.\nIt shares its bay with the Video, as one receiver. Each has controls of its own and works without the other, but one of the two is heard at a time: whichever was put on last.\nFILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders.\nA native rack plays stations and addresses through ffmpeg, which has to be installed. Without it the status line says so. Its FILE band has the folders given with --music, wav files played by itself and other kinds by ffmpeg. It takes no files loaded or dropped.\nA rack that draws its own panel in a browser (/canvas/ and /gio/) shows the stations on the dial and plays none.",
+    "title": "5.9 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them.\nChoose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air.\nA station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.\nServed by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.\nThe station on air is in the page's link, as station= and its directory id, so a link opens on that station.\nFIND also takes the address of a sound or of a stream, and plays it as a station.\nIt shares its bay with the Video, as one receiver. Each has controls of its own and works without the other, but one of the two is heard at a time: whichever was put on last.\nFILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders.\nA native rack plays stations and addresses through ffmpeg, which has to be installed. Without it the status line says so. Its FILE band has the folders given with --music and what LOAD opens, wav files played by itself and other kinds by ffmpeg. It takes no dropped files.\nA rack that draws its own panel in a browser (/canvas/ and /gio/) shows the stations on the dial and plays none.",
     "image": "docs/img/module/radio.jpg",
     "mode": "lorenz",
     "controls": [
@@ -1248,7 +1248,7 @@
   {
     "id": "picture",
     "label": "Picture",
-    "title": "6.1 · Picture — six effects for the video, whatever the camera has: a station, a video, a screen or the camera itself. The effects for sound are in the Effects bays.\nThere are no switches. The first knob of each effect has its name and turns it on: at the end of its travel its readout says off. MIRROR, KEY, COLOR, EDGES and TRAILS have a column each, and FEEDBACK has the row at the bottom. With all of them off the picture is as it came.\nWhat they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders.\nThe picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS.\nThese two are made of the pictures before this one. They go by the video's own time and stand still while it does. On a still picture they go by the clock, until they have come to rest. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.\nWhile an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col, edg, fbk and trl. A route never turns on an effect that is off.\nA station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.",
+    "title": "6.1 · Picture — six effects for the video, whatever the camera has: a station, a video, a screen or the camera itself. The effects for sound are in the Effects bays.\nThere are no switches. The first knob of each effect has its name and turns it on: at the end of its travel its readout says off. MIRROR, KEY, COLOR, EDGES and TRAILS have a column each, and FEEDBACK has the row at the bottom. With all of them off the picture is as it came.\nWhat they make is on the monitor and is what the models get: the Video model, BEHIND, SKIN, SRC's video, the Rutt-Etra and the shaders.\nThe picture goes through MIRROR, KEY, COLOR and EDGES, and then through FEEDBACK and TRAILS. In the last bay, the Levels change it before all of them, and the Magnet bends what comes out.\nFEEDBACK has three more knobs on the Feedback module there.\nThese two are made of the pictures before this one. They go by the video's own time and stand still while it does. On a still picture they go by the clock, until they have come to rest. However far they are turned up, they never get brighter than the picture has been, and they die out once it is gone.\nWith NEGATIVE on the Feedback module neither is so.\nWhile an effect is on, its knobs are on the Mod matrix, by its first letters: mir, key, col, edg, fbk and trl. A route never turns on an effect that is off.\nA station that lets no page read its picture is shown as it is, without them. The line under the monitor says so.",
     "image": "docs/img/module/picture.jpg",
     "mode": "lorenz",
     "controls": [
@@ -2444,7 +2444,7 @@
       },
       {
         "label": "harmony",
-        "title": "9.4.3 · Harmony — a second note beside the sound, so many semitones from it: 7 is a fifth, 12 an octave. In the middle, at 0, there is none. It is heard with PITCH off as well.",
+        "title": "9.4.3 · Harmony — a second note beside the sound, so many semitones from it: 7 is a fifth, 12 an octave. The small knob says what it is counted from. In the middle, at 0, there is none. It is heard with PITCH off as well.",
         "positions": [
           {
             "label": "-12",
@@ -5766,11 +5766,11 @@
       },
       {
         "label": "Echo",
-        "title": "17.5.2.b · ECHO — whether what this rack plays itself is in CAP a second time, as it comes back from the speakers. Off, CAP is everything else the machine plays, and the rack draws its own sound at once. On, CAP is one recording of it all, and your notes are drawn late while other music plays\n\nOff needs PulseAudio or PipeWire. On Windows and macOS it is always as if on.\n\nThe pages of a browser look alike to the sound server, so chaosrack sees which sound starts when this page does.\n\nIf two start together it cannot tell: CAP has everything until the page has stopped its own audio for 60 ms, in a pause where it makes no sound, to find out.\n\nThe switch reads ECHO? meanwhile, and its tooltip says what CAP has now and how much sooner than you hear them your notes are drawn."
+        "title": "17.5.2.b · ECHO — whether what this rack plays itself is in CAP a second time, as it comes back from the speakers. Off, CAP is everything else the machine plays, and the rack draws its own sound at once. On, CAP is one recording of it all, and your notes are drawn late while other music plays\n\nOff needs PulseAudio or PipeWire. On Windows and macOS it is always as if on.\n\nThe pages of a browser look alike to the sound server, so chaosrack sees which sound starts when this page does.\n\nIf two start together it cannot tell, and CAP has everything until it can: a few seconds while this page sounds, by what it plays, or else once it has been silent and has stopped its own audio for a moment to find out.\n\nThe switch reads ECHO? meanwhile, and its tooltip says what CAP has now and how much sooner than you hear them your notes are drawn."
       },
       {
         "label": "Echo",
-        "title": "17.5.2.b · ECHO — whether what this rack plays itself is in CAP a second time, as it comes back from the speakers. Off, CAP is everything else the machine plays, and the rack draws its own sound at once. On, CAP is one recording of it all, and your notes are drawn late while other music plays\n\nOff needs PulseAudio or PipeWire. On Windows and macOS it is always as if on.\n\nThe pages of a browser look alike to the sound server, so chaosrack sees which sound starts when this page does.\n\nIf two start together it cannot tell: CAP has everything until the page has stopped its own audio for 60 ms, in a pause where it makes no sound, to find out.\n\nThe switch reads ECHO? meanwhile, and its tooltip says what CAP has now and how much sooner than you hear them your notes are drawn."
+        "title": "17.5.2.b · ECHO — whether what this rack plays itself is in CAP a second time, as it comes back from the speakers. Off, CAP is everything else the machine plays, and the rack draws its own sound at once. On, CAP is one recording of it all, and your notes are drawn late while other music plays\n\nOff needs PulseAudio or PipeWire. On Windows and macOS it is always as if on.\n\nThe pages of a browser look alike to the sound server, so chaosrack sees which sound starts when this page does.\n\nIf two start together it cannot tell, and CAP has everything until it can: a few seconds while this page sounds, by what it plays, or else once it has been silent and has stopped its own audio for a moment to find out.\n\nThe switch reads ECHO? meanwhile, and its tooltip says what CAP has now and how much sooner than you hear them your notes are drawn."
       },
       {
         "label": "spread",
@@ -5857,7 +5857,7 @@
   {
     "id": "inside",
     "label": "Inside",
-    "title": "18.5 · Inside — a model of the rack as the picture of the Video bay, and how it is turned there.\nThe model is drawn out of sight and is then what a station or a video is: it is on the monitor and on the Video model's plane, the Rutt-Etra scans it, and the Broadcast, the Picture's effects, KEY, BEHIND, SKIN, SRC's video, the shaders and the Video scopes have it.\nIt is a second model, apart from the one on the screen. Its own knobs stand where they are when it is first chosen, and the bank beside MODEL turns those of the model on the screen alone. TRAIL, SPEED and PAUSE are for both.\nIt moves only as the model itself does, as these knobs and their routes on the Mod matrix turn it, and as the rack turns what shows it. A model that is drawn from the sound listens to the rack, whatever the model on the screen does.\nThe bay's band MODEL has the same models on TUNE, and KIND picks their category.\nWhat there can be only one of is not among them, such as a game, a terminal or the desk, and neither are the models drawn from this very picture: Video, Rutt-Etra, Color Cloud, Waveform 3-D and Slow-scan TV. Popcorn is not there either, as it walks out of any picture. Scanimate is there with its text.\nIt is drawn while something shows it. Its sound is not heard; Model Out plays the model on the screen.",
+    "title": "18.5 · Inside — a model of the rack as the picture of the Video bay, and how it is turned there.\nThe model is drawn out of sight and is then what a station or a video is: it is on the monitor and on the Video model's plane, the Rutt-Etra scans it, and the Broadcast, the Picture's effects, KEY, BEHIND, SKIN, SRC's video, the shaders and the Video scopes have it.\nIt is a second model, apart from the one on the screen. Its own knobs stand where they are when it is first chosen, but for the spectrogram, and the bank beside MODEL turns those of the model on the screen alone. TRAIL, SPEED and PAUSE are for both.\nIt moves only as the model itself does, as these knobs and their routes on the Mod matrix turn it, and as the rack turns what shows it. A model that is drawn from the sound listens to the rack, whatever the model on the screen does.\nThe bay's band MODEL has the same models on TUNE, and KIND picks their category.\nThe Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are there as flat pictures of the rack's sound, seen straight on: at SIZE 100 the first fills the picture to its edges, time across and pitch up.\nThey have colors of their own, brighter the louder it is, so that the Rutt-Etra's lines rise with the level whatever MAP is on. The spectrogram has the settings of the rack's own (AXIS, MIN, MAX and the rest).\nWhat there can be only one of is not among them, such as a game, a terminal or the desk, and neither are the models drawn from this very picture: Video, Rutt-Etra, Color Cloud, Waveform 3-D, Oscilloscope and Slow-scan TV. Popcorn is not there either, as it walks out of any picture. Scanimate is there with its text.\nIt is drawn while something shows it. Its sound is not heard; Model Out plays the model on the screen.",
     "image": "docs/img/module/inside.jpg",
     "mode": "lorenz",
     "controls": [
@@ -5922,6 +5922,243 @@
           {
             "label": "180",
             "title": "180 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feedback",
+    "label": "Feedback",
+    "title": "18.7 · Feedback — three more knobs for FEEDBACK of the Picture module, which has to be on for them to do anything.\nA camera at its own monitor is a thing that grows patterns: cells, stripes, mazes and spirals. James Crutchfield described them in 1984 (Space-time dynamics in video feedback). FOCUS and NEGATIVE are what they grow by.\nPut a picture on, turn FEEDBACK up and NEGATIVE to the middle. ZOOM and TURN wind the pattern into a spiral, inward with ZOOM below 0. With ZOOM, TURN and SIDE at 0 it stands.\nA spiral (https://chaosrack.magnetosphere.net/#video\u0026ivm=lorenz\u0026xfo=1\u0026xfn=0.5\u0026xff=0.4\u0026xfz=-0.5\u0026xft=180) and a maze (https://chaosrack.magnetosphere.net/#video\u0026ivm=globe\u0026xfo=1\u0026xfg=0.95\u0026xfn=0.7\u0026xff=0.5\u0026xfz=0\u0026xft=0) that it grows out of a model inside.\nIt feeds on the picture, and once there it goes on by itself, on a still picture too.\nThe pattern moves, but the picture as a whole does not flash: what comes back is never the picture's own negative, only a gray between the two. SNOW on the Broadcast flickers under it as ever.",
+    "image": "docs/img/module/feedback.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "focus",
+        "title": "18.7.1 · Focus — how blurred the picture before comes back. At 0 it is sharp. With NEGATIVE up it is also how large the cells and how wide the stripes are.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "negative",
+        "title": "18.7.2 · Negative — how much of a negative of the picture before, blurred twice as wide, is laid over it. A bright patch then gains on what is round it and darkens it. A little leaves a few rings round what is bright, and from about 0.4 on they fill the picture. At 0 it is off. What was black comes back gray.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "up",
+        "title": "18.7.3 · Up — how fast the picture before rises, in heights of the picture a second. Below 0 it sinks. It is to the height what SIDE is to the width.",
+        "positions": [
+          {
+            "label": "-1",
+            "title": "-1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "magnet",
+    "label": "Magnet",
+    "title": "18.8 · Magnet — a bar magnet held to the picture tube, as on Nam June Paik's Magnet TV of 1965. It bends the beams, so that the picture turns and stretches about it, and has them land on the wrong dots of color.\nIt works on the picture of the Video bay, after all the effects, so that all that shows the picture has it bent: the monitor, the Video model, the Rutt-Etra, BEHIND, SKIN, SRC's video and the Video scopes. On the Rutt-Etra it is the picture that is bent and not the lines.\nDrag on the bay's monitor to take the magnet along by hand, while it has any strength.\nThe globe with a magnet at it (https://chaosrack.magnetosphere.net/#video\u0026ivm=globe\u0026xgs=25\u0026xgx=60\u0026xgy=60) opens with one, to drag.\nNear the magnet the colors go round and round, as each beam is thrown over one dot after another. Where the beam does not get to the tube stays dark.\nWith STRENGTH up its knobs are on the Mod matrix, by mag. It never moves by itself.",
+    "image": "docs/img/module/magnet.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "strength",
+        "title": "18.8.1 · Strength — how strong the magnet is. Above 0 its north pole is at the glass, which turns the picture clockwise, and below 0 the south pole, which turns it the other way. At 0 there is no magnet.",
+        "positions": [
+          {
+            "label": "-100",
+            "title": "-100 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "100",
+            "title": "100 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "distance",
+        "title": "18.8.2 · Distance — how far the magnet is from the inside of the glass, in percent of half the picture's height. Near, it does much to a small place. Farther off, it does less, to more of the picture.",
+        "positions": [
+          {
+            "label": "5",
+            "title": "5 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "150",
+            "title": "150 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "tilt",
+        "title": "18.8.3 · Tilt — how far the magnet is laid over, in degrees. At 0 one pole is at the glass and the other behind it. At 90 it lies along the glass with a pole at each end, and the two turn the picture opposite ways. In between is a bit of both.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "90",
+            "title": "90 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "x",
+        "title": "18.9.1 · X — where the magnet is, from left to right: 0 is the middle and 100 the right edge of the picture. Past the edge it still reaches in.",
+        "positions": [
+          {
+            "label": "-150",
+            "title": "-150 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "150",
+            "title": "150 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "y",
+        "title": "18.9.2 · Y — where the magnet is, up and down: 100 is the upper edge of the picture. Paik's lay on top of the set, a little above 100.",
+        "positions": [
+          {
+            "label": "-150",
+            "title": "-150 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "150",
+            "title": "150 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "turn",
+        "title": "18.9.3 · Turn — which way the magnet lies, in degrees counterclockwise. It matters with TILT up.",
+        "positions": [
+          {
+            "label": "-180",
+            "title": "-180 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "180",
+            "title": "180 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "levels",
+    "label": "Levels",
+    "title": "18.10 · Levels — how bright and how colorful the picture of the Video bay is, and its negative. With all six at rest the picture is as it came.\nThey come first, before MIRROR, KEY and the rest of the Picture module. So a key finds its color in the leveled picture, and EDGES, FEEDBACK, TRAILS and the Rutt-Etra work on it. The FEEDBACK does not go through them again, as INVERT would then turn it over at every picture.\nAmong themselves they go COLOR, CONTRAST, BRIGHT, GAMMA, STEPS and then INVERT. What KEY makes transparent stays transparent, in the negative as well.\nThe Rutt-Etra from a negative (https://chaosrack.magnetosphere.net/#ruttetra\u0026ivm=mandelbulb\u0026gc=8\u0026lw=2\u0026rot=-40,0,0\u0026xli=1) opens with INVERT up, so that the dark is what stands out.\nWith any of them off its rest they are on the Mod matrix, by lev. However fast a route turns them, the picture goes there and back at most three times a second, as more can bring on a seizure in photosensitive epilepsy. A turn by hand is followed as it is.",
+    "image": "docs/img/module/levels.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "invert",
+        "title": "18.10.1 · Invert — from the picture, at 0, to its full negative, at 1. Light is dark there, and each color its opposite. Halfway all of it is one gray.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "bright",
+        "title": "18.10.2 · Bright — how much light is added to all of the picture, and below 0 taken away. At 0 it is as it came, at 1 white and at -1 black.",
+        "positions": [
+          {
+            "label": "-1",
+            "title": "-1 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "1",
+            "title": "1 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "contrast",
+        "title": "18.10.3 · Contrast — how far light and dark are apart. At 1 it is as it came, at 0 one gray. Above 1 they go apart, and at 2 each of red, green and blue is all or nothing.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "2",
+            "title": "2 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "gamma",
+        "title": "18.11.1 · Gamma — how bright the middle is, with black and white left as they are. Above 1 it brings out what is in the dark, and below 1 it deepens it.",
+        "positions": [
+          {
+            "label": "0.2",
+            "title": "0.2 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "5",
+            "title": "5 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "steps",
+        "title": "18.11.2 · Steps — how many shades are left of each of red, green and blue. With few of them the picture lies in flat patches with an edge between them, and the lines of the Rutt-Etra go up in stairs. At the end of its travel it is off and has them all.",
+        "positions": [
+          {
+            "label": "2",
+            "title": "2 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "32",
+            "title": "32 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "color",
+        "title": "18.11.3 · Color — how strong the colors are. At 1 they are as they came, at 0 the picture is black and white, and above 1 they are stronger than they were.",
+        "positions": [
+          {
+            "label": "0",
+            "title": "0 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "3",
+            "title": "3 — the highest this knob goes; turned fully clockwise"
           }
         ]
       }

@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Logistic Map](#logistic-map) · [Tent Map](#tent-map) · [Ricker Map](#ricker-map) · [Mouse Map](#mouse-map) · [Chebyshev Map](#chebyshev-map) · [Circle Map](#circle-map) · [Cubic Map](#cubic-map) · [Pinchers Map](#pinchers-map) · [Rational Map (1D)](#rational-map-1d) · [Intermittency Map](#intermittency-map) · [Piecewise Map](#piecewise-map) · [Iterative Sine Map](#iterative-sine-map) · [Ricker-Clark Map](#ricker-clark-map) · [Ricker-Schreiber Map](#ricker-schreiber-map) · [Bellows Map](#bellows-map) · [Varley-Gradwell-Hassell Map](#varley-gradwell-hassell-map) · [Avrutin-Schanz Map](#avrutin-schanz-map) · [Squared Sine Logistic Map](#squared-sine-logistic-map) · [Schuster Map](#schuster-map) · [Glendinning Map](#glendinning-map) · [Wavelet Map](#wavelet-map) · [Wada-Kitatsuji-Nishio Map](#wada-kitatsuji-nishio-map) · [Double Tent Map](#double-tent-map) · [Sine Square Map](#sine-square-map) · [Lozi Map](#lozi-map) · [Multifold Hénon Map](#multifold-hénon-map) · [Minimal Quadratic Map](#minimal-quadratic-map) · [Duffing Map](#duffing-map) · [Maynard Smith Map](#maynard-smith-map) · [Forced Hénon Map](#forced-hénon-map) · [Modified Lozi Map](#modified-lozi-map) · [Marotto-Lorenz Map](#marotto-lorenz-map) · [Business Cycle Map](#business-cycle-map) · [Belykh Map (Signs)](#belykh-map-signs) · [Kaneko's Map](#kanekos-map) · [Svensson](#svensson) · [Bedhead](#bedhead) · [Popcorn](#popcorn) · [Martin's Sine Map](#martins-sine-map) · [Pickover (3D)](#pickover-3d) · [Kakadu Map](#kakadu-map) · [Popcorn (Square)](#popcorn-square) · [Sine Map (2D)](#sine-map-2d) · [Cao-Lai Map](#cao-lai-map) · [Nishikawa-Kaneko Map](#nishikawa-kaneko-map) · [Sine Sine Map](#sine-sine-map) · [Serpentine Map](#serpentine-map) · [Cross Chaotic Map](#cross-chaotic-map) · [Burgers Map](#burgers-map) · [Rational Map (2D)](#rational-map-2d) · [Sinai Map](#sinai-map) · [Joshi-Blackmore Map](#joshi-blackmore-map) · [Kaplan-Yorke Map](#kaplan-yorke-map) · [Baker's Map](#bakers-map) · [Zaslavskii Map](#zaslavskii-map) · [Forced Logistic Map](#forced-logistic-map) · [Coupled Logistic Maps](#coupled-logistic-maps) · [Metzler Map](#metzler-map) · [Lauwerier Map](#lauwerier-map) · [Knitting Map](#knitting-map) · [Hourglass Map](#hourglass-map) · [Sunflower Map](#sunflower-map) · [Flames Map](#flames-map) · [Ushiki Map](#ushiki-map) · [Wu-Yang Map](#wu-yang-map) · [Provenzale-Balmforth Map](#provenzale-balmforth-map) · [Belykh Map](#belykh-map) · [Rulkov Map](#rulkov-map) · [Strelkova-Anishchenko Map](#strelkova-anishchenko-map) · [Gingerbreadman](#gingerbreadman) · [Hénon's Area-Preserving Map](#hénons-area-preserving-map) · [McMillan Map](#mcmillan-map) · [Bogdanov Map](#bogdanov-map) · [Elhadj-Sprott Map](#elhadj-sprott-map) · [Cubic Hénon Map](#cubic-hénon-map) · [Separatrix Map](#separatrix-map) · [Modified Mira Map](#modified-mira-map) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section)
+[Henon](#henon) · [Ikeda](#ikeda) · [Clifford](#clifford) · [Peter de Jong](#peter-de-jong) · [Gumowski-Mira](#gumowski-mira) · [Tinkerbell](#tinkerbell) · [Hopalong](#hopalong) · [Chirikov Standard Map](#chirikov-standard-map) · [Logistic Map](#logistic-map) · [Tent Map](#tent-map) · [Ricker Map](#ricker-map) · [Mouse Map](#mouse-map) · [Chebyshev Map](#chebyshev-map) · [Circle Map](#circle-map) · [Cubic Map](#cubic-map) · [Pinchers Map](#pinchers-map) · [Rational Map (1D)](#rational-map-1d) · [Intermittency Map](#intermittency-map) · [Piecewise Map](#piecewise-map) · [Iterative Sine Map](#iterative-sine-map) · [Ricker-Clark Map](#ricker-clark-map) · [Ricker-Schreiber Map](#ricker-schreiber-map) · [Bellows Map](#bellows-map) · [Varley-Gradwell-Hassell Map](#varley-gradwell-hassell-map) · [Avrutin-Schanz Map](#avrutin-schanz-map) · [Squared Sine Logistic Map](#squared-sine-logistic-map) · [Schuster Map](#schuster-map) · [Glendinning Map](#glendinning-map) · [Wavelet Map](#wavelet-map) · [Wada-Kitatsuji-Nishio Map](#wada-kitatsuji-nishio-map) · [Double Tent Map](#double-tent-map) · [Sine Square Map](#sine-square-map) · [Lozi Map](#lozi-map) · [Multifold Hénon Map](#multifold-hénon-map) · [Minimal Quadratic Map](#minimal-quadratic-map) · [Duffing Map](#duffing-map) · [Maynard Smith Map](#maynard-smith-map) · [Forced Hénon Map](#forced-hénon-map) · [Modified Lozi Map](#modified-lozi-map) · [Marotto-Lorenz Map](#marotto-lorenz-map) · [Business Cycle Map](#business-cycle-map) · [Belykh Map (Signs)](#belykh-map-signs) · [Kaneko's Map](#kanekos-map) · [Svensson](#svensson) · [Bedhead](#bedhead) · [Popcorn](#popcorn) · [Martin's Sine Map](#martins-sine-map) · [Pickover (3D)](#pickover-3d) · [Kakadu Map](#kakadu-map) · [Popcorn (Square)](#popcorn-square) · [Sine Map (2D)](#sine-map-2d) · [Cao-Lai Map](#cao-lai-map) · [Nishikawa-Kaneko Map](#nishikawa-kaneko-map) · [Sine Sine Map](#sine-sine-map) · [Serpentine Map](#serpentine-map) · [Cross Chaotic Map](#cross-chaotic-map) · [Burgers Map](#burgers-map) · [Rational Map (2D)](#rational-map-2d) · [Sinai Map](#sinai-map) · [Joshi-Blackmore Map](#joshi-blackmore-map) · [Kaplan-Yorke Map](#kaplan-yorke-map) · [Baker's Map](#bakers-map) · [Zaslavskii Map](#zaslavskii-map) · [Forced Logistic Map](#forced-logistic-map) · [Coupled Logistic Maps](#coupled-logistic-maps) · [Metzler Map](#metzler-map) · [Lauwerier Map](#lauwerier-map) · [Knitting Map](#knitting-map) · [Hourglass Map](#hourglass-map) · [Sunflower Map](#sunflower-map) · [Flames Map](#flames-map) · [Ushiki Map](#ushiki-map) · [Wu-Yang Map](#wu-yang-map) · [Provenzale-Balmforth Map](#provenzale-balmforth-map) · [Belykh Map](#belykh-map) · [Rulkov Map](#rulkov-map) · [Strelkova-Anishchenko Map](#strelkova-anishchenko-map) · [Gingerbreadman](#gingerbreadman) · [Hénon's Area-Preserving Map](#hénons-area-preserving-map) · [McMillan Map](#mcmillan-map) · [Bogdanov Map](#bogdanov-map) · [Elhadj-Sprott Map](#elhadj-sprott-map) · [Cubic Hénon Map](#cubic-hénon-map) · [Separatrix Map](#separatrix-map) · [Modified Mira Map](#modified-mira-map) · [Bifurcation](#bifurcation) · [Poincaré Section](#poincaré-section) · [Symmetric Icons](#symmetric-icons) · [Symmetric Quilts](#symmetric-quilts)
 
 ## Henon
 
@@ -1708,6 +1708,52 @@ The crossing point is INTERPOLATED between the two samples that straddle the pla
 The same section is available as an overlay on any flow: the S button on LINE (Display), or ON on AXIS in the model bank.
 
 `#poincare` · parametric
+
+## Symmetric Icons
+
+[![Symmetric Icons parameters](../img/model/symmetricicon-params.jpg)](https://chaosrack.magnetosphere.net/#symmetricicon)
+
+| density (POINTS D) |
+| --- |
+| [![Symmetric Icons — density (POINTS D)](../img/model/symmetricicon-density.jpg)](https://chaosrack.magnetosphere.net/#symmetricicon&dn=1&gc=4) |
+
+Symmetric Icons — a map that treats every turn by one nth alike, so that its chaos draws a flower with n petals. Mike Field and Martin Golubitsky filled a book with such figures, Symmetry in Chaos (1992).
+TYPE has 25 of the book's settings by their names there. The other knobs are added to what the setting has, so at 0 you see the book's figure. All are drawn as large as each other.
+
+With z = x + iy the next point is (λ + α|z|² + β Re(zⁿ) + δ cos(np arg z)|z| + iω) z + γ conj(z)ⁿ⁻¹. N is how many petals there are, and P matters only with a δ. OMEGA takes the mirror away and leaves the turns.
+
+The orbit goes from petal to petal with no order, and only after thousands of points is the figure as symmetric as its map. Fish and Eye and Conjugate Attractor never get so far: their orbit keeps to one part, and the map's other turns of it are other orbits'.
+
+It is made to be counted: press D in POINTS, and the places the orbit comes to most often are the brightest, as in the book. An orbit that a knob sends away starts again near the middle.
+
+It is flat from the front. Turned, each point is as deep as the point before it was far out, which no turn changes, so the solid has the same petals.
+
+Sources: M. Field and M. Golubitsky, Symmetry in Chaos (1992), which we haven't read.
+The equation is on Paul Bourke's page, https://paulbourke.net/fractals/symmetryinchaos/, and the settings are in two projects that took them from the book: https://github.com/sophonet/symmetryinchaos and https://github.com/Nicetouuuu/symmetry-in-chaos-matlab.
+The two differ in Wild Chaos, where β is −0.02 in the first, as here, and −0.2 in the second.
+
+`#symmetricicon` · discrete map
+
+## Symmetric Quilts
+
+[![Symmetric Quilts parameters](../img/model/symmetricquilt-params.jpg)](https://chaosrack.magnetosphere.net/#symmetricquilt)
+
+| Symmetric Quilts | moving | density (POINTS D) |
+| --- | --- | --- |
+| [![Symmetric Quilts](../img/model/symmetricquilt.jpg)](https://chaosrack.magnetosphere.net/#symmetricquilt&gs=1&gc=4&rot=0,0,0&tr=100000) | [![Symmetric Quilts, moving](https://chaosrack.magnetosphere.net/docs/img/model/symmetricquilt.gif)](https://chaosrack.magnetosphere.net/#symmetricquilt&gs=1&gc=4&rot=0,0,0&tr=100000) | [![Symmetric Quilts — density (POINTS D)](../img/model/symmetricquilt-density.jpg)](https://chaosrack.magnetosphere.net/#symmetricquilt&dn=1&gc=4) |
+
+Symmetric Quilts — chaos on a square tile whose edges meet, by a map that treats the tile's four quarter turns and its mirrors alike, laid out three by three. From Field and Golubitsky's Symmetry in Chaos (1992), as the Symmetric Icons.
+TYPE has the book's twelve settings by their names there. The other knobs are added to what the setting has.
+
+The next x is m x + s + λ sin 2πx − ω sin 2πy + α sin 2πx cos 2πy + β sin 4πx + γ sin 6πx cos 4πy without its whole part, and the next y is the same with x and y changed over and + ω. With OMEGA at 0 the tile has mirrors, and otherwise only its turns.
+
+Each of the nine tiles has an orbit of its own, all from the same place of the tile. Press D in POINTS to count where they come most often. That is the picture of the book. Turned, each point is as deep as the point before it was far from the middle of its tile.
+
+Sources: M. Field and M. Golubitsky, Symmetry in Chaos (1992) and Symmetric Chaos, Computers in Physics 4 (1990) 470, https://doi.org/10.1063/1.4822939, neither of which we have read.
+The equation and the settings are in two projects that took them from there: https://github.com/metawops/quilts and https://github.com/Nicetouuuu/symmetry-in-chaos-matlab.
+The two differ in Cathedral Attractor, where γ is −0.05 in the first, as here, and 0.05 in the second. The book's quilts of hexagons aren't here, as the two do not agree on their equation.
+
+`#symmetricquilt` · discrete map
 
 ## Moved to Fractals
 

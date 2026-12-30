@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Number Tree](#number-tree) · [Rubber Bands](#rubber-bands) · [Unit Distances](#unit-distances) · [Chair Tiling](#chair-tiling) · [Zeta Path](#zeta-path) · [Elliptic Curve](#elliptic-curve) · [Foldless Map](#foldless-map) · [Billiards](#billiards) · [Billiard Room](#billiard-room) · [Flat Chords](#flat-chords) · [Double Cover](#double-cover) · [Basins of Attraction](#basins-of-attraction) · [Hopf Rings](#hopf-rings) · [Hilbert Curve](#hilbert-curve) · [Rough Wave](#rough-wave) · [Coupled Pair](#coupled-pair)
+[Number Tree](#number-tree) · [Rubber Bands](#rubber-bands) · [Unit Distances](#unit-distances) · [Chair Tiling](#chair-tiling) · [Zeta Path](#zeta-path) · [Elliptic Curve](#elliptic-curve) · [Foldless Map](#foldless-map) · [Billiards](#billiards) · [Billiard Room](#billiard-room) · [Flat Chords](#flat-chords) · [Double Cover](#double-cover) · [Basins of Attraction](#basins-of-attraction) · [Hopf Rings](#hopf-rings) · [Hilbert Curve](#hilbert-curve) · [Rough Wave](#rough-wave) · [Whitney's Dots](#whitneys-dots) · [Coupled Pair](#coupled-pair)
 
 ## Number Tree
 
@@ -480,6 +480,38 @@ What to be careful with: the picture has 4096 lines, so terms faster than a quar
 Sources: Wikipedia, Weierstrass function, Blancmange curve and Cantor function. G. H. Hardy, Weierstrass's non-differentiable function, Transactions of the American Mathematical Society 17 (1916), pages 301 to 325.
 
 `#roughwave` · parametric
+
+## Whitney's Dots
+
+[![Whitney's Dots parameters](../img/model/whitney-params.jpg)](https://chaosrack.magnetosphere.net/#whitney)
+
+| Whitney's Dots | moving |
+| --- | --- |
+| [![Whitney's Dots](../img/model/whitney.jpg)](https://chaosrack.magnetosphere.net/#whitney&gs=3&gc=4&lw=2&p.whitney-join=2) | [![Whitney's Dots, moving](https://chaosrack.magnetosphere.net/docs/img/model/whitney.gif)](https://chaosrack.magnetosphere.net/#whitney&gs=3&gc=4&lw=2&p.whitney-join=2) |
+
+Whitney's Dots — while the first dot goes round once, the second goes round twice, the third three times, and so on. John Whitney, who made some of the first computer films, called it differential motion.
+All DOTS start on the line to the right. PHASE is how far the first dot has come. Turn it: the dots fan out into spirals, and at a third of a round they stand in three arms, at two fifths in five. Every simple fraction is a star.
+At a whole round all of them are back. The second half is the first in a mirror, backward.
+Nothing moves by itself. RUN has the first dot go round, in rounds a minute. AT under the knobs is where it is, and ARMS how many arms there are, when there are some.
+
+SPRD at 1 has the fastest dot outermost, as Whitney drew it, and at -1 the slowest, as in the Whitney Music Box. At 0 all are on one circle.
+LOBES has the distance from the middle swing as well as the angle, as Whitney also did. With SPRD at 0 all dots are then on one rose, a flower with that many petals, or twice as many if the number is even.
+LIFT gives the third dimension: the faster a dot, the higher it is. Its angle grows with its speed too, so all dots are on one screw, wound tighter as PHASE grows. The stars are that screw seen from its end. JOIN at curve draws the screw, and at lines joins each dot to the next.
+
+PLAY gives each dot a key of the Keys, which it plays when it comes to the line. It is off until you turn it. Then turn PHASE by hand, or RUN: 0.33 is the three minutes a round of the Music Box.
+Dot 1 is the lowest note, which LOW sets, and the scale goes up from there. Dots that meet on the line are a chord, so the stars are heard as well as seen: every other dot at half a round, every third at a third.
+A jump to another PHASE plays nothing. Of more than 16 notes at once 16 are played. The Keys' own knobs set the sound and how loud it is, and with no level there they are silent.
+A note, played by a dot or not, lights the dots of its name, and a dot lights up on the line.
+
+The sound: Model Out goes through the dots from the slowest to the fastest, across on X, up on Y and LIFT on Z, 110 times a second at the default SPD. The Keys play it with SHP on outline.
+
+What is known: at a fraction p/q in lowest terms the dots stand in q arms, and dot k comes to the line k times in a round. We check both by computer, and the places against the program in Whitney's book.
+What is only our choice: LIFT, the lights, and which dot has the low note.
+
+Sources: J. Whitney, Digital Harmony, 1980, page 50 and chapters VI and XII, https://archive.org/details/DigitalHarmony_201611.
+J. Bumgardner, The Whitney Music Box, https://jbum.com/papers/whitney_paper.pdf, and the thing itself, https://whitneymusicbox.org/.
+
+`#whitney` · parametric
 
 ## Coupled Pair
 
