@@ -2,12 +2,11 @@ package rackhost
 
 import (
 	"errors"
-	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	wavfile "github.com/0magnet/chaosrack/pkg/listen"
+	"github.com/0magnet/chaosrack/pkg/videotake"
 )
 
 // The Record module's sound take, as the page's (attractor's recordwav_js.go):
@@ -57,13 +56,12 @@ func (r *Rack) wavEnd() {
 		return
 	}
 	dir := r.saveDir
-	go func() {
-		name := filepath.Join(dir, "chaosrack-"+t.start.Format("20060102-150405")+".wav")
+	r.recSaving.Go(func() {
 		err := errors.New("the speakers played nothing")
 		var b []byte
 		if len(t.l) > 0 {
 			b = wavfile.WAV(wavfile.Capture{L: t.l, R: t.r, Rate: sampleRate}, false)
-			err = os.WriteFile(name, b, 0o644) //nolint:gosec // a take, for the user to open
+			_, err = videotake.FileWrite(dir, t.start, "wav", b)
 		}
 		line := attractor.RecLogLine("wav", len(t.l)/sampleRate, len(b))
 		if err != nil {
@@ -72,12 +70,12 @@ func (r *Rack) wavEnd() {
 		r.mu.Lock()
 		defer r.mu.Unlock()
 		r.showMeter([]attractor.Readout{{ID: "rec-log", Text: line}})
-	}()
+	})
 }
 
-// wavLook runs the counter, and ends a take that has run its length. Called
+// wavLook runs the counter, if counts, and ends a take that has run its length. Called
 // with r.mu held, each time the panel looks.
-func (r *Rack) wavLook() {
+func (r *Rack) wavLook(counts bool) {
 	s := r.sound
 	s.mu.Lock()
 	on, secs := s.wav.on, len(s.wav.l)/sampleRate
@@ -85,7 +83,9 @@ func (r *Rack) wavLook() {
 	if !on {
 		return
 	}
-	r.showMeter([]attractor.Readout{{ID: "rec-status", Text: attractor.RecTimecode(secs)}})
+	if counts {
+		r.showMeter([]attractor.Readout{{ID: "rec-status", Text: attractor.RecTimecode(secs)}})
+	}
 	if secs >= attractor.RecWAVSecondsMost {
 		r.wavEnd()
 	}

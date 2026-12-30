@@ -353,6 +353,8 @@ phosphor
 power-sw
 radio-power
 rainbow-freq
+rec-gif-sw
+rec-mon-on
 rhythm-lvl
 rhythm-preset
 ring-sw

@@ -2,7 +2,6 @@
 # lists them from here (differences_test.go). controls are ids or their beginnings, - for none.
 # state is meant (it stays) or left (it is to be closed); size is small, middle, large or -.
 # controls	what	page	native	why	state	size
-rec-gif-sw rec-region-sw rec-sw	Recording	a WebM video with sound, or a GIF, of the whole scene or a region	a silent GIF 480 pixels wide, 15 frames a second, 60 seconds at most	the browser has the video encoder. Natively it takes ffmpeg as a child, fed the frames and the sound	left	middle
 midi-sw	MIDI input	a keyboard or a controller plays the Keys and turns knobs	nothing: a MIDI file plays, no device does	the browser has WebMIDI. Natively it takes a driver a platform, ALSA's sequencer first	left	large
 -	Dropped files	songs, MIDI files, videos, scenes, shaders, STL files and Matrix patterns	nothing	the Gio fork has no code for a drop on X11, Wayland, Windows or macOS. It takes an event there, a platform at a time	left	large
 mix-sl-scl mix-sl-scr mix-sr-scl mix-sr-scr mix-rl-scl mix-rl-scr mix-rr-scl mix-rr-scr mix-ma-scl mix-ma-scr mix-mb-scl mix-mb-scr fvf-rout fx-src	Sound of other programs in the effects	EFFECTS takes the machine's sound through the server, and a scene's own sound has pins (SCENE)	neither: the pins are there and carry nothing	a native rack has no server of its own, and plays no scene file	left	middle
@@ -11,7 +10,8 @@ lattice- lat-	The Lattice's cells	a letter or a block in each, as large as its c
 -	A model or a backdrop with no video	says how to put a picture, a video or a station on	draws the test picture and says nothing	not made: webcam_js.go offSay has the words	left	small
 -	A link of a station	a link carries the station or the address on air	a link says neither, and one that does is skipped	not made: LinkLoad would have the station looked up by its id	left	small
 -	Several scenes in a row	scene_set crossfades one into the next	one scene at a time	not made	left	middle
--	Recorder's monitor	has the running time, the format and the size written in it	has the model's name, and REC GIF during a take	not made	left	small
+-	Smoothness of a recorded video	up to 60 pictures a second, as many as the screen shows	up to 30	the native windows draw the model 30 times a second at most, and a take has what they draw	left	small
+-	The recorder's lamps	RECORD is lit and a lamp blinks during a take, and the MEDIA bar fills as a GIF does	neither: the monitor says REC, and a GIF's pictures are counted at its foot	not made	left	small
 -	TV and radio	the browser decodes a station	ffmpeg decodes it, and has to be installed: without it the status line says so	there is no browser to decode it	meant	-
 -	Lists	a click on a selector's readout opens its list	the same in the window; in a terminal each click is the next position	a terminal has no list	meant	-
 -	The terminal's size	Ctrl with the wheel, + or − makes its letters larger	nothing	those keys zoom the panel natively	left	small

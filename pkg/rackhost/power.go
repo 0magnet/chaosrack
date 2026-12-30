@@ -54,7 +54,7 @@ func (r *Rack) powerSet() {
 	}
 	// A take under way is finished and kept.
 	if r.rec.on {
-		r.endTake()
+		r.recordEnd()
 	}
 	r.wavEnd()
 	r.playerHalt()

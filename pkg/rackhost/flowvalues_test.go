@@ -95,14 +95,14 @@ func TestAMonitorDrawsAFrameOnlyWhenItLooksNew(t *testing.T) {
 	var mr monitorRaster
 	drawn := func(f *sceneframe.Frame, w, h int) []byte {
 		m := image.NewRGBA(image.Rect(0, 0, w, h))
-		mr.draw(m, f)
+		mr.draw(m, f, image.Rectangle{Max: f.Size})
 		var fresh monitorRaster
 		want := image.NewRGBA(m.Rect)
-		fresh.draw(want, f)
+		fresh.draw(want, f, image.Rectangle{Max: f.Size})
 		if !bytes.Equal(m.Pix, want.Pix) {
 			t.Errorf("%d by %d is not drawn as a first one is", w, h)
 		}
-		return mr.pix[image.Pt(w, h)].pix
+		return mr.pix[monitorView{image.Pt(w, h), image.Rectangle{Max: f.Size}}].pix
 	}
 	first := frame(4)
 	a := drawn(first, 20, 10)

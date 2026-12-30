@@ -175,7 +175,7 @@ What the rack can do, how it does it, and where the methods come from.
   ([manual/looks.md](../manual/looks.md)).
 - **State**: permalinks carry the full state; named presets use the same
   serialization; the rack layout persists.
-- **Recording**: WebM via `MediaRecorder` or GIF encoded in Go, full canvas or
+- **Recording**: WebM with the sound, through the browser or natively ffmpeg, or GIF encoded in Go, full canvas or
   a region.
 - **Audio transport**: float32 samples over WebSocket, or unreliable
   WebTransport datagrams for lossy links, with automatic fallback.

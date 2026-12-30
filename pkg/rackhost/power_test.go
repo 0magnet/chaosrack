@@ -262,6 +262,7 @@ func TestATakeUnderWayIsKeptAsThePowerGoes(t *testing.T) {
 	dir := t.TempDir()
 	r := newRack(t)
 	r.SaveDirSet(dir)
+	set(t, r, recordGIFSwitch, "1")
 	set(t, r, "gen-x-wave", "0", "mix-sl-g1", "1")
 	r.mu.Lock()
 	r.wavPress()

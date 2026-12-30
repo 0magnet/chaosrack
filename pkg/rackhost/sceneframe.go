@@ -57,16 +57,6 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 // cover: around is the scene and the panel, in the frame's pixels.
 func (r *Rack) SceneFrameAmong(w, h int, around image.Rectangle) (*sceneframe.Frame, error) {
 	r.looksStep()
-	if m := r.scene.captured.Swap(nil); m != nil {
-		// The GPU's last picture, for the take.
-		r.mu.Lock()
-		pic := picOfRGBA(m)
-		if rw, rh := recSize(w, h, 1); pic.W != rw || pic.H != rh {
-			pic = shrink(pic, rw, rh) // taken at the video's size (videoout.go)
-		}
-		r.recordFrame(pic)
-		r.mu.Unlock()
-	}
 	f := &sceneframe.Frame{Size: image.Pt(w, h), Background: [3]uint8{sceneBack.R, sceneBack.G, sceneBack.B}}
 	rec := &sceneRecord{frame: f, around: around}
 	_, err := r.drawScene(w, h, 1, rec)
@@ -83,16 +73,15 @@ func (r *Rack) SceneFrameAmong(w, h int, around image.Rectangle) (*sceneframe.Fr
 		f.Water = r.water.surface(w, h, d)
 	}
 	at := r.sound.now()
-	recording := r.rec.on
-	recDue, vid := r.rec.due(at), r.video
+	recording := r.recordBegin(image.Pt(w, h), at)
+	f.Take = r.recordFrame(image.Pt(w, h), at)
+	vid := r.video
 	outSize, outDue := r.looksOutputWants(w, h, at)
 	vidDue := vid.due(at)
-	stillDue := !recDue && !vidDue && r.stillTake()
-	if recDue || vidDue || stillDue || outDue && powered {
-		if outDue = outDue && !recDue && !vidDue && !stillDue && powered; outDue {
+	stillDue := !vidDue && r.stillTake()
+	if vidDue || stillDue || outDue && powered {
+		if outDue = outDue && !vidDue && !stillDue && powered; outDue {
 			f.CaptureSize = outSize
-		} else {
-			f.CaptureSize = image.Pt(recSize(w, h, 1))
 		}
 		if stillDue {
 			f.CaptureSize = image.Pt(w, h)
@@ -107,9 +96,6 @@ func (r *Rack) SceneFrameAmong(w, h int, around image.Rectangle) (*sceneframe.Fr
 			if stillDue {
 				r.stillSave(m)
 			}
-			if recDue {
-				r.scene.captured.Store(m)
-			}
 			if vidDue {
 				vid.keepRGBA(m, at)
 			}
@@ -118,6 +104,9 @@ func (r *Rack) SceneFrameAmong(w, h int, around image.Rectangle) (*sceneframe.Fr
 	r.mu.Unlock()
 	if powered {
 		f.Cells = append(f.Cells, r.gridMarkCells(w, h, recording)...)
+		if !recording || f.Water == nil { // the water would bend it into the take
+			f.Cells = append(f.Cells, r.recordLineCells(w, h)...)
+		}
 		if pic := r.measurePicture(w, h); pic != nil && !recording {
 			f.Cells = append(f.Cells, noteCell(pic, pic.Rect))
 		}

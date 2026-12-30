@@ -127,6 +127,9 @@ func TestScreenshotIsAPNG(t *testing.T) {
 
 func TestRecordingWritesATake(t *testing.T) {
 	cs, r := connect(t)
+	if err := r.Set("rec-gif-sw", "1"); err != nil { // a WebM takes ffmpeg
+		t.Fatal(err)
+	}
 	call(t, cs, "recording_start", nil)
 	for range 10 {
 		if _, err := r.Scene(160, 90, 1); err != nil {

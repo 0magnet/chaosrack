@@ -122,9 +122,9 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 		case canvasModule:
 			m = moduleScreens[k.id](r, w.W, w.H)
 		case canvasMonitor:
-			m = r.monitorFrame(w.W, w.H, r.value("bay-visual-0-mon-on") != "0", "")
+			m = r.monitorFrame(w.W, w.H, r.value("bay-visual-0-mon-on") != "0", nil)
 		case canvasView:
-			m = r.monitorFrame(w.W, w.H, r.value("view-mon-on") != "0", "")
+			m = r.monitorFrame(w.W, w.H, r.value("view-mon-on") != "0", nil)
 		default:
 			// The Record module's: what a take has in it, dark at the switch beside it.
 			if r.value("rec-mon-on") == "0" {
@@ -132,11 +132,7 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 				fillRGBA(m, scopeDark, 1)
 				break
 			}
-			tally := ""
-			if r.rec.on {
-				tally = "REC GIF"
-			}
-			m = r.monitorFrame(w.W, w.H, true, tally)
+			m = r.monitorFrame(w.W, w.H, true, r.recordScreenNow())
 		}
 		out[w.Index] = toRackImage(m)
 	}
@@ -148,9 +144,10 @@ const monitorPicturesMost = 8
 
 // monitorFrame is a monitor w by h: the model as last drawn, fitted and
 // captioned, or at MODEL's OFF or with the screen's switch down, standing by
-// with the model its bay would play. tally, when set, is burned in at the
-// top right. It is good until the next of its size. Called with r.mu held.
-func (r *Rack) monitorFrame(w, h int, power bool, tally string) *image.RGBA {
+// with the model its bay would play. The recorder's has rec: the picture is its area, and
+// what it says is written over it as the page does. It is good until the next of its
+// size. Called with r.mu held.
+func (r *Rack) monitorFrame(w, h int, power bool, rec *recordScreen) *image.RGBA {
 	m := r.monitorPictures[image.Pt(w, h)]
 	if m == nil {
 		m = image.NewRGBA(image.Rect(0, 0, w, h))
@@ -177,10 +174,13 @@ func (r *Rack) monitorFrame(w, h int, power bool, tally string) *image.RGBA {
 		shown = r.scene.monitor.Load()
 		if f := r.scene.monitorLines.Load(); shown == nil && f != nil && f.Size.X > 0 && f.Size.Y > 0 {
 			// The GPU drew the model: its lines, small, here.
-			r.scene.monitorRaster.draw(m, f)
+			r.scene.monitorRaster.draw(m, f, rec.part(f.Size))
 		}
 	}
 	if shown != nil {
+		if cut, ok := shown.SubImage(rec.part(shown.Rect.Size()).Add(shown.Rect.Min)).(*image.RGBA); ok {
+			shown = cut
+		}
 		// Fit, not fill: a monitor that stretched its picture would make
 		// every model the shape of the monitor.
 		sw, sh := float64(shown.Rect.Dx()), float64(shown.Rect.Dy())
@@ -199,14 +199,12 @@ func (r *Rack) monitorFrame(w, h int, power bool, tally string) *image.RGBA {
 			}
 		}
 	}
-	if name != "" {
+	if rec != nil {
+		rec.draw(m)
+	} else if name != "" {
 		// The caption, on a dark band at the bottom left, as the page's: 9px
 		// monospace on 13px of black at 0.55 (pkg/attractor rowmonitor_js.go rowMonID).
 		monitorCaption(m, name)
-	}
-	if tally != "" {
-		tw := font.MeasureString(basicfont.Face7x13, tally).Ceil()
-		drawText(m, w-tw-5, 2, tally, color.RGBA{220, 60, 50, 255}, 1)
 	}
 	return m
 }
@@ -300,7 +298,13 @@ func monitorCaption(m *image.RGBA, name string) {
 type monitorRaster struct {
 	mu  sync.Mutex
 	f   *sceneframe.Frame
-	pix map[image.Point]*monitorPixels
+	pix map[monitorView]*monitorPixels
+}
+
+// monitorView is a monitor's size and the part of the frame it shows.
+type monitorView struct {
+	size image.Point
+	part image.Rectangle
 }
 
 // monitorPixels is a frame's lines in a monitor, whose storage the next frame's take.
@@ -309,31 +313,63 @@ type monitorPixels struct {
 	pix []byte
 }
 
-// draw draws f's cells' lines into m, fitted and centered, over m as it is.
-func (mr *monitorRaster) draw(m *image.RGBA, f *sceneframe.Frame) {
+// draw draws part of f's cells' lines into m, fitted and centered, over m as it is.
+func (mr *monitorRaster) draw(m *image.RGBA, f *sceneframe.Frame, part image.Rectangle) {
 	mr.mu.Lock()
 	defer mr.mu.Unlock()
 	if mr.f == nil || mr.f != f && !f.Still(mr.f) {
 		mr.f = f // else the one it looks like
 	}
 	w, h := m.Rect.Dx(), m.Rect.Dy()
-	kept := mr.pix[image.Pt(w, h)]
+	view := monitorView{image.Pt(w, h), part}
+	kept := mr.pix[view]
 	if kept != nil && kept.f == mr.f {
 		copy(m.Pix, kept.pix)
 		return
 	}
-	k := math.Min(float64(w)/float64(f.Size.X), float64(h)/float64(f.Size.Y))
-	at := image.Pt((w-int(float64(f.Size.X)*k))/2, (h-int(float64(f.Size.Y)*k))/2)
+	k := math.Min(float64(w)/float64(part.Dx()), float64(h)/float64(part.Dy()))
+	glass := image.Rectangle{Max: image.Pt(int(float64(part.Dx())*k), int(float64(part.Dy())*k))}
+	glass = glass.Add(image.Pt((w-glass.Dx())/2, (h-glass.Dy())/2)) // no line of the rest beside it
+	at := glass.Min.Sub(image.Pt(int(float64(part.Min.X)*k), int(float64(part.Min.Y)*k)))
+	on, _ := m.SubImage(glass).(*image.RGBA)
 	for i := range f.Cells {
 		c := &f.Cells[i]
-		c.Lines.Raster(m, k, at.Add(image.Pt(int(float64(c.At.Min.X)*k), int(float64(c.At.Min.Y)*k))))
+		c.Lines.Raster(on, k, at.Add(image.Pt(int(float64(c.At.Min.X)*k), int(float64(c.At.Min.Y)*k))))
 	}
 	if kept == nil {
 		if mr.pix == nil || len(mr.pix) >= monitorPicturesMost {
-			mr.pix = map[image.Point]*monitorPixels{}
+			mr.pix = map[monitorView]*monitorPixels{}
 		}
 		kept = &monitorPixels{}
-		mr.pix[image.Pt(w, h)] = kept
+		mr.pix[view] = kept
 	}
 	kept.f, kept.pix = mr.f, append(kept.pix[:0], m.Pix...)
+}
+
+// part is the part of a picture of size the monitor shows: all of it with no rec.
+func (rec *recordScreen) part(size image.Point) image.Rectangle {
+	if rec == nil {
+		return image.Rectangle{Max: size}
+	}
+	return rec.area.on(size)
+}
+
+// draw writes what the recorder's monitor says over m, on dark bands at its head and
+// foot: the time and what runs, the format and the size (attractor recordmodule_js.go
+// drawRecOSD).
+func (rec *recordScreen) draw(m *image.RGBA) {
+	monitorCaptionMu.Lock()
+	defer monitorCaptionMu.Unlock()
+	face := monitorCaptionFace()
+	w, h := m.Rect.Dx(), m.Rect.Dy()
+	for _, band := range []image.Rectangle{image.Rect(0, 0, w, 13), image.Rect(0, h-13, w, h)} {
+		draw.Draw(m, band, &image.Uniform{color.RGBA{0, 0, 0, 140}}, image.Point{}, draw.Over)
+	}
+	write := func(s string, x, y int, ink color.RGBA) {
+		d := font.Drawer{Dst: m, Src: image.NewUniform(ink), Face: face, Dot: fixed.P(x, y)}
+		d.DrawString(s)
+	}
+	write(rec.time, 4, 10, color.RGBA{159, 180, 199, 255})
+	write(rec.tally, w-font.MeasureString(face, rec.tally).Ceil()-5, 10, color.RGBA{255, 59, 59, 255})
+	write(rec.foot, 4, h-4, color.RGBA{124, 147, 168, 255})
 }

@@ -198,10 +198,15 @@ type Rack struct {
 	desk deskView
 	// meters are the measurement modules (meters.go).
 	meters meterBank
-	// rec is the Record module's take, and recSaved where the last one was
-	// written (record.go).
+	// rec is the Record module's take, region the part of the scene it takes, and recSaved
+	// where the last one was written (record.go).
 	rec      recorder
+	region   recordRegion
 	recSaved string
+	// recSaving counts the takes being written, and recTrouble is what the status line
+	// says of the last.
+	recSaving  sync.WaitGroup
+	recTrouble atomic.Pointer[recordTrouble]
 	// recDone, when set, is told where the take being ended went (RecordStop).
 	recDone chan recordResult
 	// saveDir is where takes and exports are written, "" for the working
@@ -677,6 +682,8 @@ func (r *Rack) set(id, value string) error {
 			return err
 		}
 		r.presetText(id)
+	case recordRegionSwitch, recordSwitch:
+		return r.recordSwitched(id)
 	case "bg-visual", "skin-visual":
 		r.backFollow()
 	default:
@@ -1340,8 +1347,6 @@ type scene struct {
 	// monitorRaster is monitorLines drawn small for the monitor, kept
 	// until another frame comes or the monitor resizes.
 	monitorRaster monitorRaster
-	// captured is the last picture the GPU handed back for a take.
-	captured atomic.Pointer[image.RGBA]
 	// crtGPUAt is when the GPU's tube was last given a frame.
 	crtGPUAt time.Time
 	// crt is the phosphor tube's afterglow (crt.go).
@@ -1433,16 +1438,20 @@ func (r *Rack) ScenePlain(w, h int, shape float64) (*rackpic.Image, error) {
 func (r *Rack) sceneMade(w, h int, shape float64, crossed bool) (*rackpic.Image, error) {
 	r.looksStep()
 	r.mu.Lock()
-	rec := r.rec.on
+	whole := recordWholeCPU(w, h, shape)
+	rec := r.recordBegin(whole, r.sound.now())
+	take, area := r.rec.take, r.rec.area
 	r.mu.Unlock()
 	dw, dh, dshape := w, h, shape
 	if rec {
 		// A take is drawn at its own size, square pixels, and the panel's
 		// scene shrunk from it: the model is drawn once a frame either way.
-		dw, dh = recSize(w, h, shape)
+		drawn, _ := recordFit(area, whole, take.Size())
+		dw, dh = drawn.X, drawn.Y
 		dshape = 1
 	}
 	m, err := r.drawScene(dw, dh, dshape, nil)
+	at := r.sound.now()
 	r.mu.Lock()
 	p, on := r.tubePhosphor()
 	powered := r.powered()
@@ -1496,8 +1505,9 @@ func (r *Rack) sceneMade(w, h int, shape float64, crossed bool) (*rackpic.Image,
 	r.captionDraw(m)
 	if rec && m != nil {
 		r.mu.Lock()
-		r.recordFrame(m)
+		t := r.recordFrame(whole, at)
 		r.mu.Unlock()
+		recordPicture(t, m)
 		m = shrink(m, w, h)
 		r.mu.Lock()
 		again := r.gridLabelsWanted(r.gridNow(w, h), false) && !r.gridLabelsWanted(r.gridNow(w, h), true)
@@ -1507,6 +1517,7 @@ func (r *Rack) sceneMade(w, h int, shape float64, crossed bool) (*rackpic.Image,
 		}
 	}
 	r.sceneNotesDraw(m)
+	r.recordLineDraw(m)
 	return m, err
 }
 
@@ -2007,6 +2018,14 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 		return nil
 	}
 	s := &r.scene
+	if kind != "wheel" {
+		r.mu.Lock()
+		taken := r.region.hand(w, h, x, y, kind)
+		r.mu.Unlock()
+		if taken {
+			return nil
+		}
+	}
 	if kind != "wheel" {
 		defer r.modelTouchedShow() // once the scene is let go
 		s.mu.Lock()

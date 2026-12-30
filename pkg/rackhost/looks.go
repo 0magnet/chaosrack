@@ -526,7 +526,7 @@ func (r *Rack) looksPictureDraw(m *image.RGBA, box image.Rectangle, shape string
 			k := max(float64(box.Dx())/float64(f.Size.X), float64(box.Dy())/float64(f.Size.Y))
 			whole = image.NewRGBA(image.Rect(0, 0, max(int(float64(f.Size.X)*k), 1), max(int(float64(f.Size.Y)*k), 1)))
 			fillRGBA(whole, sceneBack, 1)
-			r.scene.monitorRaster.draw(whole, f)
+			r.scene.monitorRaster.draw(whole, f, image.Rectangle{Max: f.Size})
 		}
 		cut = looksCut(whole, shape)
 	}

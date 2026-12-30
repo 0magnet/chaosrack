@@ -196,7 +196,7 @@ type gameShown struct {
 // displays and turns Pong's pots after its paddles. Called with r.mu held,
 // each time the panel looks.
 func (r *Rack) playGames() {
-	r.wavLook()
+	r.recordLook()
 	model := r.model()
 	on := r.powered() && r.value("pause-sw") != "1"
 	trail := int(r.number("trail-slider"))

@@ -90,7 +90,7 @@ on this machine. A tab of an older chaosrack answers the newer tools with
 | `chat_read` | `since`, `limit` (optional) | on `chaosrack stream --twitch-chat`: the stream's recent chat, each chat command and what came of it, the open votes, the last change chat made and the controls chat may move ([stream.md](stream.md)). Pass the answer's `seq` as `since` for only what is new |
 | `measures_read` | | the sound's level, bass, mid, treble and eight bands, each an RMS level 0 to 1 on the samples' scale (a sine of amplitude A reads A/√2 in its band), and its centroid, 0 to 1; the camera's brightness, motion and where it moved, and the recent frames' mean and longest time and the vsyncs they missed (`frame/ms_mean`, `frame/ms_max`, `frame/dropped`) |
 | `recording_start` | | starts a take, as the Record module's RECORD does |
-| `recording_stop` | | ends the take and says where it went: a native rack writes a GIF, a tab downloads it |
+| `recording_stop` | | ends the take and says where it went: a native rack writes a file, a tab downloads it |
 | `notes_play` | `notes`, `tempo` (optional) | plays notes from now: each a `note`, `velocity`, `start_beats` or `start_ms`, `duration` (beats) or `duration_ms`, and `channel`, 10 for the Drums ([midi.md](midi.md)) |
 | `notes_stop` | | stops the notes sent that have not sounded |
 | `midi_play` | one of `data`, `path` or `url`, and `name` (optional) | plays a Standard MIDI File of up to 1 MiB in the Player from its start, and says how long it is. `data` is the file in base64, `path` a file on the machine the MCP server runs on, and `url` an http or https address |

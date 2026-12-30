@@ -189,8 +189,7 @@ var unfelt = []struct {
 	{"video-pos video-loop video-sound video-power", "plays the videos of --videos, and there are none", false},
 	{"video-monitor", "shows what the Video has on, and nothing is", false},
 	{"video-all", "chooses among the TV stations, whose list is not asked for here (stations_test.go)", false},
-	{"rec-mon-on", "powers the Record module's own screen", false},
-	{"rec-gif-sw rec-region-sw rec-sw", "says how a take is made, and a native one is a GIF of all there is", true},
+	{"rec-region-sw rec-sw", "waits for a drag on the scene, or starts a take, which writes a file (recordregion_test.go)", false},
 	{"room-level room-cal room-do-load", "is for a press of MEASURE and its microphone (room_test.go)", false},
 	{"persist-model persist-sweep persist-fade", "the GPU keeps the lines, and this picture is drawn without one", true},
 	{"shader-e shader-f shader-g shader-h", "the built-in shaders have four controls: these are for a file's", false},
@@ -277,6 +276,7 @@ var trialRules = []trialRule{
 	{"water-foam", trial{model: "torus", sets: []string{"bg-visual", "water", "model-fore", "0", "rotation-controls-y", "1"}, size: 100}},
 	{"water-", trial{model: "torus", sets: []string{"bg-visual", "water", "water-drive", "60", "water-amount", "100"}, size: 24}},
 	{"model-fore", trial{model: "torus", sets: []string{"bg-visual", "water", "water-drive", "60", "water-amount", "100"}, size: 24}},
+	{"rec-sw", trial{tries: []string{}}}, // it would write a take
 	{"dash-duty", trial{model: "lorenz", tries: []string{"200"}, size: 30}},
 	// Trails.
 	{"density-sw", trial{model: "henon"}},

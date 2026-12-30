@@ -2,10 +2,20 @@
 
 [← README](../README.md)
 
-The **Record** module captures the canvas: **WebM** through `MediaRecorder` or
-**GIF** encoded in Go with one adaptive palette per take; the full canvas or a
-dragged region; record, pause, stop and single-frame still. Video bitrate is
-~0.10 bits per pixel per frame, at least 8 Mbps.
+The **Record** module records the scene as **WebM**, a video with the sound the
+speakers play, or as **GIF**, encoded in Go; the whole scene or a region dragged
+on it; and saves a single frame as a still, or the sound alone as a WAV file.
+Video bitrate is ~0.10 bits per pixel per frame, at least 8 Mbps.
+
+The page's video comes from the browser (`MediaRecorder`). A native rack's comes
+from ffmpeg, which has to be installed. Without it the status line says so, and
+GIF still works. The rack feeds ffmpeg the pictures and the sound with their times,
+so a picture the encoder has no time for is left out and the sound stays in step.
+The video has the size of the scene as the take starts, up to 30 pictures a second,
+and fits the scene into that if the window changes size. Files go in the directory
+the rack was started in, or the one `--recordings` names, and never over another
+file. A take ends with the window or the rack's power, and is saved. If ffmpeg
+ends early, what it had written is kept. With no sound server the video is silent.
 
 A link with `?panel=none` shows the picture alone, with no panel, button or
 switch on the page, for a stream overlay, a screen capture or a projector.

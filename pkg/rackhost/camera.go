@@ -183,9 +183,10 @@ func (r *Rack) camBehind(w, h int) *image.RGBA {
 	return c.behind
 }
 
-// Close lets go what the rack holds outside itself, the camera and the song on
-// air, for a front end that is done with it.
+// Close finishes the takes running and lets go what the rack holds outside itself, the
+// camera and the song on air, for a front end that is done with it.
 func (r *Rack) Close() {
+	r.recordClose()
 	r.cameraClose()
 	r.songsClose()
 }

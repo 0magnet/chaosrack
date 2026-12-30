@@ -53,6 +53,7 @@ func TestLinkLoadSetsWhatTheLinkCarries(t *testing.T) {
 // SaveDirSet named.
 func TestRecordStopReportsTheFile(t *testing.T) {
 	r, c := idleRack(t, "lorenz")
+	set(t, r, recordGIFSwitch, "1")
 	dir := t.TempDir()
 	r.SaveDirSet(dir)
 	if err := r.RecordStart(); err != nil {

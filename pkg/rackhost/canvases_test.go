@@ -131,7 +131,7 @@ func TestTheMonitorCaptionIsTheModelsName(t *testing.T) {
 	r, c := idleRack(t, "lorenz")
 	watch(t, r, c, 0.1)
 	r.mu.Lock()
-	m := r.monitorFrame(300, 200, true, "")
+	m := r.monitorFrame(300, 200, true, nil)
 	r.mu.Unlock()
 	// The caption's band is as wide as its text: "Lorenz" and a margin.
 	band := 0

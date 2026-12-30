@@ -76,8 +76,8 @@ func ServerNew(r Rack) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "scene_screenshot", Description: "A PNG of the scene as the rack draws it now, width by height pixels (960 by 540 unless given). Right after notes_play it waits, up to 2 s, until the first note sent is heard. A page that has not drawn for over half a second (a hidden tab or a background window, where the browser stops drawing) answers its last frame with a note saying so and how old it is."}, p.sceneScreenshot)
 	mcp.AddTool(s, &mcp.Tool{Name: "measures_read", Description: "What the rack hears and sees now: the sound (sound/level, left, right, bass under 250 Hz, mid to 2 kHz, treble above, and band0 to band7, log-spaced from 30 Hz, each an RMS level 0 to 1 on the samples' scale, a sine of amplitude A reading A/√2; centroid, the spectrum's center over Nyquist, 0 to 1), the camera's brightness, motion and where it moved, " +
 		"and its recent frames: frame/ms_mean and frame/ms_max in ms, and frame/dropped, the vsyncs they missed; on a page playing Model Out, modelout/lead_ms, how far its queue runs ahead of the audio clock."}, p.measuresRead)
-	mcp.AddTool(s, &mcp.Tool{Name: "recording_start", Description: "Start a take of the scene, as the Record module's RECORD does. It runs until recording_stop, or 60 seconds."}, p.recordingStart)
-	mcp.AddTool(s, &mcp.Tool{Name: "recording_stop", Description: "End the take. A native rack writes it as a GIF in its recordings directory, a page tab downloads it. Says where it went."}, p.recordingStop)
+	mcp.AddTool(s, &mcp.Tool{Name: "recording_start", Description: "Start a take of the scene, as the Record module's RECORD does. It is a WebM video with the sound, which takes ffmpeg on a native rack, or with rec-gif-sw at 1 a silent GIF of at most 60 seconds. It runs until recording_stop."}, p.recordingStart)
+	mcp.AddTool(s, &mcp.Tool{Name: "recording_stop", Description: "End the take. A native rack writes it in its recordings directory, a page tab downloads it. Says where it went."}, p.recordingStop)
 	musicTools(s, p)
 	observeTools(s, p)
 	latencyTools(s, p)

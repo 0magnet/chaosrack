@@ -89,6 +89,7 @@ func TestSceneFrameCarriesTheWater(t *testing.T) {
 func TestRecordTakesTheGPUsPictures(t *testing.T) {
 	t.Chdir(t.TempDir())
 	r, c := idleRack(t, "lorenz")
+	set(t, r, recordGIFSwitch, "1")
 	r.mu.Lock()
 	r.press("btn rec-btn")
 	r.mu.Unlock()
@@ -96,20 +97,23 @@ func TestRecordTakesTheGPUsPictures(t *testing.T) {
 	for range 40 {
 		c.t = c.t.Add(time.Second / 30)
 		f := gpuFrame(t, r, 320, 200)
-		if f.Capture != nil {
+		if f.Take != nil {
 			asked++
-			if w, _ := recSize(320, 200, 1); f.CaptureSize.X != w {
-				t.Fatalf("a take's frame asked at %v", f.CaptureSize)
+			if f.Take.Size != image.Pt(320, 200) || f.Take.Crop.Size() != f.Take.Size {
+				t.Fatalf("a take's frame asked at %v, %v of it", f.Take.Size, f.Take.Crop)
 			}
-			f.Capture(image.NewRGBA(image.Rectangle{Max: f.CaptureSize}))
+			if m := f.Take.Into(); m != nil {
+				f.Take.Done(m)
+			}
+			time.Sleep(5 * time.Millisecond) // the encoder's turn: the clock here is by hand
 		}
 	}
 	gpuFrame(t, r, 320, 200)
 	r.mu.Lock()
 	r.press("btn rec-stop-btn")
 	r.mu.Unlock()
-	if asked < 10 || asked > 25 {
-		t.Errorf("%d frames asked of the GPU in 1.3 s, want about %d a second", asked, recFPS)
+	if asked < 10 || asked > 20 {
+		t.Errorf("%d frames asked of the GPU in 1.3 s, want about %d a second", asked, attractor.RecGIFRate)
 	}
 	deadline := time.Now().Add(10 * time.Second)
 	saved := ""
@@ -131,8 +135,8 @@ func TestRecordTakesTheGPUsPictures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(g.Image) != asked || g.Config.Width != recWidth {
-		t.Errorf("the take is %d frames %d wide, want %d at %d", len(g.Image), g.Config.Width, asked, recWidth)
+	if len(g.Image) != asked || g.Config.Width != 320 {
+		t.Errorf("the take is %d frames %d wide, want %d at %d", len(g.Image), g.Config.Width, asked, 320)
 	}
 }
 

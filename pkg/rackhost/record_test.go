@@ -14,6 +14,7 @@ import (
 func TestRecordWritesATake(t *testing.T) {
 	t.Chdir(t.TempDir())
 	r, c := idleRack(t, "lorenz")
+	set(t, r, recordGIFSwitch, "1")
 	r.mu.Lock()
 	r.press("btn rec-btn")
 	r.mu.Unlock()
@@ -45,8 +46,8 @@ func TestRecordWritesATake(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(g.Image) < 8 || g.Config.Width != recWidth {
-		t.Errorf("the take is %d frames %d wide, want a second's at %d", len(g.Image), g.Config.Width, recWidth)
+	if len(g.Image) < 8 || g.Config.Width != recordWideLeast {
+		t.Errorf("the take is %d frames %d wide, want a second's at %d", len(g.Image), g.Config.Width, recordWideLeast)
 	}
 	r.mu.Lock()
 	log := ledText(r, "rec-log")

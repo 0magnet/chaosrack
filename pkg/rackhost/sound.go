@@ -13,6 +13,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/audiosrc"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 	"github.com/0magnet/chaosrack/pkg/looper"
+	"github.com/0magnet/chaosrack/pkg/videotake"
 	"github.com/0magnet/chaosrack/pkg/wander"
 )
 
@@ -86,9 +87,10 @@ type sound struct {
 	// speakersHeard has the capture carry what the speakers play, as a
 	// machine's capture of its own sound does (Offline.CaptureSpeakersSet).
 	speakersHeard bool
-	err           error   // why the speaker could not play
-	outlineErr    error   // why the Keys have no outline to play, or FREEZE took none
-	wav           wavTake // the take of the sound running (recordwav.go)
+	err           error          // why the speaker could not play
+	outlineErr    error          // why the Keys have no outline to play, or FREEZE took none
+	wav           wavTake        // the take of the sound running (recordwav.go)
+	take          videotake.Take // the Record module's of the picture, which has the sound too
 	mat           matrix
 	// effects is the Effects bay (effects.go), and columns a buffer's worth
 	// of what the Mixer takes, on its way through it.
@@ -394,7 +396,7 @@ func (s *sound) heard() bool {
 // lit and pinned, a key sounding while the Keys are pinned, or an agent
 // observing the rack. Called with the sound's lock held.
 func (s *sound) heardPowered() bool {
-	if s.held || s.wav.on {
+	if s.held || s.wav.on || s.take != nil {
 		return true
 	}
 	for i := range genIDs {
@@ -484,11 +486,15 @@ func (r *Rack) SetSpeaker(sp Speaker) {
 }
 
 // SoundErr is why the rack cannot be heard, when it cannot, why its camera or
-// microphone went back off, or why there is no outline to play.
+// microphone went back off, why a take was not kept, or why there is no outline to
+// play.
 func (r *Rack) SoundErr() error {
 	s := r.sound
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := r.recordErr(s.now()); err != nil {
+		return err
+	}
 	if err := r.camErr(); s.err == nil && err != nil {
 		return err
 	}
@@ -553,6 +559,9 @@ func (s *sound) renderFaded(left, right []float32) {
 		s.observed.add(left, right, s.heardKY, s.heardDR, s.player.clock)
 	}
 	s.wav.add(left, right)
+	if s.take != nil {
+		s.take.SoundTake(left, right, s.filled)
+	}
 	if s.tap != nil {
 		s.tap(left, right)
 	}

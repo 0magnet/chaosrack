@@ -48,7 +48,6 @@ Left to close, most noticed first:
 
 | What | Page | Native rack | Why | Size |
 |---|---|---|---|---|
-| Recording | a WebM video with sound, or a GIF, of the whole scene or a region | a silent GIF 480 pixels wide, 15 frames a second, 60 seconds at most | the browser has the video encoder. Natively it takes ffmpeg as a child, fed the frames and the sound | middle |
 | MIDI input | a keyboard or a controller plays the Keys and turns knobs | nothing: a MIDI file plays, no device does | the browser has WebMIDI. Natively it takes a driver a platform, ALSA's sequencer first | large |
 | Dropped files | songs, MIDI files, videos, scenes, shaders, STL files and Matrix patterns | nothing | the Gio fork has no code for a drop on X11, Wayland, Windows or macOS. It takes an event there, a platform at a time | large |
 | Sound of other programs in the effects | EFFECTS takes the machine's sound through the server, and a scene's own sound has pins (SCENE) | neither: the pins are there and carry nothing | a native rack has no server of its own, and plays no scene file | middle |
@@ -57,7 +56,8 @@ Left to close, most noticed first:
 | A model or a backdrop with no video | says how to put a picture, a video or a station on | draws the test picture and says nothing | not made: webcam_js.go offSay has the words | small |
 | A link of a station | a link carries the station or the address on air | a link says neither, and one that does is skipped | not made: LinkLoad would have the station looked up by its id | small |
 | Several scenes in a row | scene_set crossfades one into the next | one scene at a time | not made | middle |
-| Recorder's monitor | has the running time, the format and the size written in it | has the model's name, and REC GIF during a take | not made | small |
+| Smoothness of a recorded video | up to 60 pictures a second, as many as the screen shows | up to 30 | the native windows draw the model 30 times a second at most, and a take has what they draw | small |
+| The recorder's lamps | RECORD is lit and a lamp blinks during a take, and the MEDIA bar fills as a GIF does | neither: the monitor says REC, and a GIF's pictures are counted at its foot | not made | small |
 | The terminal's size | Ctrl with the wheel, + or − makes its letters larger | nothing | those keys zoom the panel natively | small |
 
 Meant:

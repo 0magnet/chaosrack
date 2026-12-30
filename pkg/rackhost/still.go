@@ -4,10 +4,9 @@ import (
 	"bytes"
 	"image"
 	"image/png"
-	"os"
-	"path/filepath"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/videotake"
 )
 
 // stillKey is Record's STILL.
@@ -24,16 +23,21 @@ func (r *Rack) stillTake() bool {
 	return wanted
 }
 
-// stillSave writes m, off the caller's turn, beside the takes, and says so.
+// stillSave writes the area of m, off the caller's turn, beside the takes, and says so.
 func (r *Rack) stillSave(m *image.RGBA) {
 	r.mu.Lock()
-	name := filepath.Join(r.saveDir, "chaosrack-"+r.sound.now().Format("20060102-150405")+".png")
+	dir, at := r.saveDir, r.sound.now()
+	part, ok := m.SubImage(r.region.at.on(m.Rect.Size()).Add(m.Rect.Min)).(*image.RGBA)
 	r.mu.Unlock()
+	if !ok {
+		part = m
+	}
 	go func() {
 		var b bytes.Buffer
-		err := png.Encode(&b, m)
+		name := ""
+		err := png.Encode(&b, part)
 		if err == nil {
-			err = os.WriteFile(name, b.Bytes(), 0o644) //nolint:gosec // a picture, for the user to open
+			name, err = videotake.FileWrite(dir, at, "png", b.Bytes())
 		}
 		line := attractor.RecLogLine("png", 0, b.Len())
 		if err != nil {
