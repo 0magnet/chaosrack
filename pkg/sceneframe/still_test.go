@@ -39,6 +39,7 @@ func TestAFrameOfTheSameLinesIsStill(t *testing.T) {
 		"water":     func(f *Frame) { f.Water = &Water{} },
 		"shader":    func(f *Frame) { f.Shader = &Shader{} },
 		"a take":    func(f *Frame) { f.Capture = func(*image.RGBA) {} },
+		"backdrop":  func(f *Frame) { f.Backdrop = &image.RGBA{} },
 		"a picture": func(f *Frame) { f.Cells[0].Quads = []Quad{{}} },
 	} {
 		f := lineFrame()

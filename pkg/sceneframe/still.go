@@ -13,15 +13,15 @@ func (f *Frame) Still(before *Frame) bool {
 	if before == nil || !f.linesAlone() || !before.linesAlone() {
 		return false
 	}
-	return f.Size == before.Size && f.Background == before.Background && f.Tint == before.Tint &&
+	return f.Size == before.Size && f.Background == before.Background && f.Tint == before.Tint && f.Backdrop == before.Backdrop &&
 		slices.EqualFunc(f.Cells, before.Cells, func(a, b Cell) bool {
 			return a.At == b.At && linesSame(&a.Lines, &b.Lines) && slices.EqualFunc(a.Quads, b.Quads, noteSame)
 		})
 }
 
-// linesAlone reports whether f is lines and notes on a plain ground, each frame drawn afresh.
+// linesAlone reports whether f is lines and notes on a plain ground or a backdrop, each frame drawn afresh.
 func (f *Frame) linesAlone() bool {
-	if f.Image != nil || f.Glow != 0 || f.Persist || f.Backdrop != nil || f.Shader != nil || f.Water != nil ||
+	if f.Image != nil || f.Glow != 0 || f.Persist || f.Shader != nil || f.Water != nil ||
 		f.Phosphor != nil || f.Capture != nil || f.Crossfade != nil || f.ModelPersist != nil {
 		return false
 	}

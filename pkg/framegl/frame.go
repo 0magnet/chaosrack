@@ -72,6 +72,7 @@ type framePasses struct {
 	histOK, outOK, drawn bool
 	backdropTex          any
 	backdropSize         image.Point
+	backdropOf           *image.RGBA // the picture backdropTex holds
 	waterTex             any
 	waterBytes           []byte
 	// blankTex is bound to every unit while lines are drawn into a
@@ -195,10 +196,13 @@ func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) {
 	backdrop := false
 	if b := f.Backdrop; b != nil && b.Bounds().Size() == sz {
 		if p.backdropSize != sz {
-			p.backdropSize = sz
+			p.backdropSize, p.backdropOf = sz, nil
 			g.TextureAlloc(p.backdropTex, sz.X, sz.Y)
 		}
-		g.TextureSubUpload(p.backdropTex, 0, 0, sz.X, sz.Y, d.rowsPacked(b, b.Bounds()))
+		if p.backdropOf != b {
+			p.backdropOf = b
+			g.TextureSubUpload(p.backdropTex, 0, 0, sz.X, sz.Y, d.rowsPacked(b, b.Bounds()))
+		}
 		backdrop = true
 	}
 	w := f.Water

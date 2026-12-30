@@ -48,6 +48,8 @@ type animView struct {
 	done chan struct{}
 	// ran is closed when a demo on a screen returns, asked to or not.
 	ran chan struct{}
+	// screen is sim's picture.
+	screen cellScreen
 }
 
 // animRunning is the demo running, the picked one, started if it is not.
@@ -69,16 +71,23 @@ func (r *Rack) animRunning() *animView {
 // held.
 func (r *Rack) animFigure() *rasterview.Quad {
 	a := r.animRunning()
-	var pic *image.RGBA
-	switch {
-	case a.sim != nil:
-		pic = simPicture(a.sim)
-	case a.term != nil:
-		pic = a.term.picture()
-	default:
+	pic := a.picture()
+	if pic == nil {
 		return nil
 	}
 	return termQuad(pic)
+}
+
+// picture is the demo's screen as it stands, not to be drawn into; nil with none.
+func (a *animView) picture() *image.RGBA {
+	switch {
+	case a.sim != nil:
+		cells, cols, _ := simCells(a.sim)
+		return a.screen.picture(cells, cols)
+	case a.term != nil:
+		return a.term.picture()
+	}
+	return nil
 }
 
 // termQuad is a terminal's picture on a quad of the picture's shape, which
@@ -160,16 +169,6 @@ func (a *animView) close() {
 		a.stop()
 	}
 	a.term, a.sim, a.stop, a.done, a.ran = nil, nil, nil, nil, nil
-}
-
-// simPicture is a tcell v2 simulated screen as a picture, as vterm draws one.
-func simPicture(s tcell2.SimulationScreen) *image.RGBA {
-	cells, w, h := simCells(s)
-	m := cellPicture(w, h)
-	for i, c := range cells {
-		paintCell(m, i%w, i/w, c.Ch, c.Fg, c.Bg)
-	}
-	return m
 }
 
 // simCells is a tcell v2 simulated screen as cells.

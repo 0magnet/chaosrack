@@ -475,6 +475,8 @@ type spectroView struct {
 	pic  *image.RGBA // spectroTexW columns, one row per bin
 	col  int         // where the next column goes; the oldest is here too
 	read int         // the bus sample the feed has read up to
+	// columns is how many have been written.
+	columns uint64
 
 	// part is the part of it an opening view shows.
 	part *image.RGBA
@@ -515,6 +517,7 @@ func (r *Rack) spectrogram(nowMs float64, paint colormap.Map) *rasterview.Quad {
 			copy(sp.pic.Pix[o:o+3], col[4*y:4*y+3])
 		}
 		sp.col = (sp.col + 1) % spectroTexW
+		sp.columns++
 	})
 	return &rasterview.Quad{
 		Pic:   sp.pic,

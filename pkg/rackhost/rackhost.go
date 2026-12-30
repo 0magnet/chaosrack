@@ -157,6 +157,8 @@ type Rack struct {
 	colorKey colorKeyDrawn
 	// back is the backdrop's own colors (backlayer.go).
 	back backLayer
+	// behind is BEHIND's picture as last drawn (backdrop.go).
+	behind backdropShown
 	// mod is the Mod module's matrix and what its routes make (modmatrix.go).
 	mod modView
 	// knobParts are the picture's knobs, which KNOB restyles (knobstyle.go).

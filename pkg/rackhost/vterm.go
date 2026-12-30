@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/color"
 	"io"
+	"slices"
 	"sync"
 
 	"github.com/gdamore/tcell/v3/tty"
@@ -13,6 +14,7 @@ import (
 	"github.com/0magnet/xterm-go/vt"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
 // A terminal in memory, for the models that put one on the scene: what a
@@ -33,6 +35,9 @@ type vterm struct {
 	cursor bool
 	// resized is where tcell hears the terminal has changed size.
 	resized chan<- bool
+	// screen is the picture, and cells what it is made of.
+	screen cellScreen
+	cells  []racktui.TextCell
 }
 
 var _ tty.Tty = (*vterm)(nil)
@@ -143,11 +148,16 @@ func (v *vterm) eachCell(put func(x, y int, ch rune, fg, bg color.RGBA)) {
 	}
 }
 
-// picture is the screen as it stands (cellpaint.go).
+// picture is the screen as it stands (cellpaint.go), not to be drawn into.
 func (v *vterm) picture() *image.RGBA {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	m := cellPicture(v.cols, v.rows)
-	v.eachCell(func(x, y int, ch rune, fg, bg color.RGBA) { paintCell(m, x, y, ch, fg, bg) })
-	return m
+	v.cells = slices.Grow(v.cells[:0], v.cols*v.rows)[:v.cols*v.rows]
+	for i := range v.cells {
+		v.cells[i] = racktui.TextCell{Ch: ' ', Bg: color.RGBA{A: 255}} // a line the buffer has not come to
+	}
+	v.eachCell(func(x, y int, ch rune, fg, bg color.RGBA) {
+		v.cells[y*v.cols+x] = racktui.TextCell{Ch: ch, Fg: fg, Bg: bg}
+	})
+	return v.screen.picture(v.cells, v.cols)
 }

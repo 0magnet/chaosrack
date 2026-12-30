@@ -96,12 +96,12 @@ func TestATcellV2DemoDraws(t *testing.T) {
 	a.start(v2Demo)
 	deadline := time.Now().Add(5 * time.Second)
 	for a.sim != nil && time.Now().Before(deadline) {
-		if p := simPicture(a.sim); p.Pix[1] != 0 {
+		if p := a.picture(); p.Pix[1] != 0 {
 			break
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	if a.sim == nil || simPicture(a.sim).Pix[1] == 0 {
+	if a.sim == nil || a.picture().Pix[1] == 0 {
 		t.Fatal("the v2 demo drew nothing")
 	}
 	done := a.done

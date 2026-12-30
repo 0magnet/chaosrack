@@ -5,10 +5,13 @@ package rackhost
 import (
 	"image"
 	"image/color"
+	"slices"
 
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/basicfont"
 	"golang.org/x/image/math/fixed"
+
+	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
 // A terminal's screen as a picture, a cell at a time: what the page's
@@ -20,6 +23,36 @@ import (
 // cellW and cellH are a cell's size in the picture: basicfont's glyph, and a
 // row more so a half block splits it evenly.
 const cellW, cellH = 7, 14
+
+// cellScreen is a terminal's screen as last painted. A picture it has given is
+// not painted into again: a screen that has changed is another picture.
+type cellScreen struct {
+	cells  []racktui.TextCell
+	cols   int
+	ground color.RGBA // sceneBack then, which coverColor goes by
+	pic    *image.RGBA
+}
+
+// picture is cells, cols to a row, as a picture: the last one while they are
+// the same, or a copy of it with the cells that are not painted over.
+func (s *cellScreen) picture(cells []racktui.TextCell, cols int) *image.RGBA {
+	if s.pic != nil && s.cols == cols && s.ground == sceneBack && slices.Equal(s.cells, cells) {
+		return s.pic
+	}
+	rows := len(cells) / max(cols, 1)
+	pic := cellPicture(cols, rows)
+	kept := s.pic != nil && s.cols == cols && s.ground == sceneBack && len(s.cells) == len(cells)
+	if kept {
+		copy(pic.Pix, s.pic.Pix)
+	}
+	for i, c := range cells {
+		if !kept || c != s.cells[i] {
+			paintCell(pic, i%cols, i/cols, c.Ch, c.Fg, c.Bg)
+		}
+	}
+	s.cells, s.cols, s.ground, s.pic = append(s.cells[:0], cells...), cols, sceneBack, pic
+	return pic
+}
 
 // cellPicture is a picture of cols by rows cells.
 func cellPicture(cols, rows int) *image.RGBA {

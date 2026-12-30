@@ -1,6 +1,9 @@
+//go:build !sceneplayer
+
 package rackhost
 
 import (
+	"bytes"
 	"image"
 	"image/color"
 	"image/draw"
@@ -38,5 +41,60 @@ func TestThePictureIsBehindTheFlatModels(t *testing.T) {
 		if f, err := r.SceneFrame(200, 100); err != nil || f.Backdrop == nil {
 			t.Errorf("%s: the GPU is given no backdrop (%v)", key, err)
 		}
+	}
+}
+
+// A backdrop with nothing new in it is the same picture, which is neither drawn
+// nor uploaded again.
+func TestABackdropIsDrawnAgainOnlyWhenItChanges(t *testing.T) {
+	r := newRack(t)
+	term := newVterm(20, 5, false)
+	quad := func() *image.RGBA {
+		of := backdropOf{kind: "terminal", size: image.Pt(60, 40), palette: r.backPalette(), ground: sceneBack}
+		return r.backdropFlat(of, termQuad(term.picture()))
+	}
+	last := quad()
+	if quad() != last {
+		t.Error("the same screen is drawn again")
+	}
+	for name, change := range map[string]func(){
+		"a letter": func() { term.put([]byte("\x1b[42mhello")) },
+		"MAP":      func() { set(t, r, "edit-back", "1", "gradient-source", "0", "gradient-colors", "8") },
+		"the ground": func() {
+			was := sceneBack
+			t.Cleanup(func() { SceneBackgroundSet(was) })
+			SceneBackgroundSet(color.RGBA{R: 90, A: 255})
+		},
+	} {
+		change()
+		now := quad()
+		if now == last {
+			t.Errorf("%s changes and the backdrop is the old one", name)
+		}
+		if last = now; quad() != last {
+			t.Errorf("%s: the same screen is drawn again after", name)
+		}
+	}
+	set(t, r, "bg-visual", "spectrogram")
+	a, b := r.backdrop("spectrogram", 40, 20), r.backdrop("spectrogram", 41, 20)
+	if a == b || b.Rect.Dx() != 41 {
+		t.Error("another size is given the old picture")
+	}
+}
+
+// A screen painted from the last one is as one painted afresh.
+func TestAChangedScreenIsPaintedAsAFreshOne(t *testing.T) {
+	term := newVterm(20, 5, false)
+	term.put([]byte("one \x1b[31mtwo\r\n\x1b[44m \u2580\u2588\u2502 three"))
+	first := term.picture()
+	before := append([]byte(nil), first.Pix...)
+	term.put([]byte("\x1b[2;3H\x1b[33mX\r\n\x1b[1;1H "))
+	got := term.picture()
+	term.screen = cellScreen{}
+	if want := term.picture(); !bytes.Equal(got.Pix, want.Pix) {
+		t.Error("the cells painted over differ from a fresh picture")
+	}
+	if !bytes.Equal(first.Pix, before) {
+		t.Error("the picture given before was painted into")
 	}
 }

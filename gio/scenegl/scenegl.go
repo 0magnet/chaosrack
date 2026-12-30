@@ -75,11 +75,12 @@ type Layer struct {
 	cur     int
 	histOK  bool
 	outOK   bool
-	pic     target   // a picture drawn on the CPU, or the backdrop
-	skinPic target   // SKIN's shader where it is not also the backdrop
-	water   target   // the water's heights
-	capture target   // a take's frame
-	quadTex []target // the quads' pictures
+	pic     target      // a picture drawn on the CPU, or the backdrop
+	picOf   *image.RGBA // the backdrop pic holds, nil for anything else
+	skinPic target      // SKIN's shader where it is not also the backdrop
+	water   target      // the water's heights
+	capture target      // a take's frame
+	quadTex []target    // the quads' pictures
 	// shader draws a frame's Shader into pic, on sgl.
 	shader *shaderdraw.Drawer
 	sgl    *shaderGL
@@ -170,7 +171,10 @@ func (l *Layer) FrameSet(f *sceneframe.Frame) {
 			g.cells[i].prepare(&f.Cells[i], !l.modelsOff.Load())
 		}
 		if b := f.Backdrop; b != nil && b.Bounds().Size() == f.Size {
-			g.picture, g.pictureSz = rgbaBytes(b), f.Size
+			g.picture, g.pictureSz = b.Pix, f.Size
+			if b.Stride != 4*f.Size.X {
+				g.picture = rgbaBytes(b)
+			}
 		}
 		if w := f.Water; w != nil && w.Grid > 0 && len(w.Heights) == w.Grid*w.Grid {
 			// As the page packs them: the height from 0 to 1 in R, and
@@ -327,6 +331,7 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 	if fr.Image != nil {
 		l.pic.ensure(f, g.pictureSz)
 		upload(f, l.pic, g.picture, g.pictureSz)
+		l.picOf = nil
 		l.histOK, l.outOK = false, false
 		return
 	}
@@ -354,7 +359,7 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 			skinTex = l.skinPic
 		} else {
 			shaderOK = l.shaderDraw(f, s, &l.pic, sz)
-			skinTex = l.pic
+			skinTex, l.picOf = l.pic, nil
 		}
 	}
 
@@ -406,8 +411,10 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 	if fr.Shader != nil && !fr.Shader.SkinOnly {
 		backdrop = shaderOK
 	} else if backdrop {
-		l.pic.ensure(f, g.pictureSz)
-		upload(f, l.pic, g.picture, g.pictureSz)
+		if l.pic.ensure(f, g.pictureSz); l.picOf != fr.Backdrop {
+			upload(f, l.pic, g.picture, g.pictureSz)
+			l.picOf = fr.Backdrop
+		}
 	}
 	water := g.heights != nil
 	if water {

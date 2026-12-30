@@ -42,6 +42,15 @@ type deskWin struct {
 	app, title string
 	shell      *shellView
 	anim       *animView
+	drawn      deskDrawn
+}
+
+// deskDrawn is a window's picture in its frame, and what that was made of.
+type deskDrawn struct {
+	content *image.RGBA
+	title   string
+	frame   color.RGBA
+	pic     *image.RGBA
 }
 
 // deskView is the desk's windows, the focused one, and what its terminals
@@ -254,13 +263,11 @@ func (w *deskWin) cells() ([]racktui.TextCell, int, int) {
 
 // picture is the window's terminal as a picture.
 func (w *deskWin) picture() *image.RGBA {
-	switch {
-	case w.shell != nil:
+	if w.shell != nil {
 		return w.shell.term.picture()
-	case w.anim.sim != nil:
-		return simPicture(w.anim.sim)
-	case w.anim.term != nil:
-		return w.anim.term.picture()
+	}
+	if pic := w.anim.picture(); pic != nil {
+		return pic
 	}
 	return cellPicture(1, 1)
 }
@@ -377,21 +384,25 @@ func (d *deskView) panelText() []rune {
 }
 
 // framed is window i's picture in its frame, title and all, as the page's
-// compositor draws a window's chrome into its canvas.
+// compositor draws a window's chrome into its canvas. It is not to be drawn into.
 func (d *deskView) framed(i int) *image.RGBA {
 	win := d.wins[i]
 	content := win.picture()
+	is := deskDrawn{content: content, title: " " + strconv.Itoa(i+1) + " " + win.title + " ", frame: deskFrame}
+	if i == d.focus {
+		is.frame = deskFocus
+	}
+	if is.pic = win.drawn.pic; is == win.drawn {
+		return is.pic
+	}
 	cols := content.Rect.Dx()/cellW + 2
 	rows := content.Rect.Dy()/cellH + 2
-	m := cellPicture(cols, rows)
-	frame := deskFrame
-	if i == d.focus {
-		frame = deskFocus
-	}
-	drawFrame(func(x, y int, c racktui.TextCell) { paintCell(m, x, y, c.Ch, c.Fg, c.Bg) },
-		deskBox{0, 0, cols, rows}, frame, " "+strconv.Itoa(i+1)+" "+win.title+" ")
-	draw.Draw(m, content.Rect.Add(image.Pt(cellW, cellH)), content, image.Point{}, draw.Src)
-	return m
+	is.pic = cellPicture(cols, rows)
+	drawFrame(func(x, y int, c racktui.TextCell) { paintCell(is.pic, x, y, c.Ch, c.Fg, c.Bg) },
+		deskBox{0, 0, cols, rows}, is.frame, is.title)
+	draw.Draw(is.pic, content.Rect.Add(image.Pt(cellW, cellH)), content, image.Point{}, draw.Src)
+	win.drawn = is
+	return is.pic
 }
 
 // quads is the desk's windows in space for style, each a picture on a quad
