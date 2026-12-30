@@ -36,6 +36,8 @@ type rackPortrait struct {
 	// whole keeps the whole frame, for a display that fills it. The others
 	// are framed to what is drawn.
 	whole bool
+	// lineOwn keeps the lines as wide as the link has them in a dark still too: the light is not theirs.
+	lineOwn bool
 	// loopPx is the loop's width, -pgif-px when 0.
 	loopPx int
 	// caption is a line under the loop's picture.
@@ -347,13 +349,13 @@ var rackPortraits = map[string]rackPortrait{
 		},
 	},
 	"mandelbulb": {
-		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("mandelbulb-power", 8, 4),
+		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, lineOwn: true, move: swingKnob("mandelbulb-power", 8, 4),
 	},
 	"mandelbox": {
-		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("mandelbox-cut", 1, 0),
+		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, lineOwn: true, move: swingKnob("mandelbox-cut", 1, 0),
 	},
 	"quatjulia": {
-		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("quatjulia-i", 0, -0.3),
+		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, lineOwn: true, move: swingKnob("quatjulia-i", 0, -0.3),
 	},
 	"kleinian":       {link: "lw=2", warm: 3, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("kleinian-ai", 0, 0.05)},
 	"dla":            {link: "lw=2&z=20", warm: 3, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("dla-grow", 8000, 500)},

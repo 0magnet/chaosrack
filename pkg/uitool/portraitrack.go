@@ -293,7 +293,7 @@ func renderRackPortrait(key, suffix string, p *rackPortrait) error {
 	}
 	least := pageLine(p.link, crop.Dx())
 	var pic image.Image
-	if p.whole && fullFrame[key] || p.realTime {
+	if p.whole && fullFrame[key] || p.realTime || p.lineOwn {
 		pic, err = drawn(least)
 	} else {
 		pic, _, err = stillWidened(least, drawn)
