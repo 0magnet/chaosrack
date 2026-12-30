@@ -130,18 +130,11 @@ func beamGenerate(mode string, fn func()) {
 	beam.readout(mode)
 }
 
-// beamHzShortFrom is with how many readouts of a figure the line has room for no more
-// than a half display.
-const beamHzShortFrom = 3
-
 // appendReadout puts the circuit's frequency on mode's readout line
 // (liveReadoutHost), built fresh with each panel.
 func (b *beamState) appendReadout(host js.Value) {
 	b.hzText, b.hzAt = "", 0
-	chars, says := dispFullChars, BeamHzText
-	if len(figureReadouts.els) >= beamHzShortFrom {
-		chars, says = dispHalfChars, beamHzShort
-	}
+	chars, says := BeamHzSays(len(figureReadouts.els))
 	b.hzSays = says
 	b.hzEl = liveReadout(host, "hz", chars, says(0), doc("ro.hz"))
 }

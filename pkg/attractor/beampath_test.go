@@ -84,12 +84,12 @@ func TestBeamHzFitsItsDisplay(t *testing.T) {
 		{0.5, "0.500"}, {9.9994, "9.999"}, {55, "55.00"}, {440, "440.0"},
 		{1234.4, "1234"}, {9999999, "9999999"}, {1e8, ">9999999"},
 	} {
-		got := BeamHzText(c.hz)
+		got := beamHzText(c.hz)
 		if got != c.want {
-			t.Errorf("BeamHzText(%v) = %q, want %q", c.hz, got, c.want)
+			t.Errorf("beamHzText(%v) = %q, want %q", c.hz, got, c.want)
 		}
 		if len(got) > dispFullChars {
-			t.Errorf("BeamHzText(%v) = %q: longer than a full display", c.hz, got)
+			t.Errorf("beamHzText(%v) = %q: longer than a full display", c.hz, got)
 		}
 	}
 	for hz, want := range map[float64]string{

@@ -76,7 +76,7 @@ func (r *Rack) findReadouts() {
 			label = ""
 		}
 	}
-	ro.corr, ro.hz = "r --", attractor.BeamHzText(0)
+	ro.corr, ro.hz = "r --", "--"
 	ro.rqa = [3]string{"--.-", "---", "---"}
 }
 

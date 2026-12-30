@@ -87,7 +87,8 @@ func (r *Rack) beamFigure(key string, fig attractor.Figure, o attractor.DrawOpti
 			hz = b.trace.Hz(attractor.BeamSpeed * set.speed)
 		}
 		r.mu.Lock()
-		r.analyzers.ro.hz = attractor.BeamHzText(hz)
+		_, says := attractor.BeamHzSays(len(attractor.ModelOf(key).Readouts))
+		r.analyzers.ro.hz = says(hz)
 		r.mu.Unlock()
 	}
 	if b.on != set.draws {

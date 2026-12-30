@@ -239,10 +239,10 @@ func (w *beamWalker) at(p *beamPath, f beamFrame) [3]float64 {
 	return [3]float64{a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t, a[2] + (b[2]-a[2])*t}
 }
 
-// BeamHzText is a circuit frequency as its readout (a full display, eight
+// beamHzText is a circuit frequency as its readout (a full display, eight
 // characters) shows it: four significant figures up to 9999, whole hertz
 // above, and "--" when there is no circuit to measure.
-func BeamHzText(hz float64) string {
+func beamHzText(hz float64) string {
 	switch {
 	case !(hz > 0) || math.IsInf(hz, 0):
 		return "--"
@@ -273,4 +273,17 @@ func beamHzShort(hz float64) string {
 		return strconv.FormatFloat(hz/1000, 'f', 0, 64) + "k"
 	}
 	return ">1M"
+}
+
+// beamHzShortFrom is with how many readouts of a figure the line has room for no more
+// than a half display.
+const beamHzShortFrom = 3
+
+// BeamHzSays is how long the frequency's display is beside that many readouts of a
+// figure, and what writes it.
+func BeamHzSays(readouts int) (chars int, says func(hz float64) string) {
+	if readouts >= beamHzShortFrom {
+		return dispHalfChars, beamHzShort
+	}
+	return dispFullChars, beamHzText
 }
