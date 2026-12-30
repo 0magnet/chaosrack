@@ -133,8 +133,12 @@ type sound struct {
 	capt capture
 	// heardLead is how many of the newest samples made are still to be heard
 	// (leadSet).
-	heardLead  int
-	mic        micState // the Mixer's MIC switch (mic.go)
+	heardLead int
+	mic       micState // the Mixer's MIC switch (mic.go)
+	midiErr   error    // why MIDI went back off (midi.go)
+	// midiOn keeps the speaker open for a keyboard: opened by a key, it would
+	// have the note late.
+	midiOn     bool
 	capL, capR []float32
 	// now is the clock; filled is when the speaker last asked for samples,
 	// made when the rack's signal was last made up to; idle is where a look
@@ -443,12 +447,16 @@ func (s *sound) heardPowered() bool {
 	return s.keys.sounding() && s.keys.lvl > 0 && s.pinned(srcKY)
 }
 
+// speakerWanted reports whether the speaker is to run: something is heard, or a
+// MIDI keyboard may be played. Called with the sound's lock held.
+func (s *sound) speakerWanted() bool { return s.heard() || s.midiOn && !s.unpowered }
+
 // tell tells the speaker whether there is anything to hear. It takes the
 // sound's lock only to look, and is called without it: a speaker starting
 // to play asks for samples (Fill), which need the lock.
 func (s *sound) tell() {
 	s.mu.Lock()
-	sp, heard := s.speaker, s.heard()
+	sp, heard := s.speaker, s.speakerWanted()
 	s.told = heard
 	s.mu.Unlock()
 	if sp == nil {
@@ -469,7 +477,7 @@ func (s *sound) tell() {
 // without the sound's lock, each time the panel looks.
 func (s *sound) settle() {
 	s.mu.Lock()
-	changed := s.speaker != nil && s.heard() != s.told
+	changed := s.speaker != nil && s.speakerWanted() != s.told
 	s.mu.Unlock()
 	if changed {
 		s.tell()
@@ -485,9 +493,9 @@ func (r *Rack) SetSpeaker(sp Speaker) {
 	s.tell()
 }
 
-// SoundErr is why the rack cannot be heard, when it cannot, why its camera or
-// microphone went back off, why a take was not kept, or why there is no outline to
-// play.
+// SoundErr is why the rack cannot be heard, when it cannot, why its camera,
+// microphone or MIDI went back off, why a take was not kept, or why there is no
+// outline to play.
 func (r *Rack) SoundErr() error {
 	s := r.sound
 	s.mu.Lock()
@@ -500,6 +508,9 @@ func (r *Rack) SoundErr() error {
 	}
 	if s.err == nil && s.mic.err != nil {
 		return s.mic.err
+	}
+	if s.err == nil && s.midiErr != nil {
+		return s.midiErr
 	}
 	if s.err == nil && s.outlineErr != nil {
 		return fmt.Errorf("the outline: %w", s.outlineErr)

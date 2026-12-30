@@ -175,6 +175,7 @@ func (k *keyBank) silence() {
 	clear(k.held)
 	clear(k.arp.held)
 	k.arp.next, k.arp.step = -1, 0
+	k.touch.pedal.Forget()
 	k.room = keysynth.NewRoomSound(sampleRate)
 	k.stereo = newKeyStereo()
 	k.tone = nil

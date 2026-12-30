@@ -244,6 +244,7 @@ type Rack struct {
 	tuner       radioTuner       // the Radio's stations (tuner.go)
 	television  television       // the Video bay's (television.go)
 	loader      loader           // LOAD (load.go)
+	midi        midiInput        // MIDI (midi.go)
 	videoScopes videoScopeBank   // the scopes on it (videoscopes.go)
 	slow        slowScanReceiver // what the Slow scan receives (slowscan.go)
 	scanimate   scanimateView
@@ -667,6 +668,8 @@ func (r *Rack) set(id, value string) error {
 		r.powerSet()
 	case "led-color", "knob-style", rackBaySwitch:
 		r.lookSet(id)
+	case midiSwitch:
+		r.midiSet()
 	case radioBand:
 		r.tunerBandSet()
 	case attractor.OutlineShapeID, attractor.OutlineFrozenID:

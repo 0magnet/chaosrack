@@ -42,6 +42,18 @@ func (k *keyBank) up(midi int) {
 	}
 }
 
+// allUp lets every key go, whoever holds it.
+func (k *keyBank) allUp() {
+	for midi := range k.held {
+		k.lift(midi)
+	}
+	for midi := range k.arp.held {
+		k.lift(midi)
+	}
+	k.hand.Clear()
+	k.touch.pedal.Forget()
+}
+
 // chordsFollow has the Keys play what the figure on show makes of a key.
 // Called with r.mu held.
 func (r *Rack) chordsFollow() {

@@ -15,6 +15,7 @@ import (
 type keyHand struct {
 	glide         keysynth.GlideNote
 	press         float64 // the pressure asked for, 0 to 1
+	pedal         keysynth.Pedal
 	bendNow       float64
 	pressNow      float64
 	bends, forces []float64

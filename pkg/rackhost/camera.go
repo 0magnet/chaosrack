@@ -189,6 +189,7 @@ func (r *Rack) Close() {
 	r.recordClose()
 	r.cameraClose()
 	r.songsClose()
+	r.midiClose()
 }
 
 func (r *Rack) cameraClose() {
