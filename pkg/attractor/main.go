@@ -183,6 +183,7 @@ func mountPanel() {
 	frontEndName()
 	panelTitlePublish()
 	layout.wireDockButtons()
+	panelSearchDockWire()
 	layout.initDockResize()
 	if layout.hostFooter.Truthy() && !ForceStandalonePanel {
 		layout.applyDock("footer")

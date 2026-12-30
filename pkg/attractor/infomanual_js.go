@@ -111,6 +111,7 @@ func writeInfo(body js.Value, modelText string) {
 	desc.Get("style").Set("display", map[bool]string{true: "none", false: ""}[off])
 	man := infoPart(body, "info-manual")
 	man.Get("style").Set("display", map[bool]string{true: "", false: "none"}[off])
+	panelSearchBoot().Call("info", body) // a field over both, for the whole manual
 	if !off {
 		infoManualKey = ""
 		return

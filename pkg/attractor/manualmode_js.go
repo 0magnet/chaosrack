@@ -52,7 +52,9 @@ func enableManualMode() {
 		// (manuallive_js.go), and out into windows from there (manualwin_js.go).
 		live := manualLive()
 		live.Call("measure", fastDOM().Call("bays"))
+		panelSearchRead()
 		page.Set("innerHTML", manualPageHTML())
+		panelSearchBoot().Call("manual", page.Call("querySelector", "nav"))
 		live.Call("strips", page)
 		live.Call("place", page)
 		live.Call("link", page)

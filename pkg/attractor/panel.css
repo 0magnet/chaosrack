@@ -2047,6 +2047,37 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 /* The window's two parts (infomanual_js.go): the running model's description,
    on the model's own bay, and the manual for the bay being worked at — each
    module's explanation, then its controls by address. */
+.info-find{position:sticky;top:-10px;z-index:1;margin:-10px -14px 8px;padding:8px 14px;background:#0d1013;}
+.info-find .cr-find-in{width:100%;}
+.info-found{display:none;white-space:normal;}
+.finding .info-found{display:block;}
+.finding>:is(.info-model,.info-manual){display:none!important;}
+/* The search for the panel's controls (panelsearch.js). */
+.rack-find{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:3px 4px;border-radius:3px;}
+.rack-find.on{background:rgba(255,255,255,.28);}
+#dock-controls .rack-find svg{display:block;}
+.cr-find-in{box-sizing:border-box;height:22px;margin:0;padding:1px 7px;border:1px solid #6cb2ff;border-radius:3px;outline:none;
+  background:#071427;color:#e8f1fa;font:13px 'B612 Mono',monospace;}
+.cr-find-in::placeholder{color:#7f93a8;}
+.cr-find-in:focus{border-color:#ffb400;}
+.cr-find>.cr-find-in{position:fixed;z-index:100002;}
+.cr-find-list{position:fixed;z-index:100001;box-sizing:border-box;overflow:auto;background:#0d1319;border:1px solid #35506b;border-radius:3px;
+  box-shadow:0 6px 22px rgba(0,0,0,.6);overscroll-behavior:contain;touch-action:pan-y;}
+.cr-find-row{padding:4px 8px;border-top:1px solid #1b2630;cursor:pointer;color:#cfd6dd;font:12px/1.45 'B612 Mono',monospace;}
+.cr-find-row:first-child{border-top:0;}
+.cr-find-row.on,.info-found .cr-find-row:hover,.nav-found .cr-find-row:hover{background:#1c3b5e;}
+.cr-find-a{display:flex;gap:8px;align-items:baseline;white-space:nowrap;}
+.cr-find-a b{flex:none;min-width:58px;color:#ffb400;font-weight:normal;}
+.cr-find-a .cr-find-l{overflow:hidden;text-overflow:ellipsis;color:#fff;}
+.cr-find-a i{margin-left:auto;padding-left:8px;overflow:hidden;text-overflow:ellipsis;font-style:normal;color:#8fa3b6;}
+.cr-find-h{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a3b0bc;font-size:11px;}
+.cr-find-t{white-space:pre-line;color:#b9c2ca;}
+.cr-find-say{padding:5px 8px;color:#ffcf66;font:12px/1.45 'B612 Mono',monospace;}
+.cr-find-mark{position:fixed;z-index:100000;box-sizing:border-box;pointer-events:none;border:3px solid #ffb400;border-radius:6px;
+  background:rgba(255,180,0,.14);box-shadow:0 0 14px 3px rgba(255,180,0,.55);}
+@media (pointer:coarse){.cr-find-in{font-size:16px;height:28px;}.cr-find-row{padding:8px;}}
+#rack-manual nav .cr-find-in{width:calc(100% - 16px);margin:0 8px 8px;}
+#rack-manual nav.finding>:not(.brand,.cr-find-in,.nav-found){display:none;}
 .info-model{margin-bottom:12px;white-space:normal;}
 .info-model p{margin:0 0 8px;}
 .info-manual{white-space:normal;font-size:12px;line-height:1.5;}

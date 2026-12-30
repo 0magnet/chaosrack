@@ -523,6 +523,17 @@ return {
     // The page's DOCK buttons, which are the shell's and stay with it: here
     // they dock the terminal's window, against the terminal's edges.
     var docks = [];
+    // The search for the panel's controls (panelsearch.js), left of DOCK.
+    if (window.__rackSearch) {
+      var find = doc.createElement('span');
+      find.className = 'rack-find';
+      find.innerHTML = window.__rackSearch.glass;
+      find.title = window.__rackSearch.title;
+      find.addEventListener('mousedown', function (e) { e.stopPropagation(); e.preventDefault(); });
+      find.addEventListener('click', function () { window.__rackSearch.toggle(find); });
+      bar.appendChild(find);
+      buttons.push(find);
+    }
     var lbl = doc.createElement('span');
     lbl.textContent = 'DOCK';
     lbl.style.cssText = 'font-size:10px;letter-spacing:1px;opacity:.75;margin-right:2px';
