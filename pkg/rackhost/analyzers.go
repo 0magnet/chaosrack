@@ -440,12 +440,23 @@ func add(a, b, c [3]float64) [3]float64 {
 func drawFlat(q *rasterview.Quad, w, h int) *image.RGBA {
 	m := image.NewRGBA(image.Rect(0, 0, w, h))
 	pw, ph := q.Pic.Rect.Dx(), q.Pic.Rect.Dy()
+	from := make([]int, w) // where in a row of the picture each column is
+	for x := range from {
+		u := (float64(x)+0.5)/float64(w) + q.Shift
+		u -= math.Floor(u)
+		from[x] = 4 * min(int(u*float64(pw)), pw-1)
+	}
+	last := -1
 	for y := range h {
-		sy := q.Pic.Rect.Min.Y + y*ph/h
-		for x := range w {
-			u := (float64(x)+0.5)/float64(w) + q.Shift
-			u -= math.Floor(u)
-			m.SetRGBA(x, y, q.Pic.RGBAAt(q.Pic.Rect.Min.X+min(int(u*float64(pw)), pw-1), sy))
+		sy, to := y*ph/h, m.Pix[y*m.Stride:(y+1)*m.Stride]
+		if sy == last {
+			copy(to, m.Pix[(y-1)*m.Stride:])
+			continue
+		}
+		last = sy
+		row := q.Pic.Pix[sy*q.Pic.Stride:]
+		for x, at := range from {
+			copy(to[4*x:4*x+4], row[at:at+4])
 		}
 	}
 	return m
