@@ -18,6 +18,7 @@
 //	chaosrack uitool parity [flags]   the page's panel against the native rack's, control by control (see parity.go)
 //	chaosrack uitool drags  [flags]   fingers on a phone's screen, on the model and its keys (see drags.go)
 //	chaosrack uitool hands  [flags]   a mouse on every kind of control, on the page and in the window (see hands.go)
+//	chaosrack uitool turns  [flags]   the same settings on the page and in the window, and a picture of both (see turns.go)
 //	chaosrack uitool touches [flags]  a tablet's fingers on the rack (see touches.go)
 //	chaosrack uitool panelrise [flags] a panel raised by a scene against one rebuilt at once (see panelrise.go)
 //	chaosrack uitool viewhold [flags] every parameter knob of every model, with a camera that is to stay (see viewhold.go)
@@ -46,12 +47,12 @@ var (
 )
 
 // subcommands names what Command accepts as its one argument.
-var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "hands", "touches", "panelsame", "panelrise", "viewhold", "power", "videochain", "compare", "documents"}
+var subcommands = []string{"css", "lint", "monkey", "sweep", "golden", "layout", "spec", "shots", "gifs", "portraits", "site", "readme", "modules", "html", "demo", "catalog", "parity", "drags", "hands", "turns", "touches", "panelsame", "panelrise", "viewhold", "power", "videochain", "compare", "documents"}
 
 // Command is `chaosrack uitool <sub> [flags]`.
 func Command() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|hands|touches|panelsame|panelrise|viewhold|power|videochain|compare|documents>",
+		Use:       "uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|hands|turns|touches|panelsame|panelrise|viewhold|power|videochain|compare|documents>",
 		Short:     "CDP-driven UI test, fuzz and capture harnesses",
 		Long:      "The CDP-driven UI test, fuzz and capture harnesses. Run `chaosrack uitool <sub> --help` for the flags (all subcommands share one set).",
 		Args:      cobra.ExactArgs(1),
@@ -78,7 +79,7 @@ func runSub(sub string) {
 		panelRisePrepare()
 	case "drags":
 		dragsPrepare()
-	case "hands":
+	case "hands", "turns":
 		handPrepare()
 	case "touches", "panelsame":
 		browserLook.angle = "gl-egl"
@@ -139,6 +140,8 @@ func runSub(sub string) {
 		runViewHold()
 	case "drags":
 		runDrags()
+	case "turns":
+		runTurns()
 	case "hands":
 		runHands()
 	case "touches":
@@ -146,7 +149,7 @@ func runSub(sub string) {
 	case "panelsame":
 		runPanelSame()
 	default:
-		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|hands|touches|panelsame|panelrise|viewhold|power|videochain|compare|documents> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: chaosrack uitool <css|lint|monkey|sweep|golden|layout|spec|shots|gifs|portraits|site|readme|modules|html|demo|catalog|parity|drags|hands|turns|touches|panelsame|panelrise|viewhold|power|videochain|compare|documents> [flags]")
 		os.Exit(2)
 	}
 	exit(0)
