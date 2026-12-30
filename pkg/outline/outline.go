@@ -97,16 +97,7 @@ func CyclePolygon(corners []Point) (*Cycle, bool) {
 func CycleSampled(points []Point) *Cycle {
 	n := len(points)
 	c := &Cycle{Harmonics: make([][3]complex128, min(HarmonicsMost, max((n-1)/2, 0))), Note: 1}
-	for i, p := range points {
-		step := cmplx.Rect(1, -2*math.Pi*float64(i)/float64(n))
-		turn := step * complex(2/float64(n), 0)
-		for k := range c.Harmonics {
-			for a, x := range p {
-				c.Harmonics[k][a] += complex(x*real(turn), x*imag(turn))
-			}
-			turn *= step
-		}
-	}
+	sampledHarmonics(c.Harmonics, points)
 	return c
 }
 
