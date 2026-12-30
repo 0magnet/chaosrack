@@ -54,7 +54,7 @@ func (r *Rack) LinkNow() string {
 	if v := r.linkMixer(); v != "" {
 		say(attractor.LinkMixer, v)
 	}
-	for _, id := range attractor.LookParams(model) {
+	for _, id := range r.lookParams(model) {
 		if _, keyed := byKey["p."+id]; keyed {
 			continue
 		}
@@ -88,6 +88,16 @@ func (r *Rack) LinkNow() string {
 		say(attractor.LinkOpening, "1")
 	}
 	return b.String()
+}
+
+// lookParams are the parameters that a look of model settles: a Knob Map's are the
+// constants of its flow too. Called with r.mu held.
+func (r *Rack) lookParams(model string) []string {
+	out := attractor.LookParams(model)
+	if model == "knobmap" {
+		out = append(out, attractor.KnobMapCarries(r.number("knobmap-flow"))...)
+	}
+	return out
 }
 
 // linkSame reports whether a control's value is its default, however either is spelled.
@@ -167,7 +177,7 @@ func (r *Rack) lookDefaults(look string, part attractor.LookPart, byKey, default
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if part == attractor.LookPartPicture {
-		for _, id := range attractor.LookParams(model) {
+		for _, id := range r.lookParams(model) {
 			if d, ok := r.calib[id]; ok && !linkSame(r.value(id), d) {
 				defaults[id] = d
 			}

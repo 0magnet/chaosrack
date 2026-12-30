@@ -8,7 +8,6 @@ Pendulums and planets | The double pendulum is in [ChaosVision](https://github.c
 Many maps coupled in a row | [chaos-atlas](https://github.com/openfluids/chaos-atlas) has three kinds of them, and Arnold's cat map.
 More than four numbers | [strange-attractors by Kypaku](https://github.com/Kypaku/strange-attractors) runs flows of six and more dimensions.
 G | Exploring
-A map of two constants | Each place is a pair of constants, colored by how chaotic the system is there, and a click goes to it: [ChaosVision](https://github.com/Sheng254/ChaosVision) and [NUMINOSUM](https://github.com/OstellaDesign/numinosum). chaosrack has such a map of one system, the Lyapunov Map.
 Color by how fast neighbors part | [Attractors by Zambrzyckii](https://github.com/Zambrzyckii/Attractors) colors a cloud of particles by it, [spectrometry_public](https://github.com/ec175/spectrometry_public) pairs of twins.
 A search for new systems | [StrangeAttractorSearcher](https://github.com/RainAfterDark/StrangeAttractorSearcher) tries random flows and [attractors by wrong-nebula](https://github.com/wrong-nebula/attractors) shows 244 maps found by trying 66,384. chaosrack's Random changes the constants of the systems it has.
 Cobweb diagrams | [chaos-atlas](https://github.com/openfluids/chaos-atlas) draws the steps of a map between its curve and the diagonal.

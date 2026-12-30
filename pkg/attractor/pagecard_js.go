@@ -24,6 +24,16 @@ func basinPrepare(e *basin.Explorer) {
 	}
 }
 
+// knobMapPrepare is basinPrepare for a Knob Map, which a card without textures of
+// floats leaves to the page.
+func knobMapPrepare(e *basin.Explorer) {
+	e.Atlas = basin.Atlas{Side: 128, First: 16}
+	if basinCard.Ready() && basinCard.Staged() {
+		e.Atlas = basin.Atlas{Side: basin.CardSide, First: 32}
+		e.Settler = basinCard.Settle
+	}
+}
+
 func solidPrepare(s *solidfractal.Solid) {
 	s.Again = true // a picture is in its texture before the next is painted
 	if solidCard.Ready() {

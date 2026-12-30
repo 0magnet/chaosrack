@@ -333,6 +333,13 @@ var rackPortraits = map[string]rackPortrait{
 			return knobs("lyapunovmap-x", 0.4+0.3*cos, "lyapunovmap-y", 0.4+0.3*sin)
 		},
 	},
+	"knobmap": {
+		link: "lw=2", warm: 20, seconds: 12, still: 0, loopPx: 360, whole: true,
+		move: func(s float64) [][2]string { // the setting goes from chaos over a rest into the great round and back
+			sin, cos := math.Sincos(2 * math.Pi * s)
+			return knobs("lorenz-r", 32+math.Round(200*sin)/10, "lorenz-s", 10+math.Round(60*(1-cos))/10)
+		},
+	},
 	"buddhabrot": {
 		link: "lw=2", warm: 30, seconds: 12, still: 0, loopPx: 360, whole: true,
 		move: func(s float64) [][2]string { // the place goes through the edge of the set and back

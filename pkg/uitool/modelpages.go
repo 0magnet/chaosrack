@@ -97,7 +97,7 @@ var modelPagesFlows = []string{"Classics", "Sprott", "Jerk", "4-D Flow", "Circui
 
 // modelsMoved are the models of Fractals by the group whose page they were on.
 var modelsMoved = map[string][]string{
-	"Maps": {"pointfractal", "flame", "buddhabrot", "lyapunovmap", "mandelbulb", "mandelbox", "quatjulia"},
+	"Maps": {"pointfractal", "flame", "buddhabrot", "lyapunovmap", "knobmap", "mandelbulb", "mandelbox", "quatjulia"},
 	"Math": {"fractalcurve", "fractaltree", "circlepacking", "mandelbrot", "escape"},
 }
 

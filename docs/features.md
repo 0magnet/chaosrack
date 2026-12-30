@@ -58,7 +58,9 @@ What the rack can do, how it does it, and where the methods come from.
   waveforms for Model Out and the Keys. The **Chaos Game** draws 44 figures as
   points. The **Escape Map** has the Mandelbrot set and nineteen relatives, and goes
   from each to its Julia sets. The **Lyapunov Map** shows order and chaos for two
-  settings that take turns, by any of twelve words. The **Buddhabrot** adds up the
+  settings that take turns, by any of twelve words. The **Knob Map** is a landscape of
+  two knobs of a flow or a map: where it rests, goes round, is chaotic or runs away. A
+  press on it sets them, and the figure is beside it. The **Buddhabrot** adds up the
   ways of all numbers that leave the Mandelbrot set, or of those that stay, as
   one count or as three in red, green and blue. The **Mandelbulb**, the
   **Mandelbox** and the **Quaternion Julia** sets are solids, lit and shaded, that

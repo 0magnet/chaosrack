@@ -1522,6 +1522,61 @@ dim — the map flat, or as hills: the higher, the larger the exponent, with cha
 <!-- key: p.lyapunovmap-hand -->
 hand — what a hand on the map does: pick puts the place where you press and drag, turn turns the view as on other models. Beside the map a hand always turns.
 
+### Knob Map flow
+
+<!-- key: p.knobmap-flow -->
+flow — the flow or the map whose knobs the map is of. Choose it with MODEL to see it large.
+
+### Knob Map x
+
+<!-- key: p.knobmap-x -->
+x — which of its constants goes across. The 1st changes most. With more places on the dial than constants it begins again at the 1st. The name is written under the map.
+
+### Knob Map y
+
+<!-- key: p.knobmap-y -->
+y — which of its constants goes up. Where that is the one across already, it is the next. The name is written beside the map.
+
+### Knob Map middle across
+
+<!-- key: p.knobmap-midx -->
+mid x — the middle of the map across, from the least the knob goes to, -1, to the most, 1. Past the knob's end the map is black.
+
+### Knob Map zoom across
+
+<!-- key: p.knobmap-zoomx -->
+zoom x — how much of the knob's range goes across: all of it at 0, and each 1 halves it.
+
+### Knob Map middle up
+
+<!-- key: p.knobmap-midy -->
+mid y — the middle of the map up, from the least the knob goes to, -1, to the most, 1.
+
+### Knob Map zoom up
+
+<!-- key: p.knobmap-zoomy -->
+zoom y — how much of the knob's range goes up: all of it at 0, and each 1 halves it.
+
+### Knob Map run
+
+<!-- key: p.knobmap-run -->
+run — how long each place is followed, ½ to 4 times as long as is good for its flow. Longer is truer near the edges and in faint chaos, and takes that much more time.
+
+### Knob Map shade
+
+<!-- key: p.knobmap-shade -->
+shade — how much darker faint chaos is than wild, and a slow rest than a quick one. At 0 only the color says it.
+
+### Knob Map height
+
+<!-- key: p.knobmap-height -->
+height — how high chaos stands over the rest. At 0 the map is flat.
+
+### Knob Map hand
+
+<!-- key: p.knobmap-hand -->
+hand — what a hand on the map does: pick has the flow's two knobs go where you press and drag, turn turns the view as on other models, and go picks and then shows the flow when you let go. Beside the map a hand always turns.
+
 ### Buddhabrot type
 
 <!-- key: p.buddhabrot-type -->
@@ -3636,6 +3691,17 @@ How many places the point goes round between in the end. Blank if it runs away o
 
 <!-- key: ro.out -->
 The step on which the point is farther than 2 from the middle and runs away. Blank if it stays.
+
+### Knob Map readouts
+
+<!-- key: ro.x -->
+Where the knob stands that goes across the map.
+
+<!-- key: ro.y -->
+Where the knob stands that goes up the map.
+
+<!-- key: ro.exp -->
+The Lyapunov exponent at the picked place: over 0 is chaos. A - says that it runs away there, or that there is no such place.
 
 ### Basins of Attraction readouts
 

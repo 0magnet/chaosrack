@@ -3,7 +3,11 @@
 package attractor
 
 import (
+	"strconv"
+
 	"github.com/go-gl/mathgl/mgl32"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
 
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
@@ -123,6 +127,15 @@ func (g *figureHand) leave() (had bool) {
 	return had
 }
 
+// constantTouched turns knob id, which may be of a model whose bank is not built.
+func constantTouched(id string, v float64) {
+	if dom.Doc.Call("getElementById", id).Truthy() {
+		setParamSlider(id, v)
+		return
+	}
+	paramSetUnbuilt(id, strconv.FormatFloat(v, 'f', -1, 64))
+}
+
 // figureSound sounds what the hand on f makes.
 func figureSound(f PlayedFigure) {
 	switch f := f.(type) {
@@ -130,7 +143,12 @@ func figureSound(f PlayedFigure) {
 		keys.chordTouch(f.ChordTouched())
 	case KnobFigure:
 		for _, k := range f.KnobsTouched() {
-			setParamSlider(k.ID, k.Value)
+			constantTouched(k.ID, k.Value)
+		}
+		if m, ok := f.(ModelFigure); ok {
+			if key := m.ModelTouched(); key != "" {
+				chooseModel(key)
+			}
 		}
 	case StringFigure:
 		stringSound.play(f.Stroke())

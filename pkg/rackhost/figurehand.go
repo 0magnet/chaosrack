@@ -5,6 +5,7 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/differentialmotion"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/harmony"
 	"github.com/0magnet/chaosrack/pkg/keysynth"
 )
@@ -104,6 +105,17 @@ func (r *Rack) figureHand(w, h int, x, y float64, kind string) bool {
 	return took
 }
 
+// modelTouchedShow shows the model that a hand on the figure has chosen, if it has.
+func (r *Rack) modelTouchedShow() {
+	r.mu.Lock()
+	key := r.modelTouched
+	r.modelTouched = ""
+	r.mu.Unlock()
+	if key != "" {
+		_ = r.ModelSelect(key) //nolint:errcheck // a catalog without it has nothing to show
+	}
+}
+
 // chordTouch has the hand on the figure hold notes, and let go of the last.
 // Called with r.mu held.
 func (r *Rack) chordTouch(notes []int) {
@@ -141,7 +153,14 @@ func (r *Rack) figureSound(f attractor.PlayedFigure) {
 		r.chordTouch(f.ChordTouched())
 	case attractor.KnobFigure:
 		for _, k := range f.KnobsTouched() {
-			_ = r.set(k.ID, strconv.FormatFloat(k.Value, 'f', 3, 64)) //nolint:errcheck // the model's own knobs
+			digits := 3
+			if _, constant := dynamics.ParamByID(k.ID); constant {
+				digits = -1 // some go in finer steps
+			}
+			_ = r.set(k.ID, strconv.FormatFloat(k.Value, 'f', digits, 64)) //nolint:errcheck // they are the rack's own
+		}
+		if m, ok := f.(attractor.ModelFigure); ok {
+			r.modelTouched = m.ModelTouched()
 		}
 	case attractor.StringFigure:
 		r.sound.mu.Lock()

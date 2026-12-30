@@ -23,6 +23,15 @@ func newSoundFigures() map[string]*soundFigureView {
 	return out
 }
 
+// figuresRead has the figures that are of other models' knobs read this rack's.
+func (r *Rack) figuresRead() {
+	for _, v := range r.analyzers.figures {
+		if f, ok := v.fig.(attractor.ReadingFigure); ok {
+			f.KnobsReadBy(r.number)
+		}
+	}
+}
+
 // soundFigure is model key now, one of the SoundFigures, at the panel's
 // knobs, and the sphere it is framed to. Called with r.mu held.
 func (r *Rack) soundFigure(key string) (attractor.Figure, [][3]float64) {

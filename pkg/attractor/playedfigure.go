@@ -29,6 +29,12 @@ type KnobFigure interface {
 	KnobsTouched() []KnobTouched
 }
 
+// ModelFigure is a PlayedFigure whose touch may choose a model.
+type ModelFigure interface {
+	// ModelTouched is the model chosen since it was last asked, or none.
+	ModelTouched() string
+}
+
 // KnobTouched is a knob, by its id, and what it is turned to.
 type KnobTouched struct {
 	ID    string

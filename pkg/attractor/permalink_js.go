@@ -237,6 +237,9 @@ func (pe *permalinkState) serializeState() string {
 	if run.selectedMode == "bifurcation" {
 		bif.linkSweepWrite(&b)
 	}
+	if run.selectedMode == modelKnobMap.Key {
+		knobMapLinkWrite(&b)
+	}
 
 	// Custom mode: the equations + their parameters.
 	if run.selectedMode == "custom" {
@@ -990,6 +993,20 @@ func refitRestoredCustom() {
 
 // isColorKey is whether k carries a color, written without its #.
 func isColorKey(k string) bool { return k == "cb" || k == "cm" || k == "ct" || k == "cg" }
+
+// knobMapLinkWrite says the constants of the flow that the Knob Map is of, where they
+// are not as they come: the two are the point on it, and the others change the map.
+func knobMapLinkWrite(b *strings.Builder) {
+	for _, id := range KnobMapCarries(float64(*surfaceKnob(modelKnobMap.Key, "knobmap-flow"))) {
+		for _, ps := range attractorParams {
+			for _, p := range ps {
+				if p.ID == id && linkCarries(p) {
+					b.WriteString("&p." + p.ID + "=" + permaFmt(*p.Value))
+				}
+			}
+		}
+	}
+}
 
 // writeOpeningsMoved says the constants openingsWere names that writeParams
 // left out for being as the model opens.

@@ -54,6 +54,7 @@ var stillColorsOwn = map[string]string{
 	"oscilloscope":           "a tube's beam, which has one color",
 	"buddhabrot":             "the color is how often a place is visited",
 	"lyapunovmap":            "the color is order or chaos",
+	"knobmap":                "the color is what a flow does at a setting",
 	"escape":                 "the color is how soon a place escapes",
 	"mandelbulb":             "a solid colored by where its paths came nearest",
 	"mandelbox":              "a solid colored by where its paths came nearest",

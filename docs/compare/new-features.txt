@@ -146,6 +146,11 @@ link | https://chaosrack.magnetosphere.net/#lyapunovmap
 what | Where two settings that take turns lead to order and where to chaos, with the round at any place to see and hear
 like | [Fractint](https://fractint.net/), the fractal program of the 1990s, has it as its type lyapunov. [G'MIC](https://gmic.eu/reference/rep_markus_lyapunov_fractal.html) makes the picture as a filter, of three settings too. Both are silent.
 
+Knob Map
+link | https://chaosrack.magnetosphere.net/#knobmap
+what | A landscape of two knobs of a flow or a map, colored by what the figure does there: it rests, goes round, is chaotic or runs away. A press on it turns the two knobs, and the figure is drawn and played beside it
+like | [ChaosVision](https://github.com/Sheng254/ChaosVision) has such a map of any of its 27 flows and of typed equations, with a dot to drag and the flow as music, in the browser.
+
 Buddhabrot
 link | https://chaosrack.magnetosphere.net/#buddhabrot
 what | The Mandelbrot set by the ways of its numbers, which grows clearer by itself, and any of the ways to see and hear

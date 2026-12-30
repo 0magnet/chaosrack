@@ -16,6 +16,15 @@ func basinPrepare(e *basin.Explorer) {
 	}
 }
 
+// knobMapPrepare has a Knob Map be as fine as cores make it in a minute: each of its
+// places takes many times the work of a Lyapunov Map's.
+func knobMapPrepare(e *basin.Explorer) {
+	e.Atlas = basin.Atlas{Side: 128, First: 16}
+	if runtime.GOMAXPROCS(0) > 3 {
+		e.Atlas.Side = 256
+	}
+}
+
 // solidPrepare does so with a solid's pictures.
 func solidPrepare(s *solidfractal.Solid) {
 	if runtime.GOMAXPROCS(0) > 3 {

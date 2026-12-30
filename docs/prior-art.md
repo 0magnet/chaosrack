@@ -83,6 +83,10 @@ Collections of chaotic systems, which also lead to the paper of each:
 - [Lyapunov fractals](https://en.wikipedia.org/wiki/Lyapunov_fractal) after
   [Markus and Hess](https://doi.org/10.1016/0097-8493%2889%2990019-8), 1989, and
   [Inigo Quilez's page](https://iquilezles.org/articles/lyapunovfractals/) on drawing them fast
+- [ChaosVision](https://github.com/Sheng254/ChaosVision), whose map of two parameters, blue for
+  order and amber for chaos, is where the Knob Map comes from, and
+  [Quantitative quasiperiodicity](https://arxiv.org/abs/1601.06051) by Das, Saiki, Sander and
+  Yorke for how it averages
 - [Zeraoulia and Sprott's rational map](https://doi.org/10.1142/S0218127411028325) of 2011,
   [quasiperiodically forced maps](https://arxiv.org/abs/nlin/0506047) by Jalnine, Kuznetsov
   and Osbaldestin, and [maps that are zero far out](https://arxiv.org/abs/1310.5417) by Joshi

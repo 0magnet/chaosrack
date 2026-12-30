@@ -72,7 +72,7 @@ var (
 	// by how long a number stays, and the solids of such a rule.
 	modelsFractal = slices.Concat([]Model{modelPointFractal}, modelsPicked("flame"), []Model{
 		modelFractalCurve, modelFractalTree, modelCirclePacking, modelDLACluster,
-		modelKleinianGroups, modelMandelbrotLoop, modelEscape, modelBuddhabrot, modelLyapunovMap,
+		modelKleinianGroups, modelMandelbrotLoop, modelEscape, modelBuddhabrot, modelLyapunovMap, modelKnobMap,
 		modelMandelbulb, modelMandelbox, modelQuaternionJulia,
 	})
 )

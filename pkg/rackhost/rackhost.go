@@ -56,6 +56,8 @@ type Rack struct {
 	// zoomCarry is what the wheel has moved the zoom that has not yet come
 	// to a step of it (zoomWheel).
 	zoomCarry float64
+	// modelTouched is the model a hand on the figure has chosen (figurehand.go).
+	modelTouched string
 
 	ctls []racktui.Control // the catalog's, with this rack's values
 	byID map[string]int
@@ -305,6 +307,7 @@ func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 		r.byID[c.ID] = i
 	}
 	r.addFlowParams()
+	r.figuresRead()
 	r.nameSettings()
 	r.addViewControls()
 	r.addLissajousKeys()
@@ -2005,6 +2008,7 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 	}
 	s := &r.scene
 	if kind != "wheel" {
+		defer r.modelTouchedShow() // once the scene is let go
 		s.mu.Lock()
 		defer s.mu.Unlock()
 	}
