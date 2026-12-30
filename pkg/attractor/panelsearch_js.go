@@ -181,6 +181,11 @@ func panelSearchPick(i int) string {
 		return "{}"
 	}
 	e := panelSearch.found[i]
+	if e.Kind == panelsearch.Control && e.Owner == "" {
+		if at := bankPaging.show(e.ID); at != "" {
+			e.Address = at
+		}
+	}
 	switch {
 	case e.Kind == panelsearch.Model:
 		if err := (inPageRack{}).Set("mode-select", e.ID); err != nil {

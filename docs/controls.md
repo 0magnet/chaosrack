@@ -47,6 +47,18 @@ phone, closes. `chaosrack manual --search "echo time"` lists the same matches in
 a terminal. The native window has the glass too. The X11 window and the
 canvas-only page have no bar of their own, and so no glass.
 
+A click or a tap on a selector's display opens the list of its positions, in the
+characters of the display. So do Enter, the space bar, F4 and Alt with an arrow key while
+it has the focus. In the list the arrow keys, Page Up, Page Down, Home and End move,
+letters go to the next name that starts with them, Enter chooses and Escape leaves it as
+it was. The list of the display below the MODEL knob has every model of every category,
+under the names of the categories.
+
+A model with more knobs than its bank has positions has them on pages. The display beside
+the MODEL knob says which is up, as `pg 1/2`, and the 0 button of that cell turns to the
+next. Knobs keep their values on a page that is not up, and links, Reset All and routes
+reach them there.
+
 ## The global controls
 
 | Control | What it sets | Where it does nothing |

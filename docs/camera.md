@@ -41,7 +41,7 @@ the page, the error line natively.
 
 The bay under the Console is a receiver: the Video module, with a monitor and a
 tuner, and the Radio beside it, with a dial and a tuner of its own. The two work
-apart, so the Radio can play while the monitor shows a test pattern. BAND says
+apart, so the Radio can play while the monitor shows a test pattern. SOURCE says
 where the picture comes from.
 
 - **TV** has public stations from the list of
@@ -195,16 +195,31 @@ the plane's face. On picture it is fixed to the picture and turns with it.
 With the Rutt-Etra on the screen, HEIGHT on depth raises its lines by how near each
 part of that model stands. THR 0 shows the flat ground round it.
 
-In links the module is `ivm` (the model), `ivs`, `ivf`, `ivx`, `ivy` and `ivz`.
+COLOR, beside FRAME in the model's bank, says what the Colors module colors. On model it is
+the model inside, as by itself, and the lines show it; on lines it is the lines, by their
+own places, as in the links below. In links it is `p.rutt-paints`.
+
+With Video or Rutt-Etra as the model, its bank has SOURCE as well, and KIND and TUNE
+where the source uses them. With SOURCE on model a second MODEL cell stands in KIND's
+place and picks the model inside. The knobs of this module follow, and then that model's
+own. Those have values apart from the rack's knobs of the same model: they turn the
+picture only, are at their defaults when another model is chosen, and can be routed from
+the Mod matrix. The Rutt-Etra has them on a second page, which the 0 button of either
+MODEL cell turns to. The Spectrogram inside shares the rack's knobs of it, since the rack
+has one analysis of the sound.
+
+In links the module is `ivm` (the model), `ivs`, `ivf`, `ivx`, `ivy` and `ivz`. A knob of
+the model inside is its name in a link after `ip.`, as `ip.r=35` with the Lorenz model
+inside.
 
 An embedding is a thin line, so give it more scan lines and a larger size:
-[the Takens embedding as a relief](https://chaosrack.magnetosphere.net/#ruttetra&ivm=takens&ivs=250&p.rutt-height=2&p.rutt-lines=220&p.rutt-step=10&lw=2&gc=8&ar=0&rot=-20,55,0),
+[the Takens embedding as a relief](https://chaosrack.magnetosphere.net/#ruttetra&ivm=takens&ivs=250&p.rutt-height=2&p.rutt-paints=1&p.rutt-lines=220&p.rutt-step=10&lw=2&gc=8&ar=0&rot=-20,55,0),
 which needs a sound to draw. On bright the same line is a wall of spikes.
 
 The Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are among them as
 flat pictures of the rack's sound, brighter where it is louder whatever MAP is on. The
 Rutt-Etra makes a landscape of them:
-[the spectrogram as a relief](https://chaosrack.magnetosphere.net/#ruttetra&ivm=spectrogram&p.spect-axis=1&p.rutt-lines=200&p.rutt-disp=0.8&gc=8&lw=2&ar=0&rot=-50,0,20)
+[the spectrogram as a relief](https://chaosrack.magnetosphere.net/#ruttetra&ivm=spectrogram&p.spect-axis=1&p.rutt-paints=1&p.rutt-lines=200&p.rutt-disp=0.8&gc=8&lw=2&ar=0&rot=-50,0,20)
 with its pitch in notes. Time goes across and the newest is at the right. Play a sound for
 some seconds first. MIN and MAX of the spectrogram set which levels are flat and which are
 the peaks. With AXIS on hertz most of music is in the lowest lines, and with few LINES a

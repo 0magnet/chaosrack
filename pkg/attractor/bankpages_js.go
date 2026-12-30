@@ -153,6 +153,30 @@ func (b *bankPager) turn() {
 	syncBankCells()
 }
 
+// show turns to the page that has the control id, and says at which address it then
+// is, or "" where nothing was turned.
+func (b *bankPager) show(id string) (address string) {
+	el := dom.Doc.Call("getElementById", id)
+	if !el.Truthy() || !b.grid.Truthy() {
+		return ""
+	}
+	cell := el.Call("closest", "[data-bank-page]")
+	if !cell.Truthy() || !b.grid.Call("contains", cell).Bool() {
+		return ""
+	}
+	page, err := strconv.Atoi(cell.Call("getAttribute", "data-bank-page").String())
+	if err != nil || page == b.page || page >= b.count {
+		return ""
+	}
+	b.page = page
+	syncBankCells()
+	designate()
+	if at := el.Call("closest", "[data-loc]"); at.Truthy() {
+		address = at.Call("getAttribute", "data-loc").String()
+	}
+	return address
+}
+
 // pageTurn is the program of the 0 button of a MODEL cell: it turns the page, is lit
 // while a page after the first is up, and is dead where there is one.
 func pageTurn(p trioProgram, step func(dir int)) trioProgram {
@@ -281,7 +305,7 @@ func (b *bankPager) selectorFace(sel js.Value, label string, name func() string)
 		return nil
 	})
 	faceReset(cell, sel.Get("id").String())
-	standardCell(cell, bankChars)
+	standardCell(cell)
 	return cell
 }
 
@@ -318,11 +342,11 @@ func (b *bankPager) knobFace(d *ControlDesc) js.Value {
 		second()
 	}
 	faceReset(cell, d.ID)
-	cell.Call("appendChild", buildStepField(slider, d.Label, specOf(slider).stepText()))
+	cell.Call("appendChild", buildStepField(slider, d.Label))
 	if theirs := of.Call("querySelector", ".u-step"); theirs.Truthy() {
 		stepsJoin(theirs, cell.Call("querySelector", ".u-step"))
 	}
-	standardCell(cell, bankChars)
+	standardCell(cell)
 	return cell
 }
 

@@ -19,6 +19,7 @@ func (s *searchFake) PanelSearchEntries() ([]panelsearch.Entry, error) {
 	return []panelsearch.Entry{{ID: "zoom"}}, nil
 }
 func (s *searchFake) PanelSearchModelSet(key string) error { s.model = key; return nil }
+func (s *searchFake) PanelSearchShow(string) string        { return "" }
 
 // chromeSearch is a chrome with a field.
 type chromeSearch struct {

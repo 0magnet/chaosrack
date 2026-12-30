@@ -22,6 +22,9 @@ type Searched interface {
 	PanelSearchEntries() ([]panelsearch.Entry, error)
 	// PanelSearchModelSet puts the model key on the rack.
 	PanelSearchModelSet(key string) error
+	// PanelSearchShow turns a module with pages to the control id, and says where it
+	// then is, or "" where nothing was turned.
+	PanelSearchShow(id string) (address string)
 }
 
 // SearchField is a Chrome with a field to search the panel by.
@@ -65,6 +68,9 @@ func (c *Canvas) searchEventTake(e ChromeEvent, rack controlsurface.Rack) {
 			c.errText = err.Error()
 		}
 	default:
+		if at := s.PanelSearchShow(e.SearchPicked.ID); at != "" {
+			e.SearchPicked.Address = at
+		}
 		c.foundGo(e.SearchPicked.ID, e.SearchPicked.Address)
 	}
 }
