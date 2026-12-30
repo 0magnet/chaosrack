@@ -199,7 +199,7 @@ var unfelt = []struct{ ids, why string }{
 	{"xy-lag oscilloscope-lag", "is for a source of one channel, and a native capture has two"},
 	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},
 	{"desk-pass", "is where the mouse goes"},
-	{"ring-sw color-key-sw mo-beam mo-cam edit-back handles-on desk-contain water-foam model-fore agent-reactions", "only the page has it"},
+	{"color-key-sw mo-beam mo-cam edit-back handles-on desk-contain water-foam model-fore agent-reactions", "only the page has it"},
 }
 
 func unfeltReason(id string) string {
@@ -268,7 +268,7 @@ var trialRules = []trialRule{
 	{"dash-duty", trial{model: "lorenz", tries: []string{"200"}, size: 30}},
 	// Trails.
 	{"density-sw", trial{model: "henon"}},
-
+	{"ring-sw", trial{model: "lorenz", mute: true}},
 	{"beam-rest", trial{model: "takens", mute: true, size: 30}},
 	{"sect-sw", trial{sets: []string{"trail-slider", "8000"}, size: 40}},
 	{"sect-", trial{sets: []string{"sect-sw", "1"}, size: 40}},

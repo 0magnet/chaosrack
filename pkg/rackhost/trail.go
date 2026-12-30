@@ -25,6 +25,9 @@ type trail struct {
 	// runs on at most a Trail past its window: the points between are
 	// integrated only to be dropped, and the window is new either way.
 	exact bool
+	// ring has a frame run it on by attractor.RingPoints instead (TRAIL's R): the
+	// head sweeps, and a constant bends the figure from there on.
+	ring bool
 	// params is the rack's constants, which the flow is run at.
 	params *dynamics.ParamSet
 	hold   dynamics.HoldRun // its place on the loop of a held flow
@@ -99,15 +102,20 @@ func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
 	}
 	// The budget is spent on sub-steps first, as the page's effSubSteps does,
 	// and then on the run's length.
+	wanted := sub
 	sub = max(min(sub, budget/n), 1)
 	n = min(n, budget/sub)
 	h := dt * scale
 	// A trail started again, or of another length, has no window to run on
 	// from: it is run a whole Trail.
 	run := n
-	if fresh || len(t.pts) != n {
+	switch {
+	case fresh || len(t.pts) != n:
 		t.pace.Reset()
-	} else {
+	case t.ring:
+		run = min(t.pace.Points(attractor.RingPoints, frames), n)
+		sub = max(min(wanted, budget/max(run, 1)), 1)
+	default:
 		// What a dropped frame catches up on beyond a Trail is in the budget
 		// too: past it the trail loses ground rather than hold the frame up.
 		run = min(t.pace.Points(n, frames), max(n, budget/sub))
@@ -118,7 +126,7 @@ func (t *trail) run(key string, n int, speed, frames float64, budget int) bool {
 	if fresh {
 		t.catch = attractor.TrailCatch{}
 	}
-	if k, catching := t.catch.Points(n, frames, dynamics.HoldAsked(key), t.holdTexts[0] == "held"); catching && len(t.pts) == n {
+	if k, catching := t.catch.Points(n, frames, dynamics.HoldAsked(key), t.holdTexts[0] == "held"); catching && !t.ring && len(t.pts) == n {
 		run = k
 	}
 	if cap(t.pts) < n {

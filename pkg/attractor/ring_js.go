@@ -19,7 +19,7 @@ import (
 // like a real scope: the head sweeps, the tail is history. Parameter changes
 // bend the path from the head forward while the old trail scrolls out under
 // the old dynamics. Cost per frame drops from `steps` integrations to
-// ringPointsPerFrame, independent of trail length.
+// RingPoints, independent of trail length.
 //
 // Implementation notes:
 //   - The per-vertex trail parameter t=i/(steps-1) stays STATIC; the shader
@@ -38,8 +38,6 @@ import (
 //     frame via dynamics.FlowFor4 (3D flows lifted with w≡0, so 4D equation modes —
 //     hyperrossler, custom — ring like everything else). Modes without a
 //     registered field (parametric, geometry) simply stay in scan mode.
-
-const ringPointsPerFrame = 120 // beam advance per 60 Hz frame at speed 1
 
 // ringTrail is the ring trail: the circular vertex buffer the TRAIL − (Display)
 // switch draws from.
@@ -92,7 +90,7 @@ func (r *ringTrail) tick(mode string) bool {
 	// (interpreted equation systems are ~10× the per-step cost). It steps
 	// with the scan's own integrator (sectAdvancer): stepping an RK4 mode
 	// with Euler is a different system, and some leave their attractor.
-	n := min(r.pace.Points(ringPointsPerFrame, scan.frames), sim.steps) // by time, as scanTrail runs on
+	n := min(r.pace.Points(RingPoints, scan.frames), sim.steps) // by time, as scanTrail runs on
 	budget := frameBudgetCompiled
 	if sys.Interpreted {
 		budget = frameBudgetInterpreted

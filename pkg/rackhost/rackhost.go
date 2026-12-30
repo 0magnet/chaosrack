@@ -1434,7 +1434,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	look := r.look()
 	paused := r.value("pause-sw") == "1"
 	skin := r.value("skin-visual")
-	persist := r.value("persist-trail") == "1"
+	persist, ring := r.value("persist-trail") == "1", r.value("ring-sw") == "1"
 	pl := r.persistLook()
 	swarmOn, densOn := r.value("swarm-sw") == "1", r.value("density-sw") == "1"
 	densConsts := r.constantsAt(key, "")
@@ -1482,7 +1482,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	if len(consts) > 0 {
 		r.params.ValuesSet(consts)
 	}
-	s.scale, s.framed = 0, nil
+	s.scale, s.framed, s.trail.ring = 0, nil, ring
 	dt := s.frameTime(r.sound.now(), tbc)
 	if rollRate != 0 {
 		// The page turns the tube rate/20 a frame, at sixty frames a second.

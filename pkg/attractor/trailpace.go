@@ -49,3 +49,7 @@ func TrailSlide[T any](win []T, k int) (from, skip int) {
 	copy(win, win[k:])
 	return n - k, 0
 }
+
+// RingPoints is how far the ring trail's beam runs on a 60 Hz frame at Speed 1
+// (ring_js.go), however long the trail is.
+const RingPoints = 120
