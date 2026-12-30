@@ -217,13 +217,15 @@ An embedding is a thin line, so give it more scan lines and a larger size:
 which needs a sound to draw. On bright the same line is a wall of spikes.
 
 The Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are among them as
-flat pictures of the rack's sound, brighter where it is louder whatever MAP is on. The
-Rutt-Etra makes a landscape of them:
+flat pictures of the rack's sound, which MAP colors by level. The Rutt-Etra makes a
+landscape of them, by the level and not by the colors, so it is the same on every MAP:
 [the spectrogram as a relief](https://chaosrack.magnetosphere.net/#ruttetra&ivm=spectrogram&p.spect-axis=1&p.rutt-paints=1&p.rutt-lines=200&p.rutt-disp=0.8&gc=8&lw=2&ar=0&rot=-50,0,20)
 with its pitch in notes. Time goes across and the newest is at the right. Play a sound for
 some seconds first. MIN and MAX of the spectrogram set which levels are flat and which are
-the peaks. With AXIS on hertz most of music is in the lowest lines, and with few LINES a
-thin tone can fall between two of them.
+the peaks. With AXIS on hertz most of music is in the lowest lines. A thin tone is never
+lost between two lines, as each has the loudest level in its part of the picture. With the
+picture turned or sized, or with an effect or the magnet on, the lines are lifted by the
+brightness of the colors.
 
 ## A video on an oscilloscope
 
