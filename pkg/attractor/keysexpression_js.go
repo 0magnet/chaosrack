@@ -17,8 +17,7 @@ import (
 // each a voltage on the audio context once it has been used.
 type keysHand struct {
 	bend, press js.Value
-	force       float64         // the pressure, 0 to 1
-	keys        map[int]float64 // what a MIDI keyboard says of each key
+	force       float64 // the pressure, 0 to 1
 }
 
 var hand keysHand
@@ -61,22 +60,6 @@ func (h *keysHand) pressOut(ctx js.Value) js.Value {
 		h.press = handConstant(ctx, h.force)
 	}
 	return h.press
-}
-
-// keyPressed is a MIDI keyboard's pressure on one key, whose hardest counts.
-func (h *keysHand) keyPressed(midi int, x float64) {
-	if h.keys == nil {
-		h.keys = map[int]float64{}
-	}
-	h.keys[midi] = x
-	if x == 0 {
-		delete(h.keys, midi)
-	}
-	most := 0.0
-	for _, y := range h.keys {
-		most = max(most, y)
-	}
-	h.pressSet(most)
 }
 
 // strikeLevel is the level a finger at y strikes the key el at.
@@ -135,18 +118,5 @@ func midiSliderSet(id string, value float64) {
 	if sl := dom.Doc.Call("getElementById", id); sl.Truthy() {
 		sl.Set("value", strconv.FormatFloat(value, 'g', 6, 64))
 		dom.Fire(sl, "input")
-	}
-}
-
-// midi takes a MIDI keyboard's message of the given kind, one key pressed
-// harder, the whole keyboard pressed, or the pitch wheel.
-func (h *keysHand) midi(kind, d1, d2 int) {
-	switch kind {
-	case 0xA0:
-		h.keyPressed(d1, float64(d2)/127)
-	case 0xD0:
-		h.pressSet(float64(d1) / 127)
-	case 0xE0:
-		midiSliderSet("syn-bend", keysynth.BendWheel*float64(d2<<7+d1-8192)/8192)
 	}
 }

@@ -2,21 +2,9 @@
 
 package attractor
 
-// WebMIDI (the Console's MIDI switch): hardware knobs drive the panel. Fixed map, no
-// learn step:
-//   - CC 1..N → the current mode's float parameters, in panel order (a CC's
-//     0–127 spans the parameter's full knob range); while a scene with
-//     controls plays, its controls instead, in its plan's order, through
-//     the knobs on its bar, so the key editor can record them;
-//   - CC 21..28 → the view/motion targets (zoom, pan X/Y, spin X/Y/Z,
-//     rainbow, trail) — the classic "knob row two" on compact controllers;
-//   - a note-on on channel 10 → that drum on the Drums (drums_js.go);
-//   - any other note → that note on the Keys at its velocity, held until it is
-//     let go, with CC 64 the sustain pedal;
-//   - the pitch wheel turns BEND, and pressing the keys harder (either kind of
-//     aftertouch) is what AFTR moves the notes by;
-//   - CC 67 (the soft pedal) and CC 80..83 → the Looper's buttons;
-//   - a program change → hop to that program's flow mode (mod the catalog).
+// WebMIDI (the Console's MIDI switch): hardware knobs drive the panel, by the map
+// that pkg/midicontrol has for every rack. While a scene with controls plays, the
+// model's controllers turn the scene's instead, in its plan's order.
 // Everything goes through the real sliders (input events), so LEDs, knobs,
 // permalink and modulation stay truthful.
 
@@ -24,8 +12,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/led"
-	"github.com/0magnet/chaosrack/pkg/looper"
+	"github.com/0magnet/chaosrack/pkg/midicontrol"
 )
 
 var (
@@ -35,104 +22,80 @@ var (
 	midiBindFn js.Func // hands one input midiMsgFn; made once, as it is
 )
 
-func midiSetSlider(id string, lo, hi float32, v127 float64) {
-	midiSliderSet(id, float64(lo)+v127/127*float64(hi-lo))
-}
-
-func midiHandle(this js.Value, args []js.Value) any {
+func midiHandle(_ js.Value, args []js.Value) any {
 	if !midiOn || len(args) == 0 {
 		return nil
 	}
 	data := args[0].Get("data")
-	if !data.Truthy() || data.Get("length").Int() < 2 {
+	if !data.Truthy() {
 		return nil
 	}
-	status := data.Index(0).Int()
-	d1, d2 := data.Index(1).Int(), 0
-	if data.Get("length").Int() > 2 {
-		d2 = data.Index(2).Int()
-	} else if status&0xF0 != 0xC0 && status&0xF0 != 0xD0 {
-		return nil
+	b := make([]byte, min(data.Get("length").Int(), 3))
+	for i := range b {
+		b[i] = byte(data.Index(i).Int()) //nolint:gosec // a byte of a Uint8Array
 	}
-	drum := status&0x0F == 9 // General MIDI's percussion, channel 10
-	switch status & 0xF0 {
-	case 0xB0: // control change
-		v := float64(d2)
-		press, pressing := looper.MIDIPress(d1)
-		switch {
-		case pressing:
-			// A pedal sends every value on its way: one press as it passes 64.
-			if down := d2 >= 64; down != midiPressed[d1] {
-				midiPressed[d1] = down
-				if down {
-					loops.push(press)
-				}
-			}
-		case d1 == 64:
-			if !drum {
-				keys.pedalSet(d2 >= 64)
-			}
-		case d1 == 120 || d1 == 123: // all sound off, all notes off
-			keys.pedalSet(false)
-			keys.allOff()
-		case d1 >= 21 && d1 < 21+len(viewModTargets):
-			vt := viewModTargets[d1-21]
-			midiSetSlider(vt.anchor, vt.min, vt.max, v)
-		case len(scenePlaying.inputs) > 0:
-			scenePlaying.midiControl(d1-1, v)
-		case d1 >= 1:
-			params := attractorParams[grid.panelMode()]
-			idx := 0
-			for _, pd := range params {
-				if led.StepDecimals(pd.Step) == 0 {
-					continue
-				}
-				idx++
-				if idx == d1 {
-					midiSetSlider(pd.ID, pd.Min, pd.Max, v)
-					break
-				}
-			}
-		}
-	case 0x80:
-		if !drum {
-			keys.pedalNoteOff(d1)
-		}
-	case 0x90: // note on, and at velocity 0 a note off
-		switch {
-		case drum && d2 > 0:
-			drums.hit(d1, d2)
-		case drum:
-		case d2 == 0:
-			keys.pedalNoteOff(d1)
-		default:
-			keys.pedalNoteOn(d1, d2)
-		}
-	case 0xA0, 0xD0, 0xE0:
-		if !drum {
-			hand.midi(status&0xF0, d1, d2)
-		}
-	case 0xC0: // program change
-		modes := ModeKeys(ClassFlow3D, ClassFlow4D)
-		if audioRack {
-			modes = ModeKeys(ClassAudio, ClassParametric)
-		}
-		if len(modes) == 0 {
-			return nil
-		}
-		next := modes[d1%len(modes)]
-		if next != grid.panelMode() {
-			if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {
-				sel.Set("value", next)
-				dom.Fire(sel, "change")
-			}
-		}
+	if m, ok := midicontrol.MessageRead(b); ok {
+		midiHand.Take(m, midiPage{})
 	}
 	return nil
 }
 
-// midiPressed is the controllers that press the Looper's buttons and are down.
-var midiPressed = map[int]bool{}
+// midiHand is the hand on the MIDI keyboards, and midiPage the page as it plays
+// it (midicontrol.Rack).
+var midiHand midicontrol.Hand
+
+type midiPage struct{}
+
+func (midiPage) KeyStrike(note, velocity int) { keys.pedalNoteOn(note, velocity) }
+func (midiPage) KeyRelease(note int)          { keys.pedalNoteOff(note) }
+func (midiPage) Pedal(down bool)              { keys.pedalSet(down) }
+func (midiPage) DrumStrike(note, velocity int) {
+	drums.hit(note, velocity)
+}
+func (midiPage) Pressure(share float64) { hand.pressSet(share) }
+func (midiPage) Bend(semitones float64) { midiSliderSet("syn-bend", semitones) }
+func (midiPage) LooperPress(id string)  { loops.push(id) }
+
+func (midiPage) KeysRelease() {
+	if keys.pedal.Down() || len(keys.voices) > 0 || len(keys.arp.held) > 0 {
+		keys.pedalSet(false)
+		keys.allOff()
+	}
+}
+
+func (midiPage) ViewTurn(i, value int) {
+	if k, ok := MIDIViewKnob(i); ok {
+		midiSliderSet(k.ID, k.At(value))
+	}
+}
+
+// ModelTurn turns the model's knob, or while a scene with controls plays, the
+// scene's, through the knobs on its bar, so that the key editor can record them.
+func (midiPage) ModelTurn(i, value int) {
+	if len(scenePlaying.inputs) > 0 {
+		scenePlaying.midiControl(i, float64(value))
+		return
+	}
+	if k, ok := MIDIModelKnob(grid.panelMode(), i); ok {
+		midiSliderSet(k.ID, k.At(value))
+	}
+}
+
+func (midiPage) Program(number int) {
+	modes := ModeKeys(ClassFlow3D, ClassFlow4D)
+	if audioRack {
+		modes = ModeKeys(ClassAudio, ClassParametric)
+	}
+	if len(modes) == 0 {
+		return
+	}
+	if next := modes[number%len(modes)]; next != grid.panelMode() {
+		if sel := dom.Doc.Call("getElementById", "mode-select"); sel.Truthy() {
+			sel.Set("value", next)
+			dom.Fire(sel, "change")
+		}
+	}
+}
 
 func midiBindInputs() {
 
@@ -166,7 +129,7 @@ func startMIDI() {
 		// New devices plugged in later bind too.
 		midiAccess.Set("onstatechange", dom.FuncOf(func(_ js.Value, e []js.Value) any {
 			if len(e) > 0 && e[0].Get("port").Truthy() && e[0].Get("port").Get("state").String() == "disconnected" {
-				midiKeysOff() // its keys will not be let go now
+				midiHand.Leave(midiPage{}) // its keys will not be let go now
 			}
 			midiBindInputs()
 			return nil
@@ -203,17 +166,7 @@ func wireMIDISwitch() {
 		if midiOn {
 			startMIDI()
 		} else {
-			midiKeysOff()
+			midiHand.Leave(midiPage{})
 		}
 	})
-}
-
-// midiKeysOff lets go of every key a MIDI keyboard may still hold.
-func midiKeysOff() {
-	clear(hand.keys)
-	hand.pressSet(0)
-	if keys.pedal.down || len(keys.voices) > 0 || len(keys.arp.held) > 0 {
-		keys.pedalSet(false)
-		keys.allOff()
-	}
 }

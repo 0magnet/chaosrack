@@ -270,13 +270,8 @@ var viewModTargets = []viewModTarget{
 	{"view-spinz", "spin Z", &view.ctl.spinZ, -1, 1, "rotation-controls-z"},
 	{"view-rfreq", "period", &style.gradientFreq, 0.05, 20, "rainbow-freq"},
 	{"view-trail", "trail", &style.trailModFrac, 0.02, 1, "trail-slider"},
-	// APPENDED, not slotted in beside the period it belongs with. midi_js.go
-	// hands CC 21+i to viewModTargets[i], so the position in this slice is a
-	// controller's knob assignment: inserting in the middle would silently
-	// re-map somebody's hardware, and a MIDI mapping breaking is a thing that
-	// gets noticed hours later and blamed on the controller. The panel groups
-	// the mod cards by their own list (panelbuild_js.go), so the visible order
-	// is unaffected — only the patchbay's column order follows this one.
+	// Last, not beside the period it belongs with: the patchbay's column order
+	// follows this list, and only the panel groups the mod cards by its own.
 	{"view-pshift", "shift", &gradientShift, -1, 1, "palette-shift"},
 }
 

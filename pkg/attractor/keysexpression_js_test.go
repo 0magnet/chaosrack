@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/keysynth"
+	"github.com/0magnet/chaosrack/pkg/midicontrol"
 )
 
 // handKeys is a keyboard on a context whose constant sources count what they
@@ -75,14 +76,14 @@ func TestPressingOnThePage(t *testing.T) {
 	}
 	synth.Expression.Press = keysynth.SwayRoute{Dest: keysynth.LFODestPitch, Depth: 0.5}
 	k.strike(ctx, 64, 0, 1)
-	hand.keyPressed(60, 0.4)
-	hand.keyPressed(64, 0.9)
-	hand.keyPressed(60, 0.6)
-	if hand.force != 0.9 || hand.press.Get("offset").Get("calls").Length() == 0 {
+	midiHand.Take(midicontrol.Message{Kind: midicontrol.KindKeyPressure, First: 60, Second: 50}, midiPage{})
+	midiHand.Take(midicontrol.Message{Kind: midicontrol.KindKeyPressure, First: 64, Second: 114}, midiPage{})
+	midiHand.Take(midicontrol.Message{Kind: midicontrol.KindKeyPressure, First: 60, Second: 76}, midiPage{})
+	if hand.force != 114.0/127 || hand.press.Get("offset").Get("calls").Length() == 0 {
 		t.Errorf("the pressure is %v", hand.force)
 	}
-	hand.keyPressed(64, 0)
-	if hand.force != 0.6 {
+	midiHand.Take(midicontrol.Message{Kind: midicontrol.KindKeyPressure, First: 64, Second: 0}, midiPage{})
+	if hand.force != 76.0/127 {
 		t.Errorf("with the harder key let go it is %v", hand.force)
 	}
 }

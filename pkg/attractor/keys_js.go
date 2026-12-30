@@ -37,7 +37,7 @@ type keyboard struct {
 	stereo  keysStereo
 	tone    keysTone
 	arp     keyArp
-	pedal   keyPedal
+	pedal   keysynth.Pedal
 	hand    harmony.ChordHand // the chords held (figurehand_js.go)
 	on      bool
 	ctx     js.Value          // shared ctx while the lease is held
@@ -386,7 +386,7 @@ func (k *keyboard) allOff() {
 		k.soundOff(m)
 	}
 	k.hand.Clear()
-	clear(k.pedal.kept)
+	k.pedal.Forget()
 	k.mouse = keyFinger{note: -1}
 	clear(k.fingers)
 }
