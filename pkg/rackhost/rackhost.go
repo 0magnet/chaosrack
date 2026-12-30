@@ -1371,6 +1371,15 @@ func randomPose() [3]float64 {
 // sceneBack is what the model is drawn on: the panel's own near-black.
 var sceneBack = color.RGBA{10, 13, 20, 255}
 
+// coverColor is c for a picture that hides what is behind it: a step of blue
+// off the scene's background, which is seen through, where it is that.
+func coverColor(c color.RGBA) color.RGBA {
+	if c == sceneBack {
+		c.B ^= 1
+	}
+	return c
+}
+
 // modelControl is the id of the control that says what the model is: the
 // model bay's selector.
 func (r *Rack) modelControl() string {

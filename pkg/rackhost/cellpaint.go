@@ -59,15 +59,6 @@ func cellPicture(cols, rows int) *image.RGBA {
 	return image.NewRGBA(image.Rect(0, 0, cols*cellW, rows*cellH))
 }
 
-// coverColor is c for a picture that hides what is behind it: a step of blue
-// off the scene's background, which is seen through, where it is that.
-func coverColor(c color.RGBA) color.RGBA {
-	if c == sceneBack {
-		c.B ^= 1
-	}
-	return c
-}
-
 // paintCell paints the cell at column x, row y: rune ch in fg over bg.
 func paintCell(m *image.RGBA, x, y int, ch rune, fg, bg color.RGBA) {
 	x0, y0 := x*cellW, y*cellH
