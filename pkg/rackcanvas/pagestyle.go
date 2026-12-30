@@ -125,10 +125,13 @@ func (c *Canvas) pageTextStyled(item int, it *rackpic.Item, text string, r, clip
 	runes := []rune(text)
 	if it.Vertical != 0 || (len(runes) > 1 && it.H > 2.5*it.W) {
 		pitch := min(float64(r.Dy())/float64(len(runes)), float64(f.height())+spacing)
+		if it.LetterPitch > 0 {
+			pitch = it.LetterPitch * c.scale
+		}
 		cx := (r.Min.X + r.Max.X) / 2
 		for k, ch := range runes {
 			s := string(ch)
-			f.draw(c.Image, image.Pt(cx-f.width(s)/2, r.Min.Y+int(float64(k)*pitch)), ink, s, clip)
+			f.draw(c.Image, image.Pt(cx-f.width(s)/2, r.Min.Y+int(math.Round((float64(k)+0.5)*pitch-float64(f.height())/2))), ink, s, clip)
 		}
 		return true
 	}
@@ -290,8 +293,8 @@ func (c *Canvas) pageResetArrow(it *rackpic.Item, r, clip image.Rectangle) {
 	if fs <= 0 {
 		fs = float64(r.Dy())
 	}
-	rad, w := 0.28*fs, max(1, 0.1*fs)
-	cx, cy := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2+0.05*fs
+	rad, w := 0.28*fs, max(0.9, 0.08*fs)
+	cx, cy := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2-0.07*fs
 	mirror := 1.0 // ↺ turns anticlockwise and ends at the right
 	if it.Text == "↻" {
 		mirror = -1
@@ -300,14 +303,14 @@ func (c *Canvas) pageResetArrow(it *rackpic.Item, r, clip image.Rectangle) {
 		a := deg * math.Pi / 180
 		return cx + mirror*rad*math.Cos(a), cy - rad*math.Sin(a)
 	}
-	const from, to, steps = 120.0, 420.0, 24
+	const from, to, steps = 142.0, 440.0, 24
 	x0, y0 := at(from)
 	for i := 1; i <= steps; i++ {
 		x1, y1 := at(from + (to-from)*float64(i)/steps)
 		bar(c.Image, x0, y0, x1, y1, w, ink, clip)
 		x0, y0 = x1, y1
 	}
-	head := 0.32 * fs
+	head := 0.27 * fs
 	bar(c.Image, x0, y0, x0+mirror*head, y0, w, ink, clip)
 	bar(c.Image, x0, y0, x0, y0+head, w, ink, clip)
 }

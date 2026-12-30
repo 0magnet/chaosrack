@@ -264,6 +264,9 @@ func (c *Canvas) drawPart(p *part, r, clip image.Rectangle) {
 		} else {
 			fill(c.Image, clip, colorScreenDark)
 		}
+		if it.Border != nil && c.pageOn() {
+			frame(c.Image, r, max(1, int(math.Round(c.scale))), rackpic.RGB(*it.Border), clip)
+		}
 	case partDisplay:
 		back, ink := colorDisplayBack, colorDisplayInk
 		if it.Fill != nil {

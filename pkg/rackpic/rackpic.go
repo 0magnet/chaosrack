@@ -103,6 +103,16 @@ type Item struct {
 	BorderBottom *int `json:"ob,omitempty"`
 	// Highlight is a line a pixel high lit inside the box's top edge.
 	Highlight *int `json:"hi,omitempty"`
+	// Veil is a background too clear to stand for what is under it, laid over
+	// that: its color and how opaque it is.
+	Veil []float64 `json:"vl,omitempty"`
+	// Path is a line in Ink over the box, as an SVG path has it (M, L, C, S and Q),
+	// and PathBox how wide and high its drawing is and how wide the line.
+	Path    string    `json:"pa,omitempty"`
+	PathBox []float64 `json:"pb,omitempty"`
+	// LetterPitch is from one letter to the next down a Vertical text, in the
+	// panel's pixels.
+	LetterPitch float64 `json:"lp,omitempty"`
 	// Text, in Ink, aligned "" (left), "r" or "c"; Vertical stacks it one
 	// letter under another, as the P-unit's legend is printed.
 	Text     string `json:"t,omitempty"`
@@ -411,5 +421,5 @@ func ParseCanvases(s string) (*Canvases, error) {
 func (it *Item) TitleOnly() bool {
 	return it != nil && it.Title != "" && it.Fill == nil && it.Border == nil && it.Round == 0 &&
 		it.Gradient == nil && it.CornerRadius == 0 && it.BorderBottom == nil && it.Highlight == nil &&
-		it.Text == "" && it.FontFace == "" && len(it.Ticks) == 0 && it.Canvas == 0 && it.Angle == nil && it.Mark == ""
+		it.Text == "" && it.Path == "" && len(it.Veil) == 0 && it.FontFace == "" && len(it.Ticks) == 0 && it.Canvas == 0 && it.Angle == nil && it.Mark == ""
 }

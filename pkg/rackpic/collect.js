@@ -86,15 +86,16 @@
   function unpowered() { return document.body.classList.contains("rack-unpowered"); }
 
   // A CSS color as 0xRRGGBB, or -1 for none (absent, or all but transparent).
-  // A color with some transparency is mixed with black at its alpha: the panel
-  // is dark, and that is near enough to what it is drawn over.
+  // A color with some transparency is mixed with the ground of a module at its alpha,
+  // which is what nearly all of them are drawn over.
   function rgb(s) {
     var m = /rgba?\(([^)]+)\)/.exec(s || "");
     if (!m) return -1;
     var p = m[1].split(",").map(Number);
     var a = p.length === 4 ? p[3] : 1;
     if (a < 0.1) return -1;
-    return ((p[0] * a) << 16) | ((p[1] * a) << 8) | (p[2] * a);
+    var over = function (at, ground) { return Math.round(p[at] * a + ground * (1 - a)); };
+    return over(0, 13) << 16 | over(1, 16) << 8 | over(2, 19);
   }
   // The fill of a gradient: its second stop, which for the panel's knob
   // bodies (a highlight, the body, a shadow) is the body.
@@ -171,7 +172,7 @@
   }
 
   // hintOf is what an empty field says in its own place.
-  function hintOf(e) { return PAINT && e.tagName === "INPUT" && !e.value ? e.placeholder || "" : ""; }
+  function hintOf(e) { return e.tagName === "INPUT" && !e.value ? e.placeholder || "" : ""; }
 
   // screenUnseen is whether e is a picture laid over the Video monitor's screen,
   // which the screen's own item stands for (attractor panelcanvas.js).
@@ -194,6 +195,19 @@
     if (a === undefined) {
       a = parseFloat(getComputedStyle(e).opacity) * fadeOf(e.parentElement);
       R.fades.set(e, a);
+    }
+    return a;
+  }
+
+  // turnOf is how far e is drawn turned in the frame, in degrees clockwise: by
+  // its own transform and by those of what it stands in.
+  function turnOf(e) {
+    if (!e || e === R.frame) return 0;
+    var a = R.turns.get(e);
+    if (a === undefined) {
+      var m = /^matrix\(([-\d.e]+), ([-\d.e]+)/.exec(getComputedStyle(e).transform);
+      a = (m ? Math.atan2(parseFloat(m[2]), parseFloat(m[1])) * 180 / Math.PI : 0) + turnOf(e.parentElement);
+      R.turns.set(e, a);
     }
     return a;
   }
@@ -297,6 +311,9 @@
       bg = gradient(img);
     }
     if (bg >= 0) { it.b = bg; any = true; }
+    // One too clear to stand for what is under it is laid over that.
+    var veil = bg < 0 && /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(cs.backgroundColor);
+    if (veil && +veil[4] > 0) { it.vl = [veil[1] << 16 | veil[2] << 8 | +veil[3], +veil[4]]; any = true; }
     if (cs.borderRadius.indexOf("50%") >= 0 || parseFloat(cs.borderRadius) >= Math.min(b[2], b[3]) * k / 2) it.r = 1;
     if (parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle !== "none") {
       var bo = rgb(cs.borderTopColor);
@@ -312,7 +329,7 @@
     var u = ue.offsetWidth ? ue.getBoundingClientRect().width / k / ue.offsetWidth : 1 / cssScale();
     var lg = /^linear-gradient\((rgba?\([^)]+\)), (rgba?\([^)]+\))\)$/.exec(img);
     if (lg && rgb(lg[1]) >= 0 && rgb(lg[2]) >= 0) { it.g = [rgb(lg[1]), rgb(lg[2])]; any = true; }
-    var cap = PAINT && e.classList.contains("pushbtn") ? pressShade(img) : null;
+    var cap = /pushbtn|recbtn/.test(e.className) ? pressShade(img) : null;
     if (cap) { it.g = cap; any = true; }
     var rad = parseFloat(cs.borderTopLeftRadius);
     if (!it.r && rad >= 1) it.rr = round1(rad * u);
@@ -415,7 +432,12 @@
         it.t = t.slice(0, 40);
         it.f = fg;
         // A cell's label is written down it, upright (panel.css .plabel).
-        if (/^vertical/.test(cs.writingMode) && cs.textOrientation === "upright") it.v = 1;
+        if (/^vertical/.test(cs.writingMode) && cs.textOrientation === "upright") {
+          it.v = 1;
+          var letters = document.createRange();
+          letters.selectNodeContents(e);
+          it.lp = round2(letters.getBoundingClientRect().height / k / Array.from(t).length);
+        }
         if (cs.textAlign === "right" || cs.textAlign === "end") it.al = "r";
         else if (cs.textAlign === "center") it.al = "c";
         // A left-aligned text sits in by its padding (a module's name, 8px).
@@ -437,17 +459,21 @@
         it.fs = round1(parseFloat(cs.fontSize) * u);
         if (parseInt(cs.fontWeight, 10) >= 600) it.fw = 1;
         var ls = parseFloat(cs.letterSpacing);
-        if (ls > 0) it.ls = round1(ls * u);
+        if (ls) it.ls = round1(ls * u);
         var tg = /(rgba?\([^)]+\)) 0px 0px ([\d.]+)px/.exec(cs.textShadow || "");
         if (tg && parseFloat(tg[2]) > 0 && rgb(tg[1]) >= 0) it.tg = rgb(tg[1]);
         var tk = parseFloat(cs.webkitTextStrokeWidth);
         if (tk > 0) it.tk = Math.round(tk * u * 100) / 100;
         // A letter on a knob's cap turns with its pointer (.knob-ptr>.knob-cap).
-        var kp = e.closest && e.closest(".knob-ptr");
-        var kt = kp && getComputedStyle(kp).transform;
-        if (kt && kt !== "none") {
-          var km = new DOMMatrix(kt), ka = PAINT ? parseFloat(kp.style.getPropertyValue("--a")) : NaN;
-          it.tt = isNaN(ka) ? Math.round(Math.atan2(km.b, km.a) * 1800 / Math.PI) / 10 : round1(ka);
+        // Any other text drawn turned, as a dial's degrees, says so too.
+        var kp = e.closest && e.closest(".knob-ptr"), tn = turnOf(e);
+        var ka = PAINT && kp ? parseFloat(kp.style.getPropertyValue("--a")) : NaN;
+        if (kp || Math.abs(tn) > 0.05) it.tt = round1(isNaN(ka) ? tn : ka);
+        // The box of a turned text is about its middle, as large as it is unturned.
+        if (Math.abs(tn) > 0.05 && e.offsetWidth) {
+          var ow = e.offsetWidth * u, oh = e.offsetHeight * u;
+          it.x = round1(it.x + (it.w - ow) / 2); it.y = round1(it.y + (it.h - oh) / 2);
+          it.w = round1(ow); it.h = round1(oh);
         }
         any = true;
       }
@@ -455,6 +481,14 @@
 
     // A dot-matrix display that says nothing still shows its unlit dots.
     if (!it.t && it.dn > 0 && dmdInk >= 0) { it.ff = "dmd"; it.f = dmdInk; any = true; }
+
+    // A wave round its selector's knob is a line, sent as the drawing has it.
+    var wire = !PAINT && e.classList.contains("knob-dial-wave") && e.querySelector("path");
+    if (wire) {
+      var vb = wire.ownerSVGElement.viewBox.baseVal;
+      it.pa = wire.getAttribute("d"); it.pb = [vb.width, vb.height, parseFloat(wire.getAttribute("stroke-width"))];
+      it.f = rgb(cs.color); any = true;
+    }
 
     // A canvas is a picture of its own: the item says where it is, and
     // R.canvases samples it at the size a front end asks for.
@@ -518,7 +552,7 @@
       }
     }
     // A phosphor's mark lies from the knob outward: a bar about its middle too.
-    if (PAINT && e.classList.contains("ph-trace")) {
+    if (e.classList.contains("ph-trace")) {
       var pm = /^matrix\(([-\d.e]+), ([-\d.e]+)/.exec(cs.transform);
       var pw = parseFloat(cs.height) * u, ph = parseFloat(cs.width) * u, px = it.x + it.w / 2, py = it.y + it.h / 2;
       if (pm) {
@@ -565,6 +599,8 @@
     // A cell's resets, its step knob and its step's display, whose control
     // is the cell's (rackhost, step.go).
     if (e.classList.contains("steprst")) return "steprst";
+    // An inner knob's own, which leaves the rest of its cell (cellUnderRow).
+    if (e.classList.contains("rst-under")) return "rstunder " + e.getAttribute("data-resets");
     if (e.classList.contains("rst")) {
       // With the controls it resets, as the page noted them (resetsNote),
       // or its cell's.
@@ -697,7 +733,7 @@
     R.gen++;
     R.els = []; R.rects = []; R.places = []; R.inputs = []; R.texts = []; R.at = new WeakMap();
     R.dirty.clear(); R.rescan.clear(); R.full = false;
-    R.frame = f; R.key = layoutKey(f); R.fades = new Map();
+    R.frame = f; R.key = layoutKey(f); R.fades = new Map(); R.turns = new Map();
     var items = [];
     var all = f.getElementsByTagName("*");
     for (var i = 0; i < all.length; i++) {
@@ -715,7 +751,7 @@
     var f = frameEl();
     if (!f) return JSON.stringify({ err: "the page has no rack panel" });
     var fr = f.getBoundingClientRect(), k = kscale(f), items = [], put = function (e) { var it = item(e, fr, k); if (it) items.push(it); };
-    R.fades = new Map();
+    R.fades = new Map(); R.turns = new Map();
     (function walk(p) {
       for (var e = p.firstElementChild; e; e = e.nextElementSibling) {
         var b = box(e, fr, k), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
@@ -783,7 +819,7 @@
       var d = t.getElementsByTagName("*");
       for (var j = 0; j < d.length; j++) touched.add(d[j]);
     });
-    R.dirty.clear(); R.rescan.clear(); R.fades = new Map();
+    R.dirty.clear(); R.rescan.clear(); R.fades = new Map(); R.turns = new Map();
     var items = {}, n = 0;
     // Gone: an element of the last picture taken out of the panel.
     touched.forEach(function (e) {
@@ -824,7 +860,7 @@
   // shows and has no index is counted in R.unindexed.
   R.fresh = function () {
     var f = R.frame, fr = f.getBoundingClientRect(), k = kscale(f), items = {}, seen = new Set();
-    R.fades = new Map(); R.unindexed = [];
+    R.fades = new Map(); R.turns = new Map(); R.unindexed = [];
     Array.prototype.forEach.call(f.getElementsByTagName("*"), function (e) {
       var i = R.at.get(e), it = itemPlaced(e, i, fr, k);
       if (i !== undefined) { items[i] = it; seen.add(i); } else if (it) R.unindexed.push(e);

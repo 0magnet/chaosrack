@@ -441,6 +441,14 @@ func (c *Canvas) pageItemDrawOpaque(item int, it *rackpic.Item, r, clip image.Re
 			fill(c.Image, r.Intersect(clip), rackpic.RGB(*it.Fill))
 		}
 	}
+	if len(it.Veil) == 2 {
+		veil := rackpic.RGB(int(it.Veil[0]))
+		veil.A = uint8(math.Round(255 * it.Veil[1]))
+		blend(c.Image, r.Intersect(clip).Intersect(c.Image.Rect), veil)
+	}
+	if it.Path != "" && len(it.PathBox) == 3 && it.Ink != nil {
+		c.pagePath(it, clip)
+	}
 	if len(it.Stripes) > 0 {
 		c.pageStripes(it, r, clip)
 	}

@@ -132,6 +132,8 @@ func (c *Canvas) pageStripes(it *rackpic.Item, r, clip image.Rectangle) {
 	period := st[0]
 	left := float64(c.rack.Min.X) + it.X*c.scale - c.offset[0]
 	right := left + it.W*c.scale
+	// A band is whole pixels wide, those whose middles it has, as a browser draws it.
+	at := func(x float64) int { return int(math.Ceil(x - 0.5)) }
 	for b := 1; b+2 < len(st); b += 3 {
 		from, to, col := st[b], st[b+1], rackpic.RGB(int(st[b+2]))
 		for k := math.Floor(-to / period); ; k++ {
@@ -140,7 +142,11 @@ func (c *Canvas) pageStripes(it *rackpic.Item, r, clip image.Rectangle) {
 			if x0 >= right {
 				break
 			}
-			fillCover(c.Image, max(x0, left), float64(r.Min.Y), min(x1, right), float64(r.Max.Y), col, clip)
+			if x1 <= left {
+				continue
+			}
+			first, wide := at(max(x0, left)), max(1, int(math.Round(x1-x0)))
+			fill(c.Image, image.Rect(first, r.Min.Y, min(first+wide, at(right)), r.Max.Y).Intersect(clip), col)
 		}
 	}
 }
