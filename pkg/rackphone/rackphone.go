@@ -127,6 +127,16 @@ func PagesOf(mw float64, slots int, aw float64) Pages {
 	return p
 }
 
+// PageAt is the first page that shows x, in the module's own units.
+func (p Pages) PageAt(x float64) int {
+	for i, start := range p.Starts {
+		if x < start+p.Width {
+			return i
+		}
+	}
+	return len(p.Starts) - 1
+}
+
 // Spot is the page of a module shown.
 type Spot struct{ Module, Page int }
 

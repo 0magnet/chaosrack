@@ -129,3 +129,15 @@ func TestStepThroughPages(t *testing.T) {
 		t.Error("tab titles wrong")
 	}
 }
+
+func TestPageAt(t *testing.T) {
+	p := PagesOf(1000, 10, 360) // three slots a page, the last overlapping
+	for _, c := range []struct {
+		x    float64
+		want int
+	}{{0, 0}, {299, 0}, {301, 1}, {899, 2}, {950, 3}, {1200, 3}} {
+		if got := p.PageAt(c.x); got != c.want {
+			t.Errorf("%v is on page %d, want %d", c.x, got, c.want)
+		}
+	}
+}
