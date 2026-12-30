@@ -231,7 +231,7 @@ func inputBind(canvas js.Value, r *canvasrack.Rack) {
 	on("contextmenu", false, func(e js.Value) { e.Call("preventDefault") })
 	on("wheel", false, func(e js.Value) {
 		e.Call("preventDefault")
-		down, click := controlhand.WheelMoved(e)
+		down, click := wheelEvent(e).Moved()
 		if down == 0 {
 			return
 		}
@@ -396,5 +396,19 @@ func linkLoad(r *canvasrack.Rack, link string) {
 	}
 	for _, s := range skipped {
 		fmt.Fprintln(os.Stderr, "chaosrack-canvas: the link's", s)
+	}
+}
+
+// wheelEvent is what wheel event e says.
+func wheelEvent(e js.Value) controlhand.WheelEvent {
+	number := func(key string) float64 {
+		if v := e.Get(key); v.Type() == js.TypeNumber {
+			return v.Float()
+		}
+		return 0
+	}
+	return controlhand.WheelEvent{
+		DeltaX: number("deltaX"), DeltaY: number("deltaY"), Unit: int(number("deltaMode")),
+		TurnX: number("wheelDeltaX"), TurnY: number("wheelDeltaY"), Shift: e.Get("shiftKey").Truthy(),
 	}
 }

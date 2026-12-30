@@ -9,7 +9,6 @@ import (
 
 	"github.com/0magnet/progterm/glterm"
 
-	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 )
@@ -131,7 +130,7 @@ func (l *panelList) show() {
 	})
 	dom.On(l.shade, "wheel", func(_ js.Value, a []js.Value) any {
 		a[0].Call("preventDefault")
-		if down, _ := controlhand.WheelMoved(a[0]); down != 0 {
+		if down, _ := wheelEvent(a[0]).Moved(); down != 0 {
 			l.pointer(a[0], glterm.WheelDown, glterm.Press)
 		}
 		return nil
@@ -165,7 +164,7 @@ func (l *panelList) pointer(e js.Value, button glterm.Button, action glterm.Acti
 	if !l.closed {
 		m := glterm.MouseEvent{X: float32(e.Get("clientX").Float() * l.scale), Y: float32(e.Get("clientY").Float() * l.scale), Button: button, Action: action}
 		if button == glterm.WheelDown {
-			down, _ := controlhand.WheelMoved(e)
+			down, _ := wheelEvent(e).Moved()
 			m.Scroll = float32(down * l.scale)
 		} else if e.Get("pointerType").String() != "mouse" {
 			m.Mods = rackcanvas.ModFinger

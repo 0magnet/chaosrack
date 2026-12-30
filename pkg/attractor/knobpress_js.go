@@ -83,6 +83,20 @@ var knobRoll controlhand.WheelRoll
 
 // wheelNotch is what wheel event e steps a control by: 1 up, -1 down, or 0.
 func wheelNotch(e js.Value) int {
-	down, click := controlhand.WheelMoved(e)
+	down, click := wheelEvent(e).Moved()
 	return knobRoll.Notches(down, e.Get("timeStamp").Float(), click)
+}
+
+// wheelEvent is what wheel event e says.
+func wheelEvent(e js.Value) controlhand.WheelEvent {
+	number := func(key string) float64 {
+		if v := e.Get(key); v.Type() == js.TypeNumber {
+			return v.Float()
+		}
+		return 0
+	}
+	return controlhand.WheelEvent{
+		DeltaX: number("deltaX"), DeltaY: number("deltaY"), Unit: int(number("deltaMode")),
+		TurnX: number("wheelDeltaX"), TurnY: number("wheelDeltaY"), Shift: e.Get("shiftKey").Truthy(),
+	}
 }
