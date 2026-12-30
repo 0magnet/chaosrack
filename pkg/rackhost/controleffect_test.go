@@ -198,6 +198,7 @@ var unfelt = []struct {
 	{"string-play string-note", "waits for a hand on the figure (handsound_test.go)", false},
 	{"fvf-rout", "asks a server, and the native rack has none", true},
 	{"syn-name", "names the preset being saved", false},
+	{"preset-list preset-name", "is for the presets saved, and there are none (presets_test.go)", false},
 	{"syn-outl", "holds a frozen curve as text", false},
 	{"measure-mode water-touch grid-back basins-hand escape-hand lyapunovmap-hand knobmap-hand buddhabrot-hand mandelbulb-hand mandelbox-hand quatjulia-hand", "waits for the mouse on the picture", false},
 	{"looks-bank looks-store looks-change looks-length looks-start looks-chain looks-every looks-carry looks-shape", "says how a look comes, or is the projector's (looks_test.go)", false},
@@ -497,6 +498,7 @@ var trialRules = []trialRule{
 	{"loop-snd", trial{mute: true, sets: append(loopLoaded(4), "syn-preset", "organ", "loop-rec", "1"), size: 20}},
 	{"loop-", trial{mute: true, sets: append(loopLoaded(4), "loop-rec", "1"), size: 20}},
 
+	{"whitney-low whitney-play", trial{model: "whitney", mute: true, sets: []string{"whitney-dots", "48", "whitney-phase", "0.335", "whitney-run", "1", "whitney-play", "1"}, size: 20}},
 	{"mp-loop", trial{file: true, mute: true, sets: []string{"mp-play", "1"}, size: 32}},
 	{"mp-play", trial{file: true, mute: true, size: 16}},
 	{"mp-", trial{file: true, mute: true, sets: []string{"mp-play", "1"}, size: 16}},

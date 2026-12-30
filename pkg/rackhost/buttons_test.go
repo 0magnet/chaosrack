@@ -11,7 +11,7 @@ import (
 )
 
 // notPressed are the parts drawn as buttons are that only show something.
-var notPressed = []string{"Gate lamp — ", "Tuned — ", "chord — the lowest note held", "Fine trim — ", "RR — ", "DET — ", "LAM — ", "Machine re-kicks", " — "}
+var notPressed = []string{"Gate lamp — ", "Tuned — ", "chord — the lowest note held", "Fine trim — ", "RR — ", "DET — ", "LAM — ", "Machine re-kicks", " — ", "The beam's circuit frequency"}
 
 // buttonLike reports whether it is a button or a switch by its size and its title.
 func buttonLike(it *rackpic.Item) bool {

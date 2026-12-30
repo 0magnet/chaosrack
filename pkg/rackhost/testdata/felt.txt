@@ -351,8 +351,6 @@ persist-export
 persist-trail
 phosphor
 power-sw
-preset-list
-preset-name
 radio-power
 rainbow-freq
 rhythm-lvl

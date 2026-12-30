@@ -181,7 +181,7 @@ func (d *deskView) sync() {
 	kept := d.wins[:0]
 	for _, w := range d.wins {
 		switch {
-		case w.shell != nil && !w.shell.running():
+		case w.shell != nil && w.shell.pty != nil && !w.shell.running(): // one that never began says why
 		case w.anim != nil && w.anim.ended():
 			w.anim.close()
 		default:
