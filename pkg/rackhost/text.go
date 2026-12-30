@@ -57,6 +57,8 @@ func (r *Rack) textSet(id, v string) {
 	case id == videoFind:
 		r.findShow("Video", v)
 		r.televisionFind()
+	case id == presetName:
+		r.presetText(id)
 	case id == stlPath:
 		if v == "" {
 			return

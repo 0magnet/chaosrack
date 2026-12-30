@@ -13,32 +13,21 @@ package attractor
 
 import (
 	"strconv"
-	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/preset"
 )
 
 var patchStoArm bool
 
-const patchSlots = 8
-const patchStoreKey = "wasmstuff-patchbank"
-
-// patchBank returns the stored snapshots (always patchSlots entries).
-func patchBank() []string {
-	bank := make([]string, patchSlots)
-	raw, ok := lsGet(patchStoreKey)
-	if !ok {
-		return bank
-	}
-	parts := strings.Split(raw, "\x1f")
-	for i := 0; i < len(parts) && i < patchSlots; i++ {
-		bank[i] = parts[i]
-	}
-	return bank
+// patchBank is the snapshots stored.
+func patchBank() preset.Bank {
+	raw, _ := lsGet(preset.BankKey)
+	return preset.BankDecode(raw)
 }
 
-func patchBankStore(bank []string) { lsSet(patchStoreKey, strings.Join(bank, "\x1f")) }
+func patchBankStore(bank preset.Bank) { lsSet(preset.BankKey, bank.Encode()) }
 
 // recallSerializedState resets to defaults, then re-applies the snapshot.
 //
@@ -127,7 +116,7 @@ func buildPatchBank() {
 		return nil
 	})
 	bankRow.Call("appendChild", sto)
-	for i := range patchSlots {
+	for i := range preset.BankSlots {
 		b := dom.Doc.Call("createElement", "button")
 		b.Set("className", "pslot")
 		if bank[i] != "" {

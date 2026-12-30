@@ -205,6 +205,11 @@ type Rack struct {
 	// saveDir is where takes and exports are written, "" for the working
 	// directory (SaveDirSet).
 	saveDir string
+	// still is STILL, views the Presets module, and pressed what the button just pressed
+	// does with no lock held (Act).
+	still   stillShot
+	views   presetDeck
+	pressed func() error
 	// persistSaved is where PERSIST's E last wrote its STL (persistexport.go).
 	persistSaved string
 	// video is the scene as live video, nil without --video-out (videoout.go).
@@ -356,6 +361,7 @@ func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 	r.findKeys()
 	r.findDrums()
 	r.findLooper()
+	r.presetParts()
 	return r, nil
 }
 
@@ -651,6 +657,11 @@ func (r *Rack) set(id, value string) error {
 		}
 	case "modmx-dest", "modmx-depth", "modmx-src", "modmx-shape":
 		r.modSet(id)
+	case presetSaved:
+		if err := r.set(presetName, v); err != nil {
+			return err
+		}
+		r.presetText(id)
 	case "bg-visual", "skin-visual":
 		r.backFollow()
 	default:
@@ -1174,8 +1185,13 @@ func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 		}
 		// The Matrix's pads, tabs and Clear, which are not controls.
 		if m := r.markAt(x, y); m != "" && r.press(m) {
+			then := r.pressed
+			r.pressed = nil
 			r.mu.Unlock()
 			r.sound.tell()
+			if then != nil {
+				return then()
+			}
 			return nil
 		}
 	}
@@ -1200,6 +1216,9 @@ func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 		}
 		return r.Set(id, "1")
 	case c.IsSelect:
+		if len(c.Options) == 0 {
+			return nil
+		}
 		step := 1
 		if kind == "wheel" && delta < 0 {
 			step = -1
@@ -1420,6 +1439,12 @@ func (r *Rack) sceneMade(w, h int, shape float64, crossed bool) (*rackpic.Image,
 	}
 	if !powered {
 		return m, err
+	}
+	r.mu.Lock()
+	still := m != nil && r.stillTake()
+	r.mu.Unlock()
+	if still {
+		r.stillSave(rgbaOfPic(m))
 	}
 	// After the video monitor keeps the frame, so narration is not fed back.
 	// The Grid's labels under it, in a take only with their own switch.

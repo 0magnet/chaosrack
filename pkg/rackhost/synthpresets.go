@@ -37,6 +37,7 @@ func (r *Rack) StoreSet(s Store) {
 	raw, _ := s.Load(keysynth.UserPresetsKey)
 	r.synthPresets = preset.Decode(raw)
 	r.synthPresetsShow()
+	r.viewPresetsShow("")
 	r.standRestore()
 	r.looks.ready, r.room.ready = false, false // what they keep is read when next wanted
 }

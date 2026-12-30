@@ -653,51 +653,11 @@ func resetAll() {
 	// Alpha=0: don't paint over the host page's bg (SVG logo etc).
 	glctx.GL.Call("clearColor", 0, 0, 0, 0)
 
-	// Reset the remaining effect switches to their defaults — dispatch 'change'
-	// so each effect's own handler applies it (single source of truth). Layout
-	// prefs (dock edge, interface size) and the Fullscreen toggle
-	// are intentionally left alone.
-	//
-	// So is "preset-on", for the same reason and one more: recalling a preset
-	// runs this function first, so listing the Presets module here would make
-	// every recall close the drawer the recall was made from — unless the
-	// preset happened to have been saved with it open.
-	type switchDefault struct {
-		id  string
-		def bool
-	}
-	swDefaults := []switchDefault{
-		{"spect-fill", false},
-		{"handles-on", false}, {"desk-pass", false}, {"desk-contain", false}, {"lissajou-keys", false},
-		{"jam-sw", false}, {"radio-loop", false}, {"radio-shuffle", false},
-		{"ring-sw", false}, {"grid-ovl", false}, {"sect-sw", false}, {"phys-sw", false},
-		{"grid-lbl", true}, {"grid-log", false}, {"grid-lbl-rec", false}, {"grid-back", false},
-		{"persist-model", false}, {"persist-sweep", false},
-		// Through their change, as a press would: their P-unit buttons light
-		// from it (POINTS +, TRAIL +, MAP I).
-		{"use-points", false}, {"swarm-sw", false}, {"density-sw", false}, {"persist-trail", false}, {"gradient-reverse", false},
-		{"color-key-sw", false}, // MAP K: the color key (colorkey_js.go), off until asked for
-		{"water-touch", true},   // DRIVE P: a drag makes waves (water_js.go)
-		{"cell-clear", false}, {MutateSheetID, false},
-		{"beam-rest", false}, {"scope-grat", true}, // the graticule is what makes the trace measurable
-		// Back to recording the full canvas. This one is here because of what
-		// it LEAVES BEHIND: choosing a region draws a dashed outline that dims
-		// everything outside it, and the outline stays after the selection is
-		// made, on purpose, so the chosen area is not something to remember.
-		// Switching back to "full" is what clears it — and someone who does not
-		// know that reaches for Reset All, which is exactly what that button is
-		// for. Without this it was the one piece of screen furniture the button
-		// could not remove.
-		{"rec-region-sw", false},
-	}
-	for _, s := range moduleSwitches() {
-		if !s.Kept && !EffectName(s.ID) { // a name follows its knob
-			swDefaults = append(swDefaults, switchDefault{s.ID, s.FirstOn})
-		}
-	}
-	for _, s := range swDefaults {
-		if sw := dom.Doc.Call("getElementById", s.id); sw.Truthy() && sw.Get("checked").Bool() != s.def {
-			sw.Set("checked", s.def)
+	// The switches (resetall.go), each through its change, so its own handler
+	// applies it.
+	for _, s := range ResetSwitches() {
+		if sw := dom.Doc.Call("getElementById", s.ID); sw.Truthy() && sw.Get("checked").Bool() != s.On {
+			sw.Set("checked", s.On)
 			dom.Fire(sw, "change")
 		}
 	}

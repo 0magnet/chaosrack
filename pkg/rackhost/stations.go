@@ -234,27 +234,27 @@ func textEnd(text string, n int) string {
 	return text
 }
 
+// itemMark says that item i is the button mark, for one the catalog has no mark on.
+func (r *Rack) itemMark(i int, mark string) {
+	if i < 0 || r.pic.Items[i].Mark == mark {
+		return
+	}
+	it := *r.pic.Items[i]
+	it.Mark = mark
+	if base, ok := r.mx.base[i]; ok {
+		base.Mark = mark
+		r.mx.base[i] = base
+	} else {
+		r.mx.base[i] = it
+		r.mx.marked = append(r.mx.marked, i)
+	}
+	r.setItemAlways(i, &it)
+}
+
 // stationKeysMark says on the panel's items which button is which: the catalog has
 // no marks on those that only the page used.
 func (r *Rack) stationKeysMark() {
-	mark := func(i int, mark string) {
-		if i < 0 {
-			return
-		}
-		it := *r.pic.Items[i]
-		if it.Mark == mark {
-			return
-		}
-		it.Mark = mark
-		if base, ok := r.mx.base[i]; ok {
-			base.Mark = mark
-			r.mx.base[i] = base
-		} else {
-			r.mx.base[i] = it
-			r.mx.marked = append(r.mx.marked, i)
-		}
-		r.setItemAlways(i, &it)
-	}
+	mark := r.itemMark
 	mark(r.itemNamed(findSearchTitles["Radio"]), "btn "+radioSearch)
 	mark(r.itemNamed(findSearchTitles["Video"]), "btn "+videoSearch)
 	if keys := r.itemNamed("Presets — six stations"); keys >= 0 {

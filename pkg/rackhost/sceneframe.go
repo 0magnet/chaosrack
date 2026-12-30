@@ -86,11 +86,16 @@ func (r *Rack) SceneFrameAmong(w, h int, around image.Rectangle) (*sceneframe.Fr
 	recording := r.rec.on
 	recDue, vid := r.rec.due(at), r.video
 	outSize, outDue := r.looksOutputWants(w, h, at)
-	if vidDue := vid.due(at); recDue || vidDue || outDue && powered {
-		if outDue = outDue && !recDue && !vidDue && powered; outDue {
+	vidDue := vid.due(at)
+	stillDue := !recDue && !vidDue && r.stillTake()
+	if recDue || vidDue || stillDue || outDue && powered {
+		if outDue = outDue && !recDue && !vidDue && !stillDue && powered; outDue {
 			f.CaptureSize = outSize
 		} else {
 			f.CaptureSize = image.Pt(recSize(w, h, 1))
+		}
+		if stillDue {
+			f.CaptureSize = image.Pt(w, h)
 		}
 		if vidDue {
 			f.CaptureSize = image.Pt(fitSize(w, h, vid.w, vid.h)) // its shape kept, letterboxed after
@@ -98,6 +103,9 @@ func (r *Rack) SceneFrameAmong(w, h int, around image.Rectangle) (*sceneframe.Fr
 		f.Capture = func(m *image.RGBA) {
 			if outDue {
 				r.looksOutputTake(m, at)
+			}
+			if stillDue {
+				r.stillSave(m)
 			}
 			if recDue {
 				r.scene.captured.Store(m)

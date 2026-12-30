@@ -406,7 +406,7 @@ func (r *Rack) press(mark string) bool {
 		if len(f) > 1 && f[1] == synthPresetDeleteID {
 			return r.synthPresetDelete()
 		}
-		return len(f) > 1 && r.remeasure(f[1])
+		return len(f) > 1 && (r.viewPresetPress(f[1]) || r.remeasure(f[1]))
 	case "set":
 		// A button that is the face of several controls: each to its value.
 		for _, kv := range f[1:] {

@@ -50,3 +50,9 @@ func recallRefusedMode(snapshot string, known func(string) bool) (string, bool) 
 	}
 	return mode, true
 }
+
+// RecallRefused is recallRefusedMode for a rack without a page: the model a stored
+// view names, when there is none of that name.
+func RecallRefused(snapshot string) (model string, refused bool) {
+	return recallRefusedMode(snapshot, knownMode)
+}
