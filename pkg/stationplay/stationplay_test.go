@@ -292,6 +292,9 @@ func TestAnEncryptedStreamPlaysAndAProtectedOneSaysSo(t *testing.T) {
 }
 
 func TestWhatIsNoStationSaysWhy(t *testing.T) {
+	if _, err := ffmpeg.Find(); err != nil {
+		t.Skip("no ffmpeg here")
+	}
 	mux := http.NewServeMux()
 	at := serve(t, mux)
 	answers := map[string][2]string{"/page": {"text/html", "<html>"}, "/text": {"audio/mpeg", "not a sound at all"}, "/list": {"audio/x-scpls", "[playlist]\n"}}
