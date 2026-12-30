@@ -15,9 +15,8 @@ import (
 
 // standardCell makes c a standard cell out of what it was built with: a label
 // and a range, a selector or a switch, its knob where it has one already. A part
-// that is not there is added, dark and turning nothing. The cell's name display
-// holds legendChars characters.
-func standardCell(c js.Value, legendChars int) {
+// that is not there is added, dark and turning nothing.
+func standardCell(c js.Value) {
 	if c.Get("classList").Call("contains", "pu").Bool() {
 		return // one already
 	}
@@ -25,7 +24,7 @@ func standardCell(c js.Value, legendChars int) {
 	if !c.Call("querySelector", ".u-step").Truthy() {
 		bankStepNone(c)
 	}
-	programLegends(c, legendChars)
+	programLegends(c)
 	if top := c.Call("querySelector", ".punit-top"); !top.Call("querySelector", ".dmdval").Truthy() {
 		readout := dotDisplayN("", false, bankValChars)
 		readout.Get("classList").Call("add", "dmdval")

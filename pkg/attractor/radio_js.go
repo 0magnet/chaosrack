@@ -452,7 +452,7 @@ func radioKnob(holder, sel js.Value, name func() string, prog trioProgram, reset
 		return
 	}
 	trioPrograms[sel.Get("id").String()] = prog
-	standardCell(cell, radioLabelChars)
+	standardCell(cell)
 	if rst := cell.Call("querySelector", ".rst:not(.steprst)"); rst.Truthy() {
 		dom.On(rst, "click", func(js.Value, []js.Value) any { reset(); return nil })
 	}
@@ -535,10 +535,6 @@ func radioStepTrio(sel js.Value, next, home, prev string, toHome func()) trioPro
 		lit: func() int { return -1 },
 	}
 }
-
-// radioLabelChars is how long the knobs' label displays are: the longest
-// label, COUNTRY, so the four are one length.
-const radioLabelChars = 7
 
 // tuneReadout is what the TUNE knob's display says for the station the
 // needle is on: its frequency on FM and AM, its name on NET, and a song's number.

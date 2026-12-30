@@ -64,13 +64,10 @@ func sizeLEDField(el js.Value, lo, hi float64, dec int, signed bool) {
 	if signed {
 		chars++ // sign column
 	}
-	// Not sized to its digits: a readout is a full display or a half one
-	// (panel.css --disp-full, --disp-half), so two knobs side by side carry
-	// the same part whatever their ranges. A full one holds seven digits, a
-	// half one three.
+	// Not sized to its digits: every readout is the full display, seven digits, so two
+	// knobs side by side carry the same part whatever their ranges.
 	el.Get("style").Set("textAlign", "right")
 	el.Call("setAttribute", "data-chars", strconv.Itoa(chars))
-	el.Get("classList").Call("toggle", "disp-half", chars <= 3)
 }
 
 // wheelNudge makes scrolling over an LED readout step the paired (usually

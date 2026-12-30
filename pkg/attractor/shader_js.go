@@ -406,8 +406,8 @@ func shaderKnobLabel(id, label, letter string) {
 	if label == "" {
 		label = letter
 	}
-	if len(label) > 6 {
-		label = label[:6]
+	if len(label) > labelChars {
+		label = label[:labelChars]
 	}
 	lbl.Set("textContent", label)
 	// The bank shows it on the dot display before it (programLegends).

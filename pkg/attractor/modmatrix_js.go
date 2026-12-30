@@ -470,7 +470,7 @@ func modMxEditCol() js.Value {
 	trioPrograms["modmx-depth"] = trioNone
 	trioPrograms["modmx-shape"] = selectorTrio("modmx-shape", "trio.modmx-shape")
 	for _, c := range [...]js.Value{dc, pc, sc} {
-		standardCell(c, radioLabelChars)
+		standardCell(c)
 	}
 	wireTrios()
 	syncTriosIn(col, ".trio")

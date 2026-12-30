@@ -237,7 +237,7 @@ func (p modulePage) standard(m *RackModule, mod js.Value) {
 		} else {
 			trioPrograms[d.ID] = trioNone
 		}
-		standardCell(cell, standardLabelChars)
+		standardCell(cell)
 		if d.Inner != nil {
 			small := smallSelectorOf(d.Inner)
 			knob := small.mount(cell)
@@ -264,9 +264,6 @@ func (p modulePage) standard(m *RackModule, mod js.Value) {
 	wireTrios()
 	syncTriosIn(grid, ".trio")
 }
-
-// standardLabelChars is how long the name display of these cells is.
-const standardLabelChars = 8
 
 // switchesWire has m's switches do what they do.
 func (p modulePage) switchesWire(m *RackModule) {

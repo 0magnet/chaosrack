@@ -88,19 +88,8 @@ func bankModelSlots(model string, shared [][]string, pos []int, n int) []bankSlo
 	return out
 }
 
-// The rack's character displays come in two sizes, full and half, the widths
-// of panel.css's --disp-full and --disp-half, which a seven-segment readout
-// has too: seven digits or three. A display for a number or a name is one or
-// the other, never sized to what it happens to say, or every readout in the
-// rack is a part of its own.
-const (
-	dispFullChars = 8
-	dispHalfChars = 4
-)
-
 // bankValChars is how many characters a bank position's readout holds, a
-// setting's name or a number alike. The legends down the cells' edges are
-// sized by bankChars instead.
+// setting's name or a number alike.
 const bankValChars = dispFullChars
 
 // readoutText is a seven-segment readout's text as a character display

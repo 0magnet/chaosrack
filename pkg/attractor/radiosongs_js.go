@@ -587,6 +587,6 @@ func radioRangeKnob(holder, slider js.Value) (display js.Value) {
 	holder.Call("appendChild", makeKnob(slider, js.Undefined(), true, false, true))
 	trioPrograms[slider.Get("id").String()] = trioNone
 	cell.Call("setAttribute", "data-stops", "") // the song's start and its end
-	standardCell(cell, radioLabelChars)
+	standardCell(cell)
 	return cell.Call("querySelector", ".dmdval")
 }

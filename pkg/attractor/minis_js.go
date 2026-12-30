@@ -145,7 +145,7 @@ func lendReadout(col, led js.Value, giveBack func()) *readoutLoan {
 			// The printed label stays, hidden, as the cell's name for its
 			// tooltips; the display is what is seen.
 			lbl.Get("classList").Call("add", "loansrc")
-			l.legend = dotDisplayN(l.home, true, bankMaxChars)
+			l.legend = dotDisplayN(l.home, true, labelChars)
 			l.legend.Get("classList").Call("add", "loanlbl")
 			lbl.Get("parentNode").Call("insertBefore", l.legend, lbl)
 		}

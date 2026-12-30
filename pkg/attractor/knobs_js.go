@@ -426,7 +426,7 @@ func selectorKnobReadout(sel js.Value) js.Value {
 	knob := selk.makeSelectorKnob(sel)
 	knob.Get("classList").Call("add", "knob-ring")
 	stack.Call("appendChild", knob)
-	readout := dotDisplayN("", false, optionChars(sel))
+	readout := dotDisplayN("", false, dispFullChars)
 	readout.Get("classList").Call("add", "selk-readout")
 	set := func() {
 		idx := max(sel.Get("selectedIndex").Int(), 0)
@@ -986,18 +986,6 @@ const (
 	// legends (CAM, .5) clear of everything.
 	skirtCellGapPx = 8.0
 )
-
-// optionChars is the display a selector's readout needs: half, when every
-// option's name fits four characters, and full otherwise.
-func optionChars(sel js.Value) int {
-	opts := sel.Get("options")
-	for i := range opts.Length() {
-		if len([]rune(displayText(opts.Index(i).Get("text").String()))) > dispHalfChars {
-			return dispFullChars
-		}
-	}
-	return dispHalfChars
-}
 
 // An ENDLESS selector (data-endless on its select) has its positions all the
 // way round the knob, the first at the bottom where a stopped knob's gap is,

@@ -34,19 +34,8 @@ import (
 // position cannot be reprogrammed from a knob into a switch, so a category
 // whose models mix them has a section of each, each as big as its biggest.
 
-// bankChars is how many characters a bank's displays hold: its longest
-// legend, but never fewer than bankMinChars nor more than bankMaxChars. Every
-// display in a bank is the same size, whatever it is showing, because it is
-// one part fitted to every position.
-var bankChars = bankMinChars
-
 // bankControls is how many of its bay's controls each bank model has.
 var bankControls = map[string]int{}
-
-const (
-	bankMinChars = 3
-	bankMaxChars = 6 // "offset", "radius", "stacks"
-)
 
 // buildBankRow is a bank category's one bay: its head and its bank. A family
 // dial, if the category has one, is on the head's MODEL knob (buildBayRotary).
@@ -56,34 +45,6 @@ const (
 // a bay that someday holds a model with no step, or a step by another name,
 // shows that on the same part.
 func buildBankRow(label string, own []string, cells map[string][]js.Value, steps map[string]js.Value, shared, hidden, tail []js.Value, groups []bankGroup, gcells [][]js.Value) []js.Value {
-	// One display size for the whole bay, head and bank alike.
-	bankChars = bankMinChars
-	measure := func(c js.Value) {
-		if n := c.Call("getAttribute", "data-chars"); n.Truthy() { // a placeholder (banklazy_js.go)
-			if v, err := strconv.Atoi(n.String()); err == nil {
-				bankChars = max(bankChars, min(bankMaxChars, v))
-			}
-			return
-		}
-		ls := c.Call("querySelectorAll", ".u-lbl, .plabel, .twoway-name, option")
-		for i := range ls.Get("length").Int() {
-			bankChars = max(bankChars, min(bankMaxChars, len([]rune(ls.Index(i).Get("textContent").String()))))
-		}
-	}
-	for _, mode := range own {
-		for _, c := range cells[mode] {
-			measure(c)
-		}
-		if s, ok := steps[mode]; ok {
-			measure(s)
-		}
-	}
-	for _, cs := range gcells {
-		for _, c := range cs {
-			measure(c)
-		}
-	}
-
 	var some js.Value
 	var free []string
 	for _, mode := range own {
@@ -256,14 +217,12 @@ func eqSlotID(label string) string { return "eqslot-" + categorySlug(label) }
 
 // newPUnit is model mode's parameter p built as a P-unit is (buildParamUnitAs):
 // a selector without a card's knob, so nothing is built to be thrown away.
-// It is finished by bankPosition when the bank is laid out, not here: every
-// display in a bank is one size, the bank's longest legend (bankChars), and
-// that is known only once every cell in it is.
+// It is finished by bankPosition when the bank is laid out.
 func newPUnit(mode string, p paramDef) js.Value { return buildCategoryParamCellAs(mode, p, true) }
 
 // bankPosition makes c a P-unit, one of the bank's positions: the one part, its
 // legend display, and its three buttons.
-func bankPosition(c js.Value) { standardCell(c, bankChars) }
+func bankPosition(c js.Value) { standardCell(c) }
 
 // bankColumns is how many columns a bank has: the rest of its bay, after the
 // head. As many as the model with the most controls would need is fewer, and
@@ -365,7 +324,7 @@ func buildBankModule(label string, modes []string, cells map[string][]js.Value) 
 // a second display that reads the option it is on: a bank selector serves
 // several models with different options, so the ring of printed option names
 // it had is not on the panel, and the display says the setting instead.
-func programLegends(c js.Value, legendChars int) {
+func programLegends(c js.Value) {
 	c.Get("classList").Call("add", "dmdcell")
 	if v := c.Call("querySelector", ".u-val"); v.Truthy() {
 		// Fixed by the bank's CSS: a readout that sized itself to its
@@ -376,7 +335,7 @@ func programLegends(c js.Value, legendChars int) {
 	for i := range ls.Get("length").Int() {
 		l := ls.Index(i)
 		l.Get("classList").Call("add", "dmdlbl")
-		l.Get("parentNode").Call("insertBefore", dotDisplayN(l.Get("textContent").String(), true, legendChars), l)
+		l.Get("parentNode").Call("insertBefore", dotDisplayN(l.Get("textContent").String(), true, labelChars), l)
 	}
 	if v := c.Call("querySelector", ".punit-top>.u-val:not(.swhidden):not(.dmdmirror)"); v.Truthy() && v.Get("style").Get("display").String() != "none" {
 		mirrorReadout(v)
@@ -451,7 +410,7 @@ func setDotText(win js.Value, text string) {
 	if panelGLWrote(win, text) {
 		return
 	}
-	n := bankChars
+	n := dispFullChars
 	if c, err := strconv.Atoi(win.Call("getAttribute", "data-chars").String()); err == nil && c > 0 {
 		n = c
 	}
@@ -544,7 +503,7 @@ func unassignedControl(model js.Value) js.Value {
 	strip(".dmdwin", func(e js.Value) {
 		n, err := strconv.Atoi(e.Call("getAttribute", "data-chars").String())
 		if err != nil || n < 1 {
-			n = bankChars
+			n = dispFullChars
 		}
 		d := dotDisplayN("", e.Get("classList").Call("contains", "dmdv").Bool(), n)
 		for _, k := range []string{"dmdval", "dmdnum"} {
@@ -841,7 +800,7 @@ func bankCustomCells(defs []paramDef) bool {
 		row, col := bankStepRow, 1
 		if d.ID == "custom-dt" {
 			uniformBankCell(c) // the bank's part, without the buttons a step has none of
-			programLegends(c, bankChars)
+			programLegends(c)
 			makeTurning(c)
 			c.Get("classList").Call("add", "pu")
 		} else {

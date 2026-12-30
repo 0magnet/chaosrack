@@ -10,8 +10,7 @@ package attractor
 //
 // A model's own cells start as placeholders: one empty element each, which
 // stands in the bank's grid where the cell will (the bank's plan only counts
-// positions), and says how many characters its name takes (bankChars). The
-// first time the model is shown (syncBankCells), each is replaced by the
+// positions). The first time the model is shown (syncBankCells), each is replaced by the
 // cell, built from the parameter's value as it is then — which is where a
 // model's settings live while another is showing — and given what every
 // bank cell gets (bankPosition). A model's step waits the same way. Shared
@@ -19,7 +18,6 @@ package attractor
 // unassigned positions are copies of one of them.
 
 import (
-	"strconv"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -39,13 +37,6 @@ type bankLazyCell struct {
 func bankPlaceholder(mode string, p paramDef) js.Value {
 	ph := dom.Doc.Call("createElement", "div")
 	ph.Set("className", "punit bankwait")
-	// The name its display will need: its label, or the longest a selector's
-	// positions take, which is the bank's widest.
-	n := len([]rune(p.Label))
-	if len(paramLabels[p.ID]) > 0 {
-		n = bankMaxChars
-	}
-	ph.Call("setAttribute", "data-chars", strconv.Itoa(n))
 	bankLazy[mode] = append(bankLazy[mode], bankLazyCell{ph: ph, build: func() js.Value { return newPUnit(mode, p) }})
 	return ph
 }
@@ -54,7 +45,6 @@ func bankPlaceholder(mode string, p paramDef) js.Value {
 func bankStepPlaceholder(mode string, p paramDef) js.Value {
 	ph := dom.Doc.Call("createElement", "div")
 	ph.Set("className", "punit bankwait stepcell")
-	ph.Call("setAttribute", "data-chars", strconv.Itoa(len([]rune(p.Label))))
 	ph.Call("setAttribute", "data-mode", mode)
 	build := func() js.Value {
 		c := buildCategoryStepCell(mode, p)
@@ -67,7 +57,7 @@ func bankStepPlaceholder(mode string, p paramDef) js.Value {
 
 // stepCellPU makes a step's cell a P-unit with no buttons: a step has none.
 func stepCellPU(c js.Value) {
-	programLegends(c, bankChars)
+	programLegends(c)
 	makeTurning(c)
 	c.Get("classList").Call("add", "pu")
 }
