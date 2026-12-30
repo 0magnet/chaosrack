@@ -353,7 +353,7 @@ func (g *GridModel) Hear(f *GridModelFrame) {
 	if f.Seconds > 0 {
 		g.Sound.Hear(f.Fresh, f.Rate)
 	}
-	FigureSeenFrom(g.Sound, f.Rows)
+	FigureSeenFrom(g.Sound, f.Rows, [3]float64{})
 	if o, ok := g.Sound.(Outlined); ok {
 		// Only what it takes up at its largest: Reach is a ball round that.
 		g.fitPoints(o.Outline())

@@ -44,6 +44,20 @@ func (f *sceneFraming) eye(zoom float64) float64 {
 	return float64(attractor.ZoomDist(own, float32(f.snug), float32(zoom)))
 }
 
+// eyeAt is where the camera stands at zoom from the figure posed at angle, in the
+// figure's own axes, or its middle for a view that is not framed yet.
+func (f *sceneFraming) eyeAt(angle [3]float64, zoom float64) (eye [3]float64) {
+	if f.of == "" || f.reach <= 0 {
+		return eye
+	}
+	eye = attractor.BoundsMid(f.fit)
+	far, toward := f.eye(zoom), poseOf(angle)[2]
+	for i := range eye {
+		eye[i] += far * toward[i]
+	}
+	return eye
+}
+
 // scale is the View.Scale that shows the figure from there. The XY, unless the
 // Lattice draws it, is flat at XYScale (xy_js.go xyDeflection).
 func (f *sceneFraming) scale(key string, inLat bool, zoom float64) float64 {

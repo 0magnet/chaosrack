@@ -51,10 +51,11 @@ func (*beamLook) SeenFrom(beampath.View) {}
 
 // FigureSeenFrom tells f which side it is seen from, if it writes: across is
 // where in the picture's own directions each of the model's axes goes, a row
-// each for across, up and toward the viewer.
-func FigureSeenFrom(f SoundFigure, rows [3][3]float64) {
+// each for across, up and toward the viewer, and eye where the viewer is among them,
+// or the middle for one very far off.
+func FigureSeenFrom(f SoundFigure, rows [3][3]float64, eye [3]float64) {
 	if b, ok := f.(BeamFigure); ok {
-		b.SeenFrom(beampath.View{Across: rows[0], Up: rows[1], Toward: rows[2]})
+		b.SeenFrom(beampath.View{Across: rows[0], Up: rows[1], Toward: rows[2], Eye: eye})
 	}
 }
 

@@ -75,7 +75,7 @@ func renderSoundFigure(cmd *cobra.Command, l, r []float32) error {
 		pose, _ := attractor.OpeningPose(m.Key, attractor.OpeningFlat(m.Key, attractor.KnobDefault))
 		renderSpin = pose[:]
 	}
-	attractor.FigureSeenFrom(f, drawOptions().View.Rows())
+	attractor.FigureSeenFrom(f, drawOptions().View.Rows(), [3]float64{})
 	ext := strings.ToLower(filepath.Ext(renderOut))
 	if ext != ".gif" && !isVideo(renderOut) {
 		if renderFrames > 1 {

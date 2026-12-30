@@ -255,6 +255,7 @@ type Rack struct {
 	// viewAngle is the scene's pose as last drawn, for what turns with the view
 	// (the Lattice's programs).
 	viewAngle [3]float64
+	viewEye   [3]float64 // and where the camera then stood, in the figure's axes
 	// settings are the names of the controls whose positions have them, where
 	// the catalog has none (settings.go).
 	settings map[string]attractor.Setting
@@ -1639,6 +1640,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	angle := s.angle
 	r.mu.Lock()
 	r.showAngles(angle)
+	r.viewEye = s.framing.eyeAt(angle, zoom)
 	r.outlineLook()
 	r.chordsFollow()
 	r.mu.Unlock()
