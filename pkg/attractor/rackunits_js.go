@@ -567,6 +567,7 @@ func fitFrameToWidth(f js.Value) {
 			st.Set("marginRight", "auto")
 			frameFit.sig = "-"
 		}
+		ruleWidthSet(f, 1)
 		return
 	}
 	k := min(avail/want, 1)
@@ -576,6 +577,7 @@ func fitFrameToWidth(f js.Value) {
 		k = 0.6
 	}
 	k *= layout.zoom
+	ruleWidthSet(f, k)
 	left := "0"
 	if over := avail - want*k; over > 0 { // zoomed down it is narrower than the panel
 		left = strconv.FormatFloat(over/2, 'f', 2, 64) + "px"
@@ -606,6 +608,23 @@ func fitFrameToWidth(f js.Value) {
 	frameFit.k = k
 	frameHeightWatch(f)
 	frameBottom(f)
+}
+
+// ruleWidthSet has the rules between the columns of frame f be a pixel of the
+// screen wide with the frame drawn at k (panel.css --krule). A little more than
+// that, so that a rounding never leaves a pixel's middle just outside one.
+func ruleWidthSet(f js.Value, k float64) {
+	if dpr := js.Global().Get("devicePixelRatio").Float(); dpr > 0 {
+		k *= dpr
+	}
+	wide := "" // the stylesheet's own
+	if k > 0 && k < 1 {
+		wide = strconv.FormatFloat(1.02/k, 'f', 3, 64) + "px"
+	}
+	st := f.Get("style")
+	if st.Call("getPropertyValue", "--krule").String() != wide {
+		st.Call("setProperty", "--krule", wide)
+	}
 }
 
 // frameHeightWatch watches frame f's height, which the browser reports after

@@ -318,7 +318,10 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    anyone having to remember to ask for one. Modules whose controls are too
    wide for a standard column — the Console, Record and the Patchbay — have no
    such row at all, so they are unaffected. */
-.punit-grid,.vmrow,.vmaxrow{background:repeating-linear-gradient(to right,transparent 0 calc(var(--kpitch) - var(--kseam) - 2*var(--kedge) - 2px),#2a333c calc(var(--kpitch) - var(--kseam) - 2*var(--kedge) - 2px) calc(var(--kpitch) - var(--kseam) - 2*var(--kedge) - 1px),transparent calc(var(--kpitch) - var(--kseam) - 2*var(--kedge) - 1px) calc(var(--kpitch) - 1px),#2a333c calc(var(--kpitch) - 1px) var(--kpitch));}
+/* A rule is --krule wide, a pixel of the screen however small the frame is drawn
+   (ruleWidthSet). A pixel of the page is less than that in a frame scaled down,
+   and a band of a gradient that no pixel's middle is in is not drawn at all. */
+.punit-grid,.vmrow,.vmaxrow{--kr1:calc(var(--kpitch) - var(--kseam) - 2*var(--kedge) - 2px);background:repeating-linear-gradient(to right,transparent 0 var(--kr1),#2a333c var(--kr1) calc(var(--kr1) + var(--krule,1px)),transparent calc(var(--kr1) + var(--krule,1px)) calc(var(--kpitch) - var(--krule,1px)),#2a333c calc(var(--kpitch) - var(--krule,1px)) var(--kpitch));}
 /* Framing lines down the outer edges of a module's control area — the same rule
    that separates columns from each other, now separating them from the edge. */
 .punit-grid,.vmrow,.vmaxrow{border-left:1px solid #2a333c;border-right:1px solid #2a333c;}

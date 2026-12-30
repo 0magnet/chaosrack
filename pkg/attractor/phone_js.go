@@ -319,6 +319,7 @@ func phonePlace() {
 	st.Set("top", pxStr(a.Module.Y))
 	st.Set("width", pxStr(fw))
 	st.Set("transformOrigin", "0 0")
+	ruleWidthSet(f, k)
 	st.Set("transform", "translate("+fmtPx(-k*left)+","+fmtPx(-k*top)+") scale("+strconv.FormatFloat(k, 'f', 4, 64)+")")
 	st.Set("clipPath", "inset("+fmtPx(top)+" "+fmtPx(max(0, fw-left-p.Width))+" "+fmtPx(max(0, fh-bottom))+" "+fmtPx(left)+")")
 	phoneMixerNames(m, p, phone.spot.Page)
