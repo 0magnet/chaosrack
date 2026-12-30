@@ -90,6 +90,7 @@ Desk — run this app inside a desktop: the desk becomes the environment, its pa
 The scene keeps running behind.
 Open a terminal, the host shell or the file manager from the desk's Applications menu.
 The OTHER way to have the desk is as a MODEL (Solids → desk), where the whole desktop is drawn into the scene and turns with it.
+This switch is the page's alone. A native window already stands on your own desktop, so there it does nothing.
 
 ### Motion
 

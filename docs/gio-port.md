@@ -98,6 +98,7 @@ ones say by what.
 | 38 | No graticule stood under Lissajous and Graphic Artist, nor under a model shown with a phosphor | closed: pkg/rackhost scopeface.go draws the page's lines (attractor's scopeface.go). With a phosphor on, the native frame colors them with the trace, and the page keeps them gray |
 | 39 | Rack bay did nothing and no module or bay could be moved | closed: pkg/rackhost rackmetal.go paints the frame and rackstand.go stands the bays as the page packs them, from the same code (attractor's bayorder.go) and the same stored keys. A phone, where one module fills the panel, has no header to carry |
 | 40 | No reaction strip | closed: the Gio window has the page's, over the panel, while an agent calls on --mcp (giochrome reactions.go, rackhost reactions.go). X11 and the terminal have none |
+| 41 | Desk does nothing | left: a native window stands on the person's own desktop, which has the panel, the task button and the terminal that Desk gives a browser tab |
 
 The GPU model view (phase 3 below) closed the rest of gap 6
 and freed much of the browser's thread for gap 15. The winbox-go Gio port
