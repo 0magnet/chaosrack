@@ -24,13 +24,13 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"image"
 	"syscall/js"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/gifenc"
 )
 
-// Twelve frames a second (RecGIFRate) is a compromise: the delay gifenc writes is
-// 12/100s, so this plays back at about the speed it was recorded, and every extra
-// frame is a full palettization at stop time. RecGIFFramesMost caps a clip at about a
+// Twelve frames a second (RecGIFRate) is a compromise: every extra frame is a full
+// palettization at stop time. RecGIFFramesMost caps a clip at about a
 // minute, so a forgotten recording cannot fill the tab. Reaching it stops the recording
 // rather than dropping frames, because a clip that silently skips is worse than a short
 // one.
@@ -45,6 +45,7 @@ import (
 type gifRecorder struct {
 	recording bool
 	frames    []*image.RGBA
+	at        []time.Time
 	timer     js.Value
 	tickFn    js.Func
 }
@@ -123,7 +124,7 @@ func (g *gifRecorder) startGIFRecording() {
 	k := RecGIFScale(sw, sh)
 	dw, dh := float64(int(sw*k)), float64(int(sh*k))
 	ensureScratch(dw, dh)
-	g.frames = g.frames[:0]
+	g.frames, g.at = g.frames[:0], g.at[:0]
 	g.recording = true
 
 	g.tickFn = dom.FuncOf(func(this js.Value, a []js.Value) any {
@@ -152,7 +153,7 @@ func (g *gifRecorder) startGIFRecording() {
 		if len(frame.Pix) >= n {
 			js.CopyBytesToGo(frame.Pix, js.Global().Get("Uint8Array").New(data.Get("buffer")))
 		}
-		g.frames = append(g.frames, frame)
+		g.frames, g.at = append(g.frames, frame), append(g.at, time.Now())
 		if len(g.frames) >= RecGIFFramesMost {
 			// Stop rather than drop: a clip that silently skips frames looks
 			// like the app stuttering.
@@ -177,14 +178,19 @@ func (g *gifRecorder) stopGIFRecording() {
 		js.Global().Call("clearInterval", g.timer)
 		g.timer = js.Undefined()
 	}
-	frames := g.frames
+	frames, ended := g.frames, time.Now()
 	g.frames = nil
 	if len(frames) == 0 {
 		return
 	}
 
+	// The clip ends a frame after its last one, however late it is stopped.
+	if last := g.at[len(g.at)-1].Add(time.Second / RecGIFRate); ended.After(last) {
+		ended = last
+	}
+	delays := gifenc.Delays(g.at, ended)
 	var buf bytes.Buffer
-	if err := gifenc.EncodeRGBA(&buf, frames, gifenc.DefaultDelay); err != nil {
+	if err := gifenc.EncodeTimed(&buf, frames, delays); err != nil {
 		js.Global().Get("console").Call("warn", "gif encode: "+err.Error())
 		return
 	}

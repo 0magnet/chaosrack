@@ -133,17 +133,7 @@ func (t *gifTake) End(at time.Time) Written {
 	if full := t.at[0].Add(time.Duration(t.most) * t.pace.every); len(t.at) == t.most && at.After(full) {
 		at = full
 	}
-	g := &gif.GIF{Image: t.pictures}
-	// A GIF's times are hundredths of a second, each rounded from the take's start so that
-	// they do not add up to another length.
-	hundredths := func(at time.Time) int { return int(at.Sub(t.at[0]).Milliseconds() / 10) }
-	for i := range t.at {
-		next := at
-		if i+1 < len(t.at) {
-			next = t.at[i+1]
-		}
-		g.Delay = append(g.Delay, max(hundredths(next)-hundredths(t.at[i]), 2))
-	}
+	g := &gif.GIF{Image: t.pictures, Delay: gifenc.Delays(t.at, at)}
 	w := Written{Length: at.Sub(t.at[0])}
 	var b bytes.Buffer
 	if w.Err = gif.EncodeAll(&b, g); w.Err == nil {

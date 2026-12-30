@@ -18,6 +18,7 @@ import (
 	"image/gif"
 	"io"
 	"sort"
+	"time"
 )
 
 // DefaultDelay is the frame delay in hundredths of a second — about 8 frames a
@@ -131,17 +132,44 @@ func Encode(w io.Writer, frames []*image.Paletted, delay int) error {
 	return gif.EncodeAll(w, g)
 }
 
+// Delays is how long each frame shows, in hundredths of a second, for frames taken
+// at and a clip that ends at end. Each is rounded from the clip's start, so that they
+// do not add up to another length.
+func Delays(at []time.Time, end time.Time) []int {
+	hundredths := func(t time.Time) int { return int(t.Sub(at[0]).Milliseconds() / 10) }
+	delays := make([]int, 0, len(at))
+	for i := range at {
+		next := end
+		if i+1 < len(at) {
+			next = at[i+1]
+		}
+		// Players show a frame of less than 2 for longer.
+		delays = append(delays, max(hundredths(next)-hundredths(at[i]), 2))
+	}
+	return delays
+}
+
 // EncodeRGBA is the whole job for callers that have raw frames: build the
 // palette from them, convert each, and write the GIF.
 func EncodeRGBA(w io.Writer, frames []*image.RGBA, delay int) error {
 	if len(frames) == 0 {
 		return nil
 	}
+	return Encode(w, palettized(frames), delay)
+}
+
+// EncodeTimed is EncodeRGBA with a delay for each frame, as Delays gives them.
+func EncodeTimed(w io.Writer, frames []*image.RGBA, delays []int) error {
+	return gif.EncodeAll(w, &gif.GIF{Image: palettized(frames), Delay: delays})
+}
+
+// palettized is the frames in one palette, made of their own colors.
+func palettized(frames []*image.RGBA) []*image.Paletted {
 	pal := AdaptivePalette(frames)
 	memo := make(map[uint32]uint8, 4096)
 	out := make([]*image.Paletted, 0, len(frames))
 	for _, f := range frames {
 		out = append(out, Palettize(f, pal, memo))
 	}
-	return Encode(w, out, delay)
+	return out
 }
