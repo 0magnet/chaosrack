@@ -8,6 +8,7 @@ package sceneframe
 
 import (
 	"image"
+	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
@@ -26,6 +27,13 @@ type Frame struct {
 	// Cells are what the frame shows, drawn in order over Background: the
 	// one model, or the Grid's cells.
 	Cells []Cell
+	// Front, when set, is what the Fore knob brings in front of the panel, on a
+	// frame that reaches over it: this frame's top left is at FrontAt in it.
+	Front   *Frame
+	FrontAt image.Point
+	// FrontOver lays Front over this picture too: over the farther part of a model
+	// cut in two, or over the water.
+	FrontOver bool
 	// Background is what the cells are drawn on.
 	Background [3]uint8
 	// Glow is the share of the last frame kept under this one (the XY's
@@ -71,6 +79,41 @@ type Cell struct {
 	Skin []float32
 	// Lines are drawn over the quads.
 	Lines rasterview.Lines
+}
+
+// Widened is c, a cell of a frame of size, in a frame of wide with that frame's top
+// left at at: drawn past its edges, where it filled the frame it was in.
+func (c Cell) Widened(size, wide, at image.Point) Cell {
+	if c.At != (image.Rectangle{Max: size}) {
+		c.At = c.At.Add(at)
+		return c
+	}
+	dx, dy := float32(at.X), float32(at.Y)
+	moved := func(v []float32, stride int) []float32 {
+		v = slices.Clone(v)
+		for i := 0; i+1 < len(v); i += stride {
+			v[i], v[i+1] = v[i]+dx, v[i+1]+dy
+		}
+		return v
+	}
+	c.At = image.Rectangle{Max: wide}
+	c.Skin = moved(c.Skin, 4)
+	c.Quads = slices.Clone(c.Quads)
+	for i := range c.Quads {
+		q := &c.Quads[i]
+		for _, p := range []*[2]float32{&q.BL, &q.BR, &q.TL} {
+			p[0], p[1] = p[0]+dx, p[1]+dy
+		}
+		q.Triangles = moved(q.Triangles, 4)
+	}
+	c.Lines.Size = wide
+	c.Lines.Segments, c.Lines.Points = moved(c.Lines.Segments, rasterview.LinesVertex), moved(c.Lines.Points, rasterview.LinesVertex)
+	c.Lines.Models = slices.Clone(c.Lines.Models)
+	for i := range c.Lines.Models {
+		u := &c.Lines.Models[i].Uniforms
+		u.P = linedraw.ProjectionWidened(u.P, size, wide, at)
+	}
+	return c
 }
 
 // Quad is a picture on a plane, as rasterview.View.RenderQuad draws it: its

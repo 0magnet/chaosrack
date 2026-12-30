@@ -19,9 +19,9 @@ type program struct {
 
 // programs are the layer's GL objects, made once on Gio's context.
 type programs struct {
-	lines, quad, compose, display, show program
-	linesArray, quadArray, emptyArray   glimage.VertexArray
-	buf                                 glimage.Buffer
+	lines, quad, compose, display, show, front program
+	linesArray, quadArray, emptyArray          glimage.VertexArray
+	buf                                        glimage.Buffer
 }
 
 // Lines in the cell's pixels, row 0 the top, as Gio samples a texture.
@@ -130,6 +130,7 @@ func programsNew(f *glimage.Functions) (*programs, error) {
 	link(&p.display, linedraw.FrameVertex, linedraw.FrameDisplayFragment, nil, "uM", "uBackdrop", "uCrtOld", "uHeight", "uBackdropOK", "uBack", "uTint", "uSize",
 		"uWater", "uAmount", "uAspect2", "uTexel", "uCrt", "uCrtOldOK", "uPhColor", "uPhKeep")
 	link(&p.show, linedraw.FrameVertex, showFragment, nil, "uPic", "uDst", "uLinear")
+	link(&p.front, linedraw.FrameVertex, linedraw.FrameFrontFragment, nil, "uPic", "uBack", "uOrigin", "uLinear")
 	if err != nil {
 		return nil, err
 	}

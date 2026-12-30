@@ -58,7 +58,7 @@ var splitFrac float32 = -1
 // splitEpsilon is how close to an end counts as being at that end. A knob is an
 // analog thing and lands on 0.999 as often as on 1, and a two-pass render for
 // a half nobody can see is pure cost.
-const splitEpsilon = 0.02
+const splitEpsilon = ForeEnd
 
 // splitActive reports whether the model has to be drawn on both sides.
 func splitActive() bool {
@@ -125,7 +125,7 @@ func drawAllInFront(mode string, bgOn bool) {
 // to a torus left the attractor's near half hanging over the panel, frozen,
 // while the torus turned behind it.
 func splitDrawing() bool {
-	return splitActive() && (isAttractorMode(run.selectedMode) || splitRegenerates(run.selectedMode))
+	return splitActive() && IsSplit(run.selectedMode)
 }
 
 // splitRegenerates names the modes whose second pass RUNS THE GENERATOR AGAIN

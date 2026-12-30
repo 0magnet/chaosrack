@@ -20,6 +20,11 @@ type sceneRecord struct {
 	persist  bool
 	backdrop *image.RGBA
 	tint     [3]float32
+	// near is the part of the model nearer than the Fore knob's cut, where there is one.
+	near *sceneframe.Frame
+	// around is what the front of the model may cover, the panel with it, in the
+	// frame's pixels.
+	around image.Rectangle
 }
 
 // record is fig and what was heard recorded for the GPU, as draw draws them:
@@ -44,6 +49,12 @@ func (heard heard) record(fig attractor.Figure, n int, o attractor.DrawOptions) 
 // (pkg/sceneframe): its lines and pictures at that size, with what the CPU
 // scene does to a frame after drawing it, as Scene draws it.
 func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
+	return r.SceneFrameAmong(w, h, image.Rect(0, 0, w, h))
+}
+
+// SceneFrameAmong is SceneFrame in a window whose panel the front of the model may
+// cover: around is the scene and the panel, in the frame's pixels.
+func (r *Rack) SceneFrameAmong(w, h int, around image.Rectangle) (*sceneframe.Frame, error) {
 	r.looksStep()
 	if m := r.scene.captured.Swap(nil); m != nil {
 		// The GPU's last picture, for the take.
@@ -56,11 +67,12 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 		r.mu.Unlock()
 	}
 	f := &sceneframe.Frame{Size: image.Pt(w, h), Background: [3]uint8{sceneBack.R, sceneBack.G, sceneBack.B}}
-	rec := &sceneRecord{frame: f}
+	rec := &sceneRecord{frame: f, around: around}
 	_, err := r.drawScene(w, h, 1, rec)
 	f.Glow, f.Persist, f.Backdrop, f.Tint = rec.glow, rec.persist, rec.backdrop, rec.tint
 	f.Crossfade = r.looksCrossfade(w, h)
 	r.mu.Lock()
+	fore := r.foreNow()
 	p, on := r.tubePhosphor()
 	powered := r.powered()
 	on = on && powered
@@ -103,7 +115,9 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 	r.scene.crt = crtState{} // the GPU keeps the afterglow
 	if on {
 		frames := 1.0
-		if !r.scene.crtGPUAt.IsZero() {
+		if rec.near != nil {
+			frames = afterglowGone
+		} else if !r.scene.crtGPUAt.IsZero() {
 			frames = linedraw.FramesSince(now.Sub(r.scene.crtGPUAt).Seconds())
 		}
 		f.Phosphor = &sceneframe.Phosphor{Tube: p, Frames: frames}
@@ -112,8 +126,15 @@ func (r *Rack) SceneFrame(w, h int) (*sceneframe.Frame, error) {
 		r.scene.crtGPUAt = time.Time{}
 	}
 	r.scene.mu.Unlock()
+	if powered {
+		fore.frontMake(rec)
+	}
 	return f, err
 }
+
+// afterglowGone is more frames than a tube's light lasts. The afterglow is off while
+// the Fore knob cuts the model, as on the page.
+const afterglowGone = 1e6
 
 // surface is the tank's heights for a w by h frame to be seen through, as
 // refract reads them. Called with r.mu held.

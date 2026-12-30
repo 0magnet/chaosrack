@@ -1249,6 +1249,9 @@ type scene struct {
 	// monitor is shown again, for the monitor screen, which Canvases reads
 	// holding r.mu and so may not take mu for (setShown).
 	monitor atomic.Pointer[image.RGBA]
+	// near is the part of the last picture drawn on the CPU that is out of the
+	// water, for sceneMade, which holds r.mu, to lay over it.
+	near atomic.Pointer[image.RGBA]
 	// monitorLines is the frame the GPU was last given, whose lines the
 	// monitor shows when no frame was drawn on the CPU (SceneFrame).
 	monitorLines atomic.Pointer[sceneframe.Frame]
@@ -1357,7 +1360,10 @@ func (r *Rack) sceneMade(w, h int, shape float64, crossed bool) (*rackpic.Image,
 		// The finished frame, seen through the water (water.go).
 		d := r.waterSettings()
 		r.water.step(r.sound.now(), r.waterDrive(), d, r.chance)
-		r.water.refract(m, d)
+		if near := r.scene.near.Swap(nil); near != nil || !r.foreNow().all() {
+			r.water.refract(m, d)
+			frontLaid(m, near)
+		}
 	}
 	r.mu.Unlock()
 	if m != nil && on {
@@ -1425,6 +1431,37 @@ func (r *Rack) sceneFigure(key string, heard *heardLinesView) (attractor.Figure,
 	return figureFor(r.params, key, r.knobs(), r.scene.roll)
 }
 
+// rollRate is how fast model key's tube rolls: the Torus's alone does. Called with r.mu held.
+func (r *Rack) rollRate(key string) float64 {
+	if key != "torus" {
+		return 0
+	}
+	return r.number("torus-roll")
+}
+
+// rollOn rolls the tube on for dt seconds, and reports whether it moved. The page turns
+// it rate/20 a frame, at sixty frames a second.
+func (s *scene) rollOn(rate, dt float64) bool {
+	s.roll += rate * attractor.SpinPerUnit * dt
+	return rate != 0
+}
+
+// heardTake has the scene draw from lines, held still until the model is framed.
+func (s *scene) heardTake(lines *heardLinesView, framed bool) {
+	if s.heard = lines; lines != nil {
+		lines.still = !framed
+	}
+}
+
+// sceneDark is a frame with nothing in it, for a model that cannot be drawn.
+func sceneDark(rec *sceneRecord, w, h int) *rackpic.Image {
+	if rec != nil {
+		rec.used = true
+		return nil
+	}
+	return &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)}
+}
+
 // drawScene is the model as w x h pixels, each shape times as tall as wide.
 // With rec set, a model the GPU can draw has its lines recorded in rec
 // instead (SceneFrame), and the image is nil.
@@ -1462,10 +1499,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	run, speed := int(r.number("trail-slider")), r.number("speed-slider")
 	beamSet := r.beamSettings(key, look.dots, ring, inLat)
 	refigure := r.refigure.Swap(false)
-	rollRate := 0.0
-	if key == "torus" {
-		rollRate = r.number("torus-roll")
-	}
+	rollRate := r.rollRate(key)
 	r.playGames()
 	r.needCapture()
 	r.sound.busLook()
@@ -1479,15 +1513,13 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.gridDrift()
 	g := r.gridNow(w, h)
 	r.gridPageFollow(g)
-	var plans []cellPlan
-	if g.n > 1 {
-		plans = r.planCells(key, g)
-	}
+	plans := r.planCells(key, g)
 	sheet := r.sheetOf(key, g, inLat)
 	src := r.gradientSource(g)
 	bd := r.backdrop(key, w, h)
 	shd, shdErr := r.shaderFrame(key, true)
 	bd = r.shaderBehind(bd, key, shd, rec, w, h)
+	fore := r.foreNow()
 	poseTo := r.poseTo
 	r.poseTo = nil
 	var consts map[*float32]float32
@@ -1505,11 +1537,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	s.scale, s.framed, s.trail.ring = 0, nil, ring
 	s.gradient = look.gradient
 	dt := s.frameTime(r.sound.now(), tbc)
-	if rollRate != 0 {
-		// The page turns the tube rate/20 a frame, at sixty frames a second.
-		s.roll += rollRate * attractor.SpinPerUnit * dt
-		refigure = true
-	}
+	refigure = s.rollOn(rollRate, dt) || refigure
 	// A picture on a plane comes up face-on and holds still, as the page sets
 	// its textured planes up: a hand or the rate knobs still turn it.
 	posed, flat, poseTo := r.poseWanted(key, s.posed, poseTo)
@@ -1527,7 +1555,6 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.chordsFollow()
 	r.mu.Unlock()
 
-	newImage := func() *rackpic.Image { return &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)} }
 	recording := rec != nil
 	// Nothing drawn at MODEL's OFF, and the Shader model drawn on the GPU
 	// alone (shader.go).
@@ -1554,9 +1581,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	framingOf := sheet + "|" + strconv.FormatFloat(float64(w)/float64(max(h, 1))/shape, 'f', 3, 64)
 	framed := s.framedAlready(key, framingOf)
-	if s.heard = heardLines; heardLines != nil {
-		heardLines.still = !framed
-	}
+	s.heardTake(heardLines, framed)
 	game := isGame(key)
 	var gameFit [][3]float64
 	switch {
@@ -1577,11 +1602,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	if s.err != nil {
 		// Dark, and why: the panel shows the reason on its status line.
 		s.setShown(nil)
-		if recording {
-			rec.used = true
-			return nil, s.err
-		}
-		return newImage(), s.err
+		return sceneDark(rec, w, h), s.err
 	}
 	o := attractor.DrawOptions{
 		Width: w, Height: h,
@@ -1649,45 +1670,56 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	heard.tubeView(&o.View, inLat, float64(w)/float64(max(h, 1))/shape)
 	s.scale, s.framed = o.View.Scale, o.Fit
 	s.bands.drawn(key, g.n, inLat, o)
+	cut := fore.cutAt(key, s.framing.reach, rec.panelOver())
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
-	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)
+	worn := skinWorn{skin: skin, key: key, shader: shd, fig: fig, o: o, roll: s.roll, cut: cut}
+	skinTris, bd, skinErr := r.skinWear(worn, recording, bd)
 	if !inLat {
 		fig = r.beamFigure(key, fig, o, beamSet, dt)
 	}
 	draw1 := func(f attractor.Figure, o attractor.DrawOptions) *image.RGBA { return heard.draw(look.beaded(f, o)) }
+	draw := func(side rasterview.Cut, again bool, into *sceneframe.Frame) *image.RGBA {
+		o := o
+		o.View.Cut = side
+		if g.n > 1 {
+			return r.drawCells(key, g, plans, fig, o, draw1, paused || again, run, speed, look, into)
+		}
+		if into == nil {
+			r.mu.Lock()
+			fig := r.audioColored(fig, &o.Gradient, src, 0)
+			r.mu.Unlock()
+			return draw1(look.dotted(fig, o, audio, game))
+		}
+		fig, o := look.dotted(fig, o, audio, game)
+		o.View.Spill = rec.around
+		r.recordOne(key, fig, o, src, draw1, into)
+		return nil
+	}
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL
 		// for lineWidth(Line) in them (main.go), a device pixel at Line 1.
 		o.View.LineWidth = heard.lineWidth(look.line)
 		// The lines, for the GPU to draw with what follows them here.
-		if g.n > 1 {
-			r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look, rec.frame)
-		} else {
-			fig, o = look.dotted(fig, o, audio, game)
-			r.recordOne(key, fig, o, src, draw1, rec.frame)
-			if len(skinTris) > 0 {
-				rec.frame.Cells[len(rec.frame.Cells)-1].Skin = skinTris
-			}
-			s.persistFrame(rec.frame, key, pl, time.Now())
+		cut.record(rec, draw)
+		if g.n <= 1 {
+			r.skinRecord(rec, worn, skinTris)
+			s.persistFrame(rec.frame, key, pl.unless(cut.on), time.Now())
 		}
 		s.setShown(nil)
-		s.monitorLines.Store(rec.frame)
-		rec.used, rec.glow, rec.persist, rec.backdrop, rec.tint = true, glowKeep(heard.glow, dt), persist, bd, look.bg
+		s.monitorLines.Store(rec.whole())
+		rec.used, rec.glow, rec.persist, rec.backdrop, rec.tint = true, glowKeep(heard.glow, dt), persist && !cut.on, bd, look.bg
 		return nil, nil
 	}
-	var m *image.RGBA
-	if g.n <= 1 {
-		r.mu.Lock()
-		fig = r.audioColored(fig, &o.Gradient, src, 0)
-		r.mu.Unlock()
-		m = draw1(look.dotted(fig, o, audio, game))
-	} else {
-		m = r.drawCells(key, g, plans, fig, o, draw1, paused, run, speed, look, nil)
-	}
-	s.afterglow(m, glowKeep(heard.glow, dt), persist)
-	s.setShown(m)
-	img := newImage()
+	m := draw(cut.behind(), false, nil)
+	s.afterglow(m, glowKeep(heard.glow, dt), persist && !cut.on)
+	img := &rackpic.Image{W: w, H: h, Px: make([]byte, 3*w*h)}
 	toPixels(img, look.bg, withBackdrop(m, bd))
+	if cut.on {
+		near := draw(cut.before(), true, nil)
+		s.near.Store(near)
+		over(m, near)
+	}
+	s.setShown(m)
 	return img, skinErr
 }
 

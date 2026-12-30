@@ -42,6 +42,12 @@ type persistLook struct {
 	life  float64 // PERSIST's knob: seconds a kept line lasts
 }
 
+// unless is l with nothing kept while the Fore knob cuts the model, as on the page.
+func (l persistLook) unless(cut bool) persistLook {
+	l.model = l.model && !cut
+	return l
+}
+
 // persistLook reads the persistence controls. Called with r.mu held.
 func (r *Rack) persistLook() persistLook {
 	life := r.number("persist-fade")

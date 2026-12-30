@@ -35,6 +35,12 @@ type Chrome interface {
 	Close()
 }
 
+// Fronted is a Chrome that may show the front of the model over the panel.
+type Fronted interface {
+	// FrontShown reports whether it does now.
+	FrontShown() bool
+}
+
 // ChromeEvent is news from the windows: the areas moved, or, when ID is
 // set, a control set from a window, as an equation typed.
 type ChromeEvent struct {

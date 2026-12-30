@@ -52,6 +52,30 @@ void main() {
 }
 `
 
+// FrameFrontFragment is a finished picture with its background left out, for what is
+// in front of the panel and of the water. uLinear decodes it for an sRGB target, and
+// uFlip draws row 0 at the target's top rather than its bottom.
+const FrameFrontFragment = `#version 300 es
+precision highp float;
+uniform sampler2D uPic;
+uniform vec3 uBack;
+uniform vec3 uSize;
+uniform vec3 uOrigin;
+uniform int uLinear;
+uniform int uFlip;
+out vec4 fragColor;
+vec3 linear(vec3 c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+}
+void main() {
+	ivec2 p = ivec2(gl_FragCoord.xy - uOrigin.xy);
+	if (uFlip == 1) { p.y = int(uSize.y) - 1 - p.y; }
+	vec3 c = texelFetch(uPic, p, 0).rgb;
+	if (all(lessThan(abs(c - uBack), vec3(0.5 / 255.0)))) { discard; }
+	fragColor = vec4(uLinear == 1 ? linear(c) : c, 1.0);
+}
+`
+
 // FrameDisplayFragment is the CPU scene's backdrop and tint (rackhost's
 // withBackdrop and toPixels), its water (rackhost's refract, as the page's water_js.go bends its frame:
 // the height packed in R and G, sampled smoothly) and its tube

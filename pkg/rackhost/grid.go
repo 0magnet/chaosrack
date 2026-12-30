@@ -262,9 +262,12 @@ type cellPlan struct {
 	sound [3][]float32
 }
 
-// planCells works out each cell of the frame. Called with r.mu held, after
-// hear, which has fed the models what they draw from.
+// planCells works out each cell of the frame, none for a Grid of one. Called with r.mu
+// held, after hear, which has fed the models what they draw from.
 func (r *Rack) planCells(key string, g gridSet) []cellPlan {
+	if g.n <= 1 {
+		return nil
+	}
 	plans := make([]cellPlan, g.n)
 	r.grid.cols = g.cols
 	if r.grid.hand.cells.Cell() >= 0 {

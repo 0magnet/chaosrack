@@ -48,6 +48,7 @@ func TestThePictureIsBehindTheFlatModels(t *testing.T) {
 // nor uploaded again.
 func TestABackdropIsDrawnAgainOnlyWhenItChanges(t *testing.T) {
 	r := newRack(t)
+	set(t, r, "bg-visual", "terminal")
 	term := newVterm(20, 5, false)
 	quad := func() *image.RGBA {
 		of := backdropOf{kind: "terminal", size: image.Pt(60, 40), palette: r.backPalette(), ground: sceneBack}
@@ -76,7 +77,7 @@ func TestABackdropIsDrawnAgainOnlyWhenItChanges(t *testing.T) {
 		}
 	}
 	set(t, r, "bg-visual", "spectrogram")
-	a, b := r.backdrop("spectrogram", 40, 20), r.backdrop("spectrogram", 41, 20)
+	a, b := r.backdrop("lorenz", 40, 20), r.backdrop("lorenz", 41, 20)
 	if a == b || b.Rect.Dx() != 41 {
 		t.Error("another size is given the old picture")
 	}

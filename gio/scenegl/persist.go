@@ -57,6 +57,16 @@ func (l *Layer) persistDraw(f *glimage.Functions) {
 	if len(push) > 0 {
 		l.ring.Push(g, mode, push)
 	}
+	l.persistKeptDraw(f, look)
+}
+
+// persistKeptDraw adds what is kept, as look has it, to the bound framebuffer.
+func (l *Layer) persistKeptDraw(f *glimage.Functions, look *linedraw.Uniforms) {
+	if l.modelsOff.Load() || l.lines3D == nil || l.ring.Len() == 0 {
+		return
+	}
+	g := l.lgl
+	g.f = f
 	l.lines3D.UniformsSet(look)
 	g.BlendAdd(true)
 	l.ring.Draw(g, look.Now-look.Life)

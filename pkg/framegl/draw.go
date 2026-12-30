@@ -226,6 +226,7 @@ func (d *Drawer) Compose(size image.Point, pane image.Rectangle, f *sceneframe.F
 	if f == nil || pane.Empty() {
 		return
 	}
+	defer d.passes.frontDraw(d, size, pane.Min, f, fresh)
 	if f.Crossfade != nil && d.crossed.draw(d, size, pane, f, fresh) {
 		d.crossed.last, d.crossed.passed = f, true
 		return

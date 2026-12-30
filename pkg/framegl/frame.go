@@ -59,22 +59,29 @@ func (t *drawTarget) ensure(gl GL, size image.Point) bool {
 	return true
 }
 
-// framePasses are the passes' programs and textures: the lines on nothing,
-// the afterglow kept in hist and the finished picture in out, each two
-// textures taken in turn.
-type framePasses struct {
-	compose, display, shown Program
-	lines                   drawTarget
-	hist, out               [2]drawTarget
-	cur                     int
+// framePipe is a frame's way through the passes: the lines on nothing, the
+// afterglow kept in hist and the finished picture in out, each two textures taken
+// in turn.
+type framePipe struct {
+	lines     drawTarget
+	hist, out [2]drawTarget
+	cur       int
 	// histOK and outOK say hist[cur] and out[cur] hold a frame the next
 	// may build on; drawn says out[cur] holds one to show.
 	histOK, outOK, drawn bool
-	backdropTex          any
-	backdropSize         image.Point
-	backdropOf           *image.RGBA // the picture backdropTex holds
-	waterTex             any
-	waterBytes           []byte
+}
+
+// framePasses are the passes' programs and textures.
+type framePasses struct {
+	compose, display, shown, over Program
+	framePipe                     // the scene's
+	// front is that of what the Fore knob brings in front of the panel.
+	front        framePipe
+	backdropTex  any
+	backdropSize image.Point
+	backdropOf   *image.RGBA // the picture backdropTex holds
+	waterTex     any
+	waterBytes   []byte
 	// blankTex is bound to every unit while lines are drawn into a
 	// texture, so no sampler reads the one being drawn into.
 	blankTex any
@@ -101,6 +108,7 @@ func (p *framePasses) programsNew(gl GL) error {
 		"uBackdropOK", "uBack", "uTint", "uSize", "uWater", "uAmount", "uAspect2", "uTexel",
 		"uCrt", "uCrtOldOK", "uPhColor", "uPhKeep")
 	link(&p.shown, frameShowFragment, []string{"uPanel"}, "uSize", "uOrigin")
+	link(&p.over, linedraw.FrameFrontFragment, []string{"uPic"}, "uBack", "uSize", "uOrigin", "uFlip")
 	if err != nil {
 		return err
 	}
@@ -110,7 +118,7 @@ func (p *framePasses) programsNew(gl GL) error {
 }
 
 // forget drops the frames kept: the next frame with passes starts afresh.
-func (p *framePasses) forget() { p.histOK, p.outOK, p.drawn = false, false, false }
+func (p *framePipe) forget() { p.histOK, p.outOK, p.drawn = false, false, false }
 
 // draw shows f on the pane of a canvas size pixels, taking the passes a
 // step first when f is fresh.
@@ -138,25 +146,56 @@ func (p *framePasses) show(d *Drawer, size image.Point, pane image.Rectangle, pi
 	g.Viewport(0, 0, size.X, size.Y)
 }
 
+// frontDraw draws f's Front over the canvas, size pixels, with f's top left at at.
+func (p *framePasses) frontDraw(d *Drawer, size, at image.Point, f *sceneframe.Frame, fresh bool) {
+	if f.Front == nil {
+		p.front.forget()
+		return
+	}
+	if fresh || !p.front.drawn {
+		p.pipeStep(d, f.Front, &p.front)
+	}
+	if !p.front.drawn {
+		return
+	}
+	g, sz := d.gl, p.front.out[p.front.cur].size
+	at = at.Sub(f.FrontAt)
+	back := f.Front.Background
+	g.FramebufferBind(d.target)
+	g.BlendAdd(false)
+	g.Viewport(0, 0, size.X, size.Y)
+	g.ProgramUse(p.over.Prog)
+	g.TextureBind(0, p.front.out[p.front.cur].tex)
+	g.Uniform3f(p.over.Uniforms["uBack"], float32(back[0])/255, float32(back[1])/255, float32(back[2])/255)
+	g.Uniform3f(p.over.Uniforms["uSize"], float32(sz.X), float32(sz.Y), 0)
+	g.Uniform3f(p.over.Uniforms["uOrigin"], float32(at.X), float32(size.Y-at.Y-sz.Y), 0)
+	g.Uniform1i(p.over.Uniforms["uFlip"], 1)
+	g.VertexArrayBind(d.emptyArray)
+	g.DrawArrays(Triangles, 0, 3)
+}
+
 // step draws f's lines and puts them through the passes into out.
-func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) {
+func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) { p.pipeStep(d, f, &p.framePipe) }
+
+// pipeStep is step into t.
+func (p *framePasses) pipeStep(d *Drawer, f *sceneframe.Frame, t *framePipe) {
 	g, sz := d.gl, f.Size
 	if sz.X <= 0 || sz.Y <= 0 {
 		return
 	}
-	resized := p.lines.ensure(g, sz)
+	resized := t.lines.ensure(g, sz)
 	for i := range 2 {
-		resized = p.hist[i].ensure(g, sz) || resized
-		resized = p.out[i].ensure(g, sz) || resized
+		resized = t.hist[i].ensure(g, sz) || resized
+		resized = t.out[i].ensure(g, sz) || resized
 	}
 	if resized {
-		p.forget()
+		t.forget()
 	}
-	next := 1 - p.cur
+	next := 1 - t.cur
 	back := [3]float32{float32(f.Background[0]) / 255, float32(f.Background[1]) / 255, float32(f.Background[2]) / 255}
 
 	// The cells, on nothing.
-	g.FramebufferBind(p.lines.fb)
+	g.FramebufferBind(t.lines.fb)
 	for unit := range 4 {
 		g.TextureBind(unit, p.blankTex)
 	}
@@ -171,8 +210,10 @@ func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) {
 		// Texture row 0 is the frame's top, and so is the viewport's y 0.
 		g.Viewport(c.At.Min.X, c.At.Min.Y, c.At.Dx(), c.At.Dy())
 		p.cellDraw(d, c)
-		if i == 0 {
+		if i == 0 && t == &p.framePipe {
 			p.persistDraw(g)
+		} else if i == 0 && f.ModelPersist != nil {
+			p.persistKeptDraw(g, &f.ModelPersist.Uniforms)
 		}
 		halo = halo || c.Lines.Halo
 	}
@@ -181,14 +222,14 @@ func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) {
 
 	// The XY's glow and Display's Persist, over the last frame.
 	c := &p.compose
-	g.FramebufferBind(p.hist[next].fb)
+	g.FramebufferBind(t.hist[next].fb)
 	g.ProgramUse(c.Prog)
-	g.TextureBind(0, p.lines.tex)
-	g.TextureBind(1, p.hist[p.cur].tex)
+	g.TextureBind(0, t.lines.tex)
+	g.TextureBind(1, t.hist[t.cur].tex)
 	g.Uniform3f(c.Uniforms["uBack"], back[0], back[1], back[2])
 	g.Uniform1f(c.Uniforms["uKeep"], float32(f.Glow))
 	g.Uniform1i(c.Uniforms["uPersist"], intOf(f.Persist))
-	g.Uniform1i(c.Uniforms["uOldOK"], intOf(p.histOK))
+	g.Uniform1i(c.Uniforms["uOldOK"], intOf(t.histOK))
 	g.Uniform1i(c.Uniforms["uAdd"], intOf(halo))
 	g.DrawArrays(Triangles, 0, 3)
 
@@ -211,14 +252,14 @@ func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) {
 		g.TextureUpload(p.waterTex, w.Grid, w.Grid, p.heightsPacked(w.Heights))
 	}
 	dp := &p.display
-	g.FramebufferBind(p.out[next].fb)
+	g.FramebufferBind(t.out[next].fb)
 	g.ProgramUse(dp.Prog)
-	g.TextureBind(0, p.hist[next].tex)
-	g.TextureBind(1, p.out[p.cur].tex)
+	g.TextureBind(0, t.hist[next].tex)
+	g.TextureBind(1, t.out[t.cur].tex)
 	if backdrop {
 		g.TextureBind(2, p.backdropTex)
 	} else {
-		g.TextureBind(2, p.lines.tex)
+		g.TextureBind(2, t.lines.tex)
 	}
 	if water {
 		g.TextureBind(3, p.waterTex)
@@ -226,7 +267,7 @@ func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) {
 		g.Uniform1f(dp.Uniforms["uAspect2"], max(w.Aspect2, 1e-6))
 		g.Uniform1f(dp.Uniforms["uTexel"], 1/float32(w.Grid))
 	} else {
-		g.TextureBind(3, p.lines.tex)
+		g.TextureBind(3, t.lines.tex)
 	}
 	g.Uniform1i(dp.Uniforms["uWater"], intOf(water))
 	g.Uniform1i(dp.Uniforms["uBackdropOK"], intOf(backdrop))
@@ -236,7 +277,7 @@ func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) {
 	if ph := f.Phosphor; ph != nil {
 		col, keep := ph.Tube.Color(), ph.Tube.Keep(ph.Frames)
 		g.Uniform1i(dp.Uniforms["uCrt"], 1)
-		g.Uniform1i(dp.Uniforms["uCrtOldOK"], intOf(p.outOK))
+		g.Uniform1i(dp.Uniforms["uCrtOldOK"], intOf(t.outOK))
 		g.Uniform3f(dp.Uniforms["uPhColor"], col[0], col[1], col[2])
 		g.Uniform3f(dp.Uniforms["uPhKeep"], keep[0], keep[1], keep[2])
 	} else {
@@ -244,7 +285,7 @@ func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) {
 	}
 	g.DrawArrays(Triangles, 0, 3)
 	g.FramebufferBind(nil)
-	p.cur, p.histOK, p.outOK, p.drawn = next, true, f.Phosphor != nil, true
+	t.cur, t.histOK, t.outOK, t.drawn = next, true, f.Phosphor != nil, true
 }
 
 // heightsPacked is the water's heights as the page packs them: the height
@@ -365,6 +406,14 @@ func (p *framePasses) persistDraw(gl GL) {
 		p.ring.Push(gl, q.mode, q.push)
 	}
 	q.push, q.clear = q.push[:0], false
+	p.persistKeptDraw(gl, look)
+}
+
+// persistKeptDraw adds what is kept, as look has it, to what is drawn into.
+func (p *framePasses) persistKeptDraw(gl GL, look *linedraw.Uniforms) {
+	if p.ring.Len() == 0 || !p.modelsReady(gl) {
+		return
+	}
 	p.models.UniformsSet(look)
 	gl.BlendAdd(true)
 	p.ring.Draw(gl, look.Now-look.Life)

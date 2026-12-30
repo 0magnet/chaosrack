@@ -27,11 +27,21 @@ type Layer interface {
 	// Unavailable reports whether the window cannot draw the layer: it has
 	// no OpenGL ES 3 or WebGL 2, or the layer's programs did not build.
 	Unavailable() bool
+	// Front is an image of what the last frame has in front of the panel (its
+	// Front), of the kind the window draws, to be painted after the layer.
+	Front() any
+}
+
+// Fronted is a chrome that paints an image over its windows (gio/giochrome).
+type Fronted interface {
+	// FrontSet has img painted over the panel, at being where it reaches in the
+	// surface's pixels. A nil img takes it away.
+	FrontSet(img any, at image.Rectangle)
 }
 
 // Source is the model, drawn for the GPU or on the CPU (rackhost.Rack).
 type Source interface {
-	SceneFrame(w, h int) (*sceneframe.Frame, error)
+	SceneFrameAmong(w, h int, around image.Rectangle) (*sceneframe.Frame, error)
 	Scene(w, h int, shape float64) (*rackpic.Image, error)
 }
 
@@ -87,7 +97,12 @@ func (s *Scene) CanvasScene(w, h int) (*rackpic.Image, error) {
 		s.hide()
 		return nil, nil
 	}
-	f, err := s.src.SceneFrame(pane.Dx(), pane.Dy())
+	around := pane
+	fronted, _ := chromeOf(s.ts).(Fronted)
+	if fronted != nil && !panel.Empty() {
+		around = pane.Union(panel)
+	}
+	f, err := s.src.SceneFrameAmong(pane.Dx(), pane.Dy(), around.Sub(pane.Min))
 	if err != nil || f == nil {
 		s.hide()
 		return nil, err
@@ -100,6 +115,13 @@ func (s *Scene) CanvasScene(w, h int) (*rackpic.Image, error) {
 		return nil, nil // the window has this picture
 	}
 	s.layer.FrameSet(f)
+	if fronted != nil {
+		if f.Front != nil {
+			fronted.FrontSet(s.layer.Front(), around)
+		} else {
+			fronted.FrontSet(nil, image.Rectangle{})
+		}
+	}
 	img := glterm.TabSurfaceImage{At: pane, Image: s.layer}
 	if !panel.Empty() {
 		img.Covers = []image.Rectangle{panel}
@@ -116,6 +138,9 @@ func (s *Scene) hide() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.shown {
+		if fronted, ok := chromeOf(s.ts).(Fronted); ok {
+			fronted.FrontSet(nil, image.Rectangle{})
+		}
 		s.ts.ImageSet(glterm.TabSurfaceImage{})
 		s.shown = false
 	}

@@ -40,6 +40,9 @@ func TestAFrameOfTheSameLinesIsStill(t *testing.T) {
 		"shader":    func(f *Frame) { f.Shader = &Shader{} },
 		"a take":    func(f *Frame) { f.Capture = func(*image.RGBA) {} },
 		"backdrop":  func(f *Frame) { f.Backdrop = &image.RGBA{} },
+		"the front": func(f *Frame) { f.Front = lineFrame() },
+		"its place": func(f *Frame) { f.FrontAt.X = 3 },
+		"over":      func(f *Frame) { f.FrontOver = true },
 		"a picture": func(f *Frame) { f.Cells[0].Quads = []Quad{{}} },
 	} {
 		f := lineFrame()

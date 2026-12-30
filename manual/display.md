@@ -632,7 +632,7 @@ Fore — -1 is entirely behind the rack, +1 entirely in front, 0 cuts through th
 
 <!-- key: model-fore -->
 Fore — brings the model out in front of the rack's panel, or puts it back behind it.
-It slides the model through the rack. With BEHIND on water the rack is the water's surface: in front is out of the water, behind is under it
+It slides the model through the rack. With BEHIND on water the rack is the water's surface: in front is out of the water, behind is under it. The rack in a terminal or an X11 window draws nothing over its panel, so there it shows only with water
 
 <!-- key: rst-zoom -->
 Reset zoom and Fore

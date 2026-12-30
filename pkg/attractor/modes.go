@@ -210,6 +210,12 @@ func runsOnSpeed(mode string) bool { //nolint:unused // only the js build has a 
 	return m.Class == ClassFlow3D || m.Class == ClassFlow4D || m.Clocked
 }
 
+// IsSplit reports whether the Fore knob cuts mode in two: an attractor's trace or a
+// solid, and no picture on a plane, which is all at one depth.
+func IsSplit(mode string) bool {
+	return isAttractorMode(mode) || modeInfo[mode].Class == ClassGeometry && !isTexturePlane(mode)
+}
+
 // IsFlatScope reports whether a model is a plane figure that comes up
 // face-on (isFlatScope).
 func IsFlatScope(mode string) bool { return isFlatScope(mode) }

@@ -14,9 +14,12 @@ func (f *Frame) Still(before *Frame) bool {
 		return false
 	}
 	return f.Size == before.Size && f.Background == before.Background && f.Tint == before.Tint && f.Backdrop == before.Backdrop &&
-		slices.EqualFunc(f.Cells, before.Cells, func(a, b Cell) bool {
-			return a.At == b.At && linesSame(&a.Lines, &b.Lines) && slices.EqualFunc(a.Quads, b.Quads, noteSame)
-		})
+		f.FrontAt == before.FrontAt && f.FrontOver == before.FrontOver && slices.EqualFunc(f.Cells, before.Cells, cellSame) &&
+		(f.Front == nil && before.Front == nil || f.Front != nil && f.Front.Still(before.Front))
+}
+
+func cellSame(a, b Cell) bool {
+	return a.At == b.At && linesSame(&a.Lines, &b.Lines) && slices.EqualFunc(a.Quads, b.Quads, noteSame)
 }
 
 // linesAlone reports whether f is lines and notes on a plain ground or a backdrop, each frame drawn afresh.

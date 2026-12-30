@@ -229,13 +229,14 @@ func (r *Rack) panePlace(pane image.Rectangle) {
 // under the lines.
 func (r *Rack) sceneDraw(_, _ int) (*rackpic.Image, error) {
 	r.mu.Lock()
-	pane := r.pane.Intersect(image.Rectangle{Max: r.size})
+	whole := image.Rectangle{Max: r.size}
+	pane := r.pane.Intersect(whole)
 	r.mu.Unlock()
 	if pane.Dx() < 8 || pane.Dy() < 8 {
 		r.sceneSet(nil)
 		return nil, nil
 	}
-	f, err := r.rack.SceneFrame(pane.Dx(), pane.Dy())
+	f, err := r.rack.SceneFrameAmong(pane.Dx(), pane.Dy(), whole.Sub(pane.Min))
 	switch {
 	case err != nil:
 		f = nil
@@ -261,7 +262,7 @@ var errShaderLeftOut = errors.New("the Shader model is drawn on the main page, n
 // picturesIn reports whether f shows a picture on a plane: a terminal's
 // screen, the spectrogram, the recurrence plot.
 func picturesIn(f *sceneframe.Frame) bool {
-	return slices.ContainsFunc(f.Cells, func(c sceneframe.Cell) bool { return len(c.Quads) > 0 })
+	return f != nil && (picturesIn(f.Front) || slices.ContainsFunc(f.Cells, func(c sceneframe.Cell) bool { return len(c.Quads) > 0 }))
 }
 
 // sceneSet makes f the model the next Frame draws.

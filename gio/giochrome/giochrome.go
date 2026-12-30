@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/0magnet/gio/font"
+	"github.com/0magnet/gio/gpu/glimage"
 	"github.com/0magnet/gio/io/event"
 	"github.com/0magnet/gio/io/key"
 	"github.com/0magnet/gio/layout"
@@ -106,6 +107,11 @@ type Chrome struct {
 	// tip is the tooltip the rack asked for, and when.
 	tip      rackcanvas.Tip
 	tipSince time.Time
+	// front is what the Fore knob brings over the panel and where, and raised that
+	// the panel is over it all the same (the ▤ button).
+	front   glimage.Drawer
+	frontAt image.Rectangle
+	raised  bool
 	// panelToggle is the page's ▤ button, bottom left, which hides and
 	// shows the panel (pkg/attractor main.go mountPanelToggle).
 	panelToggle widget.Clickable
@@ -464,6 +470,7 @@ func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
 	dgtx.Constraints = layout.Exact(at.Size())
 	c.desk.Layout(dgtx)
 	shift.Pop()
+	c.frontLayout(gtx)
 	c.panelToggleLayout(gtx)
 	c.tipLayout(gtx)
 
@@ -685,8 +692,7 @@ var toggleZone = image.Pt(72, 56)
 // the pointer is over its corner, so nothing but the picture is left.
 func (c *Chrome) panelToggleLayout(gtx layout.Context) {
 	if c.panelToggle.Clicked(gtx) && c.panel != nil {
-		c.panel.Hidden = !c.panel.Hidden
-		c.send(rackcanvas.ChromeEvent{})
+		c.panelTogglePress()
 	}
 	hidden := c.panel == nil || c.panel.Hidden
 	want := toggleOpacity
@@ -738,6 +744,50 @@ func (c *Chrome) panelToggleLayout(gtx layout.Context) {
 		}
 		return layout.Dimensions{Size: zone}
 	})
+}
+
+// panelTogglePress brings the panel back, if it is hidden or the model is over it,
+// and hides it otherwise, as the page's button does.
+func (c *Chrome) panelTogglePress() {
+	c.raised = c.panel.Hidden || c.front != nil && !c.raised
+	c.panel.Hidden = !c.raised
+	c.send(rackcanvas.ChromeEvent{})
+}
+
+// FrontSet is scenelayer.Fronted's: img, a glimage.Drawer or nil, is painted over
+// the panel.
+func (c *Chrome) FrontSet(img any, at image.Rectangle) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.front, _ = img.(glimage.Drawer)
+	c.frontAt = at
+}
+
+// FrontShown is rackcanvas.Fronted's.
+func (c *Chrome) FrontShown() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.frontShown()
+}
+
+func (c *Chrome) frontShown() bool {
+	return c.front != nil && !c.raised && c.panel != nil && !c.panel.Hidden
+}
+
+// frontLayout paints the front of the model over the panel's window.
+func (c *Chrome) frontLayout(gtx layout.Context) {
+	if !c.frontShown() {
+		return
+	}
+	over := pxRect(c.inFrame(c.panel.Frame()), c.scale).Intersect(c.frontAt)
+	if over.Empty() {
+		return
+	}
+	defer clip.Rect(over).Push(gtx.Ops).Pop()
+	defer op.Offset(c.frontAt.Min).Push(gtx.Ops).Pop()
+	pic := glimage.ImageOp(c.frontAt.Size(), c.front)
+	pic.Add(gtx.Ops)
+	paint.PaintOp{}.Add(gtx.Ops)
 }
 
 // toggleFadeStep moves the ▤ button's opacity toward want, at a rate that

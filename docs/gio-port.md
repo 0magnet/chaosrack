@@ -93,6 +93,7 @@ ones say by what.
 | 33 | MAP's K (the color key) did nothing | closed: pkg/rackhost colorkey.go draws the page's key at the top left of the scene, and in no take. In a frame narrower than 464 pixels it shrinks, and in a small one, as a terminal's, it is the bar alone |
 | 34 | BEHIND's B did nothing, and the spectrogram behind was in the model's colors | closed: pkg/rackhost backlayer.go. The backdrop has a palette of its own, which a link carries as the page's does |
 | 35 | SPD's B and C did nothing, solids and curves had no Model Out, and there was no HZ | closed: pkg/rackhost beam.go over the page's own path (attractor's beampath.go). The native view has no perspective, so C hears the figure a little otherwise than the page |
+| 36 | FORE did nothing | closed: pkg/rackhost fore.go cuts the model at the page's plane, and the frame carries the near part as a frame of its own (sceneframe.Frame.Front), which the Gio window lays over its panel and the canvas-only page over its own. The ▤ button brings the panel back over it. The X11 window and the terminal's rack have the scene above the panel and never over it, so there FORE shows only with BEHIND on water, whose surface is the plane |
 
 The GPU model view (phase 3 below) closed the rest of gap 6
 and freed much of the browser's thread for gap 15. The winbox-go Gio port

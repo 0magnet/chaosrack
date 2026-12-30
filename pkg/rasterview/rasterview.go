@@ -100,6 +100,11 @@ type View struct {
 	// colors are that much brighter, and the brighter lines are over the
 	// dimmer, as on a tube. None, and every vertex is as bright.
 	Lights []float32
+	// Cut leaves out one side of a plane.
+	Cut Cut
+	// Spill, when set, is how far past the frame what Record takes may reach, in its
+	// pixels.
+	Spill image.Rectangle
 }
 
 // Render draws an indexed line list (xyz triples + endpoint pairs, as
@@ -118,6 +123,32 @@ func (v View) RenderAges(dst *image.RGBA, vertices []float32, indices []uint16, 
 	v.RenderColors(dst, vertices, indices, g, ages, nil)
 }
 
+// modelBounds is what the shader's uMin and uMax normalize the gradient by, and the
+// radius the projection fits. vertices is not empty.
+func modelBounds(vertices []float32) (lo, hi [3]float32, radius float64) {
+	for a := range 3 {
+		lo[a], hi[a] = vertices[a], vertices[a]
+	}
+	for i := range len(vertices) / 3 {
+		x, y, z := vertices[i*3], vertices[i*3+1], vertices[i*3+2]
+		for a, val := range [3]float32{x, y, z} {
+			if val < lo[a] {
+				lo[a] = val
+			}
+			if val > hi[a] {
+				hi[a] = val
+			}
+		}
+		if l := math.Sqrt(float64(x*x + y*y + z*z)); l > radius {
+			radius = l
+		}
+	}
+	if radius == 0 {
+		radius = 1
+	}
+	return lo, hi, radius
+}
+
 // RenderColors is RenderAges with each vertex's own color, for a picture
 // whose colors are its own rather than the gradient's: a terminal's cells.
 // Without one for every vertex, the gradient colors them.
@@ -132,31 +163,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 		return
 	}
 
-	// Model bounds: the shader's uMin/uMax gradient normalization, and
-	// the fit radius for projection.
-	var lo, hi [3]float32
-	for a := range 3 {
-		lo[a], hi[a] = vertices[a], vertices[a]
-	}
-	maxLen := 0.0
-	for i := range n {
-		x, y, z := vertices[i*3], vertices[i*3+1], vertices[i*3+2]
-		for a, val := range [3]float32{x, y, z} {
-			if val < lo[a] {
-				lo[a] = val
-			}
-			if val > hi[a] {
-				hi[a] = val
-			}
-		}
-		if l := math.Sqrt(float64(x*x + y*y + z*z)); l > maxLen {
-			maxLen = l
-		}
-	}
-	if maxLen == 0 {
-		maxLen = 1
-	}
-
+	lo, hi, maxLen := modelBounds(vertices)
 	p := v.projector(pw, ph, maxLen)
 
 	// Per-vertex screen position, depth, and color.
@@ -164,6 +171,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	defer vertexPlacesPool.Put(placed)
 	placed.x, placed.y = slices.Grow(placed.x[:0], n)[:n], slices.Grow(placed.y[:0], n)[:n]
 	placed.color = slices.Grow(placed.color[:0], n)[:n]
+	placed.depth = slices.Grow(placed.depth[:0], n)[:n]
 	px, py, cr := placed.x, placed.y, placed.color
 	camera := g.Source == SourceCamera && g.Camera != nil && !g.Camera.Rect.Empty()
 	if len(colors) != n {
@@ -172,6 +180,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	for i := range n {
 		var z3 float64
 		px[i], py[i], z3 = p.at(float64(vertices[i*3]), float64(vertices[i*3+1]), float64(vertices[i*3+2]))
+		placed.depth[i] = z3
 
 		age := float32(0)
 		switch {
@@ -199,7 +208,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	indices = v.light(cr, indices)
 	if v.Record != nil {
 		segFrom, ptFrom := len(v.Record.Segments), len(v.Record.Points)
-		v.record(image.Pt(pw, ph), px, py, cr, indices)
+		v.record(image.Pt(pw, ph), px, py, placed.depth, cr, indices)
 		if colors == nil && !camera {
 			v.modelRecord(p, vertices, indices, g, ages, lo, hi, segFrom, ptFrom)
 		}
@@ -236,7 +245,8 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 		// up puts its ends millions of pixels out, and a step a pixel is
 		// then billions of steps.
 		t0, t1, ok := clipSegment(px[a], py[a], dx, dy, float64(b.Min.X-brush), float64(b.Min.Y-brush), float64(b.Max.X+brush), float64(b.Max.Y+brush))
-		if !ok {
+		c0, c1, kept := v.Cut.span(placed.depth[a], placed.depth[bIdx])
+		if t0, t1 = max(t0, c0), min(t1, c1); !ok || !kept || t0 > t1 {
 			continue
 		}
 		steps := int(math.Max(math.Abs(dx), math.Abs(dy))*(t1-t0)) + 1
@@ -251,7 +261,9 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	}
 	if indices == nil {
 		for i := max(v.Points[0], 0); i < min(v.Points[1], n); i++ {
-			set(int(px[i]), int(py[i]), cr[i])
+			if v.Cut.Keeps(placed.depth[i]) {
+				set(int(px[i]), int(py[i]), cr[i])
+			}
 		}
 	}
 }
@@ -459,8 +471,8 @@ func litOrder(indices []uint16, lights []float32) []uint16 {
 
 // vertexPlaces is where a draw's vertices are in the frame, and their colors.
 type vertexPlaces struct {
-	x, y  []float64
-	color [][3]float32
+	x, y, depth []float64
+	color       [][3]float32
 }
 
 // vertexPlacesPool keeps them from draw to draw, as a frame has thousands.

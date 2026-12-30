@@ -69,12 +69,8 @@ type Layer struct {
 	err     error
 	gl      *programs
 	shown   *frameGL
-	lines   target // the cells alone
-	hist    [2]target
-	out     [2]target // the picture as shown, and the tube's last
-	cur     int
-	histOK  bool
-	outOK   bool
+	pipe                // the scene's passes
+	front   pipe        // those of what is in front of the panel
 	pic     target      // a picture drawn on the CPU, or the backdrop
 	picOf   *image.RGBA // the backdrop pic holds, nil for anything else
 	skinPic target      // SKIN's shader where it is not also the backdrop
@@ -108,6 +104,16 @@ func (l *Layer) Unavailable() bool { return l.unavailable.Load() }
 // DrawGLUnavailable implements glimage.Fallback: the window has no GL ES 3
 // or WebGL 2, so the rack shows the CPU picture instead.
 
+// pipe is a frame's way through its passes, and the last frame's.
+type pipe struct {
+	lines  target // the cells alone
+	hist   [2]target
+	out    [2]target // the picture as shown, and the tube's last
+	cur    int
+	histOK bool
+	outOK  bool
+}
+
 // frameGL is a frame made ready for GL off Gio's frame: its vertices as
 // bytes, and its pictures as RGBA.
 type frameGL struct {
@@ -115,7 +121,8 @@ type frameGL struct {
 	cells     []cellGL
 	picture   []byte // f.Image or f.Backdrop, RGBA
 	pictureSz image.Point
-	heights   []byte // f.Water's, two bytes of each in R and G
+	heights   []byte   // f.Water's, two bytes of each in R and G
+	front     *frameGL // f.Front, or nil
 }
 
 // cellGL is a cell's lines and quads made ready for GL.
@@ -156,6 +163,19 @@ type quadGL struct {
 
 // FrameSet hands the layer a new frame, which it draws at Gio's next frame.
 func (l *Layer) FrameSet(f *sceneframe.Frame) {
+	g := l.framePrepared(f)
+	if f.Front != nil {
+		g.front = l.framePrepared(f.Front)
+	}
+	l.mu.Lock()
+	l.pending = g
+	l.persistQueueAdd(f)
+	l.gen++
+	l.mu.Unlock()
+}
+
+// framePrepared is f made ready for GL.
+func (l *Layer) framePrepared(f *sceneframe.Frame) *frameGL {
 	g := &frameGL{f: f}
 	switch {
 	case f.Image != nil:
@@ -189,11 +209,7 @@ func (l *Layer) FrameSet(f *sceneframe.Frame) {
 			}
 		}
 	}
-	l.mu.Lock()
-	l.pending = g
-	l.persistQueueAdd(f)
-	l.gen++
-	l.mu.Unlock()
+	return g
 }
 
 // rgbaBytes is m's pixels, row 0 the top, rows packed.
@@ -339,15 +355,6 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 	if sz.X <= 0 || sz.Y <= 0 {
 		return
 	}
-	if l.lines.ensure(f, sz) {
-		l.histOK, l.outOK = false, false
-	}
-	for i := range 2 {
-		l.hist[i].ensure(f, sz)
-		l.out[i].ensure(f, sz)
-	}
-	next := 1 - l.cur
-	back := [3]float32{float32(fr.Background[0]) / 255, float32(fr.Background[1]) / 255, float32(fr.Background[2]) / 255}
 
 	// The shader first, so SKIN can wear it: into the backdrop, or into a
 	// square of its own where it is SKIN's alone.
@@ -362,9 +369,40 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 			skinTex, l.picOf = l.pic, nil
 		}
 	}
+	if !shaderOK {
+		skinTex = target{}
+	}
+	backdrop := g.picture != nil
+	if fr.Shader != nil && !fr.Shader.SkinOnly {
+		backdrop = shaderOK
+	} else if backdrop {
+		l.pic.ensure(f, g.pictureSz)
+		if l.picOf != fr.Backdrop {
+			upload(f, l.pic, g.picture, g.pictureSz)
+			l.picOf = fr.Backdrop
+		}
+	}
+	l.passesDraw(f, g, &l.pipe, skinTex, backdrop)
+	l.frontDraw(f, g, skinTex)
+}
+
+// passesDraw puts g through p, skin on the cells that wear one, over the backdrop in
+// l.pic if backdrop.
+func (l *Layer) passesDraw(f *glimage.Functions, g *frameGL, p *pipe, skin target, backdrop bool) {
+	fr := g.f
+	sz := fr.Size
+	if p.lines.ensure(f, sz) {
+		p.histOK, p.outOK = false, false
+	}
+	for i := range 2 {
+		p.hist[i].ensure(f, sz)
+		p.out[i].ensure(f, sz)
+	}
+	next := 1 - p.cur
+	back := [3]float32{float32(fr.Background[0]) / 255, float32(fr.Background[1]) / 255, float32(fr.Background[2]) / 255}
 
 	// The cells, on nothing.
-	f.BindFramebuffer(glFramebuffer, l.lines.fbo)
+	f.BindFramebuffer(glFramebuffer, p.lines.fbo)
 	f.Viewport(0, 0, sz.X, sz.Y)
 	f.ClearColor(0, 0, 0, 0)
 	f.Clear(glColorBufferBit)
@@ -379,14 +417,16 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 		// Texture row 0 is the frame's top, and so is the viewport's y 0.
 		f.Viewport(c.at.Min.X, c.at.Min.Y, c.at.Dx(), c.at.Dy())
 		f.Scissor(int32(at.Min.X), int32(at.Min.Y), int32(at.Dx()), int32(at.Dy())) //nolint:gosec // within the frame, a texture's size
-		if shaderOK {
-			l.skinDraw(f, c, skinTex, c.at.Size())
+		if skin.size != (image.Point{}) {
+			l.skinDraw(f, c, skin, c.at.Size())
 		}
 		l.quadsDraw(f, c.quads, c.at.Size())
 		l.gl.linesDraw(f, c, c.at.Size())
 		l.modelsDraw(f, c, c.at.Size())
-		if i == 0 {
+		if i == 0 && p == &l.pipe {
 			l.persistDraw(f)
+		} else if i == 0 && fr.ModelPersist != nil {
+			l.persistKeptDraw(f, &fr.ModelPersist.Uniforms)
 		}
 		halo = halo || c.halo
 	}
@@ -395,27 +435,18 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 
 	// The XY's glow and Display's Persist, over the last frame.
 	c := l.gl.compose
-	f.BindFramebuffer(glFramebuffer, l.hist[next].fbo)
+	f.BindFramebuffer(glFramebuffer, p.hist[next].fbo)
 	f.UseProgram(c.prog)
-	bindTex(f, 0, l.lines, c.u["uLines"])
-	bindTex(f, 1, l.hist[l.cur], c.u["uOld"])
+	bindTex(f, 0, p.lines, c.u["uLines"])
+	bindTex(f, 1, p.hist[p.cur], c.u["uOld"])
 	f.Uniform3f(c.u["uBack"], back[0], back[1], back[2])
 	f.Uniform1f(c.u["uKeep"], float32(fr.Glow))
 	f.Uniform1i(c.u["uPersist"], boolInt(fr.Persist))
-	f.Uniform1i(c.u["uOldOK"], boolInt(l.histOK))
+	f.Uniform1i(c.u["uOldOK"], boolInt(p.histOK))
 	f.Uniform1i(c.u["uAdd"], boolInt(halo))
 	l.gl.fullscreen(f)
 
 	// The backdrop, the tint, the water and the tube.
-	backdrop := g.picture != nil
-	if fr.Shader != nil && !fr.Shader.SkinOnly {
-		backdrop = shaderOK
-	} else if backdrop {
-		if l.pic.ensure(f, g.pictureSz); l.picOf != fr.Backdrop {
-			upload(f, l.pic, g.picture, g.pictureSz)
-			l.picOf = fr.Backdrop
-		}
-	}
 	water := g.heights != nil
 	if water {
 		n := fr.Water.Grid
@@ -423,15 +454,15 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 		upload(f, l.water, g.heights, image.Pt(n, n))
 	}
 	d := l.gl.display
-	f.BindFramebuffer(glFramebuffer, l.out[next].fbo)
+	f.BindFramebuffer(glFramebuffer, p.out[next].fbo)
 	f.Viewport(0, 0, sz.X, sz.Y)
 	f.UseProgram(d.prog)
-	bindTex(f, 0, l.hist[next], d.u["uM"])
-	bindTex(f, 1, l.out[l.cur], d.u["uCrtOld"])
+	bindTex(f, 0, p.hist[next], d.u["uM"])
+	bindTex(f, 1, p.out[p.cur], d.u["uCrtOld"])
 	if backdrop {
 		bindTex(f, 2, l.pic, d.u["uBackdrop"])
 	} else {
-		bindTex(f, 2, l.lines, d.u["uBackdrop"])
+		bindTex(f, 2, p.lines, d.u["uBackdrop"])
 	}
 	if water {
 		bindTex(f, 3, l.water, d.u["uHeight"])
@@ -440,17 +471,17 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 		f.Uniform1f(d.u["uAspect2"], max(w.Aspect2, 1e-6))
 		f.Uniform1f(d.u["uTexel"], 1/float32(w.Grid))
 	} else {
-		bindTex(f, 3, l.lines, d.u["uHeight"])
+		bindTex(f, 3, p.lines, d.u["uHeight"])
 	}
 	f.Uniform1i(d.u["uWater"], boolInt(water))
 	f.Uniform1i(d.u["uBackdropOK"], boolInt(backdrop))
 	f.Uniform3f(d.u["uBack"], back[0], back[1], back[2])
 	f.Uniform3f(d.u["uTint"], max(fr.Tint[0], 0), max(fr.Tint[1], 0), max(fr.Tint[2], 0))
 	f.Uniform2f(d.u["uSize"], float32(sz.X), float32(sz.Y))
-	if p := fr.Phosphor; p != nil {
+	if ph := fr.Phosphor; ph != nil {
 		f.Uniform1i(d.u["uCrt"], 1)
-		f.Uniform1i(d.u["uCrtOldOK"], boolInt(l.outOK))
-		c, k := p.Tube.Color(), p.Tube.Keep(p.Frames)
+		f.Uniform1i(d.u["uCrtOldOK"], boolInt(p.outOK))
+		c, k := ph.Tube.Color(), ph.Tube.Keep(ph.Frames)
 		f.Uniform3f(d.u["uPhColor"], c[0], c[1], c[2])
 		f.Uniform3f(d.u["uPhKeep"], k[0], k[1], k[2])
 	} else {
@@ -458,7 +489,7 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 	}
 	l.gl.fullscreen(f)
 	f.ActiveTexture(glTexture0)
-	l.cur, l.histOK, l.outOK = next, true, fr.Phosphor != nil
+	p.cur, p.histOK, p.outOK = next, true, fr.Phosphor != nil
 }
 
 // quadsDraw draws qs into the bound framebuffer, whose viewport is size.

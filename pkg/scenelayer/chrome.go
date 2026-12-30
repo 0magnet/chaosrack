@@ -34,9 +34,21 @@ type chromeClosing struct {
 	ts *glterm.TabSurface
 }
 
+// FrontShown is rackcanvas.Fronted's.
+func (c chromeClosing) FrontShown() bool {
+	f, ok := c.Chrome.(rackcanvas.Fronted)
+	return ok && f.FrontShown()
+}
+
 func (c chromeClosing) Close() {
 	chromes.CompareAndDelete(c.ts, c.Chrome)
 	c.Chrome.Close()
+}
+
+// chromeOf is the chrome open over ts, or nil.
+func chromeOf(ts *glterm.TabSurface) any {
+	v, _ := chromes.Load(ts)
+	return v
 }
 
 // chromeAreas are the model's pane and the panel's window over it on ts,

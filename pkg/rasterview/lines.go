@@ -2,7 +2,6 @@ package rasterview
 
 import (
 	"image"
-	"math"
 	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/linedraw"
@@ -60,6 +59,9 @@ func (v View) modelRecord(p projector, vertices []float32, indices []uint16, g G
 	if !l.ModelsWanted || l.Halo || v.BackDim > 0 || width > modelWidthMax {
 		return
 	}
+	if v.Cut.Side != 0 && segFrom == len(l.Segments) && ptFrom == len(l.Points) {
+		return // all of it is on the other side
+	}
 	n := len(vertices) / 3
 	m := Model{Width: width, Segments: [2]int{segFrom, len(l.Segments)}, Points: [2]int{ptFrom, len(l.Points)}}
 	m.Mesh.Vertices = vertices
@@ -88,6 +90,7 @@ func (v View) modelRecord(p projector, vertices []float32, indices []uint16, g G
 	u.Freq, u.Phase, u.Shift, u.Drift = g.Freq, g.Phase, g.Shift, g.Drift
 	u.Min, u.Max = lo, hi
 	u.PointSize = linedraw.PointSize(width)
+	u.SplitSide, u.SplitZ = v.Cut.Side, float32(v.Cut.Z)
 	m.Uniforms = u
 	l.Models = append(l.Models, m)
 }
@@ -103,12 +106,16 @@ func (l *Lines) Reset() {
 // record adds the segments of indices, and points Points[0] up to
 // Points[1] when there are no indices, at the frame positions px, py in
 // colors cr: the part of each segment in the frame, as Render steps it.
-func (v View) record(size image.Point, px, py []float64, cr [][3]float32, indices []uint16) {
+func (v View) record(size image.Point, px, py, depth []float64, cr [][3]float32, indices []uint16) {
 	l := v.Record
 	l.Size = size
 	l.Width = max(l.Width, v.LineWidth, 1)
 	n := len(px)
 	brush := float64(max(v.LineWidth, 1))
+	most := v.Spill
+	if most.Empty() {
+		most = image.Rectangle{Max: size}
+	}
 	// Room for every segment, so appending never copies what is recorded.
 	l.Segments = slices.Grow(l.Segments, len(indices)/2*2*LinesVertex)
 	vertex := func(dst []float32, x, y float64, c [3]float32) []float32 {
@@ -120,26 +127,30 @@ func (v View) record(size image.Point, px, py []float64, cr [][3]float32, indice
 			continue
 		}
 		dx, dy := px[b]-px[a], py[b]-py[a]
-		if within(px[a], py[a], brush, size) && within(px[b], py[b], brush, size) {
+		c0, c1, kept := v.Cut.span(depth[a], depth[b])
+		if !kept {
+			continue
+		}
+		if c0 == 0 && c1 == 1 && within(px[a], py[a], brush, most) && within(px[b], py[b], brush, most) {
 			l.Segments = vertex(l.Segments, px[a], py[a], cr[a])
 			l.Segments = vertex(l.Segments, px[b], py[b], cr[b])
 			continue
 		}
-		t0, t1, ok := clipSegment(px[a], py[a], dx, dy, -brush, -brush, float64(size.X)+brush, float64(size.Y)+brush)
-		if !ok {
+		t0, t1, ok := clipSegment(px[a], py[a], dx, dy, float64(most.Min.X)-brush, float64(most.Min.Y)-brush, float64(most.Max.X)+brush, float64(most.Max.Y)+brush)
+		if t0, t1 = max(t0, c0), min(t1, c1); !ok || t0 > t1 {
 			continue
 		}
-		var c0, c1 [3]float32
+		var from, to [3]float32
 		for k := range 3 {
-			c0[k] = cr[a][k] + float32(t0)*(cr[b][k]-cr[a][k])
-			c1[k] = cr[a][k] + float32(t1)*(cr[b][k]-cr[a][k])
+			from[k] = cr[a][k] + float32(t0)*(cr[b][k]-cr[a][k])
+			to[k] = cr[a][k] + float32(t1)*(cr[b][k]-cr[a][k])
 		}
-		l.Segments = vertex(l.Segments, px[a]+dx*t0, py[a]+dy*t0, c0)
-		l.Segments = vertex(l.Segments, px[a]+dx*t1, py[a]+dy*t1, c1)
+		l.Segments = vertex(l.Segments, px[a]+dx*t0, py[a]+dy*t0, from)
+		l.Segments = vertex(l.Segments, px[a]+dx*t1, py[a]+dy*t1, to)
 	}
 	if indices == nil {
 		for i := max(v.Points[0], 0); i < min(v.Points[1], n); i++ {
-			if math.IsNaN(px[i]) || math.IsNaN(py[i]) || px[i] < -brush || py[i] < -brush || px[i] > float64(size.X)+brush || py[i] > float64(size.Y)+brush {
+			if !v.Cut.Keeps(depth[i]) || !within(px[i], py[i], brush, most) {
 				continue
 			}
 			l.Points = vertex(l.Points, px[i], py[i], cr[i])
@@ -196,8 +207,7 @@ func (l *Lines) Raster(dst *image.RGBA, k float64, at image.Point) {
 	}
 }
 
-// within reports whether x, y is in a frame size pixels, widened by brush on
-// every side; never for NaN.
-func within(x, y, brush float64, size image.Point) bool {
-	return x >= -brush && y >= -brush && x <= float64(size.X)+brush && y <= float64(size.Y)+brush
+// within reports whether x, y is in r, widened by brush on every side; never for NaN.
+func within(x, y, brush float64, r image.Rectangle) bool {
+	return x >= float64(r.Min.X)-brush && y >= float64(r.Min.Y)-brush && x <= float64(r.Max.X)+brush && y <= float64(r.Max.Y)+brush
 }

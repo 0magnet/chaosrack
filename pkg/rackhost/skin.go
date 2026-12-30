@@ -78,15 +78,51 @@ func (r *Rack) shaderSkin(key string, shd *sceneframe.Shader, recording bool, fi
 	return nil, bd, err
 }
 
-// skinWear puts SKIN's camera or shader on the model's surface: the camera
-// painted into bd, the shader as triangles for the GPU or painted into bd
+// skinWorn is what a frame's model wears, and how the model is drawn.
+type skinWorn struct {
+	skin, key string
+	shader    *sceneframe.Shader
+	fig       attractor.Figure
+	o         attractor.DrawOptions
+	roll      float64
+	cut       foreCut
+}
+
+// skinWear puts SKIN's camera or shader on the model's surface behind its cut: the
+// camera painted into bd, the shader as triangles for the GPU or painted into bd
 // (shaderSkin).
-func (r *Rack) skinWear(skin, key string, shd *sceneframe.Shader, recording bool, fig attractor.Figure, o attractor.DrawOptions, bd *image.RGBA, w, h int, roll float64) ([]float32, *image.RGBA, error) {
-	switch skin {
+func (r *Rack) skinWear(s skinWorn, recording bool, bd *image.RGBA) ([]float32, *image.RGBA, error) {
+	s.o.View.Cut = s.cut.behind()
+	switch s.skin {
 	case "camera":
-		return nil, r.camSkin(key, fig, o, bd, w, h, roll), nil
+		return nil, r.camSkin(s.key, s.fig, s.o, bd, s.o.Width, s.o.Height, s.roll), nil
 	case "shader":
-		return r.shaderSkin(key, shd, recording, fig, o, bd, w, h, roll)
+		return r.shaderSkin(s.key, s.shader, recording, s.fig, s.o, bd, s.o.Width, s.o.Height, s.roll)
 	}
 	return nil, bd, nil
+}
+
+// skinRecord puts the skin's triangles tris on the model in frame, and the skin nearer
+// than the cut on the model in front.
+func (r *Rack) skinRecord(rec *sceneRecord, s skinWorn, tris []float32) {
+	if len(tris) > 0 {
+		rec.frame.Cells[len(rec.frame.Cells)-1].Skin = tris
+	}
+	if rec.near == nil || len(rec.near.Cells) == 0 {
+		return
+	}
+	s.o.View.Cut = s.cut.before()
+	front := &rec.near.Cells[len(rec.near.Cells)-1]
+	switch s.skin {
+	case "camera":
+		if f := r.camFrame(); f != nil {
+			if verts, idx, ok := r.skinMesh(s.key, s.roll); ok {
+				front.Quads = append(front.Quads, sceneframe.Quad{Pic: f.RGBA(), Triangles: attractor.SkinTriangles(s.fig, s.o, verts, idx), Smooth: true})
+			}
+		}
+	case "shader":
+		if s.shader != nil && r.skinnableNow(s.key) {
+			front.Skin = r.shaderSkinTriangles(s.key, s.fig, s.o, s.roll)
+		}
+	}
 }

@@ -280,6 +280,12 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 		return
 	}
 	i := c.hoverControl
+	if fr, ok := c.chrome.(Fronted); ok && i < 0 && e.Button == glterm.ButtonLeft && c.sceneActor != nil && fr.FrontShown() {
+		// The panel between its controls is behind the model, which the press is on.
+		c.drag = dragState{active: true, scene: true}
+		c.sceneAct(x, y, "down", 0)
+		return
+	}
 	if i < 0 || e.Button == glterm.ButtonMiddle {
 		c.drag = panStart
 		return

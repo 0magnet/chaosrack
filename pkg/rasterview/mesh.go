@@ -57,7 +57,7 @@ func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *im
 					continue
 				}
 				z := wa*sz[a] + wc*sz[c] + we*sz[e]
-				if z <= depth[y*pw+x] {
+				if z <= depth[y*pw+x] || !v.Cut.Keeps(z) {
 					continue
 				}
 				u := wa*float64(verts[5*a+3]) + wc*float64(verts[5*c+3]) + we*float64(verts[5*e+3])
@@ -122,9 +122,15 @@ func (v View) MeshTriangles(verts []float32, idx []uint16, pw, ph int, maxLen fl
 	// A larger z is nearer the viewer (RenderMesh).
 	sort.SliceStable(tris, func(i, j int) bool { return tris[i].depth < tris[j].depth })
 	out := make([]float32, 0, len(tris)*12)
+	var corners []meshCorner
 	for _, tr := range tris {
-		for _, k := range idx[tr.at : tr.at+3] {
-			out = append(out, float32(sx[k]), float32(sy[k]), verts[5*int(k)+3], verts[5*int(k)+4])
+		var whole [3]meshCorner
+		for i, k := range idx[tr.at : tr.at+3] {
+			whole[i] = meshCorner{sx[k], sy[k], sz[k], float64(verts[5*int(k)+3]), float64(verts[5*int(k)+4])}
+		}
+		corners = v.Cut.triangle(corners[:0], whole)
+		for _, c := range corners {
+			out = append(out, float32(c[0]), float32(c[1]), float32(c[3]), float32(c[4]))
 		}
 	}
 	return out
