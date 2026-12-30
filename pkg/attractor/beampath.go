@@ -23,8 +23,9 @@ import (
 // segment closes the circuit and is lit only when the figure is a single
 // closed stroke.
 type beamPath struct {
-	pts [][3]float32
-	lit []bool
+	pts   [][3]float32
+	lit   []bool
+	verts []int // which vertex of the figure each point is
 
 	ends   []float64 // as measured last, in a frame of endsOf
 	endsOf any
@@ -45,7 +46,7 @@ func (p *beamPath) fromStrip(v, lights []float32, first, n int) {
 	const stride = 4
 	p.reset()
 	for i := first; i < first+n && (i+1)*stride <= len(v); i++ {
-		p.pts = append(p.pts, [3]float32{v[i*stride], v[i*stride+1], v[i*stride+2]})
+		p.pts, p.verts = append(p.pts, [3]float32{v[i*stride], v[i*stride+1], v[i*stride+2]}), append(p.verts, i)
 		p.lit = append(p.lit, i+1 >= len(lights) || lights[i] > 0 || lights[i+1] > 0)
 	}
 	if len(p.lit) > 0 {
@@ -61,10 +62,14 @@ func (p *beamPath) fromStrip(v, lights []float32, first, n int) {
 // order (a globe's rings, then its meridians), so that order is the beam's.
 func (p *beamPath) fromLines(v []float32, stride int, idx []uint16, count int) {
 	p.reset()
-	vert := func(i int) [3]float32 {
+	at := func(i int) int {
 		if idx != nil {
-			i = int(idx[i])
+			return int(idx[i])
 		}
+		return i
+	}
+	vert := func(i int) [3]float32 {
+		i = at(i)
 		if (i+1)*stride > len(v) {
 			return [3]float32{}
 		}
@@ -81,10 +86,10 @@ func (p *beamPath) fromLines(v []float32, stride int, idx []uint16, count int) {
 			if n > 0 {
 				p.lit[n-1] = false // the jump to this stroke
 			}
-			p.pts = append(p.pts, a)
+			p.pts, p.verts = append(p.pts, a), append(p.verts, at(i))
 			p.lit = append(p.lit, true)
 		}
-		p.pts = append(p.pts, b)
+		p.pts, p.verts = append(p.pts, b), append(p.verts, at(i+1))
 		p.lit = append(p.lit, false) // until a segment continues from it
 	}
 	if n := len(p.pts); n > 1 && p.pts[n-1] == p.pts[0] {
@@ -94,7 +99,9 @@ func (p *beamPath) fromLines(v []float32, stride int, idx []uint16, count int) {
 
 // reset empties p, keeping its arrays: a figure is rebuilt every frame it
 // moves, and TinyGo's collector makes that much garbage visible as stutter.
-func (p *beamPath) reset() { p.pts, p.lit, p.ends = p.pts[:0], p.lit[:0], p.ends[:0] }
+func (p *beamPath) reset() {
+	p.pts, p.lit, p.verts, p.ends = p.pts[:0], p.lit[:0], p.verts[:0], p.ends[:0]
+}
 
 // beamWalker is a beam's place on a path: on segment seg, at frac of the
 // way along it.
@@ -232,10 +239,10 @@ func (w *beamWalker) at(p *beamPath, f beamFrame) [3]float64 {
 	return [3]float64{a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t, a[2] + (b[2]-a[2])*t}
 }
 
-// beamHzText is a circuit frequency as its readout (a full display, eight
+// BeamHzText is a circuit frequency as its readout (a full display, eight
 // characters) shows it: four significant figures up to 9999, whole hertz
 // above, and "--" when there is no circuit to measure.
-func beamHzText(hz float64) string {
+func BeamHzText(hz float64) string {
 	switch {
 	case !(hz > 0) || math.IsInf(hz, 0):
 		return "--"

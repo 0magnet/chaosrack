@@ -12,9 +12,8 @@ import (
 
 // modelVoice is Model Out: the model as a signal generator, its x, y and z
 // the outputs an analog computer solving the same equations would have, run
-// at audio rate. The page's (attractor's sonify_js.go) ported for the models
-// with equations; a parametric curve the page plays by scanning its drawn
-// trail, and a solid by its beam, which are the page's still.
+// at audio rate. The page's (attractor's sonify_js.go), ported. A parametric
+// curve plays by its drawn trail, and a solid by the beam (modelRound).
 // A figure with a waveform of its own (attractor.CycledFigure) plays that, here
 // and there.
 //
@@ -41,7 +40,17 @@ type modelVoice struct {
 	pair   attractor.CoupledVoice // the Coupled Pair's
 	cycle  beampath.Cycle         // the waveform of model cycled, a figure that has its own
 	cycled string
-	phase  float64 // where on it, 0 to 1
+	phase  float64 // where on it, or on the trail, 0 to 1
+	round  modelRound
+	beamAt attractor.BeamPlace
+}
+
+// modelRound is what the drawn figure of a model without equations gives the
+// voice (beam.go): the circuit of its beam, or its trail as one period.
+type modelRound struct {
+	key   string
+	beam  attractor.BeamCircuit
+	trail [][3]float64
 }
 
 // coupledKey is the Coupled Pair, whose two flows Model Out plays by the side
@@ -55,11 +64,16 @@ func (v *modelVoice) cycles() bool {
 
 // plays reports whether the chosen model has equations or a waveform to play.
 func (v *modelVoice) plays() (known bool) {
-	if v.cycles() || v.want == coupledKey {
+	if v.cycles() || v.want == coupledKey || v.rounds() {
 		return true
 	}
 	v.params.Use(func() { _, known = dynamics.FlowFor4(v.want) })
 	return known
+}
+
+// rounds reports whether the chosen model is played by its drawing.
+func (v *modelVoice) rounds() bool {
+	return v.round.key != "" && v.round.key == v.want && (v.round.beam.Sounds() || len(v.round.trail) > 1)
 }
 
 // render fills out[c][:n] with n samples of x, y and z, with no step where what
@@ -80,6 +94,15 @@ func (v *modelVoice) play(out *[3][]float32, n int) {
 	if v.want == coupledKey {
 		v.mode = ""
 		v.pair.Render(out, n, v.speed, v.level, sampleRate)
+		return
+	}
+	if v.rounds() {
+		if v.round.beam.Sounds() {
+			v.beamAt.Play(out, v.round.beam, attractor.BeamSpeed*v.speed/sampleRate, v.level)
+			return
+		}
+		v.phase = attractor.TrailPlay(out, v.round.trail, v.phase, v.speed, sampleRate)
+		v.scale.Scale(out, n, v.level, sampleRate)
 		return
 	}
 	if v.cycles() {

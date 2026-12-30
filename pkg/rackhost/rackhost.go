@@ -1270,6 +1270,8 @@ type scene struct {
 	bands bandsDrag
 	// persist is model persistence (modelpersist.go).
 	persist modelPersist
+	// beam is the vector display (beam.go).
+	beam beamView
 }
 
 // start opens the scene on openPose.
@@ -1445,6 +1447,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	inOpening := r.opening.on()
 	inLat := (r.value("lat-on") == "1" || r.value(r.selector) == "lattice") && key != "lattice"
 	run, speed := int(r.number("trail-slider")), r.number("speed-slider")
+	beamSet := r.beamSettings(key, look.dots, ring, inLat)
 	refigure := r.refigure.Swap(false)
 	rollRate := 0.0
 	if key == "torus" {
@@ -1635,6 +1638,9 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	s.bands.drawn(key, g.n, inLat, o)
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	skinTris, bd, skinErr := r.skinWear(skin, key, shd, recording, fig, o, bd, w, h, s.roll)
+	if !inLat {
+		fig = r.beamFigure(key, fig, o, beamSet, dt)
+	}
 	draw1 := func(f attractor.Figure, o attractor.DrawOptions) *image.RGBA { return heard.draw(look.beaded(f, o)) }
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL

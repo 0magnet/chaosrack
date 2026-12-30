@@ -37,6 +37,8 @@ type readoutLine struct {
 	// hold is what a flow's HOLD is doing, and how hard it pushes, as of the
 	// last frame drawn (dynamics.HoldTexts).
 	hold [2]string
+	// hz is how often the beam or a figure's waveform goes round (beam.go).
+	hz string
 }
 
 // findReadouts finds the bank's live displays: each is a part the page marks
@@ -74,7 +76,7 @@ func (r *Rack) findReadouts() {
 			label = ""
 		}
 	}
-	ro.corr = "r --"
+	ro.corr, ro.hz = "r --", attractor.BeamHzText(0)
 	ro.rqa = [3]string{"--.-", "---", "---"}
 }
 
@@ -91,6 +93,7 @@ func (r *Rack) showReadouts(key string, nowMs float64) {
 	r.showLyapunov(key, nowMs, put)
 	put("hold-led", ro.hold[0])
 	put("hold-nudge", ro.hold[1])
+	put("hz", ro.hz)
 	if v := a.figures[key]; v != nil {
 		texts := attractor.FigureReadoutTexts(v.fig)
 		for i, label := range attractor.ModelOf(key).Readouts {

@@ -42,11 +42,8 @@ type beamState struct {
 
 var beam beamState
 
-// beamBase is the beam's speed at SPD 0, in half-screens a second.
-const beamBase = 16000
-
 // beamSpeed is SPD as the beam's speed: every 12 up is twice as fast.
-func beamSpeed() float64 { return beamBase * math.Pow(2, float64(modelOut.speed)/12) }
+func beamSpeed() float64 { return BeamSpeed * math.Pow(2, float64(modelOut.speed)/12) }
 
 // beamGeometry are the solids: a mesh of lines, and no other sound.
 func beamGeometry(mode string) bool { return ModelOf(mode).Solid }
@@ -132,22 +129,18 @@ func beamGenerate(mode string, fn func()) {
 	beam.readout(mode)
 }
 
-// beamHzEveryMs is how often the circuit's frequency is measured for its
-// readout: a number to be read, not followed.
-const beamHzEveryMs = 250
-
 // appendReadout puts the circuit's frequency on mode's readout line
 // (liveReadoutHost), built fresh with each panel.
 func (b *beamState) appendReadout(host js.Value) {
 	b.hzText, b.hzAt = "", 0
-	b.hzEl = liveReadout(host, "hz", dispFullChars, beamHzText(0), doc("ro.hz"))
+	b.hzEl = liveReadout(host, "hz", dispFullChars, BeamHzText(0), doc("ro.hz"))
 }
 
 // readout measures the circuit — the beam's speed over the figure's length,
 // how many times a second it goes round, and the pitch Model Out plays it
 // at — while the beam draws or is heard, and blanks it otherwise.
 func (b *beamState) readout(mode string) {
-	if !b.hzEl.Truthy() || (b.hzAt != 0 && frameNowMs-b.hzAt < beamHzEveryMs) {
+	if !b.hzEl.Truthy() || (b.hzAt != 0 && frameNowMs-b.hzAt < BeamHzEveryMs) {
 		return
 	}
 	b.hzAt = frameNowMs
@@ -161,7 +154,7 @@ func (b *beamState) readout(mode string) {
 			hz = beamSpeed() / total
 		}
 	}
-	if s := beamHzText(hz); s != b.hzText {
+	if s := BeamHzText(hz); s != b.hzText {
 		b.hzText = s
 		setDotText(b.hzEl, s)
 	}

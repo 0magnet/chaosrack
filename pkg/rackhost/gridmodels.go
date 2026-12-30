@@ -25,6 +25,8 @@ type gridStages struct {
 	// read is the sound read up to, and strikes the keys struck.
 	read    [2]int
 	strikes int
+	// beam is the beam round the focused cell's own figure, for Model Out.
+	beam beamView
 }
 
 // gridStagesRest is how long the sound may have gone unread before a cell
@@ -103,11 +105,18 @@ func (r *Rack) planStage(p *cellPlan, i int, model string) {
 	fig := run.Next(&g.frame, r.number)
 	p.fig, p.stage.fit = &fig, run.Fit()
 	p.sound[0], p.sound[1], p.sound[2] = run.Heard()
-	if r.grid.hand.cells.Cell() != i || run.Sound == nil {
+	if r.grid.hand.cells.Cell() != i {
 		return
 	}
-	if c, ok := run.Sound.(attractor.CycledFigure); ok {
+	c, cycled := run.Sound.(attractor.CycledFigure)
+	if cycled {
 		r.cycleSet(model, c.Cycle())
+		r.roundPut(modelRound{})
+	} else {
+		r.stageHeard(model, fig, p.stage.fit)
+	}
+	if run.Sound == nil {
+		return
 	}
 	texts := attractor.FigureReadoutTexts(run.Sound)
 	for k, label := range attractor.ModelOf(model).Readouts {

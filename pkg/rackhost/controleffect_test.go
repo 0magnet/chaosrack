@@ -199,7 +199,7 @@ var unfelt = []struct{ ids, why string }{
 	{"xy-lag oscilloscope-lag", "is for a source of one channel, and a native capture has two"},
 	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},
 	{"desk-pass", "is where the mouse goes"},
-	{"mo-beam mo-cam edit-back handles-on desk-contain water-foam model-fore agent-reactions", "only the page has it"},
+	{"edit-back handles-on desk-contain water-foam model-fore agent-reactions", "only the page has it"},
 }
 
 func unfeltReason(id string) string {
@@ -294,7 +294,9 @@ var trialRules = []trialRule{
 	{"gen-z-", trial{sets: []string{"gen-z-out", "4", "gen-z-wave", "0", "mix-sl-g3", "1"}, mute: true}},
 	{"gen-v-", trial{sets: []string{"gen-v-lvl", "80", "gen-v-out", "4", "gen-v-wave", "0", "mix-sl-g4", "1"}, mute: true}},
 	{"gen-solo", trial{sets: []string{"gen-x-out", "4", "gen-x-wave", "0", "gen-y-out", "4", "gen-y-wave", "1", "mix-sl-g1", "1", "mix-sl-g2", "1"}, mute: true}},
-	{"mo-spd mo-lvl mo-beam", trial{sets: []string{"mix-sl-mx", "1", "mix-sr-my", "1"}, mute: true}},
+	{"mo-spd mo-lvl", trial{sets: []string{"mix-sl-mx", "1", "mix-sr-my", "1"}, mute: true}},
+	{"mo-beam", trial{model: "globe", sets: []string{"mo-spd", "-48"}}},
+	{"mo-cam", trial{model: "globe", sets: []string{"mo-spd", "-48", "mo-beam", "1"}}},
 	{"basins-hear", trial{sets: []string{"mix-sl-mx", "1", "mix-sr-my", "1", "mo-lvl", "100"}, mute: true}},
 	{"mixer-", trial{sets: append([]string{"mix-rl-ky", "1", "mix-rr-ky", "1", "mix-ma-ky", "1", "mix-mb-ky", "1"}, mixerSources...), keys: true, model: "xy", mute: true}},
 	// The Synth.
