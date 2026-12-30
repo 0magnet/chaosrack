@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"image"
+	"image/color"
 	"image/draw"
 	"math"
 	"sort"
@@ -358,8 +359,7 @@ func (r *Rack) recurrencePlot(nowMs float64) *rasterview.Quad {
 		for j := range n {
 			for i := range n {
 				v := mat[j*n+i]
-				o := a.recPic.PixOffset(i, n-1-j)
-				a.recPic.Pix[o], a.recPic.Pix[o+1], a.recPic.Pix[o+2], a.recPic.Pix[o+3] = v, v, v, 255
+				a.recPic.SetRGBA(i, n-1-j, coverColor(color.RGBA{v, v, v, 255}))
 			}
 		}
 	}

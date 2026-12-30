@@ -10,8 +10,11 @@ import (
 )
 
 // BEHIND's picture is seen round the flat models, on the picture the CPU draws
-// and in the frame the GPU is given.
+// and in the frame the GPU is given, but not through a terminal or the plot.
 func TestThePictureIsBehindTheFlatModels(t *testing.T) {
+	was := sceneBack
+	SceneBackgroundSet(color.RGBA{A: 255}) // a terminal's own black
+	defer SceneBackgroundSet(was)
 	green := color.RGBA{20, 200, 60, 255}
 	for _, key := range []string{"rta", "xfer", "recurrence", "terminal", "desk"} {
 		r := newRack(t)
@@ -21,8 +24,12 @@ func TestThePictureIsBehindTheFlatModels(t *testing.T) {
 			return m, nil
 		}
 		set(t, r, r.selector, key, "auto-rotate", "0", "bg-visual", "shader")
-		if at := pixelAt(scenePicture(t, r, 200, 100), 2, 2); at != [3]uint8{green.R, green.G, green.B} {
+		m := scenePicture(t, r, 200, 100)
+		if at := pixelAt(m, 2, 2); at != [3]uint8{green.R, green.G, green.B} {
 			t.Errorf("%s: the corner is %v with the shader behind", key, at)
+		}
+		if at := pixelAt(m, 100, 60); key != "rta" && key != "xfer" && at[1] == green.G {
+			t.Errorf("%s: the shader is seen through it", key)
 		}
 		if f, err := r.SceneFrame(200, 100); err != nil || f.Shader == nil {
 			t.Errorf("%s: the GPU is given no shader (%v)", key, err)

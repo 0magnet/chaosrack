@@ -193,7 +193,7 @@ func (r *Rack) backRecolored(kind string, m *image.RGBA) *image.RGBA {
 	}
 	for i := 0; i+3 < len(m.Pix); i += 4 {
 		px := m.Pix[i : i+3 : i+3]
-		if kind != "desk" || !isBack(px) { // the others fill the scene
+		if !isBack(px) {
 			l := (299*int(px[0]) + 587*int(px[1]) + 114*int(px[2]) + 500) / 1000
 			copy(px, b.lut[l][:])
 		}
