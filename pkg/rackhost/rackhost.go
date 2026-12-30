@@ -663,34 +663,8 @@ func (r *Rack) set(id, value string) error {
 	if attractor.EffectsRouted(id) {
 		r.modRetarget(r.panelModel())
 	}
-	switch id {
-	case controlspec.PowerID:
-		r.powerSet()
-	case "led-color", "knob-style", rackBaySwitch:
-		r.lookSet(id)
-	case midiSwitch:
-		r.midiSet()
-	case radioBand:
-		r.tunerBandSet()
-	case attractor.OutlineShapeID, attractor.OutlineFrozenID:
-		if err := r.outlineSet(); err != nil {
-			return err
-		}
-	case "modmx-dest", "modmx-depth", "modmx-src", "modmx-shape":
-		r.modSet(id)
-	case attractor.MeasureControl:
-		r.measured.Turned()
-	case presetSaved:
-		if err := r.set(presetName, v); err != nil {
-			return err
-		}
-		r.presetText(id)
-	case recordRegionSwitch, recordSwitch:
-		return r.recordSwitched(id)
-	case "bg-visual", "skin-visual":
-		r.backFollow()
-	default:
-		r.gridControlSet(id, v)
+	if over, err := r.setFollow(id, v); over {
+		return err
 	}
 	if c.IsText {
 		r.textSet(id, v)
@@ -705,6 +679,41 @@ func (r *Rack) set(id, value string) error {
 	}
 	r.turnCells(c)
 	return nil
+}
+
+// setFollow does what control id going to v asks for besides, over when that is all of
+// it. Called with r.mu held.
+func (r *Rack) setFollow(id, v string) (over bool, err error) {
+	switch id {
+	case controlspec.PowerID:
+		r.powerSet()
+	case "led-color", "knob-style", rackBaySwitch:
+		r.lookSet(id)
+	case midiSwitch:
+		r.midiSet()
+	case radioBand:
+		r.tunerBandSet()
+	case attractor.OutlineShapeID, attractor.OutlineFrozenID:
+		if err := r.outlineSet(); err != nil {
+			return true, err
+		}
+	case "modmx-dest", "modmx-depth", "modmx-src", "modmx-shape":
+		r.modSet(id)
+	case attractor.MeasureControl:
+		r.measured.Turned()
+	case presetSaved:
+		if err := r.set(presetName, v); err != nil {
+			return true, err
+		}
+		r.presetText(id)
+	case recordRegionSwitch, recordSwitch:
+		return true, r.recordSwitched(id)
+	case "bg-visual", "skin-visual":
+		r.backFollow()
+	default:
+		r.gridControlSet(id, v)
+	}
+	return false, nil
 }
 
 // modelEntered brings the rack to the model the selectors now say, id being at v. Called with
