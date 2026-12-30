@@ -393,6 +393,10 @@ func (r *Rack) press(mark string) bool {
 	case "drum":
 		return r.drumPress(f)
 	case "btn":
+		if len(f) > 1 && f[1] == playerLoad {
+			r.prompt = midiPath
+			return true
+		}
 		if len(f) > 1 && f[1] == playerStop {
 			r.playerHalt()
 			return true

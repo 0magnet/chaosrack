@@ -2,7 +2,9 @@ package rackhost
 
 import (
 	"fmt"
+	"io"
 	"math"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -30,7 +32,8 @@ type player struct {
 	song  *notesched.Transport
 	notes *notesched.Transport
 	name  string
-	clock int64 // samples made since the rack started
+	file  []byte // the song as it was read
+	clock int64  // samples made since the rack started
 }
 
 // now is the player's clock in seconds.
@@ -103,7 +106,7 @@ func (r *Rack) MIDILoad(name string, data []byte) (float64, error) {
 	if rate := r.number(playerRate); rate > 0 {
 		t.ScaleSet(rate/100, s.player.now())
 	}
-	s.player.song, s.player.name = t, name
+	s.player.song, s.player.name, s.player.file = t, name, data
 	s.mu.Unlock()
 	if _, ok := r.byID[playerPlay]; ok {
 		_ = r.set(playerPlay, "0") //nolint:errcheck // the switch is the rack's own
@@ -291,4 +294,36 @@ func (r *Rack) NotePlay(channel, note, vel int, dur float64) error {
 	s.mu.Unlock()
 	s.tell()
 	return nil
+}
+
+// playerLoad is the Player's LOAD, and midiPath this rack's own control for the file,
+// which the page asks for with a file picker.
+const (
+	playerLoad = "mp-load"
+	midiPath   = "midi-path"
+)
+
+// midiFileMost is the largest MIDI file read.
+const midiFileMost = 16 << 20
+
+// midiFileSet is Set for midiPath: the file is read with no lock held.
+func (r *Rack) midiFileSet(path string) error {
+	if path == "" {
+		return nil
+	}
+	f, err := fileOpen(path)
+	if err != nil {
+		return fmt.Errorf("%s: %w", midiPath, err)
+	}
+	defer f.Close() //nolint:errcheck // only read
+	data, err := io.ReadAll(io.LimitReader(f, midiFileMost))
+	if err != nil {
+		return fmt.Errorf("%s: %w", midiPath, err)
+	}
+	if _, err := r.MIDILoad(filepath.Base(path), data); err != nil {
+		return fmt.Errorf("%s: %w", midiPath, err)
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.set(midiPath, path)
 }

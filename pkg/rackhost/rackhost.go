@@ -503,6 +503,8 @@ func (r *Rack) setHeld(id, value string) error {
 	switch id {
 	case stlPath:
 		return r.stlFileSet(value)
+	case midiPath:
+		return r.midiFileSet(value)
 	case roomPath:
 		return r.roomFileSet(value)
 	case controlspec.ModelOnID:
