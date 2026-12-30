@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 )
 
 // handPoint is the middle of the first item marked mark inside control
@@ -46,9 +47,9 @@ func TestAStepKnobTurnsTheStepAndItsResetPutsItBack(t *testing.T) {
 	if c.Step >= base {
 		t.Fatalf("a notch down left the step %g from %g", c.Step, base)
 	}
-	want := strconv.FormatFloat(c.Step, 'g', 3, 64)
-	if got := strings.TrimSpace(r.pic.Items[show].Text); got != want {
-		t.Errorf("the step display says %q for a step of %s", got, want)
+	want := controlhand.StepReading(c.Step, c.Min, c.Max)
+	if got := r.pic.Items[show].Text; got != want {
+		t.Errorf("the step display says %q for a step of %g, want %q", got, c.Step, want)
 	}
 	rx, ry, _ := handPoint(t, r, id, "steprst")
 	if err := r.Act(r.pic.Gen, rx, ry, "click", 0); err != nil {

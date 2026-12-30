@@ -691,10 +691,6 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .numin::-webkit-outer-spin-button,.numin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
 .numin[type=number]{-moz-appearance:textfield;}
 .led{width:calc(var(--disp-full)*var(--kscale,1));min-width:0;font-family:'DSEG7 Classic',"Courier New",monospace;font-weight:bold;line-height:1.5;color:var(--led-col,#ff3b30);background:var(--led-bg,#170000);border:1px solid var(--led-bd,#3a0000);border-radius:2px;padding:0 5px;letter-spacing:1px;text-shadow:0 0 5px var(--led-glow,#ff2a20);text-align:right;}
-/* Step-size field is just a .numin — appearance comes from .numin (DSEG7 LED),
-   this only sets its width/alignment. No separate gray styling. */
-/* Wide enough for a four-decimal step ("0.0001", Custom's dt), which 58px cut. */
-.punit .u-step{text-align:center;}
 /* Fourier Text banner field (shown in the Console in Fourier Text mode) */
 .stext-in{background:#0a0d10;color:#35e06a;border:1px solid #2a333c;border-radius:3px;font-family:'B612 Mono',monospace;font-size:11px;padding:2px 5px;text-transform:uppercase;letter-spacing:1px;}
 .stext-in:focus{outline:none;border-color:#4a5a6a;}

@@ -67,7 +67,7 @@ func withStepField(c js.Value) {
 	if l := c.Call("querySelector", ".u-lbl, .plabel"); l.Truthy() {
 		label = l.Get("textContent").String()
 	}
-	c.Call("appendChild", buildStepField(sl, label, specOf(sl).stepText()))
+	c.Call("appendChild", buildStepField(sl, label))
 }
 
 // stepSelect moves the select id by d positions, or to position 0 when d is

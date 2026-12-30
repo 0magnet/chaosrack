@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"cmp"
 	"math"
 	"slices"
 	"strconv"
@@ -210,13 +211,10 @@ func (r *Rack) stepShow(c *racktui.Control, box [4]float64, lo, hi int) {
 // stepText is what c's step display says, and whether c has a step.
 func (r *Rack) stepText(c *racktui.Control) (string, bool) {
 	base, ok := r.stepBase(c.ID)
-	switch {
-	case !ok || !r.stepped(c):
+	if !ok || !r.stepped(c) {
 		return "", false
-	case c.Step == base:
-		return strconv.FormatFloat(base, 'f', -1, 64), true
 	}
-	return strconv.FormatFloat(c.Step, 'g', 3, 64), true
+	return controlhand.StepReading(cmp.Or(c.Step, base), c.Min, c.Max), true
 }
 
 // stepLight writes c's step on its display with its cell in play, and nothing

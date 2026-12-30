@@ -333,7 +333,7 @@ func buildParamUnitAs(mode string, p paramDef, pu bool) js.Value {
 	}
 	unit.Call("appendChild", rst) // pinned top-right by CSS
 	if len(labels) == 0 {
-		unit.Call("appendChild", buildStepField(slider, p.Label, stepStr))
+		unit.Call("appendChild", buildStepField(slider, p.Label))
 	}
 	return unit
 }
@@ -345,12 +345,13 @@ func buildParamUnitAs(mode string, p paramDef, pu bool) js.Value {
 //
 // Returned as a fragment of the two, both children of the cell, because the
 // field is positioned against the cell and so is its knob.
-func buildStepField(slider js.Value, label, stepStr string) js.Value {
+func buildStepField(slider js.Value, label string) js.Value {
+	cs := specOf(slider)
+	built := cs.step
 	stepInput := dom.Doc.Call("createElement", "input")
-	stepInput.Set("type", "number")
-	stepInput.Set("min", "0.0000001")
-	stepInput.Set("step", "any")
-	stepInput.Set("value", stepStr)
+	stepInput.Set("type", "text") // it keeps the zeros of its places
+	stepInput.Set("inputmode", "decimal")
+	stepInput.Set("value", cs.stepText())
 	stepInput.Set("title", docf("param-step", "label", label))
 	stepInput.Set("className", "numin u-step")
 	knob := dom.Doc.Call("createElement", "span")
@@ -360,37 +361,30 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 	knob.Call("setAttribute", "data-no-drag", "")
 	knob.Set("title", docf("param-step-knob", "label", label))
 
-	// The step's travel and its knob (controlhand, shared with the native
-	// rack): from the whole range in one step down to a ten-millionth of it,
-	// which is finer than a float32 parameter resolves.
-	cs := specOf(slider)
-	lo, _ := controlhand.StepRange(cs.lo, cs.hi)
-	show := func(v float64) { turnPtr(ptr, controlhand.StepKnobDeg(v, cs.lo, cs.hi)) }
-	cur := func() float64 {
-		v, err := strconv.ParseFloat(stepInput.Get("value").String(), 64)
-		if err != nil || !(v > 0) {
-			return lo
-		}
-		return v
+	// The step's travel and its knob are controlhand's, shared with the native rack.
+	point := func() { turnPtr(ptr, controlhand.StepKnobDeg(cs.step, cs.lo, cs.hi)) }
+	stepTo := func(v float64) {
+		cs.setStep(slider, v)
+		stepInput.Set("value", cs.stepText())
+		point()
 	}
-	decade := func(up bool) {
-		stepInput.Set("value", strconv.FormatFloat(controlhand.StepDecade(cur(), up, cs.lo, cs.hi), 'g', 3, 64))
-		dom.Fire(stepInput, "input")
-	}
-	show(cur())
+	decade := func(up bool) { stepTo(controlhand.StepDecade(cs.step, up, cs.lo, cs.hi)) }
+	point()
 
-	stepHome := func() {
-		stepInput.Set("value", stepStr)
-		dom.Fire(stepInput, "input")
-	}
+	stepHome := func() { stepTo(built) }
+	// Taken as it is typed, and set in the readout's places once it is.
 	dom.On(stepInput, "input", func(this js.Value, args []js.Value) any {
 		if val, err := strconv.ParseFloat(stepInput.Get("value").String(), 64); err == nil && val > 0 {
 			cs.setStep(slider, val)
-			show(val)
+			point()
 		}
 		return nil
 	})
-	knob.Call("addEventListener", "wheel", dom.FuncOf(func(_ js.Value, a []js.Value) any {
+	dom.On(stepInput, "change", func(js.Value, []js.Value) any {
+		stepTo(controlhand.StepHeld(cs.step, cs.lo, cs.hi))
+		return nil
+	})
+	wheel := dom.FuncOf(func(_ js.Value, a []js.Value) any {
 		e := a[0]
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
@@ -398,7 +392,10 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 			decade(n > 0)
 		}
 		return nil
-	}), map[string]any{"passive": false})
+	})
+	for _, e := range []js.Value{knob, stepInput} {
+		e.Call("addEventListener", "wheel", wheel, map[string]any{"passive": false})
+	}
 	// Dragged: one decade per twelve pixels, up for coarser.
 	var startY float64
 	var dragging bool
@@ -434,7 +431,7 @@ func buildStepField(slider js.Value, label, stepStr string) js.Value {
 	// The step's own reset, back to the step the parameter was built with.
 	rst := dom.Doc.Call("createElement", "button")
 	rst.Set("className", "rst steprst")
-	rst.Set("title", docf("reset-step", "label", label, "step", stepStr))
+	rst.Set("title", docf("reset-step", "label", label, "step", strconv.FormatFloat(built, 'g', -1, 64)))
 	rst.Set("textContent", "↺")
 	dom.On(rst, "click", func(js.Value, []js.Value) any {
 		stepHome()

@@ -85,7 +85,7 @@ func (s *ctlSpec) setStep(slider js.Value, step float64) {
 }
 
 // stepText is the step as a step readout shows it.
-func (s *ctlSpec) stepText() string { return strconv.FormatFloat(s.step, 'g', -1, 64) }
+func (s *ctlSpec) stepText() string { return controlhand.StepReading(s.step, s.lo, s.hi) }
 
 // parseOr0 is s as a number, or 0.
 func parseOr0(s string) float64 {
