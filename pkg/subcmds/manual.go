@@ -11,6 +11,8 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/0magnet/chaosrack/manual"
+	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/panelsearch"
 )
 
 // `chaosrack manual` — the rack's manual in a terminal: a chapter, one
@@ -41,7 +43,7 @@ positions under it for a selector.
 			}
 			switch {
 			case search != "":
-				return manualSearch(search)
+				return manualSearch(d, search)
 			case bay > 0:
 				pg, err := bayPage(d, bay, model)
 				if err != nil {
@@ -56,7 +58,7 @@ positions under it for a selector.
 	}
 	cmd.Flags().IntVar(&bay, "bay", 0, "print bay N's page, as the Info window shows it")
 	cmd.Flags().StringVar(&model, "model", "", "with --bay: the model whose bank is on bay 1 (default: the rack's opening one)")
-	cmd.Flags().StringVar(&search, "search", "", "list the entries that mention these words")
+	cmd.Flags().StringVar(&search, "search", "", "list the entries that have these words, the best match first")
 	cmd.Flags().IntVar(&width, "width", 0, "wrap to this many columns (default: the terminal's, or 80)")
 	return cmd
 }
@@ -128,26 +130,30 @@ func entryLines(key string) []manual.Line {
 	return manual.TextLines(title, manual.EntryText(manual.Text(key), []string{key}))
 }
 
-// manualSearch lists the entries whose text has every word of words in it.
-func manualSearch(words string) error {
-	ws := strings.Fields(strings.ToLower(words))
-	n := 0
-	for _, k := range manual.Keys() {
-		t := strings.ToLower(manual.Text(k))
-		hit := len(ws) > 0
-		for _, w := range ws {
-			hit = hit && strings.Contains(t, w)
+// manualSearch lists the entries that have every word of words, the best match
+// first, each with its address and the key that prints it: the search the panel's
+// bar has.
+func manualSearch(d Dialer, words string) error {
+	var bays [][]manual.Module
+	for n := 1; ; n++ {
+		pg, err := bayPage(d, n, "")
+		if err != nil || len(pg.Mods) == 0 {
+			break // no more bays, or no panel to read addresses off
 		}
-		if !hit {
-			continue
+		bays = append(bays, pg.Mods)
+	}
+	found := panelsearch.IndexNew(attractor.PanelSearchRack{Bays: bays}.Entries()).Find(words, 0)
+	if len(found) == 0 {
+		return fmt.Errorf("no entry mentions %q", words)
+	}
+	for _, e := range found {
+		key := e.ID
+		if e.Kind == panelsearch.Model {
+			key = "model." + key
 		}
-		n++
-		if _, err := fmt.Fprintf(stdout, "%-28s %s\n", k, manual.FirstSentence(manual.Text(k))); err != nil {
+		if _, err := fmt.Fprintf(stdout, "%-9s %-28s %s\n", e.Address, key, manual.FirstSentence(e.Text)); err != nil {
 			return err
 		}
-	}
-	if n == 0 {
-		return fmt.Errorf("no entry mentions %q", words)
 	}
 	return nil
 }
