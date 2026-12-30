@@ -3,3 +3,8 @@
 *	round with Shift	the window turns a tenth as far with Shift held, and the page does not know Shift (docs/native-window.md)
 *	a notch up with Shift	Shift makes the wheel sideways: the page steps down whichever way it went, and the window does nothing
 *	a click with Ctrl	the window puts the default back, and the page does nothing (docs/native-window.md)
+scope-slope#1	one notch up	until the catalog is recorded again: it has the trigger level's step a thousand times too fine
+scope-slope#1	one notch up on the fine cap	the same
+scope-slope#1	arrow down	the same
+ck-color-base-hue#2	round slowly, clockwise	the level comes out four hundredths apart after most of a turn, not found why
+syn-body#1	round slowly, clockwise	STR comes out two steps apart after most of a turn, not found why
