@@ -39,6 +39,9 @@ func (c *Canvas) knobNudge(i, notches int, fine bool) {
 		return
 	}
 	if turner, ok := c.angleKnobAt(ctl, x, y); ok {
+		if err := turner.AngleGrab(ctl.ID); err != nil {
+			c.errText = err.Error()
+		}
 		turner.AngleTurn(ctl.ID, float64(notches)*controlhand.AngleNotch)
 		return
 	}

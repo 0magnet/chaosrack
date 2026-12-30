@@ -19,6 +19,7 @@ import (
 	"github.com/0magnet/chaosrack/commands"
 	"github.com/0magnet/chaosrack/gio/giochrome"
 	"github.com/0magnet/chaosrack/gio/scenegl"
+	"github.com/0magnet/chaosrack/pkg/buildstamp"
 	"github.com/0magnet/chaosrack/pkg/hostaudio"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
@@ -37,9 +38,10 @@ func main() {
 	// The rack's panel, Info and equations in windows, as the page has them.
 	rackcanvas.ChromeOpenerSet(scenelayer.ChromeOpener(giochrome.Open))
 	keyboardFollowsMouse()
+	buildstamp.FrontEndSet("chaosrack-gio-wasm")
 	var opened sync.Once
 	err := gioterm.Run(glterm.Options{
-		Title: "chaosrack",
+		Title: buildstamp.FrontEnd(),
 		RunStream: func(t *glterm.TabStream, sig <-chan os.Signal) int {
 			opt := tabshell.Options{
 				Host:     "chaosrack",

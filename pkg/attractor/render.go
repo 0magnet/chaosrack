@@ -160,19 +160,7 @@ var rotKnobs = rotationKnobs{
 	lastDeg: [3]int{-1, -1, -1},
 }
 
-// setSpinAxis / addAngleAxis let the knob pointer handlers in main.go poke
-// the rotation state without exporting the vars.
-func setSpinAxis(axis int, v float32) {
-	switch axis {
-	case 0:
-		view.ctl.spinX = v
-	case 1:
-		view.ctl.spinY = v
-	case 2:
-		view.ctl.spinZ = v
-	}
-}
-
+// addAngleAxis turns the pose by d about axis, for the angle knobs in main.go.
 func addAngleAxis(axis int, d float32) {
 	switch axis {
 	case 0:

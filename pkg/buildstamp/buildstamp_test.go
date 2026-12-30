@@ -1,6 +1,9 @@
 package buildstamp
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestVersionOf(t *testing.T) {
 	for _, c := range []struct {
@@ -31,5 +34,14 @@ func TestTitleFallsBackToTheStamp(t *testing.T) {
 	}
 	if got := Title(""); got != "chaosrack" {
 		t.Errorf("Title = %q", got)
+	}
+}
+
+func TestTheTitleNamesTheFrontEnd(t *testing.T) {
+	was := FrontEnd()
+	t.Cleanup(func() { FrontEndSet(was) })
+	FrontEndSet("chaosrack-gio")
+	if got, want := Title("go 01234567"), "chaosrack-gio "; !strings.HasPrefix(got, want) || got == want {
+		t.Errorf("the title is %q", got)
 	}
 }

@@ -69,15 +69,22 @@ func dirtyMark(dirty bool) string {
 	return ""
 }
 
-// Title is the panel window's title: chaosrack and the version, or
-// chaosrack and fallback when the build records no version.
+// frontEnd is the name of the front end that is running.
+var frontEnd = "chaosrack"
+
+// FrontEnd names the front end that is running, as chaosrack-gio or
+// chaosrack-wasm, for the titles of its windows.
+func FrontEnd() string { return frontEnd }
+
+// FrontEndSet names it, once, before a window opens.
+func FrontEndSet(name string) { frontEnd = name }
+
+// Title is the panel window's title: the front end and the version, or
+// fallback when the build records no version.
 func Title(fallback string) string {
 	v := Version()
 	if v == "" {
 		v = fallback
 	}
-	if v == "" {
-		return "chaosrack"
-	}
-	return "chaosrack " + v
+	return strings.TrimSpace(frontEnd + " " + v)
 }

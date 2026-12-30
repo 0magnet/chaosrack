@@ -10,9 +10,11 @@ package main
 import (
 	"github.com/0magnet/chaosrack/commands"
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/buildstamp"
 )
 
 func main() {
+	buildstamp.FrontEndSet("chaosrack-hybrid-wasm")
 	attractor.Command = commands.Shell
 	attractor.Run()
 }

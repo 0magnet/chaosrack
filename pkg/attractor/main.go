@@ -180,6 +180,7 @@ func mountPanel() {
 	}
 	dom.Body.Call("appendChild", shell)
 	wireWasmSwitch()
+	frontEndName()
 	panelTitlePublish()
 	layout.wireDockButtons()
 	layout.initDockResize()
@@ -1615,10 +1616,20 @@ func buildPanelKnobs() {
 	knobAngleAt := func(e js.Value) float64 {
 		return math.Atan2(e.Get("clientY").Float()-knobCY, e.Get("clientX").Float()-knobCX)
 	}
-	attachKnob := func(knobID string, axis int, spin, spinNum js.Value) {
+	attachKnob := func(knobID string, axis int, spin js.Value) {
 		kn := dom.Doc.Call("getElementById", knobID)
 		if !kn.Truthy() {
 			return
+		}
+		// hold stops the axis turning by itself, as a hand on its angle does.
+		hold := func() {
+			if dom.Num(spin) != 0 {
+				spin.Set("value", "0")
+				dom.Fire(spin, "input")
+			}
+			if axis == 1 {
+				clearAutoRotateFlag()
+			}
 		}
 		dom.On(kn, "pointerdown", func(this js.Value, args []js.Value) any {
 			e := args[0]
@@ -1631,16 +1642,7 @@ func buildPanelKnobs() {
 			knobCY = r.Get("top").Float() + r.Get("height").Float()/2
 			knobPrevAng = knobAngleAt(e)
 			knobAxis, knobHand = axis, pointerOf(e)
-			// Grabbing the knob holds the pose: stop this axis's spin
-			// ("the speed obeys the knob").
-			spin.Set("value", "0")
-			if spinNum.Truthy() {
-				spinNum.Set("value", "0")
-			}
-			setSpinAxis(axis, 0)
-			if axis == 1 { // Y spin just zeroed → reflect auto-rotate off
-				clearAutoRotateFlag()
-			}
+			hold()
 			return nil
 		})
 		// Scroll over the angle ring nudges the pose by 5° per notch.
@@ -1648,13 +1650,16 @@ func buildPanelKnobs() {
 			e := args[0]
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
-			addAngleAxis(axis, float32(wheelNotch(e))*controlhand.AngleNotch)
+			if n := wheelNotch(e); n != 0 {
+				hold()
+				addAngleAxis(axis, float32(n)*controlhand.AngleNotch)
+			}
 			return nil
 		})
 	}
-	attachKnob("knob-x", 0, camPanel.rotationControlsX, camPanel.sliderX)
-	attachKnob("knob-y", 1, camPanel.rotationControlsY, camPanel.sliderY)
-	attachKnob("knob-z", 2, camPanel.rotationControlsZ, camPanel.sliderZ)
+	attachKnob("knob-x", 0, camPanel.rotationControlsX)
+	attachKnob("knob-y", 1, camPanel.rotationControlsY)
+	attachKnob("knob-z", 2, camPanel.rotationControlsZ)
 	onPointerMove(func(e js.Value) {
 		if knobAxis < 0 || pointerOf(e) != knobHand {
 			return

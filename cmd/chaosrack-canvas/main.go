@@ -12,10 +12,12 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/0magnet/chaosrack/pkg/buildstamp"
 	"github.com/0magnet/chaosrack/pkg/canvasweb"
 )
 
 func main() {
+	buildstamp.FrontEndSet("chaosrack-canvas-wasm")
 	if err := canvasweb.Run(context.Background()); err != nil {
 		fmt.Fprintln(os.Stderr, "chaosrack-canvas:", err)
 		os.Exit(1)

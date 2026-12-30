@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"runtime"
+	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/buildstamp"
@@ -19,7 +20,22 @@ func wasmRuntime() string {
 	return "go"
 }
 
-// panelTitle is the panel window's title: chaosrack and the build's version,
+// frontEndName names this page, but one whose program has done so (cmd/), and
+// has the browser's tab begin with it. The page as served keeps its title, which
+// search engines read.
+func frontEndName() {
+	if buildstamp.FrontEnd() == "chaosrack" {
+		buildstamp.FrontEndSet("chaosrack-wasm")
+		if wasmRuntime() == "tinygo" {
+			buildstamp.FrontEndSet("chaosrack-tiny-wasm")
+		}
+	}
+	if rest, ours := strings.CutPrefix(dom.Doc.Get("title").String(), "chaosrack"); ours && !strings.HasPrefix(rest, "-") {
+		dom.Doc.Set("title", buildstamp.FrontEnd()+rest)
+	}
+}
+
+// panelTitle is the panel window's title: the front end and the build's version,
 // or, where the build records none (TinyGo), the runtime and the stamp of
 // the sources the page loaded (assets/update.js).
 func panelTitle() string {

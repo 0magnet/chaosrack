@@ -15,6 +15,7 @@ import (
 	"github.com/spf13/pflag"
 	"mvdan.cc/sh/v3/interp"
 
+	"github.com/0magnet/chaosrack/pkg/buildstamp"
 	"github.com/0magnet/chaosrack/pkg/server"
 )
 
@@ -27,7 +28,7 @@ func WindowOptions(start, first string) glterm.Options {
 		"Ctrl+C stops it and brings the prompt back.\n"
 	var opened atomic.Bool
 	return glterm.Options{
-		Title: "chaosrack",
+		Title: buildstamp.FrontEnd(),
 		Run: func(tty *os.File, sig <-chan os.Signal) int {
 			opt := console.Options{
 				Host: "chaosrack", Greeting: greeting,
@@ -83,6 +84,7 @@ func windowCommand(name, short, long string, open func(opt glterm.Options) error
 		Short: "open the window at a websh prompt with chaosrack's commands",
 		Args:  cobra.NoArgs,
 		RunE: func(*cobra.Command, []string) error {
+			buildstamp.FrontEndSet("chaosrack-" + name)
 			opt := WindowOptions(name+" start", "")
 			opt.Font = font
 			return open(opt)
@@ -99,6 +101,7 @@ func windowCommand(name, short, long string, open func(opt glterm.Options) error
 			if inTab, err := server.TabRack(cmd.Context()); inTab {
 				return err
 			}
+			buildstamp.FrontEndSet("chaosrack-" + name)
 			opt := WindowOptions(name+" start", startLine(name, cmd.Flags()))
 			opt.Font = font
 			return open(opt)
