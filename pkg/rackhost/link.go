@@ -47,6 +47,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 	}
 	r.mu.Lock()
 	r.focusAll()
+	r.backLinkBegin(part, merge)
 	r.mu.Unlock()
 	byKey, defaults := r.linkKeys()
 	defaults = r.linkDefaults(link, merge, part, byKey, defaults)
@@ -352,10 +353,11 @@ func (r *Rack) linkSweepSet(id string) error {
 	return r.Set("bif-sweep", strconv.Itoa(idx))
 }
 
-// linkNotesLoad are the keys that carry notes, and what loads them.
+// linkNotesLoad are the keys that carry notes or a palette, and what loads them.
 var linkNotesLoad = map[string]func(r *Rack, v string) error{
-	attractor.LinkMIDI: (*Rack).linkMIDILoad,
-	attractor.LinkLoop: (*Rack).linkLoopLoad,
+	attractor.LinkMIDI:        (*Rack).linkMIDILoad,
+	attractor.LinkLoop:        (*Rack).linkLoopLoad,
+	attractor.LinkBackPalette: (*Rack).backLinkLoad,
 }
 
 // linkMIDILoad loads the MIDI file a link carries into the Player, stopped at

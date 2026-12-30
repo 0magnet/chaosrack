@@ -46,6 +46,9 @@ func (r *Rack) LinkNow() string {
 			say(key, colorspace.Hex(attractor.KnobColor(r.number(hue), r.number(level)))[1:])
 		}
 	}
+	if p := r.backPalette(); p != attractor.DefaultBackPalette {
+		say(attractor.LinkBackPalette, p.String())
+	}
 	if v := r.linkMixer(); v != "" {
 		say(attractor.LinkMixer, v)
 	}

@@ -418,8 +418,8 @@ func (pe *permalinkState) keyForget(key string) {
 	case LinkMixer:
 		mixReset()
 		return
-	case "bk":
-		back.applyPerma(defaultBackPalette.String())
+	case LinkBackPalette:
+		back.applyPerma(DefaultBackPalette.String())
 		return
 	case "tx":
 		ftext.textSet(FourierTextDefault)

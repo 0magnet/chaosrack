@@ -28,25 +28,29 @@ func (r *Rack) backdrop(key string, w, h int) *image.RGBA {
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6
 	switch kind {
 	case "spectrogram":
-		if q := r.spectrogram(nowMs); q != nil {
+		if q := r.spectrogram(nowMs, r.backPalette().Map()); q != nil {
 			return drawFlat(q, w, h)
 		}
 	case "xy":
 		fig, _, fit := r.audioFigure("xy")
-		return attractor.DrawFigure(fig, 0, len(fig.Points), attractor.DrawOptions{
+		o := attractor.DrawOptions{
 			Width: w, Height: h, Fit: fit, Background: sceneBack,
 			View: rasterview.View{Scale: attractor.XYScale, PixelAspect: 1},
-		})
+		}
+		if p := r.backPalette(); attractor.BackdropRecolors(kind, p.Source) {
+			o.Gradient = rasterview.Gradient{Colors: 1, Base: attractor.MapTop(p.Map())}
+		}
+		return attractor.DrawFigure(fig, 0, len(fig.Points), o)
 	case "terminal":
-		return drawFlat(r.shellOf("terminal").figure(), w, h)
+		return r.backRecolored(kind, drawFlat(r.shellOf("terminal").figure(), w, h))
 	case "termanim":
 		if q := r.animFigure(); q != nil {
-			return drawFlat(q, w, h)
+			return r.backRecolored(kind, drawFlat(q, w, h))
 		}
 	case "desk":
 		r.desk.sync()
 		if qs := r.desk.quads("flat"); len(qs) > 0 {
-			return drawQuads(qs, rasterview.View{Scale: 0.85, PixelAspect: 1}, w, h)
+			return r.backRecolored(kind, drawQuads(qs, rasterview.View{Scale: 0.85, PixelAspect: 1}, w, h))
 		}
 	case "camera":
 		return r.camBehind(w, h)

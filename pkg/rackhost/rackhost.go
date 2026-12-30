@@ -155,6 +155,8 @@ type Rack struct {
 	color colorFeed
 	// colorKey is the color key as last drawn (colorkey.go).
 	colorKey colorKeyDrawn
+	// back is the backdrop's own colors (backlayer.go).
+	back backLayer
 	// mod is the Mod module's matrix and what its routes make (modmatrix.go).
 	mod modView
 	// knobParts are the picture's knobs, which KNOB restyles (knobstyle.go).
@@ -274,6 +276,7 @@ func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 		changed:     map[int]int{},
 		audioSource: "monitor",
 		stereo:      stereoView{scope: attractor.NewStereoScope()},
+		back:        backLayer{pal: attractor.DefaultBackPalette},
 		analyzers:   newAnalyzers(c),
 		custom:      attractor.NewCustomSystem(),
 		lattice:     attractor.NewLatticeStack(),
@@ -495,7 +498,7 @@ func (r *Rack) setHeld(id, value string) error {
 	err := r.set(id, value)
 	// A knob in the Colors module turned: the rings are the
 	// operator's from now on (followMode).
-	if i, ok := r.byID[id]; ok && err == nil && r.ctls[i].Module == attractor.ColorsModule {
+	if i, ok := r.byID[id]; ok && err == nil && !r.back.editing && r.ctls[i].Module == attractor.ColorsModule {
 		r.analyzers.colors.Choose()
 	}
 	r.mu.Unlock()
@@ -555,6 +558,9 @@ func (r *Rack) setElsewhere(id, value string) (handled bool, err error) {
 func (r *Rack) set(id, value string) error {
 	if id == "mode-select" && r.selector != "" {
 		id = r.selector // the page's model select, which this rack keeps in a bay
+	}
+	if taken, err := r.backTakes(id, value); taken {
+		return err
 	}
 	if id == r.selector && id != "" {
 		// A family's member, by its own key (a link's #sprottb): the family's
@@ -620,6 +626,8 @@ func (r *Rack) set(id, value string) error {
 		}
 	case "modmx-dest", "modmx-depth", "modmx-src", "modmx-shape":
 		r.modSet(id)
+	case "bg-visual", "skin-visual":
+		r.backFollow()
 	default:
 		r.gridControlSet(id, v)
 	}
@@ -747,6 +755,9 @@ func (r *Rack) knob(id string) float64 {
 // value is a control's value, "" when the rack has none. One the panel shows
 // for a cell of the Grid has what it is for all of them (gridHand.shared).
 func (r *Rack) value(id string) string {
+	if v, ok := r.back.front[id]; ok {
+		return v // the panel shows the backdrop's (backlayer.go)
+	}
 	if v, ok := r.grid.hand.shared[id]; ok {
 		return v
 	}

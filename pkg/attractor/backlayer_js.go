@@ -3,7 +3,6 @@
 package attractor
 
 import (
-	"image/color"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -17,58 +16,58 @@ import (
 // backLayer is the backdrop's own coloring (backlayer.go), and whether the
 // panel is pointed at it.
 type backLayer struct {
-	pal layerPalette // the backdrop's palette, while the panel is not on it
+	pal LayerPalette // the backdrop's palette, while the panel is not on it
 
 	// editing is whether the Back switch has the panel on the backdrop. While
 	// it does, the color globals and the controls ARE the backdrop's palette,
 	// and the model's is held in front.
 	editing bool
-	front   layerPalette
+	front   LayerPalette
 
 	drawing bool // inside the backdrop's pass (renderBackgroundVisual)
 
 	// lut is the palette as a 256×1 texture, for recoloring a picture by its
 	// brightness in the textured shader; lutOf is the palette it holds.
 	lut   js.Value
-	lutOf layerPalette
+	lutOf LayerPalette
 	lutJS js.Value
 }
 
-var back = backLayer{pal: defaultBackPalette}
+var back = backLayer{pal: DefaultBackPalette}
 
 // backLUTUnit is the texture unit the backdrop's palette is bound to: not 0,
 // which the picture itself is on, and not the trace's colormap unit.
 const backLUTUnit = 2
 
 // currentPalette is the palette the color globals hold now.
-func currentPalette() layerPalette {
-	return layerPalette{
-		src: style.gradientSource, cols: style.gradientColors,
-		base: style.baseColor, mid: style.midColor, top: style.topColor,
-		freq: style.gradientFreq, shift: gradientShift,
+func currentPalette() LayerPalette {
+	return LayerPalette{
+		Source: style.gradientSource, Colors: style.gradientColors,
+		Base: style.baseColor, Mid: style.midColor, Top: style.topColor,
+		Freq: style.gradientFreq, Shift: gradientShift,
 	}
 }
 
 // install puts p into the color globals, and nothing else.
-func (p layerPalette) install() {
-	style.gradientSource, style.gradientColors = p.src, p.cols
-	style.baseColor, style.midColor, style.topColor = p.base, p.mid, p.top
-	style.gradientFreq, gradientShift = p.freq, p.shift
+func (p LayerPalette) install() {
+	style.gradientSource, style.gradientColors = p.Source, p.Colors
+	style.baseColor, style.midColor, style.topColor = p.Base, p.Mid, p.Top
+	style.gradientFreq, gradientShift = p.Freq, p.Shift
 }
 
 // show puts p onto the Colors module's controls, each through its own input
 // event, so its knob and readout follow and its handler writes p into the
 // globals and the shader — the way a view's focus puts its colors up.
-func (p layerPalette) show() {
-	setSelectQuiet("gradient-source", p.src)
-	setSelectQuiet("gradient-colors", p.cols)
-	for id, c := range map[string][3]float32{"color-base": p.base, "color-mid": p.mid, "color-top": p.top} {
+func (p LayerPalette) show() {
+	setSelectQuiet("gradient-source", p.Source)
+	setSelectQuiet("gradient-colors", p.Colors)
+	for id, c := range map[string][3]float32{"color-base": p.Base, "color-mid": p.Mid, "color-top": p.Top} {
 		if el := dom.Doc.Call("getElementById", id); el.Truthy() {
 			el.Set("value", colorspace.Hex(c))
 			dom.Fire(el, "input")
 		}
 	}
-	for id, v := range map[string]float32{"rainbow-freq": p.freq, "palette-shift": p.shift} {
+	for id, v := range map[string]float32{"rainbow-freq": p.Freq, "palette-shift": p.Shift} {
 		if el := dom.Doc.Call("getElementById", id); el.Truthy() {
 			el.Set("value", strconv.FormatFloat(float64(v), 'g', -1, 32))
 			dom.Fire(el, "input")
@@ -125,7 +124,7 @@ func uploadSwatches() {
 // recolors reports whether the backdrop being drawn now takes its palette
 // over its own colors.
 func (b *backLayer) recolors() bool {
-	return b.drawing && backdropRecolors(bgVisual, style.gradientSource)
+	return b.drawing && BackdropRecolors(bgVisual, style.gradientSource)
 }
 
 // xyColor is the xy scope's trace color as a backdrop in its palette: the
@@ -134,12 +133,7 @@ func (b *backLayer) xyColor() ([3]float32, bool) {
 	if !b.recolors() {
 		return [3]float32{}, false
 	}
-	return rgbOf(mapColorAt(1)), true
-}
-
-func rgbOf(c color.Color) [3]float32 {
-	r, g, bl, _ := c.RGBA()
-	return [3]float32{float32(r) / 0xffff, float32(g) / 0xffff, float32(bl) / 0xffff}
+	return MapTop(currentPalette().Map()), true
 }
 
 // bindLUT readies the palette texture for a textured draw and says whether
@@ -152,7 +146,7 @@ func (b *backLayer) bindLUT() bool {
 	if b.lut.IsUndefined() {
 		b.lut = glctx.GL.Call("createTexture")
 		b.lutJS = js.Global().Get("Uint8Array").New(colormap.Texels * 4)
-		b.lutOf.cols = -1
+		b.lutOf.Colors = -1
 	}
 	glctx.GL.Call("activeTexture", glctx.Types.Texture0.Int()+backLUTUnit)
 	glctx.GL.Call("bindTexture", glctx.Types.Texture2D, b.lut)
@@ -188,19 +182,8 @@ func editMode() string {
 	return grid.panelMode()
 }
 
-// backLayerModel is the model Back points the bank at: BEHIND's, where it
-// is a flat backdrop or the shader, else the shader where SKIN wears it,
-// else "". The shader is one, wherever it shows, so its knobs are reached
-// from here whichever layer has it.
-func backLayerModel() string {
-	switch {
-	case flatBackdrop(bgVisual) || bgVisual == "shader":
-		return bgVisual
-	case skin.source == "shader":
-		return "shader"
-	}
-	return ""
-}
+// backLayerModel is BackLayerModel as the rack is set.
+func backLayerModel() string { return BackLayerModel(bgVisual, skin.source) }
 
 // shaderBankBuild builds the Shader model's cells while BEHIND or SKIN
 // shows the shader, so its knobs are controls of the rack (ctl, MIDI, an
@@ -248,7 +231,7 @@ func (b *backLayer) setEditing(on bool) {
 // chooseBackdrop is the MODEL knob while the panel is on the backdrop: a
 // backdrop it can be becomes the backdrop, and anything else is refused.
 func chooseBackdrop(mode string) {
-	if (flatBackdrop(mode) || mode == "shader") && mode != bgVisual {
+	if (FlatBackdrop(mode) || mode == "shader") && mode != bgVisual {
 		if bv := dom.Doc.Call("getElementById", "bg-visual"); bv.Truthy() {
 			bv.Set("value", mode)
 			dom.Fire(bv, "change")
@@ -301,7 +284,7 @@ func (b *backLayer) permaString() string {
 	if b.editing {
 		p = currentPalette()
 	}
-	if p == defaultBackPalette {
+	if p == DefaultBackPalette {
 		return ""
 	}
 	return p.String()
@@ -309,7 +292,7 @@ func (b *backLayer) permaString() string {
 
 // applyPerma takes the backdrop's palette from a link.
 func (b *backLayer) applyPerma(s string) {
-	if p, ok := parseLayerPalette(s); ok {
+	if p, ok := ParseLayerPalette(s); ok {
 		if b.editing {
 			p.show()
 		} else {
@@ -330,19 +313,19 @@ func (b *backLayer) frontValue(id string) (string, bool) {
 	f := func(x float32) string { return strconv.FormatFloat(float64(x), 'g', -1, 32) }
 	switch id {
 	case "gradient-source":
-		return strconv.Itoa(p.src), true
+		return strconv.Itoa(p.Source), true
 	case "gradient-colors":
-		return strconv.Itoa(p.cols), true
+		return strconv.Itoa(p.Colors), true
 	case "color-base":
-		return hex(p.base), true
+		return hex(p.Base), true
 	case "color-mid":
-		return hex(p.mid), true
+		return hex(p.Mid), true
 	case "color-top":
-		return hex(p.top), true
+		return hex(p.Top), true
 	case "rainbow-freq":
-		return f(p.freq), true
+		return f(p.Freq), true
 	case "palette-shift":
-		return f(p.shift), true
+		return f(p.Shift), true
 	}
 	return "", false
 }

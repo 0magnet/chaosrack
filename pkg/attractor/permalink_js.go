@@ -794,7 +794,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			}
 		case key == LinkBifSweep:
 			bif.linkSweepSet(val)
-		case key == "bk":
+		case key == LinkBackPalette:
 			back.applyPerma(val)
 		case key == "eq":
 			eqVal = val

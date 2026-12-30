@@ -285,7 +285,7 @@ func (r *Rack) hear(key string, w int) (h heard) {
 		h.fig, h.fit = r.soundFigure(key)
 	case key == "spectrogram":
 		now := float64(r.sound.now().UnixNano()) / 1e6
-		h.quad = r.spectrogram(now)
+		h.quad = r.spectrogram(now, r.mapNow())
 		h.fill = r.value("spect-fill") == "1"
 		if r.opening.on() && !h.fill && r.gridNow(w, w).n <= 1 {
 			h.quad = r.analyzers.spect.opened(w)
@@ -472,7 +472,7 @@ type spectroView struct {
 // spectrogram is the spectrogram now: the rack's signal since the last look
 // turned into columns at the panel's knobs, on the page's 5 by 3 plane,
 // scrolled so the newest column is at its right edge. Called with r.mu held.
-func (r *Rack) spectrogram(nowMs float64) *rasterview.Quad {
+func (r *Rack) spectrogram(nowMs float64, paint colormap.Map) *rasterview.Quad {
 	sp := &r.analyzers.spect
 	for _, id := range attractor.SpectroKnobs {
 		sp.ctl.Set(id, float32(r.number(id)))
@@ -496,7 +496,7 @@ func (r *Rack) spectrogram(nowMs float64) *rasterview.Quad {
 		x = x[over:] // the newest, as the page's bounded drain keeps
 	}
 	sp.feed.Add(x, sampleRate)
-	sp.feed.Step(sp.ctl, attractor.SpectroPixel(r.mapNow()))
+	sp.feed.Step(sp.ctl, attractor.SpectroPixel(paint))
 	sp.feed.Flush(nowMs, func(col []byte) {
 		// The column's first row is 0 Hz, at the bottom.
 		for y := 0; y < rows && 4*y+3 < len(col); y++ {

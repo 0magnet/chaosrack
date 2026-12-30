@@ -89,6 +89,9 @@ func (r *Rack) cellsChanged() {
 // those of every cell again. Called with r.mu held.
 func (r *Rack) cellsShow() {
 	h := &r.grid.hand
+	if h.cells.Cell() >= 0 && r.back.editing {
+		r.backEditSet(false) // the panel is the cell's now
+	}
 	was := h.shared
 	h.shared = nil
 	for id, v := range was {

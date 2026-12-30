@@ -96,6 +96,12 @@ func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool
 // any was this rack's.
 func (r *Rack) resetAll(ids []string) (bool, error) {
 	found := false
+	if slices.Contains(ids, "edit-back") {
+		r.backEditSet(false) // before the colors, which are then the model's
+		if len(ids) > 1 {
+			r.back.pal = attractor.DefaultBackPalette
+		}
+	}
 	for _, id := range ids {
 		i, ok := r.byID[id]
 		if !ok {

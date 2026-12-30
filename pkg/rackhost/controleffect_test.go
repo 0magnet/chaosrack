@@ -199,7 +199,7 @@ var unfelt = []struct{ ids, why string }{
 	{"xy-lag oscilloscope-lag", "is for a source of one channel, and a native capture has two"},
 	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},
 	{"desk-pass", "is where the mouse goes"},
-	{"edit-back handles-on desk-contain water-foam model-fore agent-reactions", "only the page has it"},
+	{"handles-on desk-contain water-foam model-fore agent-reactions", "only the page has it"},
 }
 
 func unfeltReason(id string) string {
@@ -260,6 +260,7 @@ var trialRules = []trialRule{
 	{"rainbow-freq palette-", trial{sets: []string{"gradient-colors", "5"}}},
 	{"gradient-reverse", trial{sets: []string{"gradient-colors", "5"}}},
 	{"color-key-sw", trial{model: "lorenz"}},
+	{"edit-back", trial{model: "lorenz", sets: []string{"bg-visual", "terminal"}, then: []string{"gradient-source", "0", "gradient-colors", "8"}}},
 	{"flame-var", trial{model: "flame", mute: true, sets: []string{"flame-bend", "0.6"}, size: 40}},
 	{"persist-fade", trial{sets: []string{"persist-model", "1", "persist-fade", "2", "rotation-controls-y", "1"}, size: 60}},
 	{"color-lock", trial{model: "takens", rise: true, sets: []string{"gradient-source", "6"}, size: 30}},

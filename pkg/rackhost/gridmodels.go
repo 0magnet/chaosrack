@@ -190,6 +190,9 @@ func staged(plans []cellPlan) bool {
 // panelModel is the model the panel's knobs are of: the focused cell's, or the
 // rack's. Called with r.mu held.
 func (r *Rack) panelModel() string {
+	if r.back.editing {
+		return r.backModel()
+	}
 	h := &r.grid.hand
 	if i := h.cells.Cell(); i >= 0 && h.cells.Apart(i, r.grid.model) {
 		return h.cells.OwnModel(i)
@@ -200,7 +203,7 @@ func (r *Rack) panelModel() string {
 // panelBank is the bank that has panelModel's knobs. Called with r.mu held.
 func (r *Rack) panelBank() string {
 	h := &r.grid.hand
-	if !h.cells.Apart(h.cells.Cell(), r.grid.model) && r.value(r.selector) == "lattice" {
+	if !r.back.editing && !h.cells.Apart(h.cells.Cell(), r.grid.model) && r.value(r.selector) == "lattice" {
 		return "lattice"
 	}
 	return r.panelModel()
