@@ -172,10 +172,10 @@ func flatPicture(h heard, v rasterview.View, g gridSet, w, ht int, bg [3]float32
 	}
 	if rec != nil {
 		recordPictureCells(h, v, g, w, ht, rec.frame, own)
-		rec.used, rec.tint = true, bg
+		rec.used, rec.backdrop, rec.tint = true, bd, bg
 		return nil
 	}
 	img := &rackpic.Image{W: w, H: ht, Px: make([]byte, 3*w*ht)}
-	toPixels(img, bg, pictureCells(h, v, g, w, ht, own))
+	toPixels(img, bg, withBackdrop(pictureCells(h, v, g, w, ht, own), bd))
 	return img
 }

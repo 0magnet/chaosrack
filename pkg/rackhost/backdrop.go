@@ -8,15 +8,15 @@ import (
 )
 
 // The Layers module's BEHIND, natively: a second picture filling the scene
-// behind an ordinary model — the spectrogram, the XY scope, the Terminal,
+// behind a model — the spectrogram, the XY scope, the Terminal,
 // the animation, the desk or the camera — so the model floats over it, as
 // the page paints its backdrop before the model (backdrop_js.go). Water,
 // which the page draws through the finished frame rather than behind it, is
 // not here.
 
 // fillsScene reports whether model key leaves nothing of the scene to put a
-// picture behind: a picture itself, or one of the two scopes, which are.
-func fillsScene(key string) bool { return attractor.OnTube(key) || drawnFlat(key) && !isPicture(key) }
+// picture behind, as the page has it (bgVisualActive).
+func fillsScene(key string) bool { return attractor.OnTube(key) || key == "spectrogram" }
 
 // backdrop is the picture behind model key, w by h, or nil: none chosen, the
 // choice being the water, or a model that fills the scene itself. Called with r.mu held.

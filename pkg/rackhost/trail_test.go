@@ -340,12 +340,15 @@ func TestTheSpectrogramIsBehindTheModelsThatListen(t *testing.T) {
 	watch(t, r, c, 0.05)
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	for _, key := range []string{"takens", "stereo", "polar", "quad", "harmony", "hilbert", "escape", "mandelbulb", "waterfall", "pitchspiral", "lorenz", "globe"} {
+	for _, key := range []string{
+		"takens", "stereo", "polar", "quad", "harmony", "hilbert", "escape", "mandelbulb", "waterfall", "pitchspiral", "lorenz", "globe",
+		"rta", "xfer", "recurrence", "terminal", "termanim", "hostterm", "desk",
+	} {
 		if r.backdrop(key, 40, 20) == nil {
 			t.Errorf("nothing is behind %s", key)
 		}
 	}
-	for _, key := range []string{"spectrogram", "xy", "rta", "terminal"} {
+	for _, key := range []string{"spectrogram", "xy", attractor.OscilloscopeModel} {
 		if r.backdrop(key, 40, 20) != nil {
 			t.Errorf("%s fills the scene and has a picture behind it", key)
 		}
