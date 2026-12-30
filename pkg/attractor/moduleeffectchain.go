@@ -62,7 +62,7 @@ var moduleBlend = RackModule{
 		offAt(ControlDesc{ID: "fx-mdl-dpth", Label: "model", Route: "dpth", Max: 1, Step: 0.01, Def: 1, PermaKey: "zmd"}, 0),
 		offUnder(ControlDesc{ID: "fx-str-ring", Label: "strings", Route: "ring", Min: 0.2, Max: 12, Step: 0.1, Def: 3, PermaKey: "zrr"}),
 		withOnNearest(offAt(ControlDesc{ID: "fx-pit-harm", Label: "harmony", Route: "harm", Min: -12, Max: 12, Step: 1, Def: 7, Signed: true, PermaKey: "zhh",
-			Inner: &ControlDesc{ID: HarmonySourceID, Label: "harmony from", IsSelect: true, SelectDef: "0", PermaKey: "zhf", Options: chainPlaces("pitch", "sound")}}, 0), "0.01"),
+			Inner: &ControlDesc{ID: HarmonySourceID, Label: "source", IsSelect: true, SelectDef: "0", PermaKey: "zhf", Options: chainPlaces("pitch", "sound")}}, 0), "0.01"),
 
 		{ID: "fx-mdl-sig", Label: "signal", IsSelect: true, SelectDef: "0", PermaKey: "zms", Options: chainPlaces("xy", "yz", "zx")},
 		{ID: "fx-str-tone", Label: "tone", Max: 1, Step: 0.01, Def: 0.6, PermaKey: "zrt"},
