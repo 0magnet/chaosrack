@@ -1700,8 +1700,8 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		// Framed to its court or its full scale, not to what it draws now.
 		o.Fit, reached = heard.fitIn(gameFit, g.n)
 	}
-	if game || attractor.OnTube(key) {
-		// Face-on, as the page sets a game or a scope's screen up.
+	if attractor.OnTube(key) {
+		// From straight ahead, as the page draws a scope's own beam. The others are turned by hand.
 		o.View.AngleX, o.View.AngleY, o.View.AngleZ = 0, 0, 0
 	}
 	holdTexts := &s.trail.holdTexts
