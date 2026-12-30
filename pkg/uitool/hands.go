@@ -62,9 +62,12 @@ func handSets() []string {
 	return append(slices.Clone(paritySets), "mode-select="+*handsModel, "sect-sw=1")
 }
 
-// handOfModel says that s is one of the model's own knobs, which the panel has
-// only with the model on.
-func handOfModel(s handSpot) bool { return strings.HasPrefix(s.watch[0], *handsModel+"-") }
+// handOfModel says that s is one of the model's own knobs or of its section's,
+// which the panel has only with the model on.
+func handOfModel(s handSpot) bool {
+	id := s.watch[0]
+	return strings.HasPrefix(id, *handsModel+"-") || strings.HasPrefix(id, "sect-") && id != "sect-sw"
+}
 
 // handStep is one thing a hand does, at x, y from the knob's middle.
 type handStep struct {
