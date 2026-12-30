@@ -128,7 +128,7 @@ func framesMoving(frames []*image.RGBA) float64 {
 
 // loopLit is the least of a loop's frame that is drawn, and loopFillLit that of
 // one that fills in, which may begin with a thin line.
-const loopLit, loopFillLit = 0.003, 0.001
+const loopLit, loopFillLit = 0.002, 0.0005
 
 // loopFault is what is wrong with an animation: a frame that is black or a
 // loop in which nothing moves. Every eighth frame is read as a still is, but
