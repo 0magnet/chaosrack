@@ -36,6 +36,7 @@ const windowGreeting = "Type chaosrack gio start to run the rack in this tab, or
 func main() {
 	// The rack's panel, Info and equations in windows, as the page has them.
 	rackcanvas.ChromeOpenerSet(scenelayer.ChromeOpener(giochrome.Open))
+	keyboardFollowsMouse()
 	var opened sync.Once
 	err := gioterm.Run(glterm.Options{
 		Title: "chaosrack",
