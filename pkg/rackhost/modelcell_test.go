@@ -26,8 +26,7 @@ func TestAFamilyMemberKeepsItsCategoryLit(t *testing.T) {
 	}
 }
 
-// The buttons step the models round and round by way of OFF, and 0 goes to the
-// first of the category.
+// The buttons step the models round and round by way of OFF.
 func TestTheModelButtonsStepTheModels(t *testing.T) {
 	r := newRack(t)
 	set(t, r, r.selector, "clifford")
@@ -38,7 +37,6 @@ func TestTheModelButtonsStepTheModels(t *testing.T) {
 	for _, step := range []struct{ press, want string }{
 		{attractor.SelectNext, "dejong"},
 		{attractor.SelectPrevious, "clifford"},
-		{attractor.SelectFirst, "henon"},
 		{first, first},
 		{attractor.SelectPrevious, ""},
 		{attractor.SelectPrevious, last},

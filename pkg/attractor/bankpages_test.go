@@ -26,22 +26,59 @@ func TestBankPagesOfAModelThatFitsAreOneInItsOwnOrder(t *testing.T) {
 	}
 }
 
-// The Rutt-Etra's own stand where they did with SOURCE after them, and the model inside
-// is on the next page; the plane has none, and all that fits on the first.
-func TestBankPagesHaveTheTVsKnobsAfterTheModelsOwn(t *testing.T) {
-	ruttetra := BankPlan{Own: 7, Sourced: true, Inside: 11, InsideLive: true}.Pages()
-	if ruttetra.Source[0] != (BankSpot{0, 7}) || ruttetra.Pose[0] != (BankSpot{1, 0}) || ruttetra.Inside[0] != (BankSpot{1, 6}) || ruttetra.Count != 2 {
+// A model that shows the TV's picture has the same cells on every page but for the knobs of
+// the model inside, and the turn of that model in the last column.
+func TestBankPagesTurnTheKnobsOfTheModelInsideAlone(t *testing.T) {
+	kept := func(at int) BankSpot { return BankSpot{BankEveryPage, at} }
+	ruttetra := BankPlan{Own: 7, Posed: 1, Sourced: true, Inside: 11, InsideLive: true}.Pages()
+	if ruttetra.Own[6] != kept(6) || ruttetra.Source[0] != kept(8) || ruttetra.Inside[9] != (BankSpot{0, 21}) || ruttetra.Inside[10] != (BankSpot{1, 12}) || ruttetra.Count != 2 {
 		t.Errorf("Rutt-Etra: %+v", ruttetra)
 	}
+	if want := []BankSpot{kept(22), kept(23), kept(24), kept(10), kept(11), kept(7)}; !slices.Equal(ruttetra.Pose, want) {
+		t.Errorf("Rutt-Etra has the pose at %v, want %v", ruttetra.Pose, want)
+	}
 	video := BankPlan{Sourced: true, Inside: 18, InsideLive: true}.Pages()
-	if video.Source[0] != (BankSpot{0, 0}) || video.Pose[0] != (BankSpot{0, 3}) || video.Inside[15] != (BankSpot{0, 24}) || video.Inside[16] != (BankSpot{1, 0}) || video.Count != 2 {
+	if video.Source[0] != kept(0) || video.Inside[0] != (BankSpot{0, 4}) || video.Inside[17] != (BankSpot{0, 21}) || video.Count != 1 || len(video.Pose) != 5 {
 		t.Errorf("Video: %+v", video)
+	}
+	for at, column := range map[int]int{22: 9, 24: 9} { // 1.11, the first being the MODEL cell's
+		if _, c := BankSpotPlace(at); c != column {
+			t.Errorf("position %d is in column %d, want %d", at, c, column)
+		}
+	}
+}
+
+// There is a second page only where the knobs do not fit on the first, and no two cells
+// stand in one place.
+func TestBankPagesAreNoMoreThanAreNeeded(t *testing.T) {
+	for _, own := range []int{0, 7} {
+		for inside := range 40 {
+			p := BankPlan{Own: own, Posed: min(own, 1), Sourced: true, Inside: inside, InsideLive: true, Runs: []BankRun{{At: 18, Size: 7}}}.Pages()
+			room := bankTurnColumn - own - min(own, 1) - len(BankSourceControls) + 1 - bankPoseKept // SIZE has TUNE's place
+			if want := max((inside+room-1)/room, 1); p.Count != want {
+				t.Errorf("%d and %d knobs are on %d pages, want %d", own, inside, p.Count, want)
+			}
+			seen := map[int]bool{}
+			spots := slices.Concat(p.Own, p.Source[:2], p.Pose, p.Inside, p.Runs[0])
+			for _, s := range spots {
+				at := s.Page*100 + s.At
+				if seen[at] || s.At < 0 || s.At >= BankPagePositions {
+					t.Fatalf("%d and %d knobs: two cells or none at %v", own, inside, s)
+				}
+				seen[at] = true
+			}
+			for _, s := range spots {
+				if s.Page != BankEveryPage && seen[BankEveryPage*100+s.At] {
+					t.Fatalf("%d and %d knobs: %v is taken on every page", own, inside, s)
+				}
+			}
+		}
 	}
 }
 
 // Another source leaves every knob where it is, and a page with nothing to turn is none.
 func TestBankPagesKeepTheirPlacesAsTheSourceChanges(t *testing.T) {
-	for _, p := range []BankPlan{{Sourced: true, Inside: 18}, {Own: 7, Sourced: true, Inside: 11}} {
+	for _, p := range []BankPlan{{Sourced: true, Inside: 18}, {Own: 7, Posed: 1, Sourced: true, Inside: 11}} {
 		dark := p.Pages()
 		p.InsideLive = true
 		live := p.Pages()
@@ -51,14 +88,17 @@ func TestBankPagesKeepTheirPlacesAsTheSourceChanges(t *testing.T) {
 	}
 }
 
+// A run keeps its positions on a model's own page where they are free, and follows the
+// knobs of a model inside.
 func TestBankPagesPutARunWhereItIsFree(t *testing.T) {
 	runs := []BankRun{{At: 18, Size: 7}, {At: 10, Size: 8, InPlay: true}}
-	p := BankPlan{Sourced: true, Inside: 11, InsideLive: true, Runs: runs}.Pages()
-	if !slices.Equal(p.Runs, []int{1, 1}) || p.Count != 2 {
-		t.Errorf("beside a model inside with 11 knobs: %+v", p)
+	p := BankPlan{Own: 12, Runs: runs}.Pages()
+	if p.Runs[0][0] != (BankSpot{0, 18}) || p.Runs[1][0] != (BankSpot{1, 10}) || p.Count != 2 {
+		t.Errorf("beside 12 knobs: %+v", p)
 	}
-	if p = (BankPlan{Own: 7, Sourced: true, Inside: 2, Runs: runs}).Pages(); !slices.Equal(p.Runs, []int{0, 0}) || p.Count != 1 {
-		t.Errorf("after the Rutt-Etra's own: %+v", p)
+	p = BankPlan{Sourced: true, Inside: 2, InsideLive: true, Runs: runs}.Pages()
+	if p.Runs[1][0] != (BankSpot{0, 6}) || p.Runs[0][0] != (BankSpot{0, 14}) || p.Count != 1 {
+		t.Errorf("after a model inside with 2 knobs: %+v", p)
 	}
 }
 

@@ -3,6 +3,7 @@ package rackhost
 import (
 	"image"
 	"image/color"
+	"strings"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
@@ -21,6 +22,15 @@ func TestTheColorCellsGoDark(t *testing.T) {
 		light, _ := r.cellLight(id)
 		if it := r.pic.Items[ro.item]; light > 0 && (it.Text == "" || it.TextGlow == nil) || light == 0 && it.TextGlow != nil {
 			t.Errorf("%s has the light %v and shows %q, glowing: %v", id, light, it.Text, it.TextGlow != nil)
+		}
+		label := ""
+		for _, it := range r.pic.Items {
+			if it != nil && it.Vertical != 0 && it.FontFace == "dmd" && inside(it, r.pic.Ctls[id]) && it.TextGlow != nil {
+				label = it.Text
+			}
+		}
+		if want := strings.ToLower(r.ctls[r.byID[id]].Label); light > 0 && label != want || light == 0 && label != "" {
+			t.Errorf("with the light %v the name of %s is %q", light, id, label)
 		}
 		if light > 0 {
 			return "lit"

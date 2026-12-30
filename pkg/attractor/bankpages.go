@@ -17,8 +17,14 @@ import (
 // column's, which stay as they are on every page.
 const BankPagePositions = 25
 
+// BankEveryPage is the Page of a position that has the same cell on every page.
+const BankEveryPage = -1
+
 // BankSpot is a position on a page of the bank, both counted from 0.
 type BankSpot struct{ Page, At int }
+
+// On reports whether s is on page.
+func (s BankSpot) On(page int) bool { return s.Page == BankEveryPage || s.Page == page }
 
 // bankHeadCells are the positions of the first column kept for the MODEL cell and the
 // step, and bankRows how many cells a column has.
@@ -48,6 +54,8 @@ type BankRun struct {
 type BankPlan struct {
 	// Own is how many positions the model's knobs take.
 	Own int
+	// Posed is how many more of them stand with those of the model inside (BankPosed).
+	Posed int
 	// Sourced has the knobs of the TV's picture there too, and Inside how many of them
 	// the model inside has.
 	Sourced bool
@@ -60,8 +68,8 @@ type BankPlan struct {
 // BankPages is where they stand.
 type BankPages struct {
 	Own, Source, Pose, Inside []BankSpot
-	// Runs is the page of each run.
-	Runs []int
+	// Runs is where each run stands.
+	Runs [][]BankSpot
 	// Count is how many pages have something in play.
 	Count int
 }
@@ -73,13 +81,17 @@ const (
 	BankTune   = "video-list"
 )
 
-// BankSourceControls stand in this order, and InsideModel in KIND's place while SOURCE is
-// on MODEL. BankPoseControls are the Inside module's that follow, and the Rutt-Etra's
-// COLOR, whose place is dark for any other model.
+// BankSourceControls stand in this order. While SOURCE is on MODEL, InsideModel is in
+// KIND's place and InsideSize in TUNE's. BankPoseControls are the Inside module's, and
+// the Rutt-Etra's COLOR, which no other model has.
 var (
 	BankSourceControls = []string{BankSource, BankKind, BankTune}
 	BankPoseControls   = []string{InsideX, InsideY, InsideZ, InsideSize, InsideFrame, RuttColor}
 )
+
+// bankPoseKept is how many of those stand from TUNE's place on: SIZE and FRAME. The three
+// before them, which turn the model inside, are in the last column.
+const bankPoseKept = 2
 
 // BankPosed is how many of model's own knobs stand among those of the model inside.
 func BankPosed(model string) int {
@@ -106,54 +118,76 @@ func BankSourceUses(source, id string) bool {
 	return source == videodeck.BandModel
 }
 
-// Pages lays the plan out: the model's own first, then SOURCE, KIND and TUNE, then the
-// model inside, on a page of its own where the model has any. A run stands on the first
-// page where its positions are free.
+// bankTurnColumn is the position from which the bank's last column of positions is, kept
+// for the turn of the model inside.
+const bankTurnColumn = BankPagePositions - bankRows
+
+// Pages lays the plan out. A model that shows the TV's picture keeps its own knobs,
+// SOURCE, KIND and TUNE, and how the model inside stands on every page, its turn in the
+// last column. Between them are the knobs of the model inside, and only those change with
+// the page. The knobs of any other model fill one page after another.
 func (p BankPlan) Pages() (out BankPages) {
+	if !p.Sourced {
+		return p.pagesPlain()
+	}
 	next := 0
-	take := func(n int) (spots []BankSpot) {
+	keep := func(n int) (spots []BankSpot) {
 		for range n {
-			spots = append(spots, BankSpot{next / BankPagePositions, next % BankPagePositions})
+			spots = append(spots, BankSpot{BankEveryPage, next})
 			next++
 		}
 		return spots
 	}
-	live := func(spots []BankSpot) {
-		if len(spots) > 0 {
-			out.Count = max(out.Count, spots[len(spots)-1].Page+1)
+	out.Own = keep(p.Own)
+	posed := keep(p.Posed)
+	out.Source = keep(len(BankSourceControls))
+	for i := range bankRows {
+		out.Pose = append(out.Pose, BankSpot{BankEveryPage, bankTurnColumn + i})
+	}
+	next--
+	out.Pose = append(append(out.Pose, keep(bankPoseKept)...), posed...)
+
+	from, taken := next, 0
+	take := func(n int, inPlay bool) (spots []BankSpot) {
+		for range n {
+			spots = append(spots, BankSpot{taken / (bankTurnColumn - from), from + taken%(bankTurnColumn-from)})
+			taken++
+		}
+		if inPlay && n > 0 {
+			out.Count = max(out.Count, spots[n-1].Page+1)
+		}
+		return spots
+	}
+	out.Count = 1
+	out.Inside = take(p.Inside, p.InsideLive)
+	out.Runs = make([][]BankSpot, len(p.Runs))
+	for _, inPlay := range []bool{true, false} {
+		for i, r := range p.Runs {
+			if r.InPlay == inPlay {
+				out.Runs[i] = take(r.Size, inPlay)
+			}
 		}
 	}
-	out.Own = take(p.Own)
-	live(out.Own)
-	if p.Sourced {
-		if n := len(BankSourceControls); next%BankPagePositions+n > BankPagePositions {
-			next = (next/BankPagePositions + 1) * BankPagePositions
-		}
-		out.Source = take(len(BankSourceControls))
-		live(out.Source)
-		if p.Own > 0 {
-			next = (out.Source[0].Page + 1) * BankPagePositions
-		}
-		out.Pose, out.Inside = take(len(BankPoseControls)), take(p.Inside)
-		if p.InsideLive {
-			live(out.Pose)
-			live(out.Inside)
-		}
-	}
+	return out
+}
+
+// pagesPlain is Pages for a model that shows no picture: its knobs in order, and each run
+// on the first page where its positions are free.
+func (p BankPlan) pagesPlain() (out BankPages) {
 	taken := map[BankSpot]bool{}
-	for _, spots := range [][]BankSpot{out.Own, out.Source, out.Pose, out.Inside} {
-		for _, s := range spots {
-			taken[s] = true
-		}
+	for i := range p.Own {
+		s := BankSpot{i / BankPagePositions, i % BankPagePositions}
+		out.Own, taken[s] = append(out.Own, s), true
+		out.Count = s.Page + 1
 	}
 	for _, r := range p.Runs {
 		page := 0
 		for slices.ContainsFunc(r.spots(page), func(s BankSpot) bool { return taken[s] }) {
 			page++
 		}
-		out.Runs = append(out.Runs, page)
+		out.Runs = append(out.Runs, r.spots(page))
 		if r.InPlay {
-			live(r.spots(page))
+			out.Count = max(out.Count, page+1)
 		}
 	}
 	out.Count = max(out.Count, 1)

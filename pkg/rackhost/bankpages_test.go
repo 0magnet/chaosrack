@@ -73,15 +73,18 @@ func bankSays(r *Rack) string {
 }
 
 // The bank with Video on the screen has the TV's SOURCE first, then KIND and TUNE where
-// SOURCE has them, and with it on MODEL a second MODEL cell in KIND's place and after
-// TUNE's the module Inside's knobs and the model's.
+// SOURCE has them, and with it on MODEL a second MODEL cell in KIND's place, SIZE in TUNE's,
+// FRAME and the model's knobs, and its turn in the last column.
 func TestTheBankOfVideoHasTheSourceControls(t *testing.T) {
 	r := sourcedRack(t, "video", "lorenz")
-	pose := faces(attractor.BankPoseControls[:len(attractor.BankPoseControls)-1]...)
-	want := append(append([]string{videoBand + bankFaceMark, bankInside, "-"}, pose...),
-		"-", "inside-lorenz-dt", "inside-lorenz-s", "inside-lorenz-r", "inside-lorenz-b", "inside-lorenz-intg")
+	want := []string{videoBand + bankFaceMark, bankInside, attractor.InsideSize + bankFaceMark, attractor.InsideFrame + bankFaceMark,
+		"inside-lorenz-dt", "inside-lorenz-s", "inside-lorenz-r", "inside-lorenz-b", "inside-lorenz-intg"}
+	turn := faces(attractor.InsideX, attractor.InsideY, attractor.InsideZ)
 	if got := bankHas(r, bankLook(t, r)); !slices.Equal(got[:len(want)], want) {
 		t.Errorf("with SOURCE on MODEL the bank has\n%q, want\n%q", got[:len(want)], want)
+	}
+	if got := bankHas(r, bankLook(t, r)); !slices.Equal(got[len(got)-len(turn):], turn) {
+		t.Errorf("the last column is %q, want %q", got[len(got)-len(turn):], turn)
 	}
 	if says := bankSays(r); says != "model" {
 		t.Errorf("a bank of one page is named %q", says)
@@ -115,40 +118,57 @@ func TestTheBankOfVideoHasTheStationsKnobs(t *testing.T) {
 	}
 }
 
-// Rutt-Etra has its own knobs and SOURCE on the first page and the model inside's on the
-// second, which the 0 button turns to, with nothing of the first left there.
-func TestTheBankOfRuttEtraHasTwoPages(t *testing.T) {
-	r := sourcedRack(t, "ruttetra", "globe")
+// The 0 button turns the knobs of the model inside alone, from either MODEL cell, and
+// again brings the first page back.
+func TestTheBankOfRuttEtraTurnsTheInnerKnobsAlone(t *testing.T) {
+	r := sourcedRack(t, "ruttetra", "escape")
+	var knobs []string
+	for _, k := range attractor.InsideKnobs("escape") {
+		if attractor.InsideKnobPlaced(k.ID) {
+			knobs = append(knobs, k.ID)
+		}
+	}
+	turned := func(id string) bool { return id == "-" || slices.Contains(knobs, id) }
 	first := bankHas(r, bankLook(t, r))
-	at := slices.Index(first, videoBand+bankFaceMark)
-	if at < 0 || first[at+1] != bankInside || !strings.HasPrefix(first[at-1], "rutt-") {
+	at := slices.Index(first, knobs[0])
+	head := []string{attractor.RuttColor, videoBand + bankFaceMark, bankInside, attractor.InsideSize + bankFaceMark, attractor.InsideFrame + bankFaceMark}
+	if at < len(head) || !slices.Equal(first[at-len(head):at], head) || !strings.HasPrefix(first[at-len(head)-1], "rutt-") {
 		t.Fatalf("the first page is %q", first)
 	}
 	if says := bankSays(r); says != "pg 1/2" {
 		t.Errorf("the first page is named %q", says)
 	}
-	set(t, r, "inside-globe-twist", "1.5")
-	turn := func() {
+	last := knobs[len(knobs)-1]
+	set(t, r, last, "0.5")
+	was := r.value(last)
+	turn := func(cell string) {
 		r.mu.Lock()
 		defer r.mu.Unlock()
-		for _, it := range r.pic.Items {
-			if it != nil && r.pageButton(it.Mark) {
-				if !r.press(it.Mark) {
-					t.Fatal("the 0 button did nothing")
-				}
-				return
+		if !r.press("set " + cell + "=" + attractor.SelectPage) {
+			t.Fatalf("the 0 button of %s did nothing", cell)
+		}
+	}
+	for _, cell := range []string{r.selector, bankInside} {
+		turn(cell)
+		second := bankHas(r, bankLook(t, r))
+		for i := range first {
+			if first[i] != second[i] && !(turned(first[i]) && turned(second[i])) {
+				t.Errorf("position %d has %q, and %q on the second page", i, first[i], second[i])
 			}
 		}
-		t.Fatal("there is no 0 button")
-	}
-	turn()
-	second := bankHas(r, bankLook(t, r))
-	want := append(faces(attractor.BankPoseControls[:len(attractor.BankPoseControls)-1]...), attractor.RuttColor, "inside-globe-lat", "inside-globe-lon")
-	if !slices.Equal(second[:len(want)], want) {
-		t.Errorf("the second page is\n%q, want\n%q", second[:len(want)], want)
-	}
-	if says := bankSays(r); says != "pg 2/2" {
-		t.Errorf("the second page is named %q", says)
+		if second[at] == first[at] || !slices.Contains(second, last) {
+			t.Errorf("the second page is\n%q, the first\n%q", second, first)
+		}
+		if says := bankSays(r); says != "pg 2/2" {
+			t.Errorf("the second page is named %q", says)
+		}
+		if v := r.value(last); v != was {
+			t.Errorf("a knob whose page came up stands at %s", v)
+		}
+		turn(cell)
+		if again := bankHas(r, bankLook(t, r)); !slices.Equal(again, first) {
+			t.Errorf("back on the first page the bank has\n%q, had\n%q", again, first)
+		}
 	}
 	for at, want := range map[string]string{"0": "model", "1": "lines"} {
 		set(t, r, attractor.RuttColor, at)
@@ -157,12 +177,10 @@ func TestTheBankOfRuttEtraHasTwoPages(t *testing.T) {
 			t.Errorf("the display of COLOR at %s does not say %s", at, want)
 		}
 	}
-	if v := r.value("inside-globe-twist"); v != "1.5" {
-		t.Errorf("a knob whose page came up stands at %s", v)
-	}
-	turn()
-	if again := bankHas(r, bankLook(t, r)); !slices.Equal(again, first) {
-		t.Errorf("back on the first page the bank has\n%q, had\n%q", again, first)
+	set(t, r, attractor.InsideModel, "lorenz")
+	bankLook(t, r)
+	if says := bankSays(r); says != "model" {
+		t.Errorf("with a model whose knobs fit the bank is named %q", says)
 	}
 }
 

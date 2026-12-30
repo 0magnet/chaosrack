@@ -245,6 +245,7 @@ func (r *Rack) bankPlan(model string, b *rackcatalog.Bank) (p attractor.BankPlan
 		return attractor.BankPlan{}, nil
 	}
 	p.InsideLive = r.value(videoBand) == videodeck.BandModel
+	p.Posed = attractor.BankPosed(model)
 	for at := range attractor.BankPagePositions {
 		if box, ok := r.bankSpot(at); ok && bankOwn(b, box) {
 			p.Own = at + 1
@@ -267,7 +268,7 @@ func (r *Rack) bankPlan(model string, b *rackcatalog.Bank) (p attractor.BankPlan
 // bankOwn reports whether bank b has a knob of its model's own in box.
 func bankOwn(b *rackcatalog.Bank, box [4]float64) bool {
 	for id, at := range b.Ctls {
-		if boxesSame(at, box) && !strings.HasPrefix(id, attractor.VideoControls) && !strings.HasPrefix(id, attractor.InsideKnobPrefix) {
+		if boxesSame(at, box) && !strings.HasPrefix(id, attractor.VideoControls) && !strings.HasPrefix(id, attractor.InsideKnobPrefix) && id != attractor.RuttColor {
 			return true
 		}
 	}
@@ -444,7 +445,7 @@ func (r *Rack) bankPaged(model string, b *rackcatalog.Bank) *rackcatalog.Bank {
 	m := &bankMade{items: slices.Clone(b.Items), ctls: maps.Clone(b.Ctls)}
 	blank := r.bankBlank(b)
 	for at := range attractor.BankPagePositions {
-		if pg.page == 0 && at < plan.Own {
+		if at < plan.Own {
 			continue
 		}
 		box, _ := r.bankSpot(at)
@@ -467,7 +468,7 @@ func (r *Rack) bankPaged(model string, b *rackcatalog.Bank) *rackcatalog.Bank {
 	for i, s := range pages.Source {
 		id := attractor.BankSourceControls[i]
 		switch {
-		case s.Page != pg.page:
+		case !s.On(pg.page):
 		case id == attractor.BankKind && plan.InsideLive:
 			r.bankInsideCell(m, s.At)
 		case bankSourceUses(source, id):
@@ -477,18 +478,20 @@ func (r *Rack) bankPaged(model string, b *rackcatalog.Bank) *rackcatalog.Bank {
 	if plan.InsideLive {
 		for i, s := range pages.Pose {
 			switch id := attractor.BankPoseControls[i]; {
-			case s.Page != pg.page:
+			case !s.On(pg.page):
 			case id != attractor.RuttColor:
 				face(id, s.At)
-			case attractor.BankPosed(model) > 0:
+			default:
 				r.bankColorCell(m, s.At)
 			}
 		}
 		r.bankInsideKnobs(m, pages.Inside)
-		if len(run) > 0 && pages.Runs[0] == pg.page {
+		if len(run) > 0 {
 			of := r.cat.Banks[r.insideModel()]
 			for i, id := range run {
-				r.copied(m, of.Items, of.Ctls[id], plan.Runs[0].At+i, id)
+				if s := pages.Runs[0][i]; s.On(pg.page) {
+					r.copied(m, of.Items, of.Ctls[id], s.At, id)
+				}
 			}
 		}
 	}
@@ -557,7 +560,7 @@ func (r *Rack) bankInsideKnobs(m *bankMade, spots []attractor.BankSpot) {
 		s, id := spots[at], attractor.InsideKnobOf(k.ID)
 		at++
 		from, ok := of.Ctls[id]
-		if s.Page != r.paging.page || !ok {
+		if !s.On(r.paging.page) || !ok {
 			continue
 		}
 		n := len(r.copied(m, of.Items, from, s.At, k.ID))

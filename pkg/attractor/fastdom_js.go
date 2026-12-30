@@ -310,13 +310,14 @@ const fastSource = `(function () {
     // bankPage shows page of the bank in grid, after bankShow has shown its
     // model's cells: spots are the positions that turn, as row*100+column, extra
     // the TV's cells that are in play, and a position without a cell has an
-    // unassigned one. Not paged, it only puts away what a paged model had.
+    // unassigned one. A cell of page -1 (BankEveryPage) is on all. Not paged, it only puts
+    // away what a paged model had.
     bankPage: function (grid, page, spots, extra, paged, unassigned) {
       var i, c, key, was = grid.querySelectorAll(".bankextra");
       for (i = 0; i < was.length; i++) was[i].style.display = "none";
       if (!paged) return;
       for (i = 0; i < extra.length; i++) extra[i].style.display = "";
-      var free = {}, blanks = {}, cs = grid.children;
+      var free = {}, blanks = {}, cs = grid.children, off = function (of) { return of !== page && of !== -1; };
       for (i = 0; i < spots.length; i++) free[spots[i]] = true;
       for (i = 0; i < cs.length; i++) {
         c = cs[i];
@@ -324,7 +325,7 @@ const fastSource = `(function () {
         key = parseInt(c.style.gridRowStart, 10) * 100 + parseInt(c.style.gridColumnStart, 10);
         if (!(key in free)) continue;
         if (c.classList.contains("bankblank")) blanks[key] = c;
-        else if (+(c.getAttribute("data-bank-page") || 0) !== page) c.style.display = "none";
+        else if (off(+(c.getAttribute("data-bank-page") || 0))) c.style.display = "none";
         else free[key] = false;
       }
       for (key in free) {

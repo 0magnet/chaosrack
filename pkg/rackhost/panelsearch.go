@@ -1,8 +1,6 @@
 package rackhost
 
 import (
-	"slices"
-
 	"github.com/0magnet/chaosrack/manual"
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/panelsearch"
@@ -46,8 +44,6 @@ func (r *Rack) PanelSearchShow(id string) (address string) {
 	page := -1
 	switch inner := r.insideModel(); {
 	case !plan.InsideLive:
-	case id == attractor.RuttColor && attractor.BankPosed(r.paging.model) > 0:
-		page = pages.Pose[slices.Index(attractor.BankPoseControls, id)].Page
 	case r.paging.insideOf[id] == inner:
 		at := 0
 		for _, k := range attractor.InsideKnobs(inner) {

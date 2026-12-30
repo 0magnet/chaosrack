@@ -8,15 +8,14 @@ import (
 
 // A control on another page of the bank is found by the search, which turns to it.
 func TestTheSearchTurnsTheBank(t *testing.T) {
-	r := sourcedRack(t, "ruttetra", "lorenz")
-	first := ""
-	for _, k := range attractor.InsideKnobs("lorenz") {
+	r := sourcedRack(t, "ruttetra", "escape")
+	last := ""
+	for _, k := range attractor.InsideKnobs("escape") {
 		if attractor.InsideKnobPlaced(k.ID) {
-			first = k.ID
-			break
+			last = k.ID
 		}
 	}
-	for _, id := range []string{first, attractor.RuttColor} {
+	for _, id := range []string{last} {
 		r.mu.Lock()
 		for r.paging.page != 0 {
 			r.bankTurn()

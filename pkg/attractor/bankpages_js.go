@@ -54,7 +54,8 @@ func (b *bankPager) spotted(cell js.Value, s BankSpot) {
 
 // plan is what model has on its pages now.
 func (b *bankPager) plan(model string) (p BankPlan, runs []string) {
-	p = BankPlan{Own: max(b.own[model]-BankPosed(model), 0), Sourced: BankSourced(model), InsideLive: video.band == videodeck.BandModel}
+	posed := BankPosed(model)
+	p = BankPlan{Own: max(b.own[model]-posed, 0), Posed: posed, Sourced: BankSourced(model), InsideLive: video.band == videodeck.BandModel}
 	if p.Sourced {
 		p.Inside = len(insides.own.placed)
 	}
@@ -78,6 +79,12 @@ func (b *bankPager) sync(model string) {
 	}
 	if model != b.model {
 		b.model, b.page = model, 0
+		if sourced { // its own knobs stay as the pages of the model inside turn
+			own := b.grid.Call("querySelectorAll", `.bankcell[data-bank="`+model+`"]:not([data-bank-spot])`)
+			for i := range own.Length() {
+				own.Index(i).Call("setAttribute", "data-bank-page", BankEveryPage)
+			}
+		}
 	}
 	plan, runs := b.plan(model)
 	pages := plan.Pages()
@@ -91,9 +98,9 @@ func (b *bankPager) sync(model string) {
 			if BankSourceControls[i] == BankKind {
 				b.spotted(b.inner.cell, s)
 			}
-			if BankSourceControls[i] != BankKind || !plan.InsideLive {
+			if !plan.InsideLive || BankSourceControls[i] == BankSource {
 				extra.Call("push", b.source[i])
-			} else {
+			} else if BankSourceControls[i] == BankKind {
 				extra.Call("push", b.inner.cell)
 			}
 			b.source[i].Get("classList").Call("toggle", "dormant", !BankSourceUses(video.band, BankSourceControls[i]))
@@ -107,7 +114,9 @@ func (b *bankPager) sync(model string) {
 			}
 			b.spotted(cell, s)
 			cell.Get("classList").Call("toggle", "dormant", !plan.InsideLive)
-			extra.Call("push", cell)
+			if plan.InsideLive || BankPoseControls[i] != InsideSize { // TUNE stands there then
+				extra.Call("push", cell)
+			}
 		}
 		for i, s := range pages.Inside {
 			b.spotted(insides.own.placed[i], s)
@@ -115,9 +124,15 @@ func (b *bankPager) sync(model string) {
 			extra.Call("push", insides.own.placed[i])
 		}
 	}
-	for i, page := range pages.Runs {
-		for _, c := range homedCells[runs[i]] {
-			c.Call("setAttribute", "data-bank-page", page)
+	for i, spots := range pages.Runs {
+		for k, c := range homedCells[runs[i]] {
+			if sourced || c.Call("hasAttribute", "data-bank-spot").Bool() {
+				b.spotted(c, spots[k])
+			}
+			if !sourced {
+				c.Call("removeAttribute", "data-bank-spot")
+				c.Call("setAttribute", "data-bank-page", spots[k].Page)
+			}
 		}
 	}
 	spots := make([]any, BankPagePositions)
@@ -168,7 +183,7 @@ func (b *bankPager) show(id string) (address string) {
 		return ""
 	}
 	page, err := strconv.Atoi(cell.Call("getAttribute", "data-bank-page").String())
-	if err != nil || page == b.page || page >= b.count {
+	if err != nil || page == b.page || page < 0 || page >= b.count {
 		return ""
 	}
 	b.page = page

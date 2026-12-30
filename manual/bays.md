@@ -57,7 +57,8 @@ Model — every model, by category. The number beside each is how many of the ba
 ### The TV's knobs in the bank
 
 With Video or Rutt-Etra as the model, the bank has the knobs of the Video bay that say what picture it is: SOURCE, and KIND and TUNE where the source has them. Each is the same control as the one on the Video bay, and turning either turns the other.
-With SOURCE on MODEL a second cell like MODEL stands in the place of KIND, and picks the model that is the picture. After it come X, Y, Z, SIZE and FRAME of the Inside module, on Rutt-Etra its COLOR, and the knobs of that model itself. On Rutt-Etra those are on the second page.
+With SOURCE on MODEL a second cell like MODEL stands in the place of KIND, and picks the model that is the picture. After it come SIZE, in the place of TUNE, and FRAME of the Inside module and the knobs of that model itself, and X, Y and Z, which turn it, are the last column before the step. On Rutt-Etra its COLOR stands before SOURCE.
+Where those knobs do not all fit there is a second page, and only they change with it. The 0 button of either MODEL cell turns to it and back.
 What the source does not use is dark, and stays in its place.
 
 <!-- key: bank-inside-cell -->

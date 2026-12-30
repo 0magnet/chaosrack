@@ -77,7 +77,27 @@ func (r *Rack) displayLight(c *racktui.Control) {
 		return
 	}
 	r.itemLight(ro.item, light)
+	r.labelLight(c, light)
 	r.stepLight(c, light > 0)
+}
+
+// labelLight darkens the display of c's name with one that is dark, and writes the name
+// where the catalog has it dark. Called with r.mu held.
+func (r *Rack) labelLight(c *racktui.Control, light float64) {
+	box := r.pic.Ctls[c.ID]
+	for i, it := range r.pic.Items {
+		if it == nil || it.Vertical == 0 || it.FontFace != "dmd" || !inside(it, box) {
+			continue
+		}
+		if light > 0 {
+			if it.Text == "" {
+				r.write(i, strings.ToLower(c.Label))
+			}
+			light = 1
+		}
+		r.itemLight(i, light)
+		return
+	}
 }
 
 // itemLight gives the writing of item i that much of its light. Called with r.mu held.
