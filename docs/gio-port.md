@@ -88,6 +88,11 @@ ones say by what.
 | 28 | Page bugs found on the way: the CRT scanlines lay over the panel (the "ridged" knobs) and the panel scrolled 113 pixels past the rack | closed in pkg/attractor: the overlay sits just over the canvas, and the frame's container is its own formatting context |
 | 29 | Close inspection at 1920x1080, page against native control by control (2026-12-13): the model's lines 2 device pixels wide; a knob half a pixel off its ring, covering its LEDs on one side; ring LEDs a pixel and a half too big, without their glow or rim; no rules between knob columns; text over the color swatch, the swatch a flat box; the step knob under each bank knob dead and its display's glow too strong; no ↺ resets, no fine caps; Fore's display and a color's hex not following; switches' thumbs small; monospace labels in a proportional face; letters on mini knobs not turning | closed: GPU lines at the page's lineWidth; knob and disc sprites placed to an eighth of a pixel; the capture records LED glow and rim, column stripes, right padding, text turn, monospace, and which controls each ↺ resets and each display shows (the page notes them, data-resets, data-shows, data-hex); rackhost turns steps, resets and caps; the text glow is a true Gaussian. The page's color ↺ left its knobs where they were, fixed in pkg/attractor |
 | 30 | The Radio played no stations and the Video had no TV | closed: ffmpeg run as a child plays them, and addresses in FIND ([audio.md](audio.md#the-native-rack)). LOAD opens the desktop's file chooser and SCREEN shows the screen or a window under X11 ([camera.md](camera.md#the-video-bay)). Files dropped on the window are still on the page alone: the Gio fork has no code for drops |
+| 31 | BEHIND did nothing on the RTA, the Transfer Function, the Recurrence Plot, the terminals and the desk | closed: only the Spectrogram and the two tubes fill the scene, as on the page, where the RTA and the Transfer Function had also wiped what was behind them |
+| 32 | TRAIL's R (the ring trail) did nothing | closed: a frame runs the trail on by 120 points and no more |
+| 33 | MAP's K (the color key) did nothing | closed: pkg/rackhost colorkey.go draws the page's key at the top left of the scene, and in no take. In a frame narrower than 464 pixels it shrinks, and in a small one, as a terminal's, it is the bar alone |
+| 34 | BEHIND's B did nothing, and the spectrogram behind was in the model's colors | closed: pkg/rackhost backlayer.go. The backdrop has a palette of its own, which a link carries as the page's does |
+| 35 | SPD's B and C did nothing, solids and curves had no Model Out, and there was no HZ | closed: pkg/rackhost beam.go over the page's own path (attractor's beampath.go). The native view has no perspective, so C hears the figure a little otherwise than the page |
 
 The GPU model view (phase 3 below) closed the rest of gap 6
 and freed much of the browser's thread for gap 15. The winbox-go Gio port
@@ -191,7 +196,7 @@ draws the rack on the CPU in pkg/rackcanvas for both gioterm and x11term.
 | Parts catalog | yes: rackcatalog | a picker for which modules show | 4 |
 | Skins: knob style, LED color, phosphor (Style module) | values yes; the looks are CSS in pkg/attractor | rebuild the atlas per style; needs the styles' computed CSS captured into the catalog (panelatlas.Round reads computed style already) | 3 |
 | Looks | yes: looks.go, linknow.go; the second window in the desktop app (gio/giooutput) | a phone has one window, and OUTPUT says so | 4 |
-| Presets, permalinks | page only (pkg/attractor permalink, storage) | serialize Controls to the same permalink format | 4 |
+| Presets, permalinks | permalinks: yes (rackhost link.go, linknow.go); presets: page only (pkg/attractor storage) | keep presets in a file | 4 |
 | Record (Record module) | yes: record.go writes a take | done: its monitor, its state (STBY, REC) and its takes, from the picture | 2 |
 
 ### The model view
@@ -286,7 +291,7 @@ Terminal Animation models are still text in rackhost (`TextScene`,
 | Water, foam | yes: water.go | the scene pane | 1 |
 | Generators, Model Out, Mixer, Mod matrix | yes: sound.go, modmatrix.go | done as controls | 1 |
 | Terminals and desk | partly: TextScene, desk.go | done: the window is a terminal; desk windows remain | 3 |
-| State: permalinks, presets, layout | page only | see Presets above | 4 |
+| State: permalinks, presets, layout | permalinks: yes, the rest is page only | see Presets above | 4 |
 | Recording | yes: record.go | done as a control | 2 |
 | Audio transport (WebSocket, WebTransport) | server side only | not needed natively | none |
 
