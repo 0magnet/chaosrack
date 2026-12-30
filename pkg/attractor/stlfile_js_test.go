@@ -109,3 +109,19 @@ func TestBuiltInsLoadThroughTheMeshPath(t *testing.T) {
 		}
 	}
 }
+
+// A solid chosen after another one had the colors spread over the one before.
+func TestTheColorsAreFittedToTheSolidChosen(t *testing.T) {
+	mode, pending, seq := run.selectedMode, gradientRangePending, gradientRangeSeq
+	defer func() { run.selectedMode, gradientRangePending, gradientRangeSeq = mode, pending, seq }()
+	for mode, want := range map[string]bool{"stlfile": true, "lorenz": false} {
+		run.selectedMode, gradientRangePending = mode, false
+		func() {
+			defer func() { _ = recover() }() //nolint:errcheck // Node has no GL to upload to, which comes after
+			stlFileShow()
+		}()
+		if gradientRangePending != want {
+			t.Errorf("on %s the colors are to be fitted again: %v", mode, gradientRangePending)
+		}
+	}
+}

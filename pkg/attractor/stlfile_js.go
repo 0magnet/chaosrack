@@ -110,11 +110,7 @@ func buildSTLFileModule() {
 			detail += " (decimated to fit the 16-bit index pipeline)"
 		}
 		stlFileSetLED(short, "Loaded STL — "+detail)
-		if run.selectedMode == "stlfile" {
-			gpu.staticDirty = true
-			generateForMode("stlfile")
-			framing.anewWhole()
-		}
+		stlFileShow()
 		input.Set("value", "")
 		return nil
 	})
@@ -192,11 +188,19 @@ func buildSTLBuiltInPicker() {
 			detail += " (decimated to fit the 16-bit index pipeline)"
 		}
 		stlFileSetLED(short, "Built-in — "+detail+". "+m.Description)
-		if run.selectedMode == "stlfile" {
-			gpu.staticDirty = true
-			generateForMode("stlfile")
-			framing.anewWhole()
-		}
+		stlFileShow()
 		return nil
 	})
+}
+
+// stlFileShow draws the solid just taken, if its model is on, with the view and the
+// colors fitted to it.
+func stlFileShow() {
+	if run.selectedMode != "stlfile" {
+		return
+	}
+	armGradientRange() // before the upload, which it waits for
+	gpu.staticDirty = true
+	generateForMode("stlfile")
+	framing.anewWhole()
 }
