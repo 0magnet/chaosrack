@@ -78,6 +78,16 @@ func (c *Canvas) headedDisplays(i int) (upper, lower image.Rectangle) {
 	return upper, lower
 }
 
+// headedDisplayOn reports whether x, y is on a display of headed selector i.
+func (c *Canvas) headedDisplayOn(i int, x, y float64) bool {
+	if !c.headed(i) {
+		return false
+	}
+	upper, lower := c.headedDisplays(i)
+	p := image.Pt(int(x), int(y))
+	return p.In(upper) || p.In(lower)
+}
+
 func itemIn(x, y float64, box [4]float64) bool {
 	return x >= box[0] && x <= box[0]+box[2] && y >= box[1] && y <= box[1]+box[3]
 }

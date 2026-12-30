@@ -81,12 +81,16 @@ func (r *Rack) cellsLight() {
 }
 
 // valueDisplay is the dot-matrix display among items lo to hi in box that a
-// control's value is on, or -1 if there is none or more than one.
+// control's value is on, or -1 if there is none or more than one. The one beside
+// a small knob, whose place is marked before it, is another control's.
 func (r *Rack) valueDisplay(box [4]float64, lo, hi int) int {
-	at := -1
+	at, small := -1, [4]float64{}
 	for i := lo; i < hi; i++ {
 		it := r.pic.Items[i]
-		if it == nil || it.DotChars == 0 || it.Vertical != 0 || it.Mark != "" || !inside(it, box) {
+		if it != nil && it.Mark == "ustep" {
+			small = [4]float64{it.X, it.Y, it.W, it.H}
+		}
+		if it == nil || inside(it, small) || it.DotChars == 0 || it.Vertical != 0 || it.Mark != "" || !inside(it, box) {
 			continue
 		}
 		if at >= 0 {

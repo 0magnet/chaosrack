@@ -308,7 +308,7 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 			c.fingerPress(i, x, y)
 			return
 		}
-		if !c.finger && !image.Pt(int(x), int(y)).In(c.selectorReadout(i)) && c.pageKnobBeside(ctl, x, y) {
+		if !c.finger && !image.Pt(int(x), int(y)).In(c.selectorReadout(i)) && !c.headedDisplayOn(i, x, y) && c.pageKnobBeside(ctl, x, y) {
 			c.drag = panStart
 			return
 		}

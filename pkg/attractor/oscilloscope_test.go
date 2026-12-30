@@ -66,7 +66,7 @@ func TestTheLinesOfTheModelsInside(t *testing.T) {
 		if GridPathed(model) {
 			continue
 		}
-		run := NewGridModel(model)
+		run := NewInsideModel(model)
 		frame := gridModelTone(1)
 		frame.Rows, frame.Seconds, frame.Picture = turnIdentity, 1./60, InsideNoPicture
 		run.Set(InsideKnob(model))
