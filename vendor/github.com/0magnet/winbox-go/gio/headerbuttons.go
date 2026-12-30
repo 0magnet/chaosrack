@@ -27,6 +27,10 @@ type HeaderButton struct {
 	// Icon, when set, draws a standard button's icon (wm.PartMax for two
 	// squares, and so on) in place of Label, scaled to the title bar.
 	Icon wm.Part
+	// Draw, when set, draws a picture of the page's own in place of Label or
+	// Icon, as wide as an icon. at is the button's place on the desktop, in
+	// pixels, so the page also learns where the button is.
+	Draw func(gtx layout.Context, at image.Rectangle)
 	// Faint draws the text at three quarters, as a label beside buttons.
 	Faint bool
 	// Lit, when it reports true, draws the button on a lighter ground, as
@@ -69,7 +73,7 @@ func (w *Window) drawHeaderButtons(gtx layout.Context, head image.Rectangle, rig
 		pad := int(headerButtonPad*scale + 0.5)
 		gap := int(b.Spacing*scale + 0.5)
 		width := 0
-		if b.Icon != wm.PartNone {
+		if b.Icon != wm.PartNone || b.Draw != nil {
 			width = int(float64(w.Header)*0.6*scale + 0.5)
 		}
 		for _, ch := range b.Label {
@@ -87,8 +91,12 @@ func (w *Window) drawHeaderButtons(gtx layout.Context, head image.Rectangle, rig
 			in := r.Inset(int(2 * scale))
 			paint.FillShape(gtx.Ops, colorButtonLit, clip.UniformRRect(in, int(3*scale)).Op(gtx.Ops))
 		}
-		if b.Icon != wm.PartNone {
-			drawControl(gtx, b.Icon, r, scale*w.Header/defaultHeader)
+		if b.Icon != wm.PartNone || b.Draw != nil {
+			if b.Draw != nil {
+				b.Draw(gtx, r)
+			} else {
+				drawControl(gtx, b.Icon, r, scale*w.Header/defaultHeader)
+			}
 			b.at = wm.Rect{X: float64(r.Min.X) / scale, Y: float64(r.Min.Y) / scale, W: float64(r.Dx()) / scale, H: float64(r.Dy()) / scale}
 			right = r.Min.X
 			continue

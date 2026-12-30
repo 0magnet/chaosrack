@@ -51,10 +51,10 @@ github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3 h1:HNj6jOTaOPwhd
 github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3/go.mod h1:FZYrtihg4FRUt3cOUex0T34tqXu/ZVEVG4Oi8cySh4E=
 github.com/0magnet/websh v0.0.1-0.20261230130233-03b1c38d545b h1:mugVDIkQHR9j436ZcjqJ87J3P44pXhCKtbH95vRSLAY=
 github.com/0magnet/websh v0.0.1-0.20261230130233-03b1c38d545b/go.mod h1:+JxovU3XwFsklKrISR+8sQFET0o2t5NjBFZrod6rUH8=
-github.com/0magnet/winbox-go v0.0.1-0.20261230125948-e2ba8362cf32 h1:np0oVM2xDQqbrWNGX4K+nneB/X9MScK1df5xVH4M3JM=
-github.com/0magnet/winbox-go v0.0.1-0.20261230125948-e2ba8362cf32/go.mod h1:uS344BNX1O+Q584I39btush42PpbwgKrP2NA/yfUX3A=
-github.com/0magnet/winbox-go/gio v0.0.0-20261230125948-e2ba8362cf32 h1:EX0AJJtK+9Jr9lG6GM8WmyarF6BgRstfg5s7Mvyln7k=
-github.com/0magnet/winbox-go/gio v0.0.0-20261230125948-e2ba8362cf32/go.mod h1:0SomcptYIEwyDi3anliEdhSAwdo5Zlrd7qr4aQ5Xog8=
+github.com/0magnet/winbox-go v0.0.1-0.20261230214120-b4bf918f73c9 h1:whd9S4HGvhDBju6/ul9qt1MTGptLmox7QGSsKED3Dog=
+github.com/0magnet/winbox-go v0.0.1-0.20261230214120-b4bf918f73c9/go.mod h1:uS344BNX1O+Q584I39btush42PpbwgKrP2NA/yfUX3A=
+github.com/0magnet/winbox-go/gio v0.0.0-20261230214120-b4bf918f73c9 h1:5pvsXu13u1pb2z4OXGvgRqPONcqt12tL8p0j5WzJ7oM=
+github.com/0magnet/winbox-go/gio v0.0.0-20261230214120-b4bf918f73c9/go.mod h1:0SomcptYIEwyDi3anliEdhSAwdo5Zlrd7qr4aQ5Xog8=
 github.com/0magnet/xterm-go v0.0.1-0.20261227102636-f2e36c7e4839 h1:xqm7Xhui9DYnc3acQLLg+W1Pln55Ia5rwfNgoSvSovo=
 github.com/0magnet/xterm-go v0.0.1-0.20261227102636-f2e36c7e4839/go.mod h1:W6c6ofSTsxXuQEr1rSZ3qmfOj5a3LGB3uLQBL0/TiKc=
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=

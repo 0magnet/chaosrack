@@ -200,11 +200,11 @@ github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/sed
 github.com/0magnet/websh/web
 github.com/0magnet/websh/widget
-# github.com/0magnet/winbox-go v0.0.1-0.20261230125948-e2ba8362cf32
+# github.com/0magnet/winbox-go v0.0.1-0.20261230214120-b4bf918f73c9
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go
 github.com/0magnet/winbox-go/wm
-# github.com/0magnet/winbox-go/gio v0.0.0-20261230125948-e2ba8362cf32
+# github.com/0magnet/winbox-go/gio v0.0.0-20261230214120-b4bf918f73c9
 ## explicit; go 1.26.0
 github.com/0magnet/winbox-go/gio
 # github.com/0magnet/xterm-go v0.0.1-0.20261227102636-f2e36c7e4839
