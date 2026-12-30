@@ -87,13 +87,27 @@ func goClasses(t *testing.T) map[string]bool {
 // "this is dead" would get a live rule deleted.
 func TestEveryStyledClassIsEmitted(t *testing.T) {
 	const budget = 0
-	src := strings.Join(panelGoSources(t), "\n")
+	sources := panelGoSources(t)
+	scripts, err := filepath.Glob("*.js") // embedded beside the Go
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range scripts {
+		b, err := os.ReadFile(name) //nolint:gosec // as in panelGoSources
+		if err != nil {
+			t.Fatal(err)
+		}
+		sources = append(sources, string(b))
+	}
+	tokens := map[string]bool{}
+	for _, src := range sources {
+		for _, token := range regexp.MustCompile(`[a-zA-Z0-9_-]+`).FindAllString(src, -1) {
+			tokens[token] = true
+		}
+	}
 	var orphan []string
 	for c := range cssClasses(t) {
-		if classAllowed(c) {
-			continue
-		}
-		if regexp.MustCompile(`[^a-zA-Z0-9_-]` + regexp.QuoteMeta(c) + `[^a-zA-Z0-9_-]`).MatchString(src) {
+		if classAllowed(c) || tokens[c] {
 			continue
 		}
 		orphan = append(orphan, c)
