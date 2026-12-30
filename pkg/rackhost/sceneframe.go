@@ -153,7 +153,12 @@ func (wa *waterLens) surface(w, h int, d attractor.WaterSettings) *sceneframe.Wa
 		}
 	}
 	ca := wa.field.CellAspect()
-	return &sceneframe.Water{Grid: g, Heights: hs, Amount: d.Amount / attractor.WaterGridFD, Aspect2: ca * ca}
+	water := &sceneframe.Water{Grid: g, Heights: hs, Amount: d.Amount / attractor.WaterGridFD, Aspect2: ca * ca}
+	if wa.mirror > 0 {
+		water.Mirror, water.MirrorScale = attractor.WaterReflectance, wa.mirror
+	}
+	water.Foam = attractor.FoamBubbles(nil, wa.froth, g, g)
+	return water
 }
 
 // picOfRGBA is m as a scene picture.

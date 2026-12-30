@@ -8,6 +8,7 @@ package sceneframe
 
 import (
 	"image"
+	"math"
 	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/linedraw"
@@ -81,6 +82,15 @@ type Cell struct {
 	Lines rasterview.Lines
 }
 
+// PersistFrame is which of f and its Front adds lines to what model persistence keeps:
+// the Front, where f has none because all of the model is over the water.
+func (f *Frame) PersistFrame() *Frame {
+	if f.ModelPersist == nil && f.Front != nil && f.Front.ModelPersist != nil {
+		return f.Front
+	}
+	return f
+}
+
 // Widened is c, a cell of a frame of size, in a frame of wide with that frame's top
 // left at at: drawn past its edges, where it filled the frame it was in.
 func (c Cell) Widened(size, wide, at image.Point) Cell {
@@ -150,6 +160,23 @@ type Water struct {
 	// Aspect2 is the square of a cell's width over its height: a slope
 	// across is that much less steep.
 	Aspect2 float32
+	// Mirror is how much of what Front has over the water is seen in it, and
+	// MirrorScale how much smaller. 0 has nothing over it.
+	Mirror, MirrorScale float32
+	// Foam are the bubbles on it.
+	Foam []linedraw.FoamBubble
+}
+
+// FoamBend is how far a tilt of 1 bends the picture round a bubble across and down, in
+// the frame's widths and heights.
+func (w *Water) FoamBend() [2]float32 {
+	// A tilt is over one cell and Amount over the two of a central difference.
+	return [2]float32{2 * w.Amount / float32(math.Sqrt(float64(max(w.Aspect2, 1e-6)))), 2 * w.Amount}
+}
+
+// FoamCapillary is the capillary length on the water, in pixels of a frame h tall.
+func (w *Water) FoamCapillary(h int) float32 {
+	return linedraw.FoamCapillary * float32(h) / 128
 }
 
 // Phosphor is the tube the model is traced on.

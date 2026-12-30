@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"image"
 	"math"
 	"time"
 
@@ -14,8 +15,8 @@ import (
 // water tank (pkg/ripple's Tank) stepped each of the page's frames, read by
 // refraction — the image bent by the surface's slope; the model is the only
 // light, so there is no glint. A drag across the scene draws a wake in it.
-// The page's reflection and waterline come with its Fore knob, which a native
-// rack does not have: here all of the model is under the water.
+// The Fore knob's plane is the surface (fore.go). What is over it is mirrored in
+// it, and where the model crosses it makes waves and bubbles (waterline.go).
 
 // waterLens is the tank and the drag disturbing it.
 type waterLens struct {
@@ -23,6 +24,20 @@ type waterLens struct {
 	last         time.Time
 	dragging     bool
 	lastX, lastY float32
+	line         attractor.Waterline
+	froth        *ripple.Foam
+	// mirror is how much smaller what is over the water is mirrored, 0 with
+	// nothing over it.
+	mirror float32
+}
+
+// tank is the surface, made at its first use, and froth's bubbles with it.
+func (wa *waterLens) tank() ripple.Surface {
+	if wa.field == nil {
+		wa.field = ripple.NewTank(attractor.WaterGrid, attractor.WaterGrid)
+		wa.froth = ripple.NewFoam(attractor.WaterFoamMax, 1)
+	}
+	return wa.field
 }
 
 // waterOn reports whether BEHIND is on water. Called with r.mu held.
@@ -32,10 +47,7 @@ func (r *Rack) waterOn() bool { return r.value("bg-visual") == "water" }
 // weather. Called with r.mu held.
 func (wa *waterLens) step(now time.Time, env float32, d attractor.WaterSettings, c *chance) {
 	g := attractor.WaterGrid
-	if wa.field == nil {
-		wa.field = ripple.NewTank(g, g)
-	}
-	f := wa.field
+	f := wa.tank()
 	f.Tune(d.Speed, d.Damp/1000, d.Spread/100, d.Edge/100)
 	frames := 1
 	if !wa.last.IsZero() {
@@ -55,7 +67,9 @@ func (wa *waterLens) step(now time.Time, env float32, d attractor.WaterSettings,
 			f.Drop(c.Float32()*float32(g), c.Float32()*float32(g), wcells(3), 0.5)
 		}
 		f.Step()
+		wa.froth.Step(f)
 	}
+	wa.line.FrameEnd()
 }
 
 // waterSource is where speaker i of n stands in the tank: round a circle,
@@ -69,9 +83,9 @@ func waterSource(i, n int) (float32, float32) {
 	return float32(g/2 + g*0.28*math.Cos(th)), float32(g/2 + g*0.28*math.Sin(th))
 }
 
-// refract is frame m seen through the surface: each pixel read from where
-// the slope there bends it, as the page's shader reads its frame.
-func (wa *waterLens) refract(m *rackpic.Image, d attractor.WaterSettings) {
+// refract is frame m seen through the surface, each pixel read from where the slope
+// bends it. near is what is over it, as large and on sceneBack, or nil.
+func (wa *waterLens) refract(m *rackpic.Image, d attractor.WaterSettings, near *image.RGBA) {
 	if wa.field == nil {
 		return
 	}
@@ -90,6 +104,10 @@ func (wa *waterLens) refract(m *rackpic.Image, d attractor.WaterSettings) {
 		tk.Aspect = asp
 	}
 	asp2 := wa.field.CellAspect() * wa.field.CellAspect()
+	bends := wa.foamBends(m.W, m.H, amount)
+	if wa.mirror <= 0 || near != nil && near.Bounds() != image.Rect(0, 0, m.W, m.H) {
+		near = nil
+	}
 	for y := range m.H {
 		fy := (y*g + g/2) / m.H
 		for x := range m.W {
@@ -97,12 +115,21 @@ func (wa *waterLens) refract(m *rackpic.Image, d attractor.WaterSettings) {
 			// Central differences: the slope, which is what bends light.
 			hx := (h(fx+1, fy) - h(fx-1, fy)) / asp2
 			hy := h(fx, fy+1) - h(fx, fy-1)
-			sx := min(max(x+int(hx*amount*float32(m.W)), 0), m.W-1)
-			sy := min(max(y+int(hy*amount*float32(m.H)), 0), m.H-1)
+			offX, offY := hx*amount, hy*amount
+			if bends != nil {
+				b := bends[y*m.W+x]
+				offX, offY = offX+b[0], offY+b[1]
+			}
+			sx := min(max(x+int(offX*float32(m.W)), 0), m.W-1)
+			sy := min(max(y+int(offY*float32(m.H)), 0), m.H-1)
 			i, j := 3*(y*m.W+x), 3*(sy*m.W+sx)
 			copy(m.Px[i:i+3], src[j:j+3])
+			if near != nil {
+				wa.mirrored(m.Px[i:i+3], near, x, y, offX, offY)
+			}
 		}
 	}
+	wa.foamShine(m, src, near)
 }
 
 // touch disturbs the tank at x, y of a w by h scene: a drop where a drag

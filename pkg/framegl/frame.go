@@ -76,7 +76,12 @@ type framePasses struct {
 	compose, display, shown, over Program
 	framePipe                     // the scene's
 	// front is that of what the Fore knob brings in front of the panel.
-	front        framePipe
+	front framePipe
+	// bubbles draw the water's foam, whose bend is in foam. bubblesOff is set once
+	// they cannot be drawn.
+	bubbles      *linedraw.Foam
+	bubblesOff   bool
+	foam         drawTarget
 	backdropTex  any
 	backdropSize image.Point
 	backdropOf   *image.RGBA // the picture backdropTex holds
@@ -104,8 +109,9 @@ func (p *framePasses) programsNew(gl GL) error {
 	}
 	link(&p.compose, linedraw.FrameComposeFragment, []string{"uLines", "uOld"},
 		"uBack", "uKeep", "uPersist", "uOldOK", "uAdd")
-	link(&p.display, linedraw.FrameDisplayFragment, []string{"uM", "uCrtOld", "uBackdrop", "uHeight"},
+	link(&p.display, linedraw.FrameDisplayFragment, []string{"uM", "uCrtOld", "uBackdrop", "uHeight", "uAbove", "uFoam"},
 		"uBackdropOK", "uBack", "uTint", "uSize", "uWater", "uAmount", "uAspect2", "uTexel",
+		"uMirror", "uMirrorScale", "uAboveAt", "uFoamBend",
 		"uCrt", "uCrtOldOK", "uPhColor", "uPhKeep")
 	link(&p.shown, frameShowFragment, []string{"uPanel"}, "uSize", "uOrigin")
 	link(&p.over, linedraw.FrameFrontFragment, []string{"uPic"}, "uBack", "uSize", "uOrigin", "uFlip")
@@ -152,8 +158,8 @@ func (p *framePasses) frontDraw(d *Drawer, size, at image.Point, f *sceneframe.F
 		p.front.forget()
 		return
 	}
-	if fresh || !p.front.drawn {
-		p.pipeStep(d, f.Front, &p.front)
+	if fresh && f.Water == nil || !p.front.drawn {
+		p.pipeStep(d, f.Front, &p.front, nil)
 	}
 	if !p.front.drawn {
 		return
@@ -175,10 +181,19 @@ func (p *framePasses) frontDraw(d *Drawer, size, at image.Point, f *sceneframe.F
 }
 
 // step draws f's lines and puts them through the passes into out.
-func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) { p.pipeStep(d, f, &p.framePipe) }
+func (p *framePasses) step(d *Drawer, f *sceneframe.Frame) {
+	if f.Water != nil && f.Front != nil {
+		// What is over the water first, for the water to mirror.
+		p.pipeStep(d, f.Front, &p.front, f)
+		p.pipeStep(d, f, &p.framePipe, nil)
+		return
+	}
+	p.pipeStep(d, f, &p.framePipe, nil)
+}
 
-// pipeStep is step into t.
-func (p *framePasses) pipeStep(d *Drawer, f *sceneframe.Frame, t *framePipe) {
+// pipeStep is step into t. of is the frame f is the Front of, where f is one and
+// may keep the model's lines in its place.
+func (p *framePasses) pipeStep(d *Drawer, f *sceneframe.Frame, t *framePipe, of *sceneframe.Frame) {
 	g, sz := d.gl, f.Size
 	if sz.X <= 0 || sz.Y <= 0 {
 		return
@@ -196,7 +211,7 @@ func (p *framePasses) pipeStep(d *Drawer, f *sceneframe.Frame, t *framePipe) {
 
 	// The cells, on nothing.
 	g.FramebufferBind(t.lines.fb)
-	for unit := range 4 {
+	for unit := range 6 {
 		g.TextureBind(unit, p.blankTex)
 	}
 	g.Viewport(0, 0, sz.X, sz.Y)
@@ -210,7 +225,7 @@ func (p *framePasses) pipeStep(d *Drawer, f *sceneframe.Frame, t *framePipe) {
 		// Texture row 0 is the frame's top, and so is the viewport's y 0.
 		g.Viewport(c.At.Min.X, c.At.Min.Y, c.At.Dx(), c.At.Dy())
 		p.cellDraw(d, c)
-		if i == 0 && t == &p.framePipe {
+		if i == 0 && (t == &p.framePipe || of != nil && of.PersistFrame() == f) {
 			p.persistDraw(g)
 		} else if i == 0 && f.ModelPersist != nil {
 			p.persistKeptDraw(g, &f.ModelPersist.Uniforms)
@@ -251,6 +266,8 @@ func (p *framePasses) pipeStep(d *Drawer, f *sceneframe.Frame, t *framePipe) {
 	if water {
 		g.TextureUpload(p.waterTex, w.Grid, w.Grid, p.heightsPacked(w.Heights))
 	}
+	foamed := water && p.foamBend(g, w, sz)
+	g.VertexArrayBind(d.emptyArray)
 	dp := &p.display
 	g.FramebufferBind(t.out[next].fb)
 	g.ProgramUse(dp.Prog)
@@ -266,6 +283,19 @@ func (p *framePasses) pipeStep(d *Drawer, f *sceneframe.Frame, t *framePipe) {
 		g.Uniform1f(dp.Uniforms["uAmount"], w.Amount)
 		g.Uniform1f(dp.Uniforms["uAspect2"], max(w.Aspect2, 1e-6))
 		g.Uniform1f(dp.Uniforms["uTexel"], 1/float32(w.Grid))
+		bend, mirror := float32(0), float32(0)
+		if foamed {
+			g.TextureBind(5, p.foam.tex)
+			bend = linedraw.FoamBendMax
+		}
+		if f.Front != nil && p.front.drawn {
+			g.TextureBind(4, p.front.out[p.front.cur].tex)
+			mirror = w.Mirror
+			g.Uniform1f(dp.Uniforms["uMirrorScale"], w.MirrorScale)
+			g.Uniform2f(dp.Uniforms["uAboveAt"], float32(f.FrontAt.X), float32(f.FrontAt.Y))
+		}
+		g.Uniform1f(dp.Uniforms["uFoamBend"], bend)
+		g.Uniform1f(dp.Uniforms["uMirror"], mirror)
 	} else {
 		g.TextureBind(3, t.lines.tex)
 	}
@@ -284,8 +314,37 @@ func (p *framePasses) pipeStep(d *Drawer, f *sceneframe.Frame, t *framePipe) {
 		g.Uniform1i(dp.Uniforms["uCrt"], 0)
 	}
 	g.DrawArrays(Triangles, 0, 3)
+	if foamed {
+		g.TextureBind(0, t.hist[next].tex)
+		g.TextureBind(1, p.blankTex)
+		light := linedraw.FoamLight{Back: back, AboveOK: f.Front != nil && p.front.drawn, AboveAt: f.FrontAt}
+		if light.AboveOK {
+			g.TextureBind(1, p.front.out[p.front.cur].tex)
+		}
+		p.bubbles.ShineDraw(w.Foam, sz, light)
+	}
 	g.FramebufferBind(nil)
 	t.cur, t.histOK, t.outOK, t.drawn = next, true, f.Phosphor != nil, true
+}
+
+// foamBend draws what w's bubbles bend into p.foam, sz pixels, and reports whether
+// there are any.
+func (p *framePasses) foamBend(g GL, w *sceneframe.Water, sz image.Point) bool {
+	if len(w.Foam) == 0 || p.bubblesOff {
+		return false
+	}
+	if p.bubbles == nil {
+		p.bubbles = linedraw.FoamNew(g)
+		if p.bubbles.Init() != nil {
+			p.bubblesOff = true
+			return false
+		}
+	}
+	p.foam.ensure(g, sz)
+	g.FramebufferBind(p.foam.fb)
+	g.Clear(0, 0, 0, 0)
+	p.bubbles.BendDraw(w.Foam, sz, w.FoamBend(), w.FoamCapillary(sz.Y))
+	return true
 }
 
 // heightsPacked is the water's heights as the page packs them: the height
@@ -334,7 +393,7 @@ type persistQueue struct {
 
 // add queues f's model persistence.
 func (q *persistQueue) add(f *sceneframe.Frame) {
-	p := f.ModelPersist
+	p := f.PersistFrame().ModelPersist
 	if p == nil {
 		q.look = nil
 		return

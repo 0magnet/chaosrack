@@ -1361,7 +1361,7 @@ func (r *Rack) sceneMade(w, h int, shape float64, crossed bool) (*rackpic.Image,
 		d := r.waterSettings()
 		r.water.step(r.sound.now(), r.waterDrive(), d, r.chance)
 		if near := r.scene.near.Swap(nil); near != nil || !r.foreNow().all() {
-			r.water.refract(m, d)
+			r.water.refract(m, d, near)
 			frontLaid(m, near)
 		}
 	}
@@ -1695,6 +1695,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.recordOne(key, fig, o, src, draw1, into)
 		return nil
 	}
+	r.waterStand(fore, cut, fig, o, s.framing.reach, g.n)
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL
 		// for lineWidth(Line) in them (main.go), a device pixel at Line 1.

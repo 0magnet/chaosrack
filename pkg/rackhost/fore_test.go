@@ -69,3 +69,36 @@ func TestForeBringsTheModelOutOfTheWater(t *testing.T) {
 		t.Errorf("out of the water leaves %d lines in it", linesOf(out))
 	}
 }
+
+// A model turning through the water makes waves and bubbles there, on the GPU's frame and
+// in the CPU's picture, and is mirrored in it.
+func TestTheModelMovesTheWaterItStandsIn(t *testing.T) {
+	r := newRack(t)
+	set(t, r, r.selector, "torus", "bg-visual", "water", "model-fore", "0", "water-foam", "100", "rotation-controls-y", "1")
+	var f *sceneframe.Frame
+	for range 12 {
+		f = gpuFrame(t, r, 160, 120)
+	}
+	if f.Water == nil || f.Water.Mirror <= 0 || f.Water.MirrorScale <= 0 || f.Water.MirrorScale >= 1 {
+		t.Fatalf("nothing is mirrored: %+v", f.Water)
+	}
+	if len(f.Water.Foam) == 0 {
+		t.Error("no bubbles came up")
+	}
+	level := 0
+	for _, h := range f.Water.Heights {
+		if h == 0 {
+			level++
+		}
+	}
+	if level == len(f.Water.Heights) {
+		t.Error("the water is flat")
+	}
+	if m, err := r.Scene(160, 120, 1); err != nil || m == nil {
+		t.Errorf("no picture: %v", err)
+	}
+	set(t, r, "model-fore", "-1")
+	if f = gpuFrame(t, r, 160, 120); f.Water.Mirror != 0 {
+		t.Error("a model under the water is mirrored in it")
+	}
+}

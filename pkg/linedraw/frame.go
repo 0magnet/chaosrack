@@ -86,6 +86,12 @@ uniform sampler2D uM;
 uniform sampler2D uBackdrop;
 uniform sampler2D uCrtOld;
 uniform sampler2D uHeight;
+uniform sampler2D uAbove;
+uniform sampler2D uFoam;
+uniform float uFoamBend;
+uniform float uMirror;
+uniform float uMirrorScale;
+uniform vec2 uAboveAt;
 uniform int uBackdropOK;
 uniform vec3 uBack;
 uniform vec3 uTint;
@@ -123,15 +129,29 @@ vec3 shown(ivec2 q) {
 void main() {
 	ivec2 p = ivec2(gl_FragCoord.xy);
 	ivec2 q = p;
+	vec3 mirrored = vec3(0.0);
 	if (uWater == 1) {
 		// Central differences: the slope, which is what bends light.
 		vec2 uv = gl_FragCoord.xy / uSize;
 		float hx = h(uv + vec2(uTexel, 0.0)) - h(uv - vec2(uTexel, 0.0));
 		float hy = h(uv + vec2(0.0, uTexel)) - h(uv - vec2(0.0, uTexel));
-		vec2 off = vec2(hx / uAspect2, hy) * uAmount * uSize;
-		q = clamp(ivec2(floor(gl_FragCoord.xy + off)), ivec2(0), ivec2(uSize) - 1);
+		vec2 off = vec2(hx / uAspect2, hy) * uAmount;
+		if (uFoamBend > 0.0) {
+			vec4 bent = texelFetch(uFoam, p, 0);
+			off += vec2(bent.r - bent.g, bent.b - bent.a) * uFoamBend;
+		}
+		q = clamp(ivec2(floor(gl_FragCoord.xy + off * uSize)), ivec2(0), ivec2(uSize) - 1);
+		// What is over the water, mirrored in it as the page's water_js.go does.
+		vec2 r = 0.5 + (uv - 0.5) / max(uMirrorScale, 1e-3) - 2.0 * off;
+		if (uMirror > 0.0 && all(greaterThanEqual(r, vec2(0.0))) && all(lessThan(r, vec2(1.0)))) {
+			vec3 a = texelFetch(uAbove, ivec2(r * uSize + uAboveAt), 0).rgb;
+			mirrored = isBack(a) ? vec3(0.0) : a * uMirror;
+		}
 	}
 	vec3 c = shown(q);
+	if (mirrored != vec3(0.0)) {
+		c = min(c + mirrored, 1.0);
+	}
 	if (uCrt == 1) {
 		float lum = isBack(c) ? 0.0 : max(c.r, max(c.g, c.b));
 		vec2 d = (floor(gl_FragCoord.xy) - uSize * 0.5) / (uSize * 0.5);

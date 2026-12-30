@@ -87,7 +87,12 @@ type Layer struct {
 	// modelsOff is set once the line shaders cannot be drawn with: the
 	// segments are drawn instead.
 	modelsOff atomic.Bool
-	crossed   crossfade
+	// bubbles draw the water's foam, whose bend is in foam. bubblesOff is set
+	// once they cannot be drawn.
+	bubbles    *linedraw.Foam
+	bubblesOff bool
+	foam       target
+	crossed    crossfade
 	// ring keeps model persistence's lines (persist.go); persistQ is what
 	// FrameSet queued for it, and persistPush that taken to push.
 	ring        linedraw.Ring
@@ -123,6 +128,7 @@ type frameGL struct {
 	pictureSz image.Point
 	heights   []byte   // f.Water's, two bytes of each in R and G
 	front     *frameGL // f.Front, or nil
+	persists  bool     // f is what model persistence keeps the lines of
 }
 
 // cellGL is a cell's lines and quads made ready for GL.
@@ -166,7 +172,9 @@ func (l *Layer) FrameSet(f *sceneframe.Frame) {
 	g := l.framePrepared(f)
 	if f.Front != nil {
 		g.front = l.framePrepared(f.Front)
+		g.front.persists = f.PersistFrame() == f.Front
 	}
+	g.persists = f.PersistFrame() == f
 	l.mu.Lock()
 	l.pending = g
 	l.persistQueueAdd(f)
@@ -382,8 +390,17 @@ func (l *Layer) modelDraw(f *glimage.Functions, g *frameGL) {
 			l.picOf = fr.Backdrop
 		}
 	}
+	if g.front == nil {
+		l.front.histOK, l.front.outOK = false, false
+	} else if fr.Water != nil {
+		// What is over the water first, for the water to mirror.
+		l.passesDraw(f, g.front, &l.front, skinTex, false)
+	}
 	l.passesDraw(f, g, &l.pipe, skinTex, backdrop)
-	l.frontDraw(f, g, skinTex)
+	if g.front != nil && fr.Water == nil {
+		l.passesDraw(f, g.front, &l.front, skinTex, false)
+	}
+	l.frontOver(f, g)
 }
 
 // passesDraw puts g through p, skin on the cells that wear one, over the backdrop in
@@ -423,7 +440,7 @@ func (l *Layer) passesDraw(f *glimage.Functions, g *frameGL, p *pipe, skin targe
 		l.quadsDraw(f, c.quads, c.at.Size())
 		l.gl.linesDraw(f, c, c.at.Size())
 		l.modelsDraw(f, c, c.at.Size())
-		if i == 0 && p == &l.pipe {
+		if i == 0 && g.persists {
 			l.persistDraw(f)
 		} else if i == 0 && fr.ModelPersist != nil {
 			l.persistKeptDraw(f, &fr.ModelPersist.Uniforms)
@@ -453,6 +470,7 @@ func (l *Layer) passesDraw(f *glimage.Functions, g *frameGL, p *pipe, skin targe
 		l.water.ensureTexture(f, image.Pt(n, n), glLinear)
 		upload(f, l.water, g.heights, image.Pt(n, n))
 	}
+	foamed := water && l.foamBend(f, fr.Water, sz)
 	d := l.gl.display
 	f.BindFramebuffer(glFramebuffer, p.out[next].fbo)
 	f.Viewport(0, 0, sz.X, sz.Y)
@@ -473,6 +491,7 @@ func (l *Layer) passesDraw(f *glimage.Functions, g *frameGL, p *pipe, skin targe
 	} else {
 		bindTex(f, 3, p.lines, d.u["uHeight"])
 	}
+	l.surfaceSet(f, g, p, foamed)
 	f.Uniform1i(d.u["uWater"], boolInt(water))
 	f.Uniform1i(d.u["uBackdropOK"], boolInt(backdrop))
 	f.Uniform3f(d.u["uBack"], back[0], back[1], back[2])
@@ -489,6 +508,9 @@ func (l *Layer) passesDraw(f *glimage.Functions, g *frameGL, p *pipe, skin targe
 	}
 	l.gl.fullscreen(f)
 	f.ActiveTexture(glTexture0)
+	if foamed {
+		l.foamShine(f, g, p.hist[next], back)
+	}
 	p.cur, p.histOK, p.outOK = next, true, fr.Phosphor != nil
 }
 
@@ -700,8 +722,10 @@ func (l *Layer) modelsDraw(f *glimage.Functions, c *cellGL, size image.Point) {
 	if len(c.models) == 0 {
 		return
 	}
-	if l.lines3D == nil {
+	if l.lgl == nil {
 		l.lgl = &lineGL{}
+	}
+	if l.lines3D == nil {
 		l.lines3D = linedraw.New(l.lgl)
 	}
 	l.lgl.f = f

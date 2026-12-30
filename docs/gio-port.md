@@ -94,6 +94,7 @@ ones say by what.
 | 34 | BEHIND's B did nothing, and the spectrogram behind was in the model's colors | closed: pkg/rackhost backlayer.go. The backdrop has a palette of its own, which a link carries as the page's does |
 | 35 | SPD's B and C did nothing, solids and curves had no Model Out, and there was no HZ | closed: pkg/rackhost beam.go over the page's own path (attractor's beampath.go). The native view has no perspective, so C hears the figure a little otherwise than the page |
 | 36 | FORE did nothing | closed: pkg/rackhost fore.go cuts the model at the page's plane, and the frame carries the near part as a frame of its own (sceneframe.Frame.Front), which the Gio window lays over its panel and the canvas-only page over its own. The ▤ button brings the panel back over it. The X11 window and the terminal's rack have the scene above the panel and never over it, so there FORE shows only with BEHIND on water, whose surface is the plane |
+| 37 | The model had no waterline: no waves where it crosses the surface, no reflection of what is over it and no Foam | closed: pkg/rackhost waterline.go, with the page's own waterline and bubbles (attractor's waterline.go), drawn on the GPU by linedraw's foam.go and in a picture made on the CPU. With more than one Grid cell there is a reflection and no waterline |
 
 The GPU model view (phase 3 below) closed the rest of gap 6
 and freed much of the browser's thread for gap 15. The winbox-go Gio port
@@ -289,7 +290,7 @@ Terminal Animation models are still text in rackhost (`TextScene`,
 | Delay embeddings of live audio | yes: bus.go, stereo scope | the scene pane | 1 |
 | Trails, Persist, Points | yes | the scene pane | 1 |
 | Color gradients, CRT phosphor | yes: audiocolor.go, crt | the scene pane | 1 |
-| Water, foam | yes: water.go | the scene pane | 1 |
+| Water, foam | yes: water.go, waterline.go | the scene pane | 1 |
 | Generators, Model Out, Mixer, Mod matrix | yes: sound.go, modmatrix.go | done as controls | 1 |
 | Terminals and desk | partly: TextScene, desk.go | done: the window is a terminal; desk windows remain | 3 |
 | State: permalinks, presets, layout | permalinks: yes, the rest is page only | see Presets above | 4 |

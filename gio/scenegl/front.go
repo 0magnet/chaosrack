@@ -10,15 +10,10 @@ import (
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
-// frontDraw draws g's Front, what the Fore knob brings in front of the panel, and
-// lays it over the picture just drawn where the frame says.
-func (l *Layer) frontDraw(f *glimage.Functions, g *frameGL, skin target) {
-	if g.front == nil {
-		l.front.histOK, l.front.outOK = false, false
-		return
-	}
-	l.passesDraw(f, g.front, &l.front, skin, false)
-	if g.f.FrontOver {
+// frontOver lays g's Front, what the Fore knob brings in front of the panel, over the
+// picture just drawn where the frame says.
+func (l *Layer) frontOver(f *glimage.Functions, g *frameGL) {
+	if g.front != nil && g.f.FrontOver {
 		f.BindFramebuffer(glFramebuffer, l.out[l.cur].fbo)
 		f.Viewport(0, 0, g.f.Size.X, g.f.Size.Y)
 		l.gl.frontShow(f, l.front.out[l.front.cur], g.front.f, image.Point{}.Sub(g.f.FrontAt), false)

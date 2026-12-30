@@ -261,7 +261,7 @@ Foam — bubbles on the water, where the model moves through its surface.
 It needs two other controls: BEHIND on water, and FORE (on Zoom) near its middle so the model is part-way through the rack, since that is where it meets the water. Without both it changes nothing.
 Each bubble comes up where the model churns the water and rides the water's own flow, round with each passing wave and a little onward; neighbors drift together into rafts; and after a second to a quarter of a minute of the tank's clock each bursts at once, leaving a ring of ripples. Most are tiny and a few are large.
 A floating bubble is seen by how it bends what is under it: the collar of water it lifts gathers the scene into a rim, and the hollow beneath it shrinks the scene, as a fisheye does. Only its film's edge shines, faintly, with the model's light.
-Zero is clear water. A native rack has no FORE, so no waterline to make them.
+Zero is clear water.
 
 ### Foam value
 

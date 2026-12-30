@@ -128,7 +128,7 @@ func programsNew(f *glimage.Functions) (*programs, error) {
 	link(&p.quad, quadVertex, quadFragment, []string{"aPos", "aUV"}, "uSize", "uPic", "uShift", "uAverageW")
 	link(&p.compose, linedraw.FrameVertex, linedraw.FrameComposeFragment, nil, "uLines", "uOld", "uBack", "uKeep", "uPersist", "uOldOK", "uAdd")
 	link(&p.display, linedraw.FrameVertex, linedraw.FrameDisplayFragment, nil, "uM", "uBackdrop", "uCrtOld", "uHeight", "uBackdropOK", "uBack", "uTint", "uSize",
-		"uWater", "uAmount", "uAspect2", "uTexel", "uCrt", "uCrtOldOK", "uPhColor", "uPhKeep")
+		"uWater", "uAmount", "uAspect2", "uTexel", "uMirror", "uMirrorScale", "uAboveAt", "uFoamBend", "uAbove", "uFoam", "uCrt", "uCrtOldOK", "uPhColor", "uPhKeep")
 	link(&p.show, linedraw.FrameVertex, showFragment, nil, "uPic", "uDst", "uLinear")
 	link(&p.front, linedraw.FrameVertex, linedraw.FrameFrontFragment, nil, "uPic", "uBack", "uOrigin", "uLinear")
 	if err != nil {

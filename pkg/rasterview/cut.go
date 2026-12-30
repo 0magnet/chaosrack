@@ -1,6 +1,9 @@
 package rasterview
 
-import "math"
+import (
+	"image"
+	"math"
+)
 
 // Cut is a plane parallel to the screen that a View draws one side of, as the
 // page's uSplitSide and uSplitZ do. The zero Cut leaves nothing out.
@@ -58,4 +61,48 @@ func (c Cut) triangle(dst []meshCorner, tri [3]meshCorner) []meshCorner {
 		dst = append(dst, poly[0], poly[i-1], poly[i])
 	}
 	return dst
+}
+
+// Crossings hands mark each place, 0 to 1 over a frame of size from its top left, where
+// what v draws of vertices crosses the plane z: a line where its ends lie either side of
+// it, and one of v.Points within near of it.
+func (v View) Crossings(size image.Point, vertices []float32, indices []uint16, z, near float64, mark func(x, y float32)) {
+	n := len(vertices) / 3
+	maxLen := 0.0
+	for i := range n {
+		x, y, z := float64(vertices[3*i]), float64(vertices[3*i+1]), float64(vertices[3*i+2])
+		maxLen = max(maxLen, math.Sqrt(x*x+y*y+z*z))
+	}
+	if maxLen == 0 || size.X <= 0 || size.Y <= 0 {
+		return
+	}
+	p := v.projector(size.X, size.Y, maxLen)
+	at := func(i int) (x, y, depth float64) {
+		return p.at(float64(vertices[3*i]), float64(vertices[3*i+1]), float64(vertices[3*i+2]))
+	}
+	put := func(x, y float64) { mark(float32(x/float64(size.X)), float32(y/float64(size.Y))) }
+	if indices == nil {
+		for i := max(v.Points[0], 0); i < min(v.Points[1], n); i++ {
+			if x, y, d := at(i); math.Abs(d-z) < near {
+				put(x, y)
+			}
+		}
+		return
+	}
+	last, lx, ly, ld := -1, 0.0, 0.0, 0.0
+	for k := 0; k+1 < len(indices); k += 2 {
+		a, b := int(indices[k]), int(indices[k+1])
+		if a >= n || b >= n {
+			continue
+		}
+		if a != last { // a path's lines share their ends
+			lx, ly, ld = at(a)
+		}
+		x, y, d := at(b)
+		if (ld < z) != (d < z) {
+			t := (z - ld) / (d - ld)
+			put(lx+t*(x-lx), ly+t*(y-ly))
+		}
+		last, lx, ly, ld = b, x, y, d
+	}
 }

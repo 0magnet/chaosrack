@@ -3,10 +3,10 @@
 package attractor
 
 import (
-	"strconv"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/ripple"
 )
 
@@ -76,14 +76,6 @@ type waterFoam struct {
 	vertsJS               js.Value
 }
 
-// waterFoamMax is the most bubbles on the surface at once. A surface carrying
-// this many is a sheet; more would not read as more foam.
-const waterFoamMax = 1500
-
-// waterFoamRate is the chance a cell the waterline moves through brings up a
-// bubble, with the knob at 100.
-const waterFoamRate = 0.1
-
 // waterFoamStride is the floats a bubble takes in the vertex buffer.
 const waterFoamStride = 6
 
@@ -91,31 +83,11 @@ const waterFoamStride = 6
 // past the water's reflection (waterAboveUnit).
 const waterFoamUnit = 4
 
-// The bubbles' bend, in the lens's units: a meniscus as high at its rim as
-// waterMeniscus of the bubble's radius, for a bubble as wide as the
-// capillary length (smaller ones lift less water, as their caps barely clear
-// the surface); a hollow waterHollow of its radius deep; and the bend
-// stored up to waterBendMax of the frame, which is also as far as it is
-// taken.
-const (
-	waterMeniscus = 0.1
-	waterHollow   = 0.1
-	waterBendMax  = 0.03
-)
-
-// waterCapillary is the capillary length in the tank's cells (2.7 mm), how
-// far a meniscus reaches.
-const waterCapillary = 1.2
-
-// waterShine is how much of the light falling on a film its rim sends to
-// the eye: a film reflects a few per cent, more edge-on.
-const waterShine = 0.25
-
 func (wa *waterLens) initFoam() {
 	fm := &wa.froth
-	fm.surf = ripple.NewFoam(waterFoamMax, 1)
-	fm.verts = make([]float32, 0, waterFoamMax*waterFoamStride)
-	fm.vertsJS = js.Global().Get("Uint8Array").New(waterFoamMax * waterFoamStride * 4)
+	fm.surf = ripple.NewFoam(WaterFoamMax, 1)
+	fm.verts = make([]float32, 0, WaterFoamMax*waterFoamStride)
+	fm.vertsJS = js.Global().Get("Uint8Array").New(WaterFoamMax * waterFoamStride * 4)
 	gl := glctx.GL
 
 	// The bend. A point sprite out to the meniscus's reach; inside the
@@ -142,24 +114,14 @@ uniform float uAspect; // a cell's width over its height: a frame across is that
 in vec2 vP;     // radius, capillary length: in pixels
 in float vRisen;
 in float vD;
+` + linedraw.FoamTilt + `
 void main(){
   vec2 pc = vec2(gl_PointCoord.x, 1.0 - gl_PointCoord.y) * 2.0 - 1.0;
   float r = length(pc) * vD * 0.5;
   float rb = vP.x, a = vP.y;
   if (r > vD * 0.5 || r < 0.001) { discard; }
   vec2 dir = normalize(pc);
-  // Heights and tilts in the bubble's radius; uGain carries the rest.
-  float tilt;
-  if (r < rb) {
-    float q = r / rb;
-    tilt = ` + glFloat(waterHollow) + ` * q / sqrt(max(1.0 - q*q, 0.05));
-  } else {
-    float lift = ` + glFloat(waterMeniscus) + ` * min(rb / a, 1.0);
-    float h = lift * exp(-(r - rb) / a) * sqrt(rb / r);
-    tilt = -h * rb * (1.0 / a + 0.5 / r);
-    // Faded out at the sprite's edge rather than cut off there.
-    tilt *= 1.0 - smoothstep(0.8, 1.0, r / (vD * 0.5));
-  }
+  float tilt = foamTilt(r, rb, a, vD * 0.5);
   vec2 b = clamp(dir / vec2(uAspect, 1.0) * tilt * uGain * vRisen / uMax, -1.0, 1.0);
   fragColor = vec4(max(b.x, 0.0), max(-b.x, 0.0), max(b.y, 0.0), max(-b.y, 0.0));
 }`
@@ -233,28 +195,6 @@ void main(){
 	gl.Call("vertexAttribPointer", fm.sB, 4, glctx.Types.Float, false, waterFoamStride*4, 0)
 }
 
-// glFloat writes v as a GLSL float literal.
-func glFloat(v float64) string { return strconv.FormatFloat(v, 'f', 4, 64) }
-
-// makeFoam brings bubbles up where the waterline moved this frame: the cells
-// the model came into and left, where it churns air into the water. A model
-// standing still brings up none, as it makes no waves. They come up where
-// they were made, and the water takes them from there.
-func (wa *waterLens) makeFoam(in, out []int) {
-	p := wa.foam / 100 * waterFoamRate
-	if p <= 0 || len(in)+len(out) == 0 {
-		return
-	}
-	fm := wa.froth.surf
-	for _, cells := range [2][]int{in, out} {
-		for _, i := range cells {
-			if fm.Chance(p) {
-				fm.Spawn(float32(i%waterW)+0.5, float32(i/waterW)+0.5)
-			}
-		}
-	}
-}
-
 // Step moves the foam one frame on the surface.
 func (fm *waterFoam) Step(s ripple.Surface) {
 	if fm.surf != nil {
@@ -274,7 +214,7 @@ func cellPx() float32 {
 // meniscus too, as the bend's does, or just the bubble, as the shine's.
 func (fm *waterFoam) fillFoam(reach bool) int {
 	px := cellPx()
-	a := waterCapillary * float32(waterH) / WaterGrid * px // the same 2.7 mm on either grid
+	a := linedraw.FoamCapillary * float32(waterH) / WaterGrid * px // the same 2.7 mm on either grid
 	fm.verts = fm.verts[:0]
 	for _, b := range fm.surf.Bubbles {
 		rb := b.R * px
@@ -324,7 +264,7 @@ func (wa *waterLens) bendFoam() float32 {
 	// A tilt of one cell a cell bends the lens's reading by twice the lens's
 	// amount in texels, as its two-cell difference does (water_js.go).
 	gl.Call("uniform1f", fm.uBendGain, 2*wa.lensAmount()/float32(waterH))
-	gl.Call("uniform1f", fm.uBendMax, waterBendMax)
+	gl.Call("uniform1f", fm.uBendMax, linedraw.FoamBendMax)
 	gl.Call("uniform1f", fm.uBendAsp, wa.field.CellAspect())
 	gl.Call("enable", glctx.Types.Blend)
 	gl.Call("blendFunc", glctx.Types.One, glctx.Types.One) // touching bubbles' bends add
@@ -333,7 +273,7 @@ func (wa *waterLens) bendFoam() float32 {
 	gl.Call("disable", glctx.Types.Blend)
 	gl.Call("bindFramebuffer", glctx.Types.Framebuffer, js.Null())
 	gl.Call("clearColor", style.bgColor[0], style.bgColor[1], style.bgColor[2], 0)
-	return waterBendMax
+	return linedraw.FoamBendMax
 }
 
 // drawFoam adds the films' rims onto the frame the lens just drew. The
@@ -362,7 +302,7 @@ func (wa *waterLens) drawFoam() {
 	gl.Call("uniform1i", fm.uAbove, waterAboveUnit)
 	gl.Call("uniform1f", fm.uHasAb, has)
 	gl.Call("uniform2f", fm.uView, gpu.width, gpu.height)
-	gl.Call("uniform1f", fm.uGain, waterShine)
+	gl.Call("uniform1f", fm.uGain, linedraw.FoamShine)
 
 	gl.Call("enable", glctx.Types.Blend)
 	gl.Call("blendFunc", glctx.Types.One, glctx.Types.One) // a film adds light

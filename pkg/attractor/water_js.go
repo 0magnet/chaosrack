@@ -86,15 +86,8 @@ type waterLens struct {
 	uFoamScale  js.Value
 	uAspect2    js.Value // a cell's width over its height, squared
 
-	// The waterline: the tank's cells the model crosses the surface in
-	// (traceWaterline), this frame and the last.
-	lit    []bool
-	wasLit []bool
-	// lined says this frame traced one. A frame that did not (the model all
-	// on one side of the surface) empties wasLit, so the model next crossing
-	// comes into the water with a splash rather than being compared with
-	// where it crossed some time ago.
-	lined bool
+	// line is where the model crosses the surface (traceWaterline).
+	line Waterline
 
 	// Drag state. The previous point is kept so a fast pointer leaves a wake
 	// rather than a dotted line — see ripple.Line.
@@ -302,8 +295,6 @@ void main(){
 	wa.sceneTex = newClampedTexture()
 	wa.heightTex = newClampedTexture()
 	wa.aboveTex = newClampedTexture()
-	wa.lit = make([]bool, waterW*waterH)
-	wa.wasLit = make([]bool, waterW*waterH)
 	wa.initFoam()
 
 	wa.wireWaterPointer()
@@ -526,7 +517,7 @@ func (wa *waterLens) drawWaterLens() {
 
 	refl, scale := float32(0), float32(1)
 	if wa.above {
-		refl, scale = waterReflectance, waterMirrorScale()
+		refl, scale = WaterReflectance, mirrorScale()
 		glctx.GL.Call("activeTexture", glctx.Types.Texture0.Int()+waterAboveUnit)
 		glctx.GL.Call("bindTexture", glctx.Types.Texture2D, wa.aboveTex)
 		glctx.GL.Call("activeTexture", glctx.Types.Texture0)
@@ -542,10 +533,7 @@ func (wa *waterLens) drawWaterLens() {
 	glctx.GL.Call("drawArrays", glctx.Types.TriangleStrip, 0, 4)
 	wa.drawFoam()    // the films' faint shine, on the surface
 	wa.above = false // the next frame's near pass says again
-	if !wa.lined {
-		clear(wa.wasLit)
-	}
-	wa.lined = false
+	wa.line.FrameEnd()
 }
 
 // waterAboveUnit is the texture unit the water's reflection reads from: past
@@ -554,29 +542,8 @@ func (wa *waterLens) drawWaterLens() {
 // what the far pass still has bound.
 const waterAboveUnit = 3
 
-// waterReflectance is how much of the model's light the surface sends back.
-//
-// Water looked at straight down reflects about 2% (Fresnel, n = 1.33), and 2%
-// of a trace is a few levels of gray that nobody would see. This is that
-// reflection made visible, not that reflection's strength: about seven times
-// it, so the glow over the water reads while the model above it still
-// plainly outshines its image.
-const waterReflectance = 0.15
-
-// waterMirrorScale is how much smaller the mirror image is drawn than what it
-// mirrors. The surface is the Fore plane, D from the eye; what stands out of
-// it reaches toward the eye by up to the model's extent, and its image lies as
-// far behind the surface as it stands in front. Taking the half of the model
-// above the water at its middle height h, the image is at D+h where the thing
-// is at D-h, and perspective draws it smaller by (D-h)/(D+h).
-func waterMirrorScale() float32 {
-	d := -splitPlaneZ()
-	h := splitExtent() * (1 + splitFrac) / 2
-	if d <= 0 || h <= 0 || h >= d {
-		return 1
-	}
-	return (d - h) / (d + h)
-}
+// mirrorScale is WaterMirrorScale for the Fore knob as it is.
+func mirrorScale() float32 { return WaterMirrorScale(-splitPlaneZ(), splitExtent()*(1+splitFrac)) }
 
 // captureAboveWater keeps what the near pass drew, which is all of the model
 // that stands out of the water, for the surface to reflect.
@@ -590,19 +557,6 @@ func (wa *waterLens) captureAboveWater() {
 	glctx.GL.Call("activeTexture", glctx.Types.Texture0)
 	wa.above = true
 }
-
-// waterlineDepth is how far either side of the surface a POINT counts as at
-// it, as a fraction of the model's extent. A line or a face crosses the
-// surface somewhere exact; a map's dots never land on it, and are in the
-// water's skin when they are this close.
-const waterlineDepth = 0.03
-
-// waterlinePush is how hard the model moves the water where it crosses into
-// or out of a cell: far under a dragged finger's wake (wireWaterPointer),
-// since a waterline is many cells long where a finger is one, and a moving
-// attractor's changes every frame. At 0.15 a Lorenz figure half in the water
-// churned all of it into marbling.
-const waterlinePush = 0.04
 
 // traceWaterline makes the model's waves: it finds where the model crosses
 // the surface, from the vertices the frame was drawn from, and moves the
@@ -632,27 +586,12 @@ func (wa *waterLens) traceWaterline(z float32) {
 		// drawWaterLens forgets the last waterline.
 		return
 	}
-	wa.lined = true
-	clear(wa.lit)
+	wa.line.Begin(waterW, waterH)
 	wa.markWaterline(z)
-
-	var in, out []int
-	for i, lit := range wa.lit {
-		if lit != wa.wasLit[i] {
-			if lit {
-				in = append(in, i)
-			} else {
-				out = append(out, i)
-			}
-		}
-	}
-	wa.lit, wa.wasLit = wa.wasLit, wa.lit
-	wa.makeFoam(in, out)
-	wa.pushWaterline(in, -waterlinePush)
-	wa.pushWaterline(out, waterlinePush)
+	wa.line.Churn(wa.field, wa.froth.surf, wa.foam, wcells(2))
 }
 
-// markWaterline sets wa.lit at each cell where the model last drawn crosses
+// markWaterline marks wa.line at each cell where the model last drawn crosses
 // the plane z, read from what was uploaded for it: the trace's window of an
 // attractor's buffer, or the mesh and the way its indices join.
 //
@@ -678,11 +617,7 @@ func (wa *waterLens) markWaterline(z float32) {
 		}
 		// The bottom row first, as the tank's is: the pointer and the shader
 		// both find its first row at the bottom of the frame.
-		cx := int((c[0]/c[3]*0.5 + 0.5) * float32(waterW))
-		cy := int((c[1]/c[3]*0.5 + 0.5) * float32(waterH))
-		if cx >= 0 && cy >= 0 && cx < waterW && cy < waterH {
-			wa.lit[cy*waterW+cx] = true
-		}
+		wa.line.Mark(c[0]/c[3]*0.5+0.5, c[1]/c[3]*0.5+0.5)
 	}
 	n := len(v) / s
 	edge := func(a, b int) {
@@ -701,7 +636,7 @@ func (wa *waterLens) markWaterline(z float32) {
 		if i >= n {
 			return
 		}
-		if d := depth(i); d > -splitExtent()*waterlineDepth && d < splitExtent()*waterlineDepth {
+		if d := depth(i); d > -splitExtent()*WaterlineDepth && d < splitExtent()*WaterlineDepth {
 			o := i * s
 			mark(v[o], v[o+1], v[o+2])
 		}
@@ -750,25 +685,6 @@ func (wa *waterLens) markWaterline(z float32) {
 		for _, i := range ix {
 			point(int(i))
 		}
-	}
-}
-
-// waterlineMaxDrops bounds the cells pushed a frame. A splash of thousands
-// of cells is no more legible than one of a few hundred spread across it,
-// and each push touches a dozen cells of the field.
-const waterlineMaxDrops = 400
-
-// pushWaterline moves the water at the cells given. Each is a small smooth
-// bump rather than one cell, for the reason ripple.Drop gives: a single cell
-// holds the wavelengths the grid cannot carry, and they shimmer in place.
-func (wa *waterLens) pushWaterline(cells []int, amp float32) {
-	if len(cells) == 0 {
-		return
-	}
-	stride := (len(cells) + waterlineMaxDrops - 1) / waterlineMaxDrops
-	for k := 0; k < len(cells); k += stride {
-		i := cells[k]
-		wa.field.Drop(float32(i%waterW), float32(i/waterW), wcells(2), amp)
 	}
 }
 

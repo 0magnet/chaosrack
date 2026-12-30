@@ -11,10 +11,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 )
 
-// The Fore knob, natively: the model on both sides of the panel, as the page's
-// split_js.go has it. The model is drawn twice, what is farther than a plane and
-// what is nearer, and the window lays the near part over its panel. Under water the
-// plane is the surface.
+// The Fore knob, natively (the page's split_js.go): the model drawn twice, on either side
+// of a plane. The window lays the near part over its panel. Under water the plane is the surface.
 
 // fore is the Fore knob at a frame.
 type fore struct {
@@ -97,15 +95,20 @@ func (f fore) frontMake(rec *sceneRecord) {
 		// All of it as it is shown, afterglow and all, but what is behind it.
 		all := *fr
 		from = &all
-		if fr.ModelPersist != nil {
-			kept := *fr.ModelPersist // which this frame adds to
-			kept.Clear, kept.Push = false, nil
-			from.ModelPersist = &kept
+		if f.water {
+			fr.ModelPersist = nil // out of the water, as the rest is below
 		}
 	}
 	front := &sceneframe.Frame{
 		Size: rec.around.Size(), Background: fr.Background, Phosphor: fr.Phosphor,
-		Glow: from.Glow, Persist: from.Persist, ModelPersist: from.ModelPersist,
+		Glow: from.Glow, Persist: from.Persist,
+	}
+	if from.ModelPersist != nil {
+		kept := *from.ModelPersist
+		if fr.ModelPersist != nil {
+			kept.Clear, kept.Push = false, nil // which fr adds
+		}
+		front.ModelPersist = &kept
 	}
 	fr.Front, fr.FrontAt = front, image.Point{}.Sub(rec.around.Min)
 	if front.ModelPersist != nil && len(from.Cells) > 0 && from.Cells[0].At.Size() == fr.Size {
