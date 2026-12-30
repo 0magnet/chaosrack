@@ -122,10 +122,20 @@ says when it starts or stops its audio, and the stream that starts or stops
 just then is its own. A page's audio starts at the first click or key.
 
 If two start at the same moment, or the server was started after the page, it
-cannot tell. Then everything is sent, as before, and the page stops its audio
-for 60 ms the next time it has been silent for a second, up to eight times,
-waiting longer after each. Nothing is stopped while it sounds or records. ECHO
-in the Mixer reads `ECHO?` until it is settled.
+cannot tell. Then everything is sent and ECHO in the Mixer reads `ECHO?` until
+it is settled, in one of two ways:
+
+- While the page sounds, it sends the server a short print of what it plays, a
+  sixth of a second. The server looks for it in each of the browser's streams.
+  The one that has it twice in a row is the page's, some two seconds after
+  the first. Nothing is stopped for it. A sound with nothing below 2 kHz in it
+  cannot be found so, nor one that two tabs play alike.
+- Once the page has been silent for a second it stops its audio for 60 ms, up to
+  eight times, waiting longer after each, and from the fourth on for a quarter
+  of a second. Nothing is stopped while it sounds or records.
+
+A program that is paused is recorded from when it goes on. The server's log says
+what is sent whenever that changes: all but which stream, or everything and why.
 
 To have everything, always: ECHO on in the Mixer, `?own=keep` in the address,
 or `--audio-all` for every page of a server. The default is to leave the page's

@@ -117,7 +117,7 @@ Off needs PulseAudio or PipeWire. On Windows and macOS it is always as if on.
 
 The pages of a browser look alike to the sound server, so chaosrack sees which sound starts when this page does.
 
-If two start together it cannot tell: CAP has everything until the page has stopped its own audio for 60 ms, in a pause where it makes no sound, to find out.
+If two start together it cannot tell, and CAP has everything until it can: a few seconds while this page sounds, by what it plays, or else once it has been silent and has stopped its own audio for a moment to find out.
 
 The switch reads ECHO? meanwhile, and its tooltip says what CAP has now and how much sooner than you hear them your notes are drawn.
 

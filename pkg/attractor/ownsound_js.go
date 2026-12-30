@@ -15,8 +15,9 @@ import (
 // leaves the page's own out of what it sends (audiocap.Feed), so that it is
 // drawn once and at once, and finds which of the browser's streams is this
 // page's from when it stops and starts. The page says when its audio does
-// (audiosrc.OwnWord), and where that has not settled it, stops its audio for a
-// moment while it makes no sound.
+// (audiosrc.OwnWord). Where that has not settled it, the page stops its audio
+// for a moment while it makes no sound, and sends a print of what it plays while
+// it makes one.
 
 // ownFeed is what the capture is where a server sends it.
 type ownFeed interface {
@@ -24,6 +25,7 @@ type ownFeed interface {
 	PageQuiet() float64
 	PageSounded(seconds float64) bool
 	HoldSet(seconds float64)
+	PagePrint() (audiosrc.OwnPrint, bool)
 	audiosrc.Replayer
 }
 
@@ -36,7 +38,12 @@ type ownSound struct {
 	tries    int
 	nextMs   float64 // the frame time of the next trial
 	trying   bool
+	stopped  bool // the audio has stopped for this trial
+	waits    int  // how many times more to wait until it has
 	resumeFn js.Func
+	sayMs    float64  // the frame time at which it is said again that the audio runs
+	prints   int      // sent since the server last knew
+	printMs  float64  // the frame time of the next
 	label    js.Value // the text of ECHO
 	ahead    float64  // how much sooner than it is heard a sound is drawn, in seconds
 }
@@ -53,8 +60,22 @@ const (
 	// ownTrialMs is how long a trial stops the audio. The stream stops some
 	// 15 ms after it is asked to.
 	ownTrialMs = 60
+	// ownTrialLongMs is that after ownTriesShort of them, for a server so busy
+	// that it saw no stop, or a tab that is muted and has none.
+	ownTrialLongMs = 250
+	ownTriesShort  = 3
+	// ownTrialWaits is how many times a trial waits for the audio to stop.
+	ownTrialWaits = 20
 	// ownTriesMost is how many trials are made for one start of the audio.
 	ownTriesMost = 8
+	// ownSayMs is how often it is said again that the audio runs, as a datagram
+	// may be lost.
+	ownSayMs = 1000
+	// ownPrintMs is how long after one print the next is sent, and
+	// ownPrintLateMs that after ownPrintsSoon of them.
+	ownPrintMs     = 1000
+	ownPrintLateMs = 10000
+	ownPrintsSoon  = 8
 )
 
 // feedNow is the capture as a server's feed, or nil.
@@ -85,6 +106,7 @@ func (o *ownSound) watch(ctx js.Value) {
 		case "running":
 			o.say(audiosrc.OwnStarted)
 		case "suspended":
+			o.stopped = true
 			o.say(audiosrc.OwnStopped)
 		}
 		return nil
@@ -103,6 +125,7 @@ func (o *ownSound) frame(ms float64) {
 	if o.feed != f || o.session != f.Sessions() {
 		o.feed, o.session = f, f.Sessions()
 		o.tries, o.nextMs = 0, ms
+		o.prints, o.printMs = 0, ms
 		if o.session > 0 {
 			if o.keep {
 				f.Say(audiosrc.OwnKeep)
@@ -122,23 +145,57 @@ func (o *ownSound) frame(ms float64) {
 		mixWholeSync()
 		o.labelSet()
 		if t == audiosrc.OwnOut {
-			o.tries = 0
+			o.tries, o.prints = 0, 0
 		}
 	}
+	if ms >= o.sayMs && o.playing() && !o.trying {
+		o.sayMs = ms + ownSayMs
+		f.Say(audiosrc.OwnPlaying)
+	}
+	o.print(f, ms)
 	if o.told == audiosrc.OwnUnclear && !o.trying && !o.keep && o.tries < ownTriesMost &&
 		ms >= o.nextMs && f.PageQuiet() >= ownQuiet && o.playing() && !recActive() && !replay.on() {
 		o.trial(ms)
 	}
 }
 
+// print sends the server what the page plays now, while it sounds and the
+// server does not know which stream it is. Nothing is stopped for it.
+func (o *ownSound) print(f ownFeed, ms float64) {
+	if o.told != audiosrc.OwnUnclear || o.trying || o.keep || ms < o.printMs || f.PageQuiet() > 0 || !o.playing() {
+		return
+	}
+	p, ok := f.PagePrint()
+	if !ok {
+		return
+	}
+	f.Say(p.Word())
+	o.printMs = ms + ownPrintMs
+	o.prints++
+	if o.prints >= ownPrintsSoon {
+		o.printMs = ms + ownPrintLateMs
+	}
+}
+
 // trial stops the page's audio for a moment. Another page may do so at the
 // same time, so each trial waits longer than the last, and by chance.
 func (o *ownSound) trial(ms float64) {
-	o.trying = true
+	o.trying, o.stopped, o.waits = true, false, ownTrialWaits
 	o.tries++
+	length := ownTrialMs
+	if o.tries > ownTriesShort {
+		length = ownTrialLongMs
+	}
 	o.nextMs = ms + 1000*math.Exp2(float64(o.tries-1))*(1+js.Global().Get("Math").Call("random").Float())
 	if o.resumeFn.IsUndefined() {
 		o.resumeFn = js.FuncOf(func(js.Value, []js.Value) any {
+			o.waits--
+			if !o.stopped && o.waits > 0 {
+				// A busy browser has not stopped it yet. Taken for running it
+				// would stop afterwards, and stay so.
+				js.Global().Call("setTimeout", o.resumeFn, ownTrialMs)
+				return nil
+			}
 			o.trying = false
 			if len(audioCtxUsers) > 0 && sharedAudioCtx.Get("state").String() == "suspended" {
 				o.say(audiosrc.OwnStarting)
@@ -149,7 +206,7 @@ func (o *ownSound) trial(ms float64) {
 	}
 	o.say(audiosrc.OwnStopping)
 	sharedAudioCtx.Call("suspend")
-	js.Global().Call("setTimeout", o.resumeFn, ownTrialMs)
+	js.Global().Call("setTimeout", o.resumeFn, length)
 }
 
 // labelSet marks ECHO while the server cannot tell the page's own sound.
