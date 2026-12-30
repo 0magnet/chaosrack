@@ -3,6 +3,8 @@ package rackhost
 import (
 	"math"
 	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
 // A solid that is drawn from where the eye is has the camera's place, and not one very
@@ -24,6 +26,24 @@ func TestASolidIsSeenFromTheCamera(t *testing.T) {
 		if math.Abs(e[i]/far-toward[i]) > 1e-6 {
 			t.Errorf("the eye is toward %v and the camera %v", e, toward)
 			break
+		}
+	}
+}
+
+// A model that holds still opens on its own side with auto-rotate off too, and one that
+// turns stays as it was turned.
+func TestAStillModelOpensOnItsSide(t *testing.T) {
+	r := newRack(t)
+	set(t, r, "auto-rotate", "0")
+	for mode, want := range map[string]bool{"hindmarshrose": true, "lorenz": false} {
+		set(t, r, "view-angle-x", "33", r.selector, mode)
+		if _, err := r.SceneFrame(960, 490); err != nil {
+			t.Fatal(err)
+		}
+		pose := attractor.ModelOf(mode).Opens.Pose
+		at := r.scene.angle[0] * 180 / math.Pi
+		if (math.Abs(at-pose[0]) < 1) != want {
+			t.Errorf("%s stands at %.0f about X and opens at %.0f", mode, at, pose[0])
 		}
 	}
 }

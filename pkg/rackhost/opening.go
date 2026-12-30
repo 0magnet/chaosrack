@@ -91,15 +91,20 @@ func (r *Rack) openingLink(link string) {
 // in the operator's hands: auto-rotate off, or a rate dial turned. Called with
 // r.mu held.
 func (r *Rack) openingPose(model string) {
-	if !r.opening.on() || r.value("auto-rotate") == "0" {
+	if !r.opening.on() {
+		return
+	}
+	flat := attractor.OpeningFlat(model, r.number)
+	still := attractor.OpeningStill(model, flat)
+	if r.value("auto-rotate") == "0" && !still {
 		return
 	}
 	for _, id := range []string{"rotation-controls-x", "rotation-controls-y", "rotation-controls-z"} {
-		if r.number(id) != 0 {
+		if r.number(id) != 0 && !still {
 			return
 		}
 	}
-	if pose, ok := attractor.OpeningPose(model, attractor.OpeningFlat(model, r.number)); ok {
+	if pose, ok := attractor.OpeningPose(model, flat); ok {
 		r.poseTo, r.opening.posed = &pose, &pose
 	}
 }

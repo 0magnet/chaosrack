@@ -687,34 +687,40 @@ func (r *Rack) set(id, value string) error {
 		// (flowValues).
 		r.refigure.Store(true)
 	}
+	if id == r.selector || isFamily(id) || id == "lattice-src" {
+		return r.modelEntered(id, v)
+	}
+	r.turnCells(c)
+	return nil
+}
+
+// modelEntered brings the rack to the model the selectors now say, id being at v. Called with
+// r.mu held.
+func (r *Rack) modelEntered(id, v string) error {
 	if id == "lattice-src" {
 		if err := r.latticeShapeSet(v); err != nil {
 			return err
 		}
 	}
-	if id == r.selector || isFamily(id) || id == "lattice-src" {
-		m := r.model()
-		r.opening.chosen(m)
-		r.followMode(m)
-		r.openingPose(m)
-		r.gridTargets(m)
-		// Takens measures τ once on entry, as the page re-arms it on every
-		// mode change: the signal may have changed while it was away.
-		r.analyzers.tau.Arm()
-		r.frameAnew()
-		if m != "sprottmorph" {
-			r.analyzers.morph.run.Leave() // coming back enters it afresh, as the page does
-		}
-		// In the Lattice, its bank: SRC and how it draws.
-		bank := m
-		if r.value(r.selector) == "lattice" {
-			bank = "lattice"
-		}
-		r.useBank(bank)
-		r.showModelSwitches(m)
-		return nil
+	m := r.model()
+	r.opening.chosen(m)
+	r.followMode(m)
+	r.openingPose(m)
+	r.gridTargets(m)
+	// Takens measures τ once on entry, as the page re-arms it on every
+	// mode change: the signal may have changed while it was away.
+	r.analyzers.tau.Arm()
+	r.frameAnew()
+	if m != "sprottmorph" {
+		r.analyzers.morph.run.Leave() // coming back enters it afresh, as the page does
 	}
-	r.turnCells(c)
+	// In the Lattice, its bank: SRC and how it draws.
+	bank := m
+	if r.value(r.selector) == "lattice" {
+		bank = "lattice"
+	}
+	r.useBank(bank)
+	r.showModelSwitches(m)
 	return nil
 }
 
