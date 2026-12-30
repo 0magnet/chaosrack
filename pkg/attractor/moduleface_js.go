@@ -351,8 +351,28 @@ func (p modulePage) knobCell(row js.Value, d *ControlDesc) {
 	p.adopt(d, d.ID)
 }
 
+// cellUnderRow is the lower row of a cell with a second knob on its shaft, control
+// id: its readout shown under the one over the knob, its label up the cell's side
+// as the cell's own is down it, and a ↺ that puts back id alone.
+func cellUnderRow(id, label string, shown js.Value) js.Value {
+	row := moduleEl("span", "cell-under", "")
+	name := moduleEl("span", symClass("plabel", labelIsSym(label)), "")
+	name.Set("textContent", label)
+	rst := moduleEl("button", "rst rst-under", docf("reset-under", "label", label))
+	rst.Set("id", "rst-"+id)
+	rst.Set("textContent", "↺")
+	resetsNote(rst, id)
+	dom.On(rst, "click", func(js.Value, []js.Value) any {
+		controlHome(dom.Doc.Call("getElementById", id))
+		return nil
+	})
+	row.Call("append", name, shown, rst)
+	return row
+}
+
 // knobPairCell is the cell of two knobs on one shaft, the outer's value over it
-// and the inner's under it, with one reset. The inner may be a selector.
+// and the inner's under it. The cell's reset does both, and the inner's own the
+// inner alone. The inner may be a selector.
 func (p modulePage) knobPairCell(row js.Value, d *ControlDesc) {
 	cell, top, stack := moduleCell(row, d)
 	outer, outerLED := d.knobParts()
@@ -378,11 +398,7 @@ func (p modulePage) knobPairCell(row js.Value, d *ControlDesc) {
 	small.Get("classList").Call("add", "knob-inner")
 	knob.Call("appendChild", small)
 	stack.Call("appendChild", knob)
-	under := moduleEl("span", "syn-rate", "")
-	name := moduleEl("span", "btn-lbl", "")
-	name.Set("textContent", d.Inner.Label)
-	under.Call("append", name, shown)
-	cell.Call("appendChild", under)
+	cell.Call("appendChild", cellUnderRow(d.Inner.ID, d.Inner.Label, shown))
 	p.adopt(d, d.ID)
 	p.adopt(d.Inner, d.ID)
 }
@@ -425,8 +441,8 @@ func (p modulePage) selectorCell(row js.Value, d *ControlDesc) {
 	}
 }
 
-// selectorPairCell is the cell of two selectors on one shaft, with one reset:
-// the outer's positions printed round it, the inner's on a display.
+// selectorPairCell is the cell of two selectors on one shaft: the outer's positions
+// printed round it, the inner's on a display under it, and resets as knobPairCell's.
 func (p modulePage) selectorPairCell(row js.Value, d *ControlDesc) {
 	cell, _, stack := moduleCell(row, d)
 	outer, texts := d.selectorParts()
@@ -436,13 +452,12 @@ func (p modulePage) selectorPairCell(row js.Value, d *ControlDesc) {
 	cell.Call("appendChild", outer)
 	cell.Call("appendChild", inner)
 	wrap := selectorKnobReadout(inner)
-	knobs := wrap.Get("firstChild")
-	knob := knobs.Get("firstChild")
+	knob, shown := wrap.Get("firstChild").Get("firstChild"), wrap.Get("lastChild")
 	knob.Get("classList").Call("remove", "knob-ring")
 	rings := stackKnobs(selk.makeSelectorKnob(outer), knob)
 	addSelectorLabels(rings, texts, outer)
-	wrap.Call("replaceChild", rings, knobs)
-	stack.Call("appendChild", wrap)
+	stack.Call("appendChild", rings)
+	cell.Call("appendChild", cellUnderRow(d.Inner.ID, d.Inner.Label, shown))
 	p.adopt(d, d.ID)
 	p.adopt(d.Inner, d.ID)
 }

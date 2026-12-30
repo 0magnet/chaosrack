@@ -163,3 +163,29 @@ func TestTheButtonsOfASelectorTurnIt(t *testing.T) {
 		t.Errorf("past the end of its list SHAPE is %s", got)
 	}
 }
+
+// The ↺ of an inner knob puts back that knob alone: a View rate's leaves the axis
+// where it is turned.
+func TestTheResetOfAnInnerKnobLeavesTheOuter(t *testing.T) {
+	r := newRack(t)
+	set(t, r, r.selector, "lorenz", "auto-rotate", "0", "view-angle-x", "231", "rotation-controls-x", "0.5", "syn-chor", "0.5", "syn-crat", "2")
+	r.mu.Lock()
+	for _, id := range []string{"rotation-controls-x", "syn-crat"} {
+		if did, err := r.hand("rstunder "+id, 0, 0, "click", 0); !did || err != nil {
+			t.Errorf("%s: %v, %v", id, did, err)
+		}
+		if c := &r.ctls[r.byID[id]]; r.number(id) != c.Def {
+			t.Errorf("%s is at %v after its reset, want %v", id, r.number(id), c.Def)
+		}
+	}
+	r.mu.Unlock()
+	ctls, err := r.Controls()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range ctls {
+		if want := map[string]string{"view-angle-x": "231", "syn-chor": "0.5"}[c.ID]; want != "" && c.Value != want {
+			t.Errorf("%s is at %s after the reset of its inner knob, want %s", c.ID, c.Value, want)
+		}
+	}
+}

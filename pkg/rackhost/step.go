@@ -25,7 +25,7 @@ import (
 
 // handMarks are the marks a click or the wheel acts on here, by their first
 // word.
-var handMarks = map[string]bool{"rst": true, "steprst": true, "stepknob": true}
+var handMarks = map[string]bool{"rst": true, "rstunder": true, "steprst": true, "stepknob": true}
 
 // handAt is the mark of the smallest part at x, y that a hand acts on
 // (handMarks), or "". Called with r.mu held.
@@ -54,12 +54,17 @@ func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool
 		return r.resetAll(strings.Fields(rest))
 	}
 	id := r.controlAt(x, y)
+	if word == "rstunder" {
+		id = rest // whatever box the two knobs of the cell share
+	}
 	i, ok := r.byID[id]
 	if !ok {
 		return false, nil
 	}
 	c := &r.ctls[i]
 	switch {
+	case word == "rstunder" && kind == "click":
+		return true, r.resetAlone(c)
 	case word == "rst" && kind == "click":
 		if r.cellRelease(id) {
 			return true, nil
@@ -130,6 +135,11 @@ func (r *Rack) reset(c *racktui.Control) error {
 			return err
 		}
 	}
+	return r.resetAlone(c)
+}
+
+// resetAlone puts c back to its default and nothing with it.
+func (r *Rack) resetAlone(c *racktui.Control) error {
 	err := r.set(c.ID, defaultOf(c))
 	r.effectPanel.Forget(c.ID)
 	if c.ID == rackBaySwitch {

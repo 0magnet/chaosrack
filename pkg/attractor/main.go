@@ -1741,7 +1741,7 @@ func buildPanelKnobs() {
 	// Each axis is a NARROW vertical strip: label, degrees LED and reset on
 	// one line · the angle knob · ω and the spin-rate numeric. This sets the
 	// minimum module slot width.
-	stackAxis := func(axisLbl, angleID, ledID, rateNumID, rateRstID string, rateKnob js.Value) {
+	stackAxis := func(axisLbl, angleID, ledID, rateID, rateNumID, rateRstID string, rateKnob js.Value) {
 		ak := dom.Doc.Call("getElementById", angleID)
 		if !ak.Truthy() || !rateKnob.Truthy() {
 			return
@@ -1790,17 +1790,9 @@ func buildPanelKnobs() {
 		}
 		col.Call("appendChild", topRow)
 		col.Call("appendChild", knobBox)
-		// Bottom line: "Rate" label to the LEFT of the spin-rate numeric.
-		botRow := dom.Doc.Call("createElement", "span")
-		botRow.Set("className", "grp axrow botrow")
-		rlbl := dom.Doc.Call("createElement", "span")
-		rlbl.Set("className", "plabel sym") // ω = angular rate; .sym keeps it lowercase (not Ω)
-		rlbl.Set("textContent", "ω")
-		botRow.Call("appendChild", rlbl)
 		if rateNum.Truthy() {
-			botRow.Call("appendChild", rateNum)
+			col.Call("appendChild", cellUnderRow(rateID, "ω", rateNum))
 		}
-		col.Call("appendChild", botRow)
 
 		// swap the column in for the old [knob][led] grp, hide the rate row
 		if angleGrp.Truthy() {
@@ -1812,9 +1804,9 @@ func buildPanelKnobs() {
 			rateGrp.Get("style").Set("display", "none")
 		}
 	}
-	stackAxis("X", "knob-x", "led-x", "slider-value-x", "rst-rx", rkx)
-	stackAxis("Y", "knob-y", "led-y", "slider-value-y", "rst-ry", rky)
-	stackAxis("Z", "knob-z", "led-z", "slider-value-z", "rst-rz", rkz)
+	stackAxis("X", "knob-x", "led-x", "rotation-controls-x", "slider-value-x", "rst-rx", rkx)
+	stackAxis("Y", "knob-y", "led-y", "rotation-controls-y", "slider-value-y", "rst-ry", rky)
+	stackAxis("Z", "knob-z", "led-z", "rotation-controls-z", "slider-value-z", "rst-rz", rkz)
 
 	// Each axis's position stands beside its angle, in the same shape: label,
 	// readout and reset on the top line, the knob in a degree dial, and a
@@ -1863,21 +1855,14 @@ func buildPanelKnobs() {
 				topRow.Call("appendChild", e)
 			}
 		}
-		botRow := dom.Doc.Call("createElement", "span")
-		botRow.Set("className", "grp axrow botrow")
-		if nested {
-			lbl := dom.Doc.Call("createElement", "span")
-			lbl.Set("className", "plabel")
-			lbl.Set("textContent", innerLbl)
-			botRow.Call("appendChild", lbl)
-			botRow.Call("appendChild", dom.Doc.Call("getElementById", innerNumID))
-		}
 		if top := cell.Call("querySelector", ".punit-top"); top.Truthy() {
 			cell.Call("removeChild", top)
 		}
 		col.Call("appendChild", topRow)
 		col.Call("appendChild", knobBox)
-		col.Call("appendChild", botRow)
+		if nested {
+			col.Call("appendChild", cellUnderRow(innerID, innerLbl, dom.Doc.Call("getElementById", innerNumID)))
+		}
 		cell.Call("appendChild", col)
 	}
 	stackPos("pan-x", "slider-value-panx", "", "", "")

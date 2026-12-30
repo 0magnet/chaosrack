@@ -260,12 +260,12 @@ func (c *Control) annotate() {
 		// them for the rate, not the angle, so the two knobs stay distinct.
 		stampAll(".axsub .knob:not(.knob-fine)", rate+sep+"knob")
 		stampAll(".axsub .knob-fine", rate+sep+"fine-trim knob")
-		stampAll(".botrow .plabel", rate+sep+"ω label") // carries the ω glyph
-		stampAll(".botrow .numin", rate+sep+"value field")
+		stampAll(".cell-under .plabel", rate+sep+"ω label") // carries the ω glyph
+		stampAll(".cell-under .numin", rate+sep+"value field")
 		stampAll(".axsub .axlbl", rate+sep+"label")
 		stampAll(".axsub .numin", rate+sep+"value field")
 		stampAll("input[type=range]", rate+sep+"slider")
-		stampAll(".rst", c.module+sep+axis+sep+"reset (angle + spin)")
+		stampAll(".rst:not(.rst-under)", c.module+sep+axis+sep+"reset (angle + spin)")
 
 	case kindPalette:
 		ctl := cellCtl(f, c.module) + " color"
@@ -308,7 +308,7 @@ func (c *Control) annotate() {
 		stampAll(".plabel:not(.ledcolor-lbl), .u-lbl", withHelp(ctl+sep+"label", help))
 		stampLEDs(f, c.module, ctl, help)
 		stampAll("input[type=range]", ctl+sep+"slider")
-		stampAll(".rst:not(.steprst)", ctl+sep+"reset")
+		stampAll(".rst:not(.steprst):not(.rst-under)", ctl+sep+"reset")
 		stampAll(".eqstrip", ctl+sep+"audio EQ (drag to pick frequency bands)")
 		stampAll(".knob-fine", ctl+sep+"fine-trim knob")
 		// A value field says what its knob does too: a readout is hovered as

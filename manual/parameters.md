@@ -3851,6 +3851,9 @@ Unassigned — {mode} has no switch in this position.
 <!-- key: reset -->
 Reset {label}
 
+<!-- key: reset-under -->
+Reset {label} — the inner knob's own; the ↺ at the top of the cell puts back both knobs
+
 <!-- key: reset-step -->
 Reset the step size for {label} to {step}
 

@@ -683,7 +683,7 @@ const fastSource = `(function () {
       var pitch = pitch0;
       // A readout is a control too, for addressing: a module of nothing but
       // readouts (Timing) was a module with no addresses at all.
-      var ACT = ".knob:not(.knob-fine), input.sw, button:not(.rst), select, .pslot, .led, input[type=text]";
+      var ACT = ".knob:not(.knob-fine), input.sw, button:not(.rst), select, .pslot, .led, input[type=text]:not(.u-step)";
       var CELL = ".punit, .pcell, .knobstack, .swline, .rec-swrow";
       // Displays that are parts of their own, addressed as themselves.
       var PART = ".monbezel, .scope-tube, .mxgrid, .keys-bed, .ladder";

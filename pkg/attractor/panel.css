@@ -680,6 +680,14 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    carry a .u-lbl, but one that does not still has to line up. */
 .punit-grid .punit>.u-lbl,.punit-grid .punit>.plabel,:is(.radio-row,.modmx-edit)>.radio-knob>.plabel{position:absolute;top:3px;left:calc(5px - var(--kgpad));right:auto;margin:0;z-index:3;transform:none;}
 
+/* A second knob on a cell's shaft (cellUnderRow): its readout centered under the
+   one over the knob, its label up the cell's side from the foot as the cell's own
+   is down it, and its ↺ under the cell's. */
+.cell-under{position:absolute;left:0;right:0;bottom:2px;display:flex;align-items:center;justify-content:center;}
+.modules .pcell .cell-under>.plabel{position:absolute;left:calc(5px - var(--kgpad));bottom:4px;line-height:1.1;margin:0;z-index:3;}
+.modules .pcell .axstack>.cell-under>.plabel{left:4px;}
+.modules .pcell .cell-under>.rst{position:absolute;top:50%;right:3px;transform:translateY(-50%);z-index:6;font-size:calc(12px*var(--kscale,1));line-height:1;}
+
 /* ═══ 7. Readouts ══════════════════════════════════════════════════════════ */
 /* ── Uniform DSEG7 readout size: every numeric LED (params, View angles,
    Position, Display, Step/Fine) renders at the SAME height and font so the
@@ -1120,12 +1128,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    the R of "Rate") WITHOUT widening the cell — keeping the module 1 slot. */
 .axstack .axrow{display:flex;justify-content:center;align-items:center;width:100%;}
 .axstack .axrow>.plabel{position:absolute;left:4px;top:4px;white-space:nowrap;}
-/* A bottom-row label reads up from the foot, so a long one (FORE) climbs
-   beside the dial instead of running out of the cell. */
-.axstack .botrow>.plabel{top:auto;bottom:4px;}
 .axcol:is(.axrot,.vmcell)>.axstack{height:100%;justify-content:center;position:relative;width:100%;}
 .axstack .toprow{position:absolute;top:2px;left:0;right:0;margin:0;}
-.axstack .botrow{position:absolute;bottom:2px;left:0;right:0;margin:0;}
 
 /* ═══ 14. Record ════════════════════════════════════════════════════════════ */
 /* ── Record module ──────────────────────────────────────────────────────────
@@ -1654,9 +1658,6 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .syn-frz .sw{transform:scale(0.85);transform-origin:left center;margin-right:-2px;}
 .syn-prst .stext-in{width:calc(76px*var(--kscale,1));box-sizing:border-box;padding:1px 4px;font-size:calc(10px*var(--kscale,1));text-transform:none;letter-spacing:0;}
 .syn-prst-btns{position:absolute;left:0;right:0;bottom:calc(2px*var(--kscale,1));display:flex;align-items:center;justify-content:center;gap:calc(4px*var(--kscale,1));}
-/* A knob on another's shaft: its name and its readout, under both. */
-.syn-rate{position:absolute;left:0;right:0;bottom:calc(2px*var(--kscale,1));display:flex;align-items:center;justify-content:center;gap:calc(4px*var(--kscale,1));}
-.syn-rate .btn-lbl{font-size:calc(10px*var(--kscale,1));}
 /* The outer knob's pointer reaches past the inner knob. */
 .syn-pair>.knob>.knob-ptr{--plen:calc(30px*var(--kscale,1));}
 .syn-prst-btns .btn-lbl{font-size:calc(10px*var(--kscale,1));}
