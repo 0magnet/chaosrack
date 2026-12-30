@@ -331,7 +331,7 @@ func mix(a, b [3]float32, t float32) [3]float32 {
 }
 
 func clamp01(v float32) float32 {
-	if v < 0 {
+	if !(v > 0) { // or not a number, of a flow that ran off
 		return 0
 	}
 	if v > 1 {

@@ -2,6 +2,7 @@ package colormap
 
 import (
 	"image/color"
+	"math"
 	"testing"
 )
 
@@ -112,5 +113,14 @@ func TestDivergeIsSignedAndNeverBlack(t *testing.T) {
 	}
 	if Diverging != First+LibraryMaps {
 		t.Errorf("Diverging is %d; it is the first map after the library's", Diverging)
+	}
+}
+
+// A value that is not a number, as of a flow that ran off, has the color of the low end.
+func TestAtTakesWhatIsNoNumber(t *testing.T) {
+	for i := range Len() {
+		if At(i, math.NaN()) != At(i, 0) {
+			t.Errorf("colormap %d colors what is no number otherwise than 0", i)
+		}
 	}
 }

@@ -73,7 +73,7 @@ func Len() int { return len(maps) }
 // darker than 1.0. Nothing here calls it out of range today; this is so that
 // staying in range is a property of this file rather than a thing to remember.
 func At(idx int, v float64) color.Color {
-	if v < 0 {
+	if !(v > 0) { // or not a number
 		v = 0
 	} else if v > 1 {
 		v = 1
