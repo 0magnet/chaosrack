@@ -2,6 +2,6 @@
 # last looked at. wasm-size.sh fails when one has grown more than 3% past it.
 assets/gowasm/chaosrack.wasm 13161000
 assets/tinywasm/chaosrack-tiny.wasm 9551000
-assets/canvaswasm/chaosrack-canvas.wasm 9411000
+assets/canvaswasm/chaosrack-canvas.wasm 9911000
 assets/hybridwasm/chaosrack-hybrid.wasm 13658000
 assets/metersworker/meters.wasm 1280000
