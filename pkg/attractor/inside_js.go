@@ -302,7 +302,7 @@ func (n *insideRack) draw(wide, high int) {
 	}()
 
 	gpu.drawMode = t.LineStrip
-	gpu.lineWidthSet(InsideLine)
+	gpu.lineWidthSet(InsideLine(lineWas, high, gpu.height))
 	uploadSwatches()
 	setViewport([4]int{0, 0, wide, high})
 	view.initDist, view.snug, view.defaultDist, view.panX, view.panY, view.cellScale = insidePerspective, 0, insidePerspective, 0, 0, 0

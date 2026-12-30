@@ -53,6 +53,8 @@ type Rack struct {
 	// frames is when the scene was drawn, for the measures (measures.go).
 	frames frameClock
 	cat    *rackcatalog.Catalog
+	// sceneWide and sceneHigh are the pixels of the scene that is drawn.
+	sceneWide, sceneHigh int
 	// zoomCarry is what the wheel has moved the zoom that has not yet come
 	// to a step of it (zoomWheel).
 	zoomCarry float64
@@ -1601,6 +1603,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	}
 	// The routed knobs' values this frame, before anything reads them.
 	r.modulate(key)
+	r.sceneWide, r.sceneHigh = w, h
 	r.camSync()
 	r.pictureSync()
 	r.slowScanSync()

@@ -43,6 +43,7 @@ type insideFeed struct {
 	bend    videochain.BendPlaces // of the magnet, for that
 	line    oscilloscope.Signal   // of the Oscilloscope while it draws the model
 	lined   bool                  // the model has one
+	thick   int                   // Display's Line, in its pixels
 	last    float64               // when shown was made, in seconds
 	cost    float64               // how long that took
 }
@@ -125,6 +126,8 @@ func (r *Rack) insideSync() bool {
 	since := min(max(now-n.last, 1./60), 0.25)
 	n.last = now
 	from := time.Now()
+	w, h := r.sceneWide, r.sceneHigh
+	n.thick = attractor.InsideLine(lineWidth(r.look().line, w), attractor.InsideHigh, h)
 	f := n.draw(r, since)
 	n.cost = time.Since(from).Seconds()
 	if f == nil {
@@ -189,7 +192,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	o := attractor.DrawOptions{
 		Width: attractor.InsideWide, Height: attractor.InsideHigh, Gradient: g, Fit: fitAround(fit.Mid, fit.Reach),
 		View: rasterview.View{
-			AngleX: angles[0], AngleY: angles[1], AngleZ: angles[2], LineWidth: attractor.InsideLine,
+			AngleX: angles[0], AngleY: angles[1], AngleZ: angles[2], LineWidth: n.thick,
 			Lens: attractor.ViewTan, Scale: fit.Reach / (fit.Span(aspect) * min(aspect, 1)),
 		},
 	}
@@ -199,7 +202,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	c.model, c.w, c.l, c.r = n.model, sound[0], sound[1], sound[2]
 	fig = r.audioColored(fig, &o.Gradient, src, insideStage)
 	c.model, c.w, c.l, c.r = model, w, left, right
-	look := sceneLook{line: attractor.InsideLine}
+	look := sceneLook{line: float64(n.thick)}
 	fig, o = look.dotted(fig, o, figureEachFrame(n.model), false)
 	m := heard{}.draw(fig, o)
 	return &videoin.Frame{W: m.Rect.Dx(), H: m.Rect.Dy(), Pix: m.Pix}

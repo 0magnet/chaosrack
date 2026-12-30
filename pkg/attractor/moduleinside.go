@@ -30,14 +30,21 @@ const (
 	insidePictured = "picture"
 )
 
-// The picture's size in pixels.
+// The picture's size in pixels: about as high as the view is, so that a line a pixel
+// wide in it is about that on the screen.
 const (
-	InsideWide = 640
-	InsideHigh = 480
+	InsideWide = 1280
+	InsideHigh = 960
 )
 
-// InsideLine is how many of its pixels a line is across.
-const InsideLine = 2
+// InsideLine is how many pixels a line is across in a picture high pixels high, to be
+// line pixels across where the picture fills a view of viewHigh.
+func InsideLine(line, high, viewHigh int) int {
+	if viewHigh <= 0 {
+		return max(line, 1)
+	}
+	return max(int(math.Round(float64(line)*float64(high)/float64(viewHigh))), 1)
+}
 
 var moduleInside = RackModule{
 	Title: "Inside", Section: secInside, Page: "play", ID: "inside-module", Doc: "inside", Standard: true,

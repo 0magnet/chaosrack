@@ -248,3 +248,40 @@ func TestTheSpectrogramInsideHearsTheRack(t *testing.T) {
 		t.Errorf("AXIS on notes leaves the tone at row %d", top)
 	}
 }
+
+// Display's LINE is how wide the lines of the model inside are where its picture fills
+// the view, as it is for a model by itself.
+func TestTheLineOfAModelInside(t *testing.T) {
+	r := insideRack(t, "lorenz")
+	for _, c := range []struct {
+		line string
+		high int
+	}{{"1", 540}, {"1", 1080}, {"3", 1080}, {"10", 720}} {
+		wide := c.high * 16 / 9
+		set(t, r, "line-width", c.line)
+		r.mu.Lock()
+		r.videoIn.inside.last = 0 // or its picture is the last one still
+		r.mu.Unlock()
+		scenePicture(t, r, wide, c.high)
+		r.mu.Lock()
+		alone, inside := float64(lineWidth(r.look().line, wide)), float64(r.videoIn.inside.thick)*float64(c.high)/attractor.InsideHigh
+		r.mu.Unlock()
+		if math.Abs(inside-alone) > 0.6 {
+			t.Errorf("at %d high LINE %s is %.2f pixels inside and %.0f by itself", c.high, c.line, inside, alone)
+		}
+	}
+}
+
+func BenchmarkAModelInside(b *testing.B) {
+	for _, model := range []string{"takens", "lorenz", "globe"} {
+		b.Run(model, func(b *testing.B) {
+			r := insideRack(&testing.T{}, model)
+			r.mu.Lock()
+			defer r.mu.Unlock()
+			r.videoIn.inside.thick = 1
+			for b.Loop() {
+				r.videoIn.inside.draw(r, 1./60)
+			}
+		})
+	}
+}

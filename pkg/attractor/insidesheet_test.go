@@ -182,19 +182,19 @@ func TestTheSpectrogramInsideGoesRound(t *testing.T) {
 	s := newInsideSheet(modelSpectrogram.Key)
 	s.rolling()
 	col := func(level byte) []byte {
-		out := make([]byte, 4*InsideHigh)
+		out := make([]byte, 4*insideSheetHigh)
 		for i := range out {
 			out[i] = level
 		}
 		return out
 	}
-	for k := range InsideWide + 100 {
+	for k := range insideSheetWide + 100 {
 		s.scroll([][]byte{col(byte(k % 251))})
-		if s.surface.PicRows != [2]int{k % InsideWide, k%InsideWide + 1} {
+		if s.surface.PicRows != [2]int{k % insideSheetWide, k%insideSheetWide + 1} {
 			t.Fatalf("column %d changed the rows %v", k, s.surface.PicRows)
 		}
 	}
-	for _, x := range []int{0, InsideWide - 101, InsideWide - 100, InsideWide - 1} {
+	for _, x := range []int{0, insideSheetWide - 101, insideSheetWide - 100, insideSheetWide - 1} {
 		if got, want := int(s.levels[s.place(x, 7)]), (x+100)%251; got != want {
 			t.Errorf("%d from the left is %d, want %d", x, got, want)
 		}

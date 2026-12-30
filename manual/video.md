@@ -142,7 +142,8 @@ Loop — on, the video plays again and again. Off, the next video starts when on
 <!-- key: inside -->
 Inside — a model of the rack as the picture of the Video bay, and how it is turned there.
 The model is drawn out of sight and is then what a station or a video is: it is on the monitor and on the Video model's plane, the Rutt-Etra scans it, and the Broadcast, the Picture's effects, KEY, BEHIND, SKIN, SRC's video, the shaders and the Video scopes have it.
-It is a second model, apart from the one on the screen. Its own knobs stand where they are when it is first chosen, but for the spectrogram, and the bank beside MODEL turns those of the model on the screen alone. TRAIL, SPEED and PAUSE are for both.
+It is a second model, apart from the one on the screen. Its own knobs stand where they are when it is first chosen, but for the spectrogram, and the bank beside MODEL turns those of the model on the screen alone.
+TRAIL, SPEED, PAUSE and the LINE of the Display module are for both: a line inside is as thick on the Video plane as LINE says where the picture fills the view, and thinner as the plane is smaller.
 It moves only as the model itself does, as these knobs and their routes on the Mod matrix turn it, and as the rack turns what shows it. A model that is drawn from the sound listens to the rack, whatever the model on the screen does.
 The bay's band MODEL has the same models on TUNE, and KIND picks their category.
 The Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are there as flat pictures of the rack's sound, seen straight on: at SIZE 100 the first fills the picture to its edges, time across and pitch up.

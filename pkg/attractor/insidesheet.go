@@ -62,12 +62,18 @@ type insideSheet struct {
 	now   float64 // the seconds it has run
 }
 
+// The places that a sheet has across and up. A spectrogram has a column a place.
+const (
+	insideSheetWide = 640
+	insideSheetHigh = 480
+)
+
 func newInsideSheet(model string) *insideSheet {
 	reader := insideSheetReaders[model]
 	if reader == nil {
 		return nil
 	}
-	s := &insideSheet{reader: reader(), half: [2]float64{float64(InsideWide) / InsideHigh, 1}}
+	s := &insideSheet{reader: reader(), half: [2]float64{float64(insideSheetWide) / insideSheetHigh, 1}}
 	if model == modelRecurrence.Key {
 		s.half[0] = 1 // a square
 	}
@@ -76,7 +82,7 @@ func newInsideSheet(model string) *insideSheet {
 		Verts: []float32{-w, -h, 0, 0, 0, w, -h, 0, 1, 0, w, h, 0, 1, 1, -w, h, 0, 0, 1},
 		Faces: []uint16{0, 1, 2, 0, 2, 3},
 	}
-	s.sized(int(float64(InsideHigh)*s.half[0]), InsideHigh)
+	s.sized(int(float64(insideSheetHigh)*s.half[0]), insideSheetHigh)
 	return s
 }
 
@@ -227,7 +233,7 @@ func (p *insideSpectrogram) paint(s *insideSheet, fresh [2][]float32, rate int, 
 // of the sheet, and the oldest is written over, so that few of them change.
 func (s *insideSheet) rolling() {
 	s.rolls, s.head = true, 0
-	s.sized(InsideHigh, InsideWide)
+	s.sized(insideSheetHigh, insideSheetWide)
 	s.facesRolled()
 }
 
@@ -245,16 +251,16 @@ func (s *insideSheet) place(x, y int) int {
 	if !s.rolls {
 		return y*s.surface.Pic.Rect.Dx() + x
 	}
-	if x += s.head; x >= InsideWide {
-		x -= InsideWide
+	if x += s.head; x >= insideSheetWide {
+		x -= insideSheetWide
 	}
-	return x*InsideHigh + InsideHigh - 1 - y
+	return x*insideSheetHigh + insideSheetHigh - 1 - y
 }
 
 // facesRolled has the sheet show the picture's rows from head to the last, and then those
 // before it.
 func (s *insideSheet) facesRolled() {
-	w, h, n := float32(s.half[0]), float32(s.half[1]), float32(InsideWide)
+	w, h, n := float32(s.half[0]), float32(s.half[1]), float32(insideSheetWide)
 	const inset = 0.5 // of a row, so that the newest does not shine into the oldest
 	head := float32(s.head)
 	seam, from, to := w-2*w*head/n, 1-(head+inset)/n, 1-max(head-inset, 0)/n
@@ -267,7 +273,7 @@ func (s *insideSheet) facesRolled() {
 // scroll moves the sheet to the left by cols, which come in at its right: RGBA from the
 // lowest row up, their red the level.
 func (s *insideSheet) scroll(cols [][]byte) {
-	const w, h = InsideWide, InsideHigh
+	const w, h = insideSheetWide, insideSheetHigh
 	cols = cols[max(len(cols)-w, 0):]
 	first := s.head
 	for _, col := range cols {
@@ -331,7 +337,7 @@ func (r *insideRTA) paint(s *insideSheet, _ [2][]float32, rate int, seconds floa
 	r.Advance(min(seconds*60, 60))
 	clear(s.levels)
 	bars, marks := r.Lines(insideGray)
-	wide := max(InsideWide*3/2/max(len(bars), 1), 1)
+	wide := max(insideSheetWide*3/2/max(len(bars), 1), 1)
 	for i := 1; i < len(bars); i += 2 {
 		if bars[i].Y > bars[i-1].Y {
 			s.line(bars[i-1], bars[i], wide, 1)
