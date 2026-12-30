@@ -32,14 +32,10 @@ const (
 
 // planeFigure is the figure at the constants x and y, fitted into 1 either way.
 func (p *Plane) planeFigure(x, y float64) (states []State) {
-	l := fieldcode.NewLanes(p.Plain, 1)
-	for i, v := range p.Params {
-		l.Params[i][0] = v
-	}
-	l.Params[p.Axes[0].Param][0], l.Params[p.Axes[1].Param][0] = x, y
-	for i := range l.State {
-		l.State[i][0] = p.Start[i]
-	}
+	run := fieldcode.NewSingle(p.Plain)
+	copy(run.Params, p.Params)
+	run.Params[p.Axes[0].Param], run.Params[p.Axes[1].Param] = x, y
+	run.State = p.Start
 	count := planeRest + planeShown
 	if p.Step == 0 {
 		count = p.Rest + planeDots
@@ -47,11 +43,11 @@ func (p *Plane) planeFigure(x, y float64) (states []State) {
 	all := make([]State, 0, count)
 	for range count {
 		if p.Step == 0 {
-			l.Map(1)
+			run.Map()
 		} else {
-			l.Flow(1, p.Step)
+			run.Flow(p.Step)
 		}
-		v := State{l.State[0][0], l.State[1][0], l.State[2][0], l.State[3][0]}
+		v := State(run.State)
 		if !(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]+v[3]*v[3] < planeFar) {
 			return nil
 		}

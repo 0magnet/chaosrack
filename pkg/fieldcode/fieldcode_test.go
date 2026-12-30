@@ -68,6 +68,36 @@ func TestCodeIsTheEquation(t *testing.T) {
 	}
 }
 
+// One run alone goes exactly as one of many.
+func TestSingleIsALane(t *testing.T) {
+	code, err := Compile([4]string{"a*(y - x) + sin(z)", "x*(b - z) - y", "x*y - max(z, a)/3"}, []string{"a", "b"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, flow := range []bool{true, false} {
+		l, s := NewLanes(code, 1), NewSingle(code)
+		s.Params[0], s.Params[1], s.State = 0.8, 1.1, [4]float64{0.1, 0.2, 0.3, 0.4}
+		l.Params[0][0], l.Params[1][0] = 0.8, 1.1
+		for i, v := range s.State {
+			l.State[i][0] = v
+		}
+		for step := range 8 {
+			if flow {
+				l.Flow(1, 0.01)
+				s.Flow(0.01)
+			} else {
+				l.Map(1)
+				s.Map()
+			}
+			for i, v := range s.State {
+				if v != l.State[i][0] {
+					t.Fatalf("flow %v, step %d: coordinate %d is %v, not %v", flow, step, i, v, l.State[i][0])
+				}
+			}
+		}
+	}
+}
+
 // A flow goes round as it should: a circle's difference neither grows nor shrinks.
 func TestFlowOfACircle(t *testing.T) {
 	code, err := Compile([4]string{"-y", "x"}, nil, true)
