@@ -1,5 +1,30 @@
 package attractor
 
+const (
+	// ViewTan is the tangent of half the camera's field of view, 45 degrees.
+	ViewTan = 0.41421356
+	// fitDistMost is the farthest a figure is fitted from.
+	fitDistMost = 6000
+)
+
+// FitDist is how far the camera stands from a figure that reaches ext along an
+// axis, in a view aspect times as wide as high: three times that, and more in a
+// view narrower than high.
+func FitDist(ext, aspect float32) float32 {
+	dist := ext * 3
+	if aspect > 0 && aspect < 1 {
+		dist /= aspect
+	}
+	// Room for the largest figures: Dequan Li reaches ±173 and Hopalong
+	// ±170 at first, which want about 520. Hopalong's orbit spreads with TRAIL
+	// and passes ±300 at a million.
+	return min(max(dist, 5), fitDistMost)
+}
+
+// SnugDist is how far off a figure whose points span so much of the view
+// (GridSpan) fills this share of it.
+func SnugDist(span, fill float32) float32 { return min(max(span/(fill*ViewTan), 2), fitDistMost) }
+
 // zoomedDist is the camera's distance from the model for a zoom setting.
 //
 // The zoom knob is in world units: a permalink's z is how many units nearer
@@ -22,14 +47,14 @@ func zoomedDist(fit, zoom float32) float32 {
 	return fit - zoom
 }
 
-// SnugZoom is how much of a zoom in counts for a view fitted snugly (snugDist).
+// SnugZoom is how much of a zoom in counts for a view fitted snugly (ZoomDist).
 const SnugZoom = 0.35
 
-// snugDist is the camera's distance at zoom from a figure that wants own by how
+// ZoomDist is the camera's distance at zoom from a figure that wants own by how
 // far it reaches and fills the view at snug. The figure is as large as it can
 // be already, so zooming in starts slowly, and goes on as it would have from
 // own: a link that zoomed in to fill the view still shows all of the figure.
-func snugDist(own, snug, zoom float32) float32 {
+func ZoomDist(own, snug, zoom float32) float32 {
 	if snug <= 0 {
 		return zoomedDist(own, zoom)
 	}

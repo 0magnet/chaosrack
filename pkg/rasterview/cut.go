@@ -13,24 +13,40 @@ type Cut struct {
 	Side int
 	// Z is how far the plane comes toward the viewer, in the model's units.
 	Z float64
+	// eye is as near the viewer as anything is drawn, 0 for no end to it.
+	eye float64
 }
 
 // Keeps reports whether what is at depth z is drawn.
-func (c Cut) Keeps(z float64) bool { return c.Side == 0 || (z >= c.Z) == (c.Side > 0) }
+func (c Cut) Keeps(z float64) bool {
+	return (c.eye == 0 || z < c.eye) && (c.Side == 0 || (z >= c.Z) == (c.Side > 0))
+}
 
 // span is the part of a line from depth a to depth b that is drawn, as shares
 // of it.
 func (c Cut) span(a, b float64) (t0, t1 float64, ok bool) {
-	ka, kb := c.Keeps(a), c.Keeps(b)
-	switch {
-	case ka && kb:
+	if c.Side == 0 && c.eye == 0 {
 		return 0, 1, true
-	case !ka && !kb || math.IsNaN(a) || math.IsNaN(b):
-		return 0, 0, false
-	case ka:
-		return 0, (c.Z - a) / (b - a), true
 	}
-	return (c.Z - a) / (b - a), 1, true
+	if math.IsNaN(a) || math.IsNaN(b) {
+		return 0, 0, false
+	}
+	low, high := math.Inf(-1), math.Inf(1)
+	if c.eye != 0 {
+		high = c.eye
+	}
+	switch {
+	case c.Side > 0:
+		low = c.Z
+	case c.Side < 0:
+		high = min(high, c.Z)
+	}
+	if a == b {
+		return 0, 1, c.Keeps(a)
+	}
+	from, to := (low-a)/(b-a), (high-a)/(b-a)
+	t0, t1 = max(0, min(from, to)), min(1, max(from, to))
+	return t0, t1, t0 < t1
 }
 
 // meshCorner is a corner of a triangle in the frame: x, y, depth, u and v.

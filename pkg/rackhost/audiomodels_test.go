@@ -111,26 +111,34 @@ func TestTheAudioModelsFillTheSceneAsThePageDoes(t *testing.T) {
 	const w, h = 400, 300
 	for _, c := range []struct {
 		model string
-		scale func(r *Rack) float64 // pixels per unit of the figure
+		at    func(p [3]float64, reach float64) [2]float64 // a point from the middle, in halves of the height
 	}{
-		{"xy", func(*Rack) float64 { return attractor.XYScale * h / 2 }},
-		{"polar", func(r *Rack) float64 { return 0.85 * h / 2 / r.number("polar-gain") }},
+		{"xy", func(p [3]float64, _ float64) [2]float64 {
+			return [2]float64{p[0] * attractor.XYScale, p[1] * attractor.XYScale}
+		}},
+		{"polar", func(p [3]float64, reach float64) [2]float64 {
+			k := 1 / (attractor.ViewTan * (float64(attractor.FitDist(float32(reach), 1)) - p[2]))
+			return [2]float64{p[0] * k, p[1] * k}
+		}},
 	} {
 		r, cl := toneRack(t, c.model)
 		set(t, r, "auto-rotate", "0", "gen-y-wave", "0", "mix-rr-g1", "0", "mix-rr-g2", "1", "gen-y-lvl", "60")
 		r.scene.angle, r.poseTo = [3]float64{}, nil
 		r.opening.off = true
 		looks(t, r, cl, 0.3)
-		fig, _, _ := r.audioFigure(c.model)
-		s := spans(fig.Points)
+		fig, _, fit := r.audioFigure(c.model)
+		wantX, wantY := 0.0, 0.0
+		for _, p := range fig.Points {
+			at := c.at(p, reachOf(fit))
+			wantX, wantY = max(wantX, math.Abs(at[0])*h/2), max(wantY, math.Abs(at[1])*h/2)
+		}
 		img, err := r.Scene(w, h, 1)
 		if err != nil {
 			t.Fatalf("%s: %v", c.model, err)
 		}
 		x, y := litReach(img.Px, w, h)
-		k := c.scale(r)
-		if math.Abs(x-s[0]*k) > 6 || math.Abs(y-s[1]*k) > 6 {
-			t.Errorf("%s reaches %.0f by %.0f pixels; the page draws it %.0f by %.0f", c.model, x, y, s[0]*k, s[1]*k)
+		if math.Abs(x-wantX) > 6 || math.Abs(y-wantY) > 6 {
+			t.Errorf("%s reaches %.0f by %.0f pixels; the page draws it %.0f by %.0f", c.model, x, y, wantX, wantY)
 		}
 	}
 }

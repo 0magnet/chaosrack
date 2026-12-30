@@ -190,7 +190,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 		Width: attractor.InsideWide, Height: attractor.InsideHigh, Gradient: g, Fit: fitAround(fit.Mid, fit.Reach),
 		View: rasterview.View{
 			AngleX: angles[0], AngleY: angles[1], AngleZ: angles[2], LineWidth: attractor.InsideLine,
-			Scale: fit.Reach / (fit.Span(aspect) * min(aspect, 1)),
+			Lens: attractor.ViewTan, Scale: fit.Reach / (fit.Span(aspect) * min(aspect, 1)),
 		},
 	}
 	o.Background.R, o.Background.G, o.Background.B, o.Background.A = insideBack[0], insideBack[1], insideBack[2], insideBack[3]

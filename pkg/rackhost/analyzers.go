@@ -722,9 +722,10 @@ func (h heard) pictureRecord(v rasterview.View, at image.Rectangle) []sceneframe
 			bl, br, tl := v.QuadCorners(*q, at.Dx(), at.Dy(), reach)
 			c.Quads = append(c.Quads, sceneframe.Quad{
 				Pic: q.Pic, Shift: float32(q.Shift), Average: q.Average, Smooth: q.Smooth,
-				BL: [2]float32{float32(bl[0]), float32(bl[1])},
-				BR: [2]float32{float32(br[0]), float32(br[1])},
-				TL: [2]float32{float32(tl[0]), float32(tl[1])},
+				Triangles: v.QuadTriangles(*q, at.Dx(), at.Dy(), reach),
+				BL:        [2]float32{float32(bl[0]), float32(bl[1])},
+				BR:        [2]float32{float32(br[0]), float32(br[1])},
+				TL:        [2]float32{float32(tl[0]), float32(tl[1])},
 			})
 		}
 		return []sceneframe.Cell{c}

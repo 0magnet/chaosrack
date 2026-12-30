@@ -76,8 +76,11 @@ type View struct {
 	Holes                  bool
 	AngleX, AngleY, AngleZ float64
 	Dist                   float64 // camera distance in model units; 0 = orthographic
-	Scale                  float64 // model fills Scale of the half-frame; 0 = 0.85
-	BackDim                float64 // 0..1: dim the far hemisphere; the page does this only for the swarm
+	// Lens is the tangent of half the angle the camera sees up the frame. The
+	// camera then stands where Scale puts it (Dist is not read), as the page's does.
+	Lens    float64
+	Scale   float64 // model fills Scale of the half-frame; 0 = 0.85
+	BackDim float64 // 0..1: dim the far hemisphere; the page does this only for the swarm
 	// PixelAspect is a pixel's width over its height; 0 = 1 (square). A
 	// frame of half terminal cells stretched over a page is not square — a
 	// half cell of a 9×19.7 font is 0.91 as wide as it is tall — and drawn
@@ -208,7 +211,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	indices = v.light(cr, indices)
 	if v.Record != nil {
 		segFrom, ptFrom := len(v.Record.Segments), len(v.Record.Points)
-		v.record(image.Pt(pw, ph), px, py, placed.depth, cr, indices)
+		p.v.record(image.Pt(pw, ph), px, py, placed.depth, cr, indices)
 		if colors == nil && !camera {
 			v.modelRecord(p, vertices, indices, g, ages, lo, hi, segFrom, ptFrom)
 		}
@@ -245,7 +248,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 		// up puts its ends millions of pixels out, and a step a pixel is
 		// then billions of steps.
 		t0, t1, ok := clipSegment(px[a], py[a], dx, dy, float64(b.Min.X-brush), float64(b.Min.Y-brush), float64(b.Max.X+brush), float64(b.Max.Y+brush))
-		c0, c1, kept := v.Cut.span(placed.depth[a], placed.depth[bIdx])
+		c0, c1, kept := p.v.Cut.span(placed.depth[a], placed.depth[bIdx])
 		if t0, t1 = max(t0, c0), min(t1, c1); !ok || !kept || t0 > t1 {
 			continue
 		}
@@ -261,7 +264,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	}
 	if indices == nil {
 		for i := max(v.Points[0], 0); i < min(v.Points[1], n); i++ {
-			if v.Cut.Keeps(placed.depth[i]) {
+			if p.v.Cut.Keeps(placed.depth[i]) {
 				set(int(px[i]), int(py[i]), cr[i])
 			}
 		}

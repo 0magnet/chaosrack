@@ -100,14 +100,23 @@ func (b *BeamTrace) ModelFrame(mid [3]float64, reach float64) {
 type beamSeen struct {
 	rows       [3][3]float64
 	mid, shift [3]float64
+	// lens is the camera's (rasterview.View), 0 for a view with no perspective.
+	lens float64
 }
 
 func (s beamSeen) place(p [3]float32) (out [3]float64) {
 	for i, row := range s.rows {
-		out[i] = s.shift[i]
 		for a := range 3 {
 			out[i] += row[a] * (float64(p[a]) - s.mid[a])
 		}
+	}
+	// The eye is 1/lens half-heights off, and nothing is seen from behind it.
+	nearer := 1 / max(1-out[2]*s.lens, 1e-6)
+	for i := range out {
+		if i < 2 {
+			out[i] *= nearer
+		}
+		out[i] += s.shift[i]
 	}
 	return out
 }
@@ -120,7 +129,7 @@ func (b *BeamTrace) CameraFrame(o DrawOptions) {
 	if fit == nil {
 		fit = b.fig.Points
 	}
-	s := beamSeen{rows: o.View.Rows(), mid: BoundsMid(fit)}
+	s := beamSeen{rows: o.View.Rows(), mid: BoundsMid(fit), lens: o.View.Lens}
 	far := 0.0
 	for _, p := range fit {
 		far = max(far, math.Hypot(math.Hypot(p[0]-s.mid[0], p[1]-s.mid[1]), p[2]-s.mid[2]))

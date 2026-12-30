@@ -374,7 +374,7 @@ func (r *Rack) stagesBeside(plans []cellPlan, look sceneLook, shape float64, w i
 			return nil, false
 		}
 		own := attractor.DrawOptions{Width: cw, Height: ch, Background: sceneBack, View: rasterview.View{
-			PixelAspect: 1 / shape, PanX: look.pan[0], PanY: look.pan[1], LineWidth: lineWidth(look.line, w),
+			PixelAspect: 1 / shape, Lens: attractor.ViewTan, PanX: look.pan[0], PanY: look.pan[1], LineWidth: lineWidth(look.line, w),
 		}}
 		if c != nil {
 			own.View.LineWidth = max(1, int(math.Round(look.line)))

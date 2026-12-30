@@ -60,7 +60,7 @@ func (s *slowMotioning) copied() {
 		at = sharedAudioCtx.Get("currentTime").Float()
 	}
 	k.Audio = append(k.Audio, at)
-	scale := 1 / (math.Max(float64(view.defaultDist), 1e-3) * fovTan)
+	scale := 1 / (math.Max(float64(view.defaultDist), 1e-3) * ViewTan)
 	if OnTube(run.selectedMode) {
 		scale = 1
 		if modelListens(run.selectedMode) {

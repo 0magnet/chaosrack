@@ -507,9 +507,6 @@ type snugCamera struct {
 // spanVertsMost is about how many points of the figures are measured.
 const spanVertsMost = 12000
 
-// fovTan is the tangent of half the camera's field of view, 45 degrees.
-const fovTan = 0.41421356
-
 // figureOutline is the outline of mode's figure at its largest (Outlined), or
 // nil for one that has none to say.
 func figureOutline(mode string) [][3]float64 {
@@ -549,7 +546,7 @@ func (vi *viewGrid) spanBegin(mode string, cell [4]int) *GridSpan {
 // they are to fill so much of.
 func viewSpan(aspect, fill float32) *GridSpan {
 	angle, turning := viewTurning()
-	return NewGridSpan(view.ball.orient, angle, turning, aspect, fill*fovTan)
+	return NewGridSpan(view.ball.orient, angle, turning, aspect, fill*ViewTan)
 }
 
 // viewTurning is the angles about X, Y and Z the view is at, and which of them
@@ -618,7 +615,7 @@ func (vi *viewGrid) snugFit(mode string, s *GridSpan) {
 	}
 	view.snug, view.middle = 0, middle
 	if s != nil && s.Span() > 0 {
-		view.snug = min(max(s.Span()/(fill*fovTan), 2), fitDistMost)
+		view.snug = SnugDist(s.Span(), fill)
 		vi.snug = snugCamera{vi.snugOf(mode), sim.centerOffset}
 	}
 	if mode == modelVideo.Key || mode == modelSlowScan.Key {

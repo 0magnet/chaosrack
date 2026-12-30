@@ -412,7 +412,7 @@ func (vs *viewState) fitTo(ext float32) {
 
 // standNow puts the camera where the zoom and the fit have it.
 func (vs *viewState) standNow() {
-	if dist := snugDist(vs.initDist, vs.snug, vs.ctl.zoom); dist != vs.defaultDist {
+	if dist := ZoomDist(vs.initDist, vs.snug, vs.ctl.zoom); dist != vs.defaultDist {
 		vs.defaultDist = dist
 		vs.updateViewMatrix()
 	}
@@ -426,31 +426,18 @@ func (vs *viewState) standNow() {
 // fit (autoFitCamera and the modes that set distance directly) goes
 // through this.
 func fitDistFor(ext float32) float32 {
-	dist := ext * 3.0
-	// Narrower than tall, by the stage: the part the panel leaves, which is
-	// portrait with the panel down a side (stage_js.go).
-	// A grid's cell is a view of its own: the viewport maps the same view
-	// into it, so a figure that fits the stage fits the cell, and only a
-	// cell narrower than tall needs the room.
+	// The stage, the part the panel leaves, which is portrait with the panel
+	// down a side (stage_js.go). A grid's cell is a view of its own: the
+	// viewport maps the same view into it, so a figure that fits the stage fits
+	// the cell, and only a cell narrower than tall needs the room.
 	a := stageAspect(gpu.width, gpu.height)
 	if cells := viewRects(); len(cells) > 1 && !grid.overlay {
 		a = float32(cells[0][2]) / float32(cells[0][3])
 	}
-	if a > 0 && a < 1 {
-		dist /= a
-	}
-	if dist < 5 {
-		dist = 5
-	}
-	// Room for the largest figures: Dequan Li reaches ±173 and Hopalong
-	// ±170 at first, which want about 520. Hopalong's orbit spreads with TRAIL
-	// and passes ±300 at a million.
-	return min(dist, fitDistMost)
+	return FitDist(ext, a)
 }
 
 const (
-	// fitDistMost is the farthest a figure is fitted from.
-	fitDistMost = 6000
 	// farPlane is the projection's, past the farthest fit and the figure. The
 	// near plane, at 1, is what depth's precision hangs on, not this.
 	farPlane = 20000
@@ -882,7 +869,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 
 	// Zoom slider directly controls camera distance (absolute position);
 	// the X/Y position knobs pan the scene. Both go through the view matrix.
-	newDist := snugDist(view.initDist, view.snug, zoomVal)
+	newDist := ZoomDist(view.initDist, view.snug, zoomVal)
 	// Map the ±8 X/Y position sliders to ≈±1 screen of travel, so the model can
 	// be pushed just off-screen (like an oscilloscope's position controls) yet
 	// not miles away. The screen half-extent at the object plane is

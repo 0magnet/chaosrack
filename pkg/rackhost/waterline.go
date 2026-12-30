@@ -12,24 +12,20 @@ import (
 // Where the model stands in the water, natively: its waterline, its reflection and the
 // bubbles, for a picture made here. The page's water_js.go and water_foam_js.go say why.
 
-// viewTan is half the page's camera's angle's tangent (45 degrees across the height),
-// which says how far the eye is from a model that fills so much of the frame.
-const viewTan = 0.41421356
-
-// waterStand has the model, fig drawn as o says and reaching reach, stand in the water
+// waterStand has the model, fig drawn as o says for an eye that far off, stand in the water
 // cut at cut. A waterline is traced only for a Grid of one cell.
-func (r *Rack) waterStand(f fore, cut foreCut, fig attractor.Figure, o attractor.DrawOptions, reach float64, cells int) {
+func (r *Rack) waterStand(f fore, cut foreCut, fig attractor.Figure, o attractor.DrawOptions, eye float64, cells int) {
 	if !f.water {
 		return
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	wa := &r.water
+	reach := r.scene.framing.reach
 	if wa.mirror = 0; !cut.on || reach <= 0 {
 		return
 	}
-	eye := reach/(viewTan*max(o.View.Scale, 1e-6)) - cut.z
-	wa.mirror = attractor.WaterMirrorScale(float32(eye), float32(reach-cut.z))
+	wa.mirror = attractor.WaterMirrorScale(float32(eye-cut.z), float32(reach-cut.z))
 	if f.all() || cells > 1 {
 		return // nothing crosses the surface
 	}

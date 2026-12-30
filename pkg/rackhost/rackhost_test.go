@@ -540,14 +540,20 @@ func TestEveryDialTurnsItsOwnPointer(t *testing.T) {
 	}
 }
 
-// A model under 5/3 of a unit is drawn smaller, as the page's camera stands
-// no nearer than 5 to it; a larger one fills what zoomScale says.
-func TestASmallModelIsFramedAsThePageFramesIt(t *testing.T) {
-	if got := nearFit(reachOf([][3]float64{{0, 0, 1}, {0, 0, -1}})); math.Abs(got-0.6) > 1e-9 {
-		t.Errorf("a unit ball is drawn at %v of the usual fill, want 0.6", got)
-	}
-	if got := nearFit(reachOf([][3]float64{{30, -20, 50}})); got != 1 {
-		t.Errorf("Lorenz is drawn at %v of the usual fill, want all of it", got)
+// The camera stands where the page's does: three times a figure's reach off, but no
+// nearer than 5, and farther in a view higher than wide.
+func TestTheSceneIsSeenFromWhereThePageSeesIt(t *testing.T) {
+	for _, c := range []struct{ reach, aspect, zoom, want float64 }{{1, 2, 0, 5}, {50, 2, 0, 150}, {50, 2, 50, 100}, {1, 2, 50, 2.5}, {50, 0.5, 0, 300}} {
+		var f sceneFraming
+		f.hold("", [][3]float64{{7 + c.reach, 0, 0}, {7 - c.reach, 0, 0}}, 0, c.aspect, false)
+		if got := f.eye(c.zoom); math.Abs(got-c.want) > 1e-3 {
+			t.Errorf("a reach of %v at zoom %v is seen from %v, want %v", c.reach, c.zoom, got, c.want)
+		}
+		// The figure's middle is as large as that distance has it.
+		want := c.reach / (c.want * math.Tan(math.Pi/8) * min(c.aspect, 1))
+		if got := f.scale("globe", false, c.zoom); math.Abs(got-want) > 1e-4*want {
+			t.Errorf("a reach of %v at zoom %v is drawn at %v, want %v", c.reach, c.zoom, got, want)
+		}
 	}
 }
 

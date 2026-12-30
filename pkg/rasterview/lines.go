@@ -78,7 +78,7 @@ func (v View) modelRecord(p projector, vertices []float32, indices []uint16, g G
 	}
 	u := linedraw.UniformsDefault()
 	u.P = linedraw.Projection(linedraw.Frame{
-		W: l.Size.X, H: l.Size.Y, Scale: p.r, Aspect: p.aspect, Dist: v.Dist,
+		W: l.Size.X, H: l.Size.Y, Scale: p.r, Aspect: p.aspect, Dist: p.v.Dist,
 		PanX: v.PanX, PanY: v.PanY, Down: true,
 	})
 	u.M = linedraw.Rotation(v.AngleX, v.AngleY, v.AngleZ)

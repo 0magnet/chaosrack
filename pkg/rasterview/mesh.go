@@ -11,8 +11,8 @@ import (
 // are drawn (skin_js.go): verts are x, y, z, u, v each, v 0 the picture's
 // bottom row, and idx three a triangle. The nearest triangle wins each
 // pixel. The picture is mapped across a triangle as it lands on the
-// screen, which is exact for an orthographic view and close for a distant
-// camera.
+// screen, which is exact for an orthographic view and close for small triangles
+// (meshCut).
 func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *image.RGBA, maxLen float64) {
 	b := dst.Bounds()
 	pw, ph := b.Dx(), b.Dy()
@@ -22,6 +22,7 @@ func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *im
 	if maxLen <= 0 {
 		maxLen = 1
 	}
+	verts, idx = v.meshCut(verts, idx)
 	p := v.projector(pw, ph, maxLen)
 	n := len(verts) / 5
 	sx, sy, sz := make([]float64, n), make([]float64, n), make([]float64, n)
@@ -57,7 +58,7 @@ func (v View) RenderMesh(dst *image.RGBA, verts []float32, idx []uint16, pic *im
 					continue
 				}
 				z := wa*sz[a] + wc*sz[c] + we*sz[e]
-				if z <= depth[y*pw+x] || !v.Cut.Keeps(z) {
+				if z <= depth[y*pw+x] || !p.v.Cut.Keeps(z) {
 					continue
 				}
 				u := wa*float64(verts[5*a+3]) + wc*float64(verts[5*c+3]) + we*float64(verts[5*e+3])
@@ -101,6 +102,7 @@ func (v View) MeshTriangles(verts []float32, idx []uint16, pw, ph int, maxLen fl
 	if maxLen <= 0 {
 		maxLen = 1
 	}
+	verts, idx = v.meshCut(verts, idx)
 	p := v.projector(pw, ph, maxLen)
 	n := len(verts) / 5
 	sx, sy, sz := make([]float64, n), make([]float64, n), make([]float64, n)
@@ -128,7 +130,7 @@ func (v View) MeshTriangles(verts []float32, idx []uint16, pw, ph int, maxLen fl
 		for i, k := range idx[tr.at : tr.at+3] {
 			whole[i] = meshCorner{sx[k], sy[k], sz[k], float64(verts[5*int(k)+3]), float64(verts[5*int(k)+4])}
 		}
-		corners = v.Cut.triangle(corners[:0], whole)
+		corners = p.v.Cut.triangle(corners[:0], whole)
 		for _, c := range corners {
 			out = append(out, float32(c[0]), float32(c[1]), float32(c[3]), float32(c[4]))
 		}
@@ -139,3 +141,46 @@ func (v View) MeshTriangles(verts []float32, idx []uint16, pw, ph int, maxLen fl
 // HoleAlpha is how opaque a picture's pixel is, of 255, at the least to hide what
 // is behind it.
 const HoleAlpha = 13
+
+// Triangles of a mesh with few of them are large in the frame, and are cut meshCuts
+// times along each side.
+const (
+	meshCutMost = 64
+	meshCuts    = 12
+)
+
+// meshCut is the mesh verts and idx in triangles so small that a picture run straight
+// over each looks as v's camera has it (QuadTriangles).
+func (v View) meshCut(verts []float32, idx []uint16) ([]float32, []uint16) {
+	if v.Lens <= 0 || len(idx) > 3*meshCutMost {
+		return verts, idx
+	}
+	n := len(verts) / 5
+	var small []float32
+	var faces []uint16
+	for t := 0; t+2 < len(idx); t += 3 {
+		a, b, c := int(idx[t]), int(idx[t+1]), int(idx[t+2])
+		if a >= n || b >= n || c >= n {
+			continue
+		}
+		row := len(small) / 5
+		for i := range meshCuts + 1 {
+			for j := range meshCuts + 1 - i {
+				wb, wc := float32(j)/meshCuts, float32(i)/meshCuts
+				for k := range 5 {
+					small = append(small, (1-wb-wc)*verts[5*a+k]+wb*verts[5*b+k]+wc*verts[5*c+k])
+				}
+			}
+			wide := meshCuts - i // the triangles along this row, whose points are one more
+			for j := range wide {
+				at, up := row+j, row+wide+1+j
+				faces = append(faces, uint16(at), uint16(at+1), uint16(up)) //nolint:gosec // G115: at most 91 points of 64 triangles
+				if j+1 < wide {
+					faces = append(faces, uint16(at+1), uint16(up+1), uint16(up)) //nolint:gosec // G115: the same
+				}
+			}
+			row += wide + 1
+		}
+	}
+	return small, faces
+}

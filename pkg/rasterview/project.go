@@ -6,6 +6,10 @@ import (
 	"math"
 )
 
+// eyeNear is how near the eye a figure is still drawn, in the model's units: the
+// near plane of the page's projection (attractor's stage_js.go).
+const eyeNear = 1
+
 // projector places model points in a frame: a View's pose, perspective,
 // pan and scale, for a frame of a size and a model of a reach.
 type projector struct {
@@ -28,6 +32,12 @@ func (v View) projector(pw, ph int, maxLen float64) projector {
 		p.aspect = 1
 	}
 	p.r = math.Min(p.cx*p.aspect, p.cy) * scale / maxLen
+	if v.Lens > 0 {
+		p.v.Dist = p.cy / (p.r * v.Lens)
+	}
+	if p.v.Dist > 0 {
+		p.v.Cut.eye = p.v.Dist - min(eyeNear, p.v.Dist/5)
+	}
 	p.sinX, p.cosX = math.Sin(v.AngleX), math.Cos(v.AngleX)
 	p.sinY, p.cosY = math.Sin(v.AngleY), math.Cos(v.AngleY)
 	p.sinZ, p.cosZ = math.Sin(v.AngleZ), math.Cos(v.AngleZ)
@@ -44,7 +54,7 @@ func (p projector) at(x0, y0, z0 float64) (sx, sy, z float64) {
 
 	persp := 1.0
 	if p.v.Dist > 0 {
-		persp = p.v.Dist / (p.v.Dist - z3)
+		persp = p.v.Dist / (p.v.Dist - min(z3, p.v.Cut.eye))
 	}
 	return p.cx + (x2*persp+p.v.PanX)*p.r/p.aspect, p.cy - (y3*persp+p.v.PanY)*p.r, z3
 }
@@ -59,8 +69,8 @@ func (v View) PointPlace(p [3]float64, pw, ph int, maxLen float64) (x, y, near f
 func (v View) PointAt(x, y, near float64, pw, ph int, maxLen float64) [3]float64 {
 	p := v.projector(pw, ph, maxLen)
 	persp := 1.0
-	if v.Dist > 0 {
-		persp = v.Dist / (v.Dist - near)
+	if p.v.Dist > 0 {
+		persp = p.v.Dist / (p.v.Dist - near)
 	}
 	x3 := ((x-p.cx)*p.aspect/p.r - v.PanX) / persp
 	y3 := ((p.cy-y)/p.r - v.PanY) / persp
@@ -110,8 +120,7 @@ func (v View) QuadCorners(q Quad, pw, ph int, maxLen float64) (bl, br, tl [2]flo
 // texture of yes-or-no cells, unless q is Smooth. A quad seen from behind is drawn
 // mirrored, as WebGL draws it with no culling.
 //
-// The quad is mapped as a parallelogram, which is exact for an orthographic
-// view (Dist 0, every native scene's) and close for a distant camera.
+// The quad is mapped as the camera sees it: a parallelogram with no perspective.
 func (v View) RenderQuad(dst *image.RGBA, q Quad, maxLen float64) {
 	bl, br, tl, pic := q.BL, q.BR, q.TL, q.Pic
 	if pic == nil {
@@ -135,10 +144,10 @@ func (v View) RenderQuad(dst *image.RGBA, q Quad, maxLen float64) {
 	if math.Abs(det) < 1e-9 {
 		return // edge-on: a line of no width
 	}
-	x0 := math.Min(ox, math.Min(ox+ux, math.Min(ox+vx, ox+ux+vx)))
-	x1 := math.Max(ox, math.Max(ox+ux, math.Max(ox+vx, ox+ux+vx)))
-	y0 := math.Min(oy, math.Min(oy+uy, math.Min(oy+vy, oy+uy+vy)))
-	y1 := math.Max(oy, math.Max(oy+uy, math.Max(oy+vy, oy+uy+vy)))
+	seen := p.quadSeen(q)
+	fx, fy, _ := p.at(br[0]+tl[0]-bl[0], br[1]+tl[1]-bl[1], br[2]+tl[2]-bl[2])
+	x0, x1 := min(ox, ox+ux, ox+vx, fx), max(ox, ox+ux, ox+vx, fx)
+	y0, y1 := min(oy, oy+uy, oy+vy, fy), max(oy, oy+uy, oy+vy, fy)
 	// A pixel's footprint in texels: a parallelogram maps every pixel alike.
 	fu := (math.Abs(vy) + math.Abs(vx)) / math.Abs(det) * float64(tw)
 	fv := (math.Abs(uy) + math.Abs(ux)) / math.Abs(det) * float64(th)
@@ -153,9 +162,7 @@ func (v View) RenderQuad(dst *image.RGBA, q Quad, maxLen float64) {
 	for y := max(int(math.Floor(y0)), 0); y < min(int(math.Ceil(y1)), ph); y++ {
 		for x := max(int(math.Floor(x0)), 0); x < min(int(math.Ceil(x1)), pw); x++ {
 			// The pixel's center as s along bl–br and t along bl–tl.
-			dx, dy := float64(x)+0.5-ox, float64(y)+0.5-oy
-			s := (dx*vy - dy*vx) / det
-			t := (ux*dy - uy*dx) / det
+			s, t := seen.at(float64(x)+0.5, float64(y)+0.5)
 			if s < 0 || s >= 1 || t < 0 || t >= 1 {
 				continue
 			}
@@ -256,4 +263,70 @@ func (v View) Rows() (rows [3][3]float64) {
 		rows[0][axis], rows[1][axis], rows[2][axis] = x-1, 1-y, near
 	}
 	return rows
+}
+
+// quadSeen finds where on a quad a pixel of the frame is.
+type quadSeen struct {
+	p       projector
+	o, u, v [3]float64 // its bottom-left corner and its edges from there, posed
+}
+
+func (p projector) quadSeen(q Quad) quadSeen {
+	rows := p.v.Rows()
+	posed := func(a, b [3]float64) (out [3]float64) {
+		for i, row := range rows {
+			for k := range 3 {
+				out[i] += row[k] * (a[k] - b[k])
+			}
+		}
+		return out
+	}
+	return quadSeen{p: p, o: posed(q.BL, [3]float64{}), u: posed(q.BR, q.BL), v: posed(q.TL, q.BL)}
+}
+
+// at is pixel sx, sy as the share along the bottom edge and up the left one.
+func (q *quadSeen) at(sx, sy float64) (s, t float64) {
+	p := &q.p
+	x := (sx-p.cx)*p.aspect/p.r - p.v.PanX
+	y := (p.cy-sy)/p.r - p.v.PanY
+	near := 0.0
+	if p.v.Dist > 0 {
+		near = 1 / p.v.Dist
+	}
+	// A point at depth z is seen at x where it is x times 1-z/Dist across.
+	a, b, e := q.u[0]+x*q.u[2]*near, q.v[0]+x*q.v[2]*near, x*(1-q.o[2]*near)-q.o[0]
+	c, d, f := q.u[1]+y*q.u[2]*near, q.v[1]+y*q.v[2]*near, y*(1-q.o[2]*near)-q.o[1]
+	det := a*d - b*c
+	return (e*d - b*f) / det, (a*f - e*c) / det
+}
+
+// QuadTriangles is q where it lands in a pw by ph frame, in triangles so small that
+// a picture run straight over each looks as the camera has it: x and y in pixels,
+// then u and v, as MeshTriangles has them. It is nil for a view with no perspective
+// or one that q faces, whose QuadCorners are all of it.
+func (v View) QuadTriangles(q Quad, pw, ph int, maxLen float64) []float32 {
+	p := v.projector(pw, ph, max(maxLen, 1e-9))
+	seen := p.quadSeen(q)
+	if reach := math.Hypot(q.BR[0]-q.BL[0], q.BR[1]-q.BL[1]) * 1e-6; p.v.Dist <= 0 || math.Abs(seen.u[2]) < reach && math.Abs(seen.v[2]) < reach {
+		return nil
+	}
+	const across = 12
+	out := make([]float32, 0, across*across*6*4)
+	corner := func(i, j int) {
+		s, t := float64(i)/across, float64(j)/across
+		var at [3]float64
+		for k := range at {
+			at[k] = q.BL[k] + s*(q.BR[k]-q.BL[k]) + t*(q.TL[k]-q.BL[k])
+		}
+		x, y, _ := p.at(at[0], at[1], at[2])
+		out = append(out, float32(x), float32(y), float32(s), float32(t))
+	}
+	for j := range across {
+		for i := range across {
+			for _, c := range [6][2]int{{0, 0}, {1, 0}, {0, 1}, {0, 1}, {1, 0}, {1, 1}} {
+				corner(i+c[0], j+c[1])
+			}
+		}
+	}
+	return out
 }

@@ -17,28 +17,40 @@ type sceneFraming struct {
 	// nothing yet.
 	of string
 	// fit are the points that say where the figure's middle is and how far it
-	// reaches, and reach is that (reachOf).
-	fit   [][3]float64
-	reach float64
-	// snug is the scale that has the figure fill its view, 0 for a model that is
-	// not fitted so.
+	// goes, far is how far that is from the middle and reach the same along an
+	// axis, which is what the page's camera is fitted by.
+	fit        [][3]float64
+	reach, far float64
+	// aspect is how many times as wide as high the view is, or each cell of it.
+	aspect float64
+	// snug is how far off the figure fills its view, 0 for a model that is not
+	// fitted so.
 	snug float64
 }
 
-// hold takes fit, or the figure's own points, as what of is framed by.
-func (f *sceneFraming) hold(of string, fit [][3]float64, snug float64) {
-	*f = sceneFraming{of: of, fit: framePoints(fit), reach: reachOf(fit), snug: snug}
+// hold takes fit, or the figure's own points, as what of is framed by, in a view
+// of aspect. round is that how far it goes counts and not its reach.
+func (f *sceneFraming) hold(of string, fit [][3]float64, snug, aspect float64, round bool) {
+	mid := attractor.BoundsMid(fit)
+	*f = sceneFraming{of: of, fit: framePoints(fit), snug: snug, aspect: aspect, reach: reachFrom(fit, mid), far: farthest(fit, mid)}
+	if round {
+		f.reach = f.far
+	}
 }
 
-// scale is the View.Scale at zoom, own being the one the reach alone gives.
-func (f *sceneFraming) scale(own, zoom float64) float64 {
-	switch {
-	case f.snug == 0:
-		return own
-	case zoom <= 0:
-		return f.snug * zoomGrow(zoom, f.reach)
+// eye is how far off the page's camera stands from the figure at zoom.
+func (f *sceneFraming) eye(zoom float64) float64 {
+	own := attractor.FitDist(float32(f.reach), float32(f.aspect))
+	return float64(attractor.ZoomDist(own, float32(f.snug), float32(zoom)))
+}
+
+// scale is the View.Scale that shows the figure from there. The XY, unless the
+// Lattice draws it, is flat at XYScale (xy_js.go xyDeflection).
+func (f *sceneFraming) scale(key string, inLat bool, zoom float64) float64 {
+	if key == "xy" && !inLat {
+		return attractor.XYScale
 	}
-	return max(own, f.snug*zoomGrow(zoom*attractor.SnugZoom, f.reach))
+	return f.far / (attractor.ViewTan * f.eye(zoom) * min(f.aspect, 1))
 }
 
 // framePoints are the few of pts that have its box, its farthest from the middle
@@ -115,16 +127,16 @@ func (r *Rack) sheetOf(key string, g gridSet, inLat bool) string {
 }
 
 // sceneFrame fits the scene's view to what it draws, of being what that is and
-// snug the scale that fills the view with it. Called with s.mu held and not r.mu.
-func (r *Rack) sceneFrame(of, key string, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, snug func(attractor.DrawOptions) float64) {
+// snug how far off it fills the view. Called with s.mu held and not r.mu.
+func (r *Rack) sceneFrame(of, key string, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, snug func(attractor.DrawOptions) (dist, aspect float64)) {
 	if fit := r.cellsFit(key, plans, fig, o.Fit); fit != nil {
 		o.Fit = fit
 	}
-	scale := snug(o)
+	near, aspect := snug(o)
 	if o.Fit == nil {
 		o.Fit = fig.Points
 	}
-	r.scene.framing.hold(of, o.Fit, scale)
+	r.scene.framing.hold(of, o.Fit, near, aspect, attractor.ModelOf(key).Lines != nil)
 	if len(o.Fit) == 0 {
 		r.scene.framing.of = "" // nothing to see yet
 	}

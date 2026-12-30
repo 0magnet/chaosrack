@@ -371,8 +371,8 @@ func (c *camera) cellPose(fit GridModelFit, aspect float64, turned bool) (undo f
 	if fit.Flat && !turned {
 		turn = mgl32.Ident4()
 	}
-	away := snugDist(c.initDist, c.snug, 0)
-	c.cellScale = away * fovTan / float32(fit.Span(aspect))
+	away := ZoomDist(c.initDist, c.snug, 0)
+	c.cellScale = away * ViewTan / float32(fit.Span(aspect))
 	mid := fit.Mid
 	c.modelMat = turn.Mul4(mgl32.Scale3D(c.cellScale, c.cellScale, c.cellScale)).
 		Mul4(mgl32.Translate3D(-float32(mid[0]), -float32(mid[1]), -float32(mid[2])))

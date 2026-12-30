@@ -575,49 +575,50 @@ func (r *Rack) cellsFit(key string, plans []cellPlan, fig attractor.Figure, fit 
 	return fitAround(mid, far)
 }
 
-// sceneSnug is the View.Scale at which what the scene draws fills its view as
-// it is seen (attractor.GridSpan): the largest of a grid's figures its cell, or
-// a figure with an outline its view, or, in its opening view, a figure on its
-// own and what it has reached. It is 0 for any other, which is seen at the scale
-// its reach gives it. o frames the whole frame, and turning says which axes the
-// model turns about. Called with s.mu held and not r.mu.
-func (r *Rack) sceneSnug(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat, opening bool, reached [][3]float64) float64 {
-	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return p.stage == nil && differs(key, p.over) })
-	outlined := fig.Outline != nil && (g.n <= 1 || !swept || key == attractor.ScanimateModel)
-	fits := (g.n > 1 && !g.overlay && attractor.GridFits(key) || g.n <= 1 && opening && attractor.OpeningFits(key)) && fig.Surface == nil
-	if inLat && !(fits && g.n <= 1) || !outlined && !fits {
-		return 0
-	}
+// sceneSnug is how far off what the scene draws fills its view as it is seen
+// (attractor.GridSpan), and the view's shape: the largest of a grid's figures its
+// cell, or a figure with an outline its view, or, in its opening view, a figure on
+// its own and what it has reached. It is 0 for any other, which is seen from as far
+// as it reaches. o frames the whole frame, and turning says which axes the model
+// turns about. Called with s.mu held and not r.mu.
+func (r *Rack) sceneSnug(key string, g gridSet, plans []cellPlan, fig attractor.Figure, o attractor.DrawOptions, turning [3]bool, inLat, opening bool, reached [][3]float64) (dist, aspect float64) {
 	at := image.Rect(0, 0, o.Width, o.Height)
 	if g.n > 1 {
 		at = gridCells(g, o.Width, o.Height)[0]
 	}
 	if at.Empty() {
-		return 0
+		return 0, 1
 	}
-	aspect := float64(at.Dx()) / float64(at.Dy())
+	aspect = float64(at.Dx()) / float64(at.Dy())
 	if o.View.PixelAspect > 0 {
 		aspect *= o.View.PixelAspect
 	}
+	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return p.stage == nil && differs(key, p.over) })
+	outlined := fig.Outline != nil && (g.n <= 1 || !swept || key == attractor.ScanimateModel)
+	fits := (g.n > 1 && !g.overlay && attractor.GridFits(key) || g.n <= 1 && opening && attractor.OpeningFits(key)) && fig.Surface == nil
+	if inLat && !(fits && g.n <= 1) || !outlined && !fits {
+		return 0, aspect
+	}
 	pose := [3]float64{o.View.AngleX, o.View.AngleY, o.View.AngleZ}
-	s := attractor.NewGridSpan(mgl32.Ident4(), [3]float32{float32(pose[0]), float32(pose[1]), float32(pose[2])}, turning, float32(aspect), 0)
+	fill := float32(attractor.GridFill)
+	if outlined {
+		fill = attractor.OutlineFill
+	}
+	s := attractor.NewGridSpan(mgl32.Ident4(), [3]float32{float32(pose[0]), float32(pose[1]), float32(pose[2])}, turning, float32(aspect), fill*attractor.ViewTan)
 	// The points as place centers them, on the fit's middle or their own.
 	fit := o.Fit
 	if fit == nil {
 		fit = fig.Points
 	}
 	mid := attractor.BoundsMid(fit)
-	far := farthest(fit, mid)
 	add := func(pts [][3]float64) {
 		for i := 0; i < len(pts); i += max(len(pts)/snugScalePoints, 1) {
 			p := pts[i]
 			s.Add(float32(p[0]-mid[0]), float32(p[1]-mid[1]), float32(p[2]-mid[2]))
 		}
 	}
-	fill := attractor.GridFill
 	switch {
 	case outlined:
-		fill = attractor.OutlineFill
 		add(fig.Outline)
 	case g.n <= 1:
 		if reached == nil {
@@ -627,11 +628,10 @@ func (r *Rack) sceneSnug(key string, g gridSet, plans []cellPlan, fig attractor.
 	default:
 		add(r.cellsPoints(key, plans, fit, fig.Points))
 	}
-	if s.Span() <= 0 || far <= 0 {
-		return 0
+	if s.Span() <= 0 {
+		return 0, aspect
 	}
-	// The renderer makes far reach Scale of the view's lesser half.
-	return fill * far / (float64(s.Span()) * min(aspect, 1))
+	return float64(attractor.SnugDist(s.Span(), fill)), aspect
 }
 
 // cellsPoints are the points of the figures the cells show: each one's that has

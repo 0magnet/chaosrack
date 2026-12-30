@@ -1598,6 +1598,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		v := rasterview.View{
 			AngleX: drawn[0], AngleY: drawn[1], AngleZ: drawn[2],
 			Scale:       zoomScale(zoom),
+			Lens:        attractor.ViewTan,
 			PixelAspect: 1 / shape,
 			PanX:        look.pan[0],
 			PanY:        look.pan[1],
@@ -1637,6 +1638,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		Width: w, Height: h,
 		View: rasterview.View{
 			AngleX: drawn[0], AngleY: drawn[1], AngleZ: drawn[2],
+			Lens:        attractor.ViewTan,
 			Scale:       0.85,
 			PixelAspect: 1 / shape,
 			PanX:        look.pan[0],
@@ -1686,7 +1688,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.mu.Unlock()
 	}
 	if !framed {
-		r.sceneFrame(framingOf, key, plans, fig, o, func(o attractor.DrawOptions) float64 {
+		r.sceneFrame(framingOf, key, plans, fig, o, func(o attractor.DrawOptions) (dist, aspect float64) {
 			return r.sceneSnug(key, g, plans, fig, o, turning, inLat, inOpening, reached)
 		})
 	}
@@ -1694,7 +1696,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.mu.Lock()
 	r.analyzers.ro.hold = *holdTexts
 	r.modFollow(fig.Points, o.Fit)
-	o.View.Scale = s.framing.scale(sceneScale(o.View.Scale, key, inLat, zoom, s.framing.reach), zoom)
+	o.View.Scale = s.framing.scale(key, inLat, zoom)
 	r.mu.Unlock()
 	heard.tubeView(&o.View, inLat, float64(w)/float64(max(h, 1))/shape)
 	s.scale, s.framed = o.View.Scale, o.Fit
@@ -1724,7 +1726,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.recordOne(key, fig, o, src, draw1, into)
 		return nil
 	}
-	r.waterStand(fore, cut, fig, o, s.framing.reach, g.n)
+	r.waterStand(fore, cut, fig, o, s.framing.eye(zoom), g.n)
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL
 		// for lineWidth(Line) in them (main.go), a device pixel at Line 1.
@@ -1840,20 +1842,11 @@ func zoomScale(zoom float64) float64 {
 // in units from a fit of 100 or more and as a share of a nearer fit
 // (pkg/attractor zoomedDist), so a model shows fit/distance times larger.
 func zoomGrow(zoom, reach float64) float64 {
-	fit := min(1000, max(5, 3*reach)) // attractor's fitDistFor
+	fit := float64(attractor.FitDist(float32(reach), 1))
 	if fit < 100 {
 		zoom *= fit / 100
 	}
 	return fit / (fit - zoom)
-}
-
-// sceneScale is model key's View.Scale from scale, framed to reach at zoom.
-// The XY, unless the Lattice draws it, is flat at XYScale (xy_js.go xyDeflection).
-func sceneScale(scale float64, key string, inLat bool, zoom, reach float64) float64 {
-	if key == "xy" && !inLat {
-		return attractor.XYScale
-	}
-	return scale * nearFit(reach) * zoomGrow(zoom, reach)
 }
 
 // figureFor is a model's geometry, as `chaosrack render` builds it, with the
@@ -2192,23 +2185,15 @@ func (s *scene) setShown(m *image.RGBA) {
 	s.monitorLines.Store(nil)
 }
 
-// nearFit is how much smaller than zoomScale the page draws a model that
-// reaches less than 5/3 of a unit: its camera stands three times the model's
-// reach off, but never nearer than 5 (attractor's fitDistFor), so the
-// globe, a unit ball, fills about half the height and not 85%.
-func nearFit(reach float64) float64 {
-	if reach <= 0 {
-		return 1
-	}
-	return min(1, 3*reach/5)
-}
-
 // reachOf is how far from the origin a model reaches along any axis, as
 // the page measures it to fit its camera (attractor's autoFitCamera).
-func reachOf(pts [][3]float64) float64 {
+func reachOf(pts [][3]float64) float64 { return reachFrom(pts, [3]float64{}) }
+
+// reachFrom is the same from the point from.
+func reachFrom(pts [][3]float64, from [3]float64) float64 {
 	reach := 0.0
 	for _, p := range pts {
-		reach = max(reach, math.Abs(p[0]), math.Abs(p[1]), math.Abs(p[2]))
+		reach = max(reach, math.Abs(p[0]-from[0]), math.Abs(p[1]-from[1]), math.Abs(p[2]-from[2]))
 	}
 	return reach
 }
