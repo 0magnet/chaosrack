@@ -501,6 +501,8 @@ func wireScopeRange(id string, set func(float64)) {
 	if !el.Truthy() {
 		return
 	}
+	attr := func(a string) float64 { return parseOr0(el.Call("getAttribute", a).String()) }
+	step := attr("step") // before the fine cap makes the range finer than its notch
 	if holder.Truthy() {
 		holder.Set("innerHTML", "")
 		if mini := holder.Call("closest", ".scope-mini"); mini.Truthy() {
@@ -515,13 +517,9 @@ func wireScopeRange(id string, set func(float64)) {
 			holder.Call("appendChild", makeKnob(el, js.Undefined(), true, true, true))
 		}
 	}
-	attr := func(a string) float64 {
-		v := parseOr0(el.Call("getAttribute", a).String())
-		return v
-	}
 	adoptDescControl(ControlDesc{
 		ID: id, Label: scopeLabel(id),
-		Min: attr("min"), Max: attr("max"), Step: attr("step"), Def: attr("value"),
+		Min: attr("min"), Max: attr("max"), Step: step, Def: attr("value"),
 		Signed: attr("min") < 0,
 		// Two places: the finest of these knobs moves in hundredths.
 		LEDStep: 0.1,
