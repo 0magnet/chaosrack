@@ -171,7 +171,7 @@ func insideSpectrogramBench(b *testing.B, notes, deep bool) {
 		if !deep {
 			continue
 		}
-		d.Begin(turnIdentity, g.Fit(), InsideEye)
+		d.Begin(InsideSightOf(turnIdentity, g.Fit(), InsideEye))
 		d.Model(g)
 	}
 }
