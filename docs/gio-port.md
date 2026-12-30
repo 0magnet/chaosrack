@@ -96,6 +96,26 @@ failure the job's artifact has `rank.tsv` (worst first), the worst controls
 side by side (page, native, their difference) and `parity.tsv`, the
 baseline the run would write, to commit when a difference is meant.
 
+A label is a hundredth of its control's pixels, so one that is turned, moved or
+missing does not show in that mean. Every word of the panel is therefore scored
+by itself, and so is every tile of 16 pixels, by how much of what stands out
+from the ground is not the same: 0 for the same drawn twice, 1 for nothing in
+common. Both are blurred over 3 pixels first and one may be a pixel off, so the
+smoothing of an edge counts for little. The worst of a control's tiles and each
+of its words must stay under one limit, and `pkg/uitool/testdata/parity-parts.tsv`
+names those that may not, and why. `parts.tsv` in the artifact has all of them.
+The rules between a module's columns must each be seen, on both panels.
+
+Last, the page is asked for every style of every part that the panel's picture
+does not have. `pkg/rackpic/styles.txt` lists what becomes of each style: in the
+picture, in where the part is, without effect, or left out and why. A style that
+is on no line there fails the run, and one that only the stylesheet sets fails
+`go test ./pkg/rackpic` too. The fix is to record it in `collect.js` or to say
+in the list why it is left out.
+
+The captures are kept beside the results, and `--parity-from DIR` compares them
+again with nothing started, to try a limit or a change of the check itself.
+
 The page's terminal sizes its cells, and with them the panel's dock, from
 the system's monospace font, so the job pins the generic families to the
 catalog machine's Noto (`testdata/parity-fonts.conf`). Without that the
