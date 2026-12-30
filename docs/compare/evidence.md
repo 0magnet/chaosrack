@@ -42,7 +42,7 @@ The answers of [the comparison page](https://chaosrack.magnetosphere.net/docs/co
 | Recording (video/GIF) ✓<br>Very large offline renders ◐ | [docs/recording.md](../recording.md) | WebM and GIF, and rendering to a file |
 | Video to a pipe / virtual camera ✓ | [docs/video-out.md](../video-out.md) | a pipe, or "straight to a V4L2 output device" |
 | NDI / Spout / Syphon ◐ | [docs/omt.md](../omt.md) | "publishes the rack as an Open Media Transport" source |
-| MIDI ✓ | [docs/features.md](../features.md) | keys and knobs from MIDI |
+| MIDI ✓ | [docs/midi.md](../midi.md) | "The Console's MIDI switch has every MIDI keyboard and controller plugged into the computer play the rack" |
 | OSC ✓ | [docs/osc.md](../osc.md) | "--osc serves the native rack's controls over Open Sound Control" |
 | Scripting / programmable scenes ✓<br>Modules by other makers ◐ | [docs/scenes.md](../scenes.md) | "A scene is a small Go program, compiled to wasm" |
 | Live coding ◐ | [docs/features.md](../features.md) | custom equations |

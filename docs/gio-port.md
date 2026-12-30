@@ -48,7 +48,7 @@ Left to close, most noticed first:
 
 | What | Page | Native rack | Why | Size |
 |---|---|---|---|---|
-| MIDI input | a keyboard or a controller plays the Keys and turns knobs | nothing: a MIDI file plays, no device does | the browser has WebMIDI. Natively it takes a driver a platform, ALSA's sequencer first | large |
+| MIDI input off Linux | a keyboard or a controller plays the Keys and turns knobs, on any system whose browser has WebMIDI | the same on Linux. On Windows, macOS and Android the switch goes back off and says so. A scene's own controls are turned on the page only | each system takes a driver of its own. Linux has one, through the ALSA sequencer | middle |
 | Dropped files | songs, MIDI files, videos, scenes, shaders, STL files and Matrix patterns | nothing | the Gio fork has no code for a drop on X11, Wayland, Windows or macOS. It takes an event there, a platform at a time | large |
 | Sound of other programs in the effects | EFFECTS takes the machine's sound through the server, and a scene's own sound has pins (SCENE) | neither: the pins are there and carry nothing | a native rack has no server of its own, and plays no scene file | middle |
 | The Lattice's cells | a letter or a block in each, as large as its cell, on glass or as light | a point of the cell's color | the glyphs come from a texture the scene's pipeline has no pass for | middle |

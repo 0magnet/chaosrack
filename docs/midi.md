@@ -89,14 +89,50 @@ keypad yet: its key events do not tell a keypad digit from the top row's.
 
 ## Hardware MIDI
 
-A MIDI keyboard or pad controller on channel 10 plays the Drums. Every other
-channel plays the Keys, as hard as each note is struck, with the sustain pedal
-(CC 64). On the page the MIDI switch turns it on, and a program change hops to
-a flow.
+The Console's MIDI switch has every MIDI keyboard and controller plugged into
+the computer play the rack, on the page and in the native rack alike. It is off
+as the rack opens. Natively `--set midi-sw=1` starts with it on:
+
+    chaosrack gio start --set midi-sw=1
+
+| Message | What it does |
+|---|---|
+| a note | plays that key, as hard as it is struck |
+| a note on channel 10 | strikes that drum |
+| CC 64, the sustain pedal | holds the notes let go |
+| the pitch wheel | turns BEND, two semitones either way |
+| aftertouch, of a key or the whole keyboard | is what AFTR moves the notes by |
+| CC 1 and up | the model's continuous knobs, in panel order |
+| CC 21 to 29 | zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift |
+| CC 67 and CC 80 to 83 | the Looper's buttons, below |
+| CC 120 and 123 | let every key go |
+| a program change | goes to that flow |
+
+The assignments are fixed, so there is nothing to learn or to save. A device may
+be plugged in later. One pulled out leaves no note sounding. While a scene with
+controls plays on the page, CC 1 and up turn the scene's controls.
+
+On the page the browser asks for permission, and it needs WebMIDI, which Chromium
+and Firefox have.
+
+**The native rack hears MIDI devices on Linux only so far.** On Windows, macOS
+and Android the switch goes back off and says so. On Linux it is a client of the
+ALSA sequencer, through `/dev/snd/seq` and without libasound. Every hardware port
+is connected to it by itself. A program that makes notes, such as an on-screen
+keyboard or a sequencer, is connected by hand:
+
+    aconnect -l
+    aconnect 128:0 chaosrack
+
+A machine with no `/dev/snd/seq`, or a user who may not read it, is told so when
+the switch is turned on, and the rack runs on without MIDI.
+
+The native rack keeps its sound output open while the switch is on, even in
+silence, so that the first key is not late.
 
 ## The Looper from a pedal or pads
 
-Controller numbers press the Looper's buttons, on the page. A value of 64 or
+Controller numbers press the Looper's buttons. A value of 64 or
 more is a press.
 
 | CC | Button |
@@ -149,3 +185,9 @@ finds each of its eight kicks on its sample. Set `CHAOSRACK_MIDI_WAV` to a
 path to keep that render as a WAV. The page's keypad has js/wasm tests in
 pkg/attractor. The MCP tools have tests on a native rack and on a fake page
 over the rack link in pkg/rackmcp, and OSC in pkg/rackosc.
+
+The map of messages has tests in pkg/midicontrol, used by both racks.
+pkg/midiport is tested with a keyboard of its own on the ALSA sequencer:
+`MIDI_SEQUENCER=1 go test -v ./pkg/midiport` plays one that is plugged in and
+pulled out, and measures how soon a key sounds. It has not been tried with a
+real keyboard.

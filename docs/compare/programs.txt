@@ -14,7 +14,7 @@
 checked | 2026-12-27
 
 P | chaosrack | https://github.com/0magnet/chaosrack | Go | No license (source public) |
-y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave lufs thd decay shader isf grid midi rec flame random basin buddha lyapmap solids kleinian dla
+y: desktop android term mcp link looks lookfade output attract takens chaosm recur equation models3d stl synth modelsound keyb drum looper midifile fx bands xy sgram octave lufs thd decay shader isf grid rec flame random basin buddha lyapmap solids kleinian dla
 ios n: There is no app. The page opens in Safari on an iPad, which counts under Runs in a browser.
 browser y: Two more pages draw the panel on canvas: one with the whole rack, and an experiment that keeps the rest of the page.
 script y: Scenes are compiled to .wasm and dropped on the page. Shaders load from ISF, Shadertoy and Synesthesia SSF, including SSF's script.js.
@@ -32,6 +32,7 @@ videoscope y: With an RGB parade and test patterns.
 mapping n: Projection mapping bends a projector's picture so that it fits a real object, such as a building. A skin, under 3D shapes, puts a picture on a drawn object.
 pipe y: Tested with ffmpeg and PipeWire, not with OBS itself. Writing directly to a v4l2 virtual camera is untested. The page can't send video.
 ndi p: Not these three, but it sends and receives Open Media Transport, an open alternative to NDI, natively.
+midi y: On the page through WebMIDI, and in the native rack on Linux. The native rack does not read MIDI devices on Windows, macOS or Android yet.
 osc y: In the native rack (desktop window, terminal, MCP), not on the page.
 dmx n: DMX is the control signal for stage lights and LED strips. A program that has it can make the lights follow the music.
 livecode p: Equations of flows, maps and drawn shapes can be retyped while they run. Scenes are compiled first.
@@ -79,7 +80,7 @@ e looks lookfade output | manual/looks.md | sixteen pads, the crossfade that end
 e rec big | docs/recording.md | WebM and GIF, and rendering to a file
 e pipe | docs/video-out.md | a pipe, or "straight to a V4L2 output device"
 e ndi | docs/omt.md | "publishes the rack as an Open Media Transport" source
-e midi | docs/features.md | keys and knobs from MIDI
+e midi | docs/midi.md | "The Console's MIDI switch has every MIDI keyboard and controller plugged into the computer play the rack"
 e osc | docs/osc.md | "--osc serves the native rack's controls over Open Sound Control"
 e script modules | docs/scenes.md | "A scene is a small Go program, compiled to wasm"
 e livecode | docs/features.md | custom equations

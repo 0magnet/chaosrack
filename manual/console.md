@@ -21,9 +21,10 @@ Where every sound goes is the Mixer's, in the routing bay.
 ### MIDI
 
 <!-- key: midi-sw-cell -->
-MIDI — hardware control over WebMIDI: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift).
+MIDI — a MIDI keyboard or controller plugged into the computer: CC 1 and up drive the model's continuous knobs in order, CC 21 to 29 the view (zoom, pan X, pan Y, spin X, Y and Z, period, trail and shift).
 Notes play the Keys, as hard as they are struck, and the sustain pedal (CC 64) holds them; channel 10 plays the Drums, and a program change hops to a flow.
-While a scene plays, CC 1 and up turn its controls instead, and the key editor can record them.
+While a scene plays on the page, CC 1 and up turn its controls instead, and the key editor can record them.
+The page takes the devices from the browser (WebMIDI). The native rack hears them on Linux only so far; elsewhere, or with no device to open, the switch goes back off and says why.
 
 ### Video
 

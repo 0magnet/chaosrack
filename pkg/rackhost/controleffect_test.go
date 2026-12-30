@@ -183,7 +183,7 @@ var unfelt = []struct {
 	differs  bool
 }{
 	{"mixer-echo", "needs a capture of the speakers (apart_test.go)", false},
-	{"midi-sw", "plays from a MIDI device, which a native rack cannot open", true},
+	{"midi-sw", "waits for a MIDI device (midi_test.go), which is heard on Linux only", true},
 	{"cam-sw jam-sw mixer-mic", "opens the camera, a microphone or the network", false},
 	{"radio-pos radio-loop radio-shuffle", "plays the songs of --music, and there are none", false},
 	{"video-pos video-loop video-sound video-power", "plays the videos of --videos, and there are none", false},

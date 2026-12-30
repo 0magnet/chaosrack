@@ -2,7 +2,7 @@
 # lists them from here (differences_test.go). controls are ids or their beginnings, - for none.
 # state is meant (it stays) or left (it is to be closed); size is small, middle, large or -.
 # controls	what	page	native	why	state	size
-midi-sw	MIDI input	a keyboard or a controller plays the Keys and turns knobs	nothing: a MIDI file plays, no device does	the browser has WebMIDI. Natively it takes a driver a platform, ALSA's sequencer first	left	large
+midi-sw	MIDI input off Linux	a keyboard or a controller plays the Keys and turns knobs, on any system whose browser has WebMIDI	the same on Linux. On Windows, macOS and Android the switch goes back off and says so. A scene's own controls are turned on the page only	each system takes a driver of its own. Linux has one, through the ALSA sequencer	left	middle
 -	Dropped files	songs, MIDI files, videos, scenes, shaders, STL files and Matrix patterns	nothing	the Gio fork has no code for a drop on X11, Wayland, Windows or macOS. It takes an event there, a platform at a time	left	large
 mix-sl-scl mix-sl-scr mix-sr-scl mix-sr-scr mix-rl-scl mix-rl-scr mix-rr-scl mix-rr-scr mix-ma-scl mix-ma-scr mix-mb-scl mix-mb-scr fvf-rout fx-src	Sound of other programs in the effects	EFFECTS takes the machine's sound through the server, and a scene's own sound has pins (SCENE)	neither: the pins are there and carry nothing	a native rack has no server of its own, and plays no scene file	left	middle
 lattice- lat-	The Lattice's cells	a letter or a block in each, as large as its cell, on glass or as light	a point of the cell's color	the glyphs come from a texture the scene's pipeline has no pass for	left	middle
