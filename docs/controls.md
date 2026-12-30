@@ -23,6 +23,30 @@ The same on the page, on the canvas-only page and in the native window:
 Under X11 the native window gets a touchpad as notches of a wheel, already
 counted by the X server, so a slide there may go further than on the page.
 
+## Finding a control
+
+The magnifying glass left of DOCK, in the bar over the panel, opens a text
+field. Type any of these, and the best matches are listed by the field:
+
+| What you type | What it finds |
+|---|---|
+| an address, `9.4.3` or the start of one | the controls at that place |
+| part of a label, a module or an id, `cutoff`, `echo time` | controls, in any case. Every word has to match |
+| words the manual uses, `fifth` | the controls whose entry has them, after the ones named so |
+| a model or a category, `lorenz`, `maps` | the model, marked MODEL, after the controls that match as well |
+
+Up and Down choose, Enter or a press goes there. The panel scrolls to the
+control, comes back first if it was hidden, and frames the control for two
+seconds. A knob of a model that is not on the panel says which model has it,
+and Enter then puts that model on. Escape or a second press of the glass closes
+the field, and the keys go back to where they were.
+
+The Info window and the manual page (`?manual`) have the same field over the
+whole manual. An Info window that lies over the control it went to, as on a
+phone, closes. `chaosrack manual --search "echo time"` lists the same matches in
+a terminal. The native window has the glass too. The X11 window and the
+canvas-only page have no bar of their own, and so no glass.
+
 ## The global controls
 
 | Control | What it sets | Where it does nothing |

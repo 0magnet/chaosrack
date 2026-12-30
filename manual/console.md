@@ -329,6 +329,11 @@ Drag to resize the control panel
 <!-- key: dock-controls -->
 Dock the controls to an edge of the window, or detach as a floating panel
 
+<!-- key: dock-search -->
+Find a control — the magnifying glass opens a text field over the title. Type an address as 9.4.3, a label, a module or words of the manual, and the best matches are listed by it.
+Up and Down choose, Enter or a press goes there: the panel scrolls to the control and frames it for two seconds.
+A model is found by its name or category and put on the rack. Escape or a second press closes the field.
+
 <!-- key: dock-top -->
 Dock the panel to the top edge
 
