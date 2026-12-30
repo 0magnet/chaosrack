@@ -3,12 +3,12 @@
 package audiocap
 
 import (
+	"context"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"log"
 	"math"
-	"net"
 	"os"
 	"strconv"
 	"sync"
@@ -27,15 +27,16 @@ type feedPulse struct {
 	o     Options
 	write func([]float32) error
 	say   func(audiosrc.OwnWord)
-	c     *proto.Client
-	conn  net.Conn
-	rate  int // recorded at
+	c     feedServer
+	hang  func() // ends the connection
+	rate  int    // recorded at
 
-	moves chan time.Time // the server says its streams or outputs changed
-	words chan ownSaid
-	out   chan []float32 // on its way to the listener
-	done  chan struct{}
-	end   sync.Once
+	changes *feedChanges
+	words   chan ownSaid
+	taped   chan feedTape
+	out     chan []float32 // on its way to the listener
+	done    chan struct{}
+	end     sync.Once
 
 	// The sound is mixed as it comes, on the connection's reader, which may
 	// ask the server nothing. What asks (run) is a goroutine of its own.
@@ -44,26 +45,43 @@ type feedPulse struct {
 	records map[uint32]uint32 // each stream's record, and the stream
 	own     ownStream
 	kept    bool // the listener wants its own sound with the rest
+	sends   feedSends
 	mix     streamMix
 	half    *halfRate
 	in      []float32
+	past    map[uint32][]float32 // each stream's last sound, while prints are of use
 
 	// Of run alone.
-	sink   uint32
-	opened bool
-	inputs map[uint32]*feedInput
-	heard  bool // the listener has said something
-	said   audiosrc.OwnWord
-	named  uint32 // the stream said to be left out
+	sink      uint32
+	opened    bool
+	inputs    map[uint32]*feedInput
+	looked    time.Time // all that the streams did before is known
+	lookAgain time.Time // when to look without being told, or zero
+	prints    []feedPrint
+	tapes     int             // records asked for
+	left      map[string]bool // those not waited for any more, by their mark
 
 	program string // the listener's, or ""
 }
 
+// feedServer is what is asked of the sound server (proto.Client).
+type feedServer interface {
+	Request(proto.RequestArgs, proto.Reply) error
+}
+
+// feedRecordMark is the property that names a record.
+const feedRecordMark = "chaosrack.record"
+
 // feedInput is a stream as last seen.
 type feedInput struct {
 	playing bool
+	on      bool // the output that is captured
 	record  uint32
-	taped   bool // whether record is
+	taped   bool          // whether record is
+	asked   bool          // for a record, not answered yet
+	failed  bool          // the last time it was asked
+	wait    time.Duration // before it is asked again, from when
+	again   time.Time
 	other   bool // it is not the listener's program's
 	name    string
 }
@@ -87,26 +105,38 @@ func (o Options) feedStart(write func([]float32) error, say func(audiosrc.OwnWor
 	if o.Source == "" || o.Source == "default" {
 		return o.feedOfAll(write, say)
 	}
-	f := &feedPulse{
-		o: o, write: write, say: say, rate: o.SampleRate,
-		moves: make(chan time.Time, 64), words: make(chan ownSaid, 64),
-		out: make(chan []float32, feedWaiting), done: make(chan struct{}),
-		records: map[uint32]uint32{}, inputs: map[uint32]*feedInput{},
-	}
-	f.mix.left = 1
-	f.heard = o.OwnProcess != 0
+	f := feedPulseNew(o, write, say)
 	if f.parted() && o.Listener != "" {
 		f.program = programAt(o.Listener)
 	}
+	c, conn, err := proto.Connect("")
+	if err != nil {
+		return nil, fmt.Errorf("no sound server: %w (is PulseAudio/PipeWire running?)", err)
+	}
+	c.Callback = f.come
+	f.c, f.hang = c, func() {
+		_ = conn.Close() //nolint:errcheck // nothing is left to tell
+	}
+	return f.start()
+}
+
+func feedPulseNew(o Options, write func([]float32) error, say func(audiosrc.OwnWord)) *feedPulse {
+	f := &feedPulse{
+		o: o, write: write, say: say, rate: o.SampleRate, changes: newFeedChanges(),
+		words: make(chan ownSaid, 64), taped: make(chan feedTape),
+		out: make(chan []float32, feedWaiting), done: make(chan struct{}),
+		records: map[uint32]uint32{}, inputs: map[uint32]*feedInput{}, left: map[string]bool{},
+	}
+	f.mix.left = 1
 	if o.SampleRate == 24000 {
 		f.rate, f.half = 48000, newHalfRate(o.Channels)
 	}
-	var err error
-	if f.c, f.conn, err = proto.Connect(""); err != nil {
-		return nil, fmt.Errorf("no sound server: %w (is PulseAudio/PipeWire running?)", err)
-	}
-	f.c.Callback = f.come
-	err = f.c.Request(&proto.SetClientName{Props: proto.PropList{
+	return f
+}
+
+// start captures through the connection made.
+func (f *feedPulse) start() (*Feed, error) {
+	err := f.c.Request(&proto.SetClientName{Props: proto.PropList{
 		"application.name":       proto.PropListString("chaosrack"),
 		"media.name":             proto.PropListString("what is playing"),
 		"application.process.id": proto.PropListString(strconv.Itoa(os.Getpid())),
@@ -119,11 +149,11 @@ func (o Options) feedStart(write func([]float32) error, say func(audiosrc.OwnWor
 		err = f.wholeOpen()
 	}
 	if err != nil {
-		_ = f.conn.Close() //nolint:errcheck // it is given up
+		f.hang() // it is given up
 		return nil, err
 	}
-	f.look(time.Now())
-	f.moves <- time.Now() // so that run says what it starts with
+	f.look()
+	f.changes.take(func(*feedChanges) {}) // so that run says what it starts with
 	go f.send()
 	go f.run()
 	return &Feed{stop: f.stop, hear: func(w audiosrc.OwnWord) {
@@ -137,7 +167,7 @@ func (o Options) feedStart(write func([]float32) error, say func(audiosrc.OwnWor
 func (f *feedPulse) stop() {
 	f.end.Do(func() {
 		close(f.done)
-		_ = f.conn.Close() //nolint:errcheck // nothing is left to tell
+		f.hang()
 	})
 }
 
@@ -209,20 +239,13 @@ func (f *feedPulse) wholeOpen() error {
 			f.inputDrop(index, in)
 		}
 	}
-	record, err := f.record(source, name, proto.Undefined, func(r uint32) { f.whole = r })
+	record, err := f.record(source, name, proto.Undefined, "the whole", func(r uint32) { f.whole = r })
 	if err != nil {
 		return err
 	}
 	f.sink, f.opened = index, true
 	log.Printf("audiocap: capturing %s (record %d)", feedNamed(sink, name), record)
 	return nil
-}
-
-// feedSays is what is in the capture, for the log.
-var feedSays = map[audiosrc.OwnWord]string{
-	audiosrc.OwnOut:     "the listener's own sound is left out",
-	audiosrc.OwnUnclear: "everything is sent: which stream is the listener's is not known yet",
-	audiosrc.OwnIn:      "everything is sent",
 }
 
 func feedNamed(sink *proto.GetSinkInfoReply, source string) string {
@@ -232,9 +255,11 @@ func feedNamed(sink *proto.GetSinkInfoReply, source string) string {
 	return "source " + source
 }
 
-// record starts recording source, or one stream on it. keep is given the
-// record's number, holding the lock, before any of it comes.
-func (f *feedPulse) record(source uint32, name string, input uint32, keep func(uint32)) (uint32, error) {
+// record starts recording source, or one stream on it, under a name by which
+// recordsLeftClose finds it. keep is given the record's number, holding the
+// lock, before any of it comes. Without an answer in time it is an error that
+// says so (context.DeadlineExceeded), and the record may still be made.
+func (f *feedPulse) record(source uint32, name string, input uint32, mark string, keep func(uint32)) (uint32, error) {
 	frames := feedFragment * f.rate / 48000
 	if f.o.Latency > 0 {
 		frames = max(int(math.Round(f.o.Latency*float64(f.rate))), 32)
@@ -258,7 +283,10 @@ func (f *feedPulse) record(source uint32, name string, input uint32, keep func(u
 		Corked:             true,
 		DirectOnInputIndex: input,
 		ChannelVolumes:     volume,
-		Properties:         proto.PropList{"media.name": proto.PropListString("what is playing")},
+		Properties: proto.PropList{
+			"media.name":   proto.PropListString("what is playing"),
+			feedRecordMark: proto.PropListString(mark),
+		},
 	}, &made)
 	if err != nil {
 		return 0, fmt.Errorf("recording: %w", err)
@@ -271,6 +299,25 @@ func (f *feedPulse) record(source uint32, name string, input uint32, keep func(u
 
 func (f *feedPulse) recordClose(record uint32) {
 	_ = f.c.Request(&proto.DeleteRecordStream{StreamIndex: record}, nil) //nolint:errcheck // it may have ended by itself
+}
+
+// recordsLeftClose ends the records that were made after nobody waited for
+// them any more.
+func (f *feedPulse) recordsLeftClose() {
+	if len(f.left) == 0 {
+		return
+	}
+	var list proto.GetSourceOutputInfoListReply
+	if f.c.Request(&proto.GetSourceOutputInfoList{}, &list) != nil {
+		return // the next look has them
+	}
+	for _, r := range list {
+		if mark := r.Properties[feedRecordMark].String(); f.left[mark] {
+			if f.c.Request(&proto.KillSourceOutput{SourceOutputIndex: r.SourceOutpuIndex}, nil) == nil {
+				delete(f.left, mark)
+			}
+		}
+	}
 }
 
 // channels is how many are recorded: two where streams are mixed.
@@ -290,13 +337,59 @@ func (f *feedPulse) come(m any) {
 	switch m := m.(type) {
 	case *proto.DataPacket:
 		f.samples(m.StreamIndex, m.Data)
-	case *proto.SubscribeEvent, *proto.RecordStreamKilled, *proto.RecordStreamMoved:
-		select {
-		case f.moves <- time.Now():
-		default: // as many are waiting, and run looks at all there is
-		}
+	case *proto.SubscribeEvent:
+		input := m.Event.GetFacility() == proto.EventSinkSinkInput
+		f.changes.take(func(c *feedChanges) {
+			if input {
+				c.inputs[m.Index] = append(c.inputs[m.Index], time.Now())
+			}
+		})
+	case *proto.RecordStreamKilled:
+		f.changes.take(func(c *feedChanges) { c.ended = append(c.ended, m.StreamIndex) })
+	case *proto.RecordStreamMoved:
+		f.changes.take(func(*feedChanges) {})
 	case *proto.ConnectionClosed:
 		go f.stop()
+	}
+}
+
+// feedChanges is what the sound server said since it was last looked at.
+type feedChanges struct {
+	mu     sync.Mutex
+	inputs map[uint32][]time.Time // when each stream changed
+	ended  []uint32               // records it ended
+	some   chan struct{}          // holds one while there is something new
+}
+
+func newFeedChanges() *feedChanges {
+	return &feedChanges{inputs: map[uint32][]time.Time{}, some: make(chan struct{}, 1)}
+}
+
+func (c *feedChanges) take(add func(*feedChanges)) {
+	c.mu.Lock()
+	add(c)
+	c.mu.Unlock()
+	select {
+	case c.some <- struct{}{}:
+	default:
+	}
+}
+
+// given hands them over.
+func (c *feedChanges) given() (inputs map[uint32][]time.Time, ended []uint32) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	inputs, ended = c.inputs, c.ended
+	c.inputs, c.ended = map[uint32][]time.Time{}, nil
+	return inputs, ended
+}
+
+// back puts streams' changes back that could not be looked at.
+func (c *feedChanges) back(inputs map[uint32][]time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for index, at := range inputs {
+		c.inputs[index] = append(at, c.inputs[index]...)
 	}
 }
 
@@ -311,13 +404,13 @@ func (f *feedPulse) samples(record uint32, b []byte) {
 	if record != f.whole {
 		if input, ok := f.records[record]; ok {
 			f.mix.add(input, f.in)
+			f.pastAdd(input)
 		}
 		return
 	}
 	p := f.in
 	if f.parted() {
-		out, known := f.own.leftOut()
-		f.mix.next(p, out, !known || f.kept)
+		f.mix.next(p, f.sends.out, !f.sends.apart)
 		if f.o.Channels == 1 {
 			for i := range len(p) / 2 {
 				p[i] = (p[2*i] + p[2*i+1]) / 2
@@ -346,63 +439,188 @@ func (f *feedPulse) samples(record uint32, b []byte) {
 	}
 }
 
+// pastAdd keeps the last of stream input's sound, f.in, while it is to be
+// compared with prints.
+func (f *feedPulse) pastAdd(input uint32) {
+	if f.past == nil {
+		return
+	}
+	p := f.past[input]
+	p = append(p, f.in...)
+	if most := f.pastMost(); len(p) > 2*most {
+		p = p[:copy(p, p[len(p)-most:])]
+	}
+	f.past[input] = p
+}
+
+// pastMost is how many samples of a stream are compared.
+func (f *feedPulse) pastMost() int { return 2 * int(feedPast.Seconds()*float64(f.rate)) }
+
+// feedPast is how much of each stream is kept to be compared with a print, and
+// feedPrintWait how long after a print that is done: what the page has made is
+// heard, and recorded, later.
+const (
+	feedPast      = 1600 * time.Millisecond
+	feedPrintWait = 900 * time.Millisecond
+)
+
+// feedSends is what the listener is sent, all or all but one stream, and what
+// it is told that is. samples does as it says, so the two are always one.
+type feedSends struct {
+	word  audiosrc.OwnWord // what the listener is told
+	apart bool             // stream out is left out
+	out   uint32
+}
+
+// sendsNow is what is to be sent, holding the lock.
+func (f *feedPulse) sendsNow() feedSends {
+	out, known := f.own.leftOut()
+	switch {
+	case f.kept || !f.parted():
+		if f.o.Elsewhere && !f.kept && !f.o.All {
+			return feedSends{word: audiosrc.OwnOut} // its own is in other speakers
+		}
+		return feedSends{word: audiosrc.OwnIn}
+	case known:
+		return feedSends{word: audiosrc.OwnOut, apart: true, out: out}
+	case f.own.clear():
+		return feedSends{word: audiosrc.OwnOut} // it has none to leave out
+	}
+	return feedSends{word: audiosrc.OwnUnclear}
+}
+
+// said is s for the log.
+func (f *feedPulse) said(s feedSends) string {
+	switch {
+	case s.apart:
+		name := ""
+		if in := f.inputs[s.out]; in != nil {
+			name = ", " + in.name
+		}
+		return fmt.Sprintf("the listener's own sound is left out: stream %d%s", s.out, name)
+	case s.word == audiosrc.OwnOut:
+		return "everything is sent: the listener has no sound in it"
+	case s.word == audiosrc.OwnUnclear:
+		return "everything is sent: which stream is the listener's is not known yet"
+	}
+	return "everything is sent"
+}
+
+const (
+	// feedStep is how often a window of the listener's words is looked at.
+	feedStep = 5 * time.Millisecond
+	// feedAgain is how often the listener is told again what it is sent, as a
+	// datagram may be lost, and what failed is tried again.
+	feedAgain = time.Second
+)
+
 // run follows the streams and what the listener says until it is stopped.
 func (f *feedPulse) run() {
-	soon := time.NewTicker(5 * time.Millisecond)
+	soon, again := time.NewTicker(feedStep), time.NewTicker(feedAgain)
 	defer soon.Stop()
+	defer again.Stop()
 	soon.Stop()
+	heard := f.o.OwnProcess != 0 // the listener has said something
+	var last feedSends
 	for {
+		tell := false
 		select {
 		case <-f.done:
 			return
-		case at := <-f.moves:
-			for more := true; more; {
-				select {
-				case <-f.moves:
-				default:
-					more = false
-				}
-			}
-			f.look(at)
+		case <-f.changes.some:
+			f.look()
+		case t := <-f.taped:
+			f.tapeDone(t)
 		case w := <-f.words:
-			f.heard = true
-			f.mu.Lock()
-			switch w.word {
-			case audiosrc.OwnKeep, audiosrc.OwnLeave:
-				f.kept = w.word == audiosrc.OwnKeep
-			default:
-				f.own.hear(w.word, w.at)
-			}
-			f.mu.Unlock()
+			heard = true
+			f.hear(w)
 		case <-soon.C:
+		case <-again.C:
+			tell = true
+			if !f.lookAgain.IsZero() && !time.Now().Before(f.lookAgain) {
+				f.look()
+			}
 		}
 		f.mu.Lock()
-		f.own.step(time.Now())
-		waiting := f.own.waiting()
-		state := audiosrc.OwnOut
-		if f.kept || f.o.All {
-			state = audiosrc.OwnIn
-		} else if f.parted() && !f.own.clear() {
-			state = audiosrc.OwnUnclear
-		}
-		out, known := f.own.leftOut()
+		until, waits := f.own.waiting()
 		f.mu.Unlock()
-		if waiting {
-			soon.Reset(5 * time.Millisecond)
+		if waits && f.looked.Before(until) && !time.Now().Before(until) {
+			f.look() // nothing is decided before the last of what happened is known
+		}
+		f.printsCompare(time.Now())
+		f.mu.Lock()
+		f.own.step(f.looked)
+		_, waits = f.own.waiting()
+		f.sends = f.sendsNow()
+		sends := f.sends
+		if sends.word != audiosrc.OwnUnclear || !heard {
+			f.past = nil
+		} else if f.past == nil {
+			f.past = map[uint32][]float32{}
+		}
+		f.mu.Unlock()
+		if waits || len(f.prints) > 0 {
+			soon.Reset(feedStep)
 		} else {
 			soon.Stop()
 		}
-		if f.heard && state != f.said {
-			f.said = state
-			log.Printf("audiocap: %s", feedSays[state])
-			f.say(state)
+		if heard && (tell || sends.word != last.word) {
+			f.say(sends.word)
 		}
-		if known && f.heard && state == audiosrc.OwnOut && out != f.named {
-			f.named = out
-			if in := f.inputs[out]; in != nil {
-				log.Printf("audiocap: the listener's is stream %d, %s", out, in.name)
+		if heard && sends != last {
+			last = sends
+			log.Printf("audiocap: %s", f.said(sends))
+		}
+	}
+}
+
+// hear takes a word of the listener's.
+func (f *feedPulse) hear(w ownSaid) {
+	if p, ok := audiosrc.OwnPrintFrom(w.word); ok {
+		if len(f.prints) < feedPrints {
+			f.prints = append(f.prints, feedPrint{p, w.at})
+		}
+		return
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	switch w.word {
+	case audiosrc.OwnKeep, audiosrc.OwnLeave:
+		f.kept = w.word == audiosrc.OwnKeep
+	default:
+		f.own.hear(w.word, w.at)
+	}
+}
+
+// feedPrints is how many prints may wait. One takes some 10 ms to compare.
+const feedPrints = 4
+
+type feedPrint struct {
+	print audiosrc.OwnPrint
+	at    time.Time
+}
+
+// printsCompare compares the prints whose sound has been heard by now with
+// each stream that may be the listener's.
+func (f *feedPulse) printsCompare(now time.Time) {
+	for len(f.prints) > 0 && now.Sub(f.prints[0].at) >= feedPrintWait {
+		p := f.prints[0].print
+		f.prints = f.prints[1:]
+		past := map[uint32][]float32{}
+		f.mu.Lock()
+		for index, x := range f.past {
+			if in := f.inputs[index]; in != nil && in.playing && !in.other {
+				past[index] = append([]float32(nil), x[max(len(x)-f.pastMost(), 0):]...)
 			}
 		}
+		f.mu.Unlock()
+		alike := map[uint32]float64{}
+		for index, x := range past {
+			alike[index] = p.Likeness(x, f.rate)
+		}
+		f.mu.Lock()
+		f.own.heard(alike)
+		f.mu.Unlock()
 	}
 }
 
@@ -414,17 +632,33 @@ func (f *feedPulse) mayBeOwn(process string) bool {
 	return f.program == "" || program == "" || program == f.program
 }
 
-// look sees which streams there are and which play, after a change at at.
-func (f *feedPulse) look(at time.Time) {
+// look sees which streams there are and which play. Each change is taken to be
+// from when the sound server said so, not from now.
+func (f *feedPulse) look() {
+	f.lookAgain = time.Time{}
 	if err := f.wholeOpen(); err != nil && !errors.Is(err, errNoMonitor) {
 		log.Printf("audiocap: %v", err)
 	}
 	if !f.parted() {
 		return
 	}
+	changes, ended := f.changes.given()
+	f.recordsEnded(ended)
+	began := time.Now()
 	var list proto.GetSinkInputInfoListReply
 	if err := f.c.Request(&proto.GetSinkInputInfoList{}, &list); err != nil {
-		return // the next change has it looked at again
+		f.changes.back(changes)
+		f.lookLater(feedAgain)
+		return
+	}
+	at := func(index uint32) time.Time {
+		if c := changes[index]; len(c) > 0 {
+			return c[0]
+		}
+		return began
+	}
+	if f.looked.IsZero() {
+		f.own.met = began
 	}
 	there := map[uint32]bool{}
 	for _, i := range list {
@@ -437,35 +671,7 @@ func (f *feedPulse) look(at time.Time) {
 			}
 			f.inputs[i.SinkInputIndex] = in
 		}
-		playing := !i.Corked && i.SinkIndex != proto.Undefined
-		if playing != in.playing {
-			in.playing = playing
-			if !in.other {
-				f.mu.Lock()
-				f.own.moved(i.SinkInputIndex, playing, at)
-				f.mu.Unlock()
-			}
-		}
-		if f.o.OwnProcess != 0 && i.Properties["application.process.id"].String() == strconv.Itoa(f.o.OwnProcess) {
-			f.mu.Lock()
-			f.own = ownStream{index: i.SinkInputIndex, known: true, plays: true}
-			f.mu.Unlock()
-		}
-		switch on := i.SinkIndex == f.sink; {
-		case on && !in.taped:
-			index := i.SinkInputIndex
-			record, err := f.record(proto.Undefined, "", index, func(r uint32) {
-				f.records[r] = index
-				f.mix.open(index)
-			})
-			if err != nil {
-				log.Printf("audiocap: stream %d: %v", index, err)
-				continue
-			}
-			in.record, in.taped = record, true
-		case !on && in.taped:
-			f.inputDrop(i.SinkInputIndex, in)
-		}
+		f.inputSeen(i, in, changes[i.SinkInputIndex], at(i.SinkInputIndex))
 	}
 	for index, in := range f.inputs {
 		if there[index] {
@@ -475,13 +681,140 @@ func (f *feedPulse) look(at time.Time) {
 		delete(f.inputs, index)
 		f.mu.Lock()
 		if in.playing && !in.other {
-			f.own.moved(index, false, at)
+			f.own.moved(index, false, at(index))
 		}
 		f.own.gone(index)
 		if f.o.OwnProcess != 0 && !f.own.known {
 			f.own = ownStream{} // it has none now
 		}
 		f.mu.Unlock()
+	}
+	f.recordsLeftClose()
+	f.looked = began
+}
+
+// lookLater has the streams looked at in wait if nothing else has them.
+func (f *feedPulse) lookLater(wait time.Duration) {
+	if t := time.Now().Add(wait); f.lookAgain.IsZero() || t.Before(f.lookAgain) {
+		f.lookAgain = t
+	}
+}
+
+// inputSeen takes a stream as it is now, which said that it changed at changes
+// and first did at at.
+func (f *feedPulse) inputSeen(i *proto.GetSinkInputInfoReply, in *feedInput, changes []time.Time, at time.Time) {
+	index, process := i.SinkInputIndex, i.Properties["application.process.id"].String()
+	playing := !i.Corked && i.SinkIndex != proto.Undefined
+	f.mu.Lock()
+	switch {
+	case in.other:
+	case playing && f.looked.IsZero() && len(changes) == 0:
+		f.own.found(index)
+	case playing != in.playing:
+		f.own.moved(index, playing, at)
+	case playing:
+		for _, t := range changes {
+			f.own.changed(index, t)
+		}
+	}
+	if f.o.OwnProcess != 0 && process == strconv.Itoa(f.o.OwnProcess) {
+		f.own = ownStream{index: index, known: true, plays: true}
+	}
+	f.mu.Unlock()
+	if playing && !in.playing {
+		in.wait, in.again = 0, time.Time{}
+	}
+	in.playing, in.on = playing, i.SinkIndex == f.sink
+	switch {
+	case !in.on:
+		f.inputDrop(index, in)
+	case in.taped || in.asked:
+	case !playing && in.failed: // it is asked again when it plays
+	case time.Now().Before(in.again):
+		f.lookLater(time.Until(in.again))
+	default:
+		f.tape(index, in)
+	}
+}
+
+// feedTape is an answer to tape.
+type feedTape struct {
+	index  uint32
+	in     *feedInput
+	record uint32
+	mark   string
+	paused bool // the stream was, when asked
+	err    error
+}
+
+// tape has stream index recorded by itself. The sound server is not waited
+// for: PipeWire does not answer for a stream that is paused.
+func (f *feedPulse) tape(index uint32, in *feedInput) {
+	in.asked = true
+	f.tapes++
+	t := feedTape{index: index, in: in, record: proto.Undefined, paused: !in.playing, mark: fmt.Sprintf("%d %p %d", os.Getpid(), f, f.tapes)}
+	go func() {
+		_, t.err = f.record(proto.Undefined, "", index, t.mark, func(r uint32) {
+			t.record = r
+			f.records[r] = index
+			f.mix.open(index)
+		})
+		select {
+		case f.taped <- t:
+		case <-f.done:
+		}
+	}()
+}
+
+// tapeDone takes the answer.
+func (f *feedPulse) tapeDone(t feedTape) {
+	in := t.in
+	in.asked = false
+	if t.record != proto.Undefined {
+		in.record, in.taped = t.record, true
+		if t.err != nil || !in.on || f.inputs[t.index] != in {
+			f.inputDrop(t.index, in)
+		}
+	}
+	if t.err == nil {
+		in.failed, in.wait = false, 0
+		return
+	}
+	if errors.Is(t.err, context.DeadlineExceeded) && t.record == proto.Undefined {
+		f.left[t.mark] = true
+		f.recordsLeftClose()
+	}
+	if f.inputs[t.index] != in {
+		return
+	}
+	if t.paused && in.playing && in.on {
+		f.tape(t.index, in) // it started meanwhile
+		return
+	}
+	if in.playing && !in.failed {
+		log.Printf("audiocap: stream %d, %s, is not recorded by itself: %v", t.index, in.name, t.err)
+	}
+	in.failed = true
+	if in.playing {
+		in.wait = min(max(2*in.wait, feedAgain), feedAgainMost)
+		in.again = time.Now().Add(in.wait)
+		f.lookLater(in.wait)
+	}
+}
+
+// feedAgainMost is the longest a stream that plays and could not be recorded
+// is left before it is tried again.
+const feedAgainMost = 30 * time.Second
+
+// recordsEnded takes the records the sound server ended by itself.
+func (f *feedPulse) recordsEnded(ended []uint32) {
+	for _, record := range ended {
+		for index, in := range f.inputs {
+			if in.taped && in.record == record {
+				f.inputDrop(index, in)
+				in.again = time.Now().Add(feedAgain)
+			}
+		}
 	}
 }
 
