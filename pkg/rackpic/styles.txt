@@ -1,0 +1,42 @@
+# What becomes of each style of the panel in its picture (styles.go). Tab separated:
+#   kind   recorded: collect.js puts it in the part's item
+#          placed: it shows in where the part is and how large
+#          unseen: it draws nothing by itself
+#          left: it is left out of the picture, for the reason given
+#   style  the property, * for any part of its name; several with spaces between
+#   where  * for every part, or the parts it is so for, as a selector
+#   why
+# A style that styles.js checks by its value is a fault where the value is not in the
+# item, whatever line it has here for every part; a line for some parts excuses them.
+
+recorded	background background-color background-image color font font-family font-size font-weight letter-spacing text-align text-transform -webkit-text-stroke -webkit-text-stroke-width opacity visibility writing-mode text-orientation transform text-shadow	*
+recorded	border border-color border-style border-width border-top* border-bottom* border-left border-right border-left-* border-right-* border-radius border-*-radius	*
+recorded	box-shadow mask mask-image -webkit-mask -webkit-mask-image outline outline-style	*
+recorded	-webkit-writing-mode -webkit-text-orientation	*	other names of writing-mode and text-orientation
+placed	width height min-* max-* top left right bottom inset* margin* padding* position display flex* grid* gap row-gap column-gap align-* justify-* place-* order float clear box-sizing line-height block-size inline-size vertical-align zoom scale translate rotate transform-origin transform-box perspective* white-space* text-wrap* word-* overflow* text-indent list-style* aspect-ratio object-* table-layout border-collapse border-spacing content -webkit-line-clamp -webkit-box-* column* row-rule* tab-size direction unicode-bidi	*
+unseen	--* cursor pointer-events touch-action user-select -webkit-user-* -webkit-tap-* -webkit-touch-* transition* animation* will-change scroll* overscroll* contain* content-visibility isolation z-index resize caret* appearance -moz-appearance backface-visibility font-variant-numeric -webkit-app* -webkit-locale -webkit-font-smoothing interactivity view-* speak orphans widows break-* page* counter-* quotes src	*
+unseen	-webkit-text-fill-color -webkit-text-stroke-color text-decoration-color text-emphasis-color outline-color outline-width outline-offset fill* stroke* border-block* border-inline*	*	the color of something that is drawn by another style, or another name of a border
+unseen	background-attachment background-clip background-origin background-position* background-repeat* background-size mask-* -webkit-mask-*	*	said as many times as there are images, at what it is with nothing said
+left	text-overflow	.sect-hdr	a module's name is cut at the module's edge, with no dots
+left	box-shadow background-image	.knob, .knob-fine, .stepknob	a front end shades a knob's round body itself, from its box (rackcanvas/disc.go)
+left	background-image mask-image ::before	.knob-ptr	a pointer is sent as its angle and its length, and a front end draws the bar
+left	box-shadow background-image ::after	.pushbtn, .recbtn	a push-button is a cap shaded down it, with a shadow of 2 pixels and no gleam; its sign is its title
+left	::before box-shadow background-image	input.sw	a front end draws the thumb of a switch itself, from how it stands
+left	box-shadow	.trio-btn, .drm-pad, .rhythm-tab, .eqslot, .rec-counter, .rec-logline, .rec-meter, .lad-bar	an edge a pixel or two wide, darker or lighter than the part by little
+left	box-shadow	.dmdwin	the shade inside a display's edge, 3 pixels of black on a nearly black ground
+left	box-shadow background-image	.scope-tube, .scope-glass, .radio-scale, .receiver-strip, canvas	the shade round a screen's edge and the gleam on its glass
+left	box-shadow background-image	.pk-key	a key's shaded foot, and the glow of a lit one, whose color a front end sets itself
+left	box-shadow	.tm-cell.on, .ph-trace	the glow of something lit, 4 pixels at less than half its color
+left	filter	.knob-dial-wave	the glow of the wave that is chosen, which has its color
+left	::before	.lad-bar	the segments of a meter, which a front end draws with its level
+left	::before	.scopetrio>.trio	the line between the trigger's two small knobs
+left	::before ::after	.runit, .runit-blank	the line a pixel high along a bay's top and its foot
+left	clip-path	.knob-inner	it says where a hand has the inner knob, wider than the knob
+left	outline-style box-shadow	.mxleg, .knob-dial-dot	the line round what is chosen, which a front end draws round what it has chosen
+left	border-top border-bottom border-left border-right	.mxpin-none	the dashes round a pin that connects nothing, drawn as a line
+left	border-top border-bottom	input.sw	a switch's edge is one line of one color
+left	border-top border-bottom	.runit, .runit-blank, .swsec-hdr	a line that is there with no color
+left	border-left border-right	.punit-grid, .vmrow, .vmaxrow	the first and the last of the rules between columns, which are with the others (Stripes)
+left	border-left border-right border-top border-bottom	.pk-key, .rhythm-tab, .tm-cell, .receiver-lines, .receiver-strip, .radio-scale	an edge that is darker at one side than at another, drawn in the color of its top
+left	font-style text-decoration text-decoration-line	*	no printed text of the panel is slanted or underlined
+left	background-image	.ph-trace	the fade at the outer end of a mark 3 pixels wide
