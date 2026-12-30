@@ -790,11 +790,24 @@ func (r *Rack) number(id string) float64 {
 	return r.knob(id)
 }
 
+// exactly is f, read from control c's text, or the default that text is short for: one may
+// lie between two stops of its knob, and stands until the knob is turned, as on the page.
+func (r *Rack) exactly(c *racktui.Control, text string, f float64) float64 {
+	if c.Def != 0 && !c.IsSelect && math.Abs(c.Def-f) <= c.Step && text == r.calib[c.ID] {
+		return c.Def
+	}
+	return f
+}
+
 // knob is the number a control stands at, whatever a route does to it.
 func (r *Rack) knob(id string) float64 {
-	f, err := strconv.ParseFloat(r.value(id), 64)
+	value := r.value(id)
+	f, err := strconv.ParseFloat(value, 64)
 	if err != nil {
 		return 0
+	}
+	if i, ok := r.byID[id]; ok {
+		return r.exactly(&r.ctls[i], value, f)
 	}
 	return f
 }

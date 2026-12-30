@@ -120,6 +120,7 @@ func (r *Rack) flowValues() map[*float32]float32 {
 		if !ok {
 			continue
 		}
+		n = float32(r.exactly(&r.ctls[d.control], text, float64(n)))
 		_, routed := r.mod.over[d.id]
 		if _, celled := r.cellOver[d.id]; routed || celled {
 			n = float32(r.number(d.id))

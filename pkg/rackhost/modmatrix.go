@@ -656,12 +656,12 @@ func (r *Rack) modulate(model string) {
 			return 0, 0, 0, 0, false
 		}
 		c := r.ctls[i]
-		v, err := strconv.ParseFloat(r.value(id), 64)
+		_, err := strconv.ParseFloat(r.value(id), 64)
 		lo = c.Min
 		if k := attractor.ModuleControl(id); k != nil {
 			lo = k.Lowest() // none of its off
 		}
-		return max(v, lo), lo, c.Max, c.Step, err == nil && c.Max > c.Min
+		return max(r.knob(id), lo), lo, c.Max, c.Step, err == nil && c.Max > c.Min
 	}
 	for i, id := range mv.rows {
 		m := mv.routes[id]
