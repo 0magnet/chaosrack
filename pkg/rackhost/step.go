@@ -158,7 +158,7 @@ func (r *Rack) smallKnobFind(c *racktui.Control, box [4]float64, lo, hi int) {
 	if !c.IsSelect || c.ID == r.selector || box[2] >= stepKnobUnder {
 		return
 	}
-	for i := lo; i < hi; i++ {
+	for _, i := range r.partsIn(box, lo, hi) {
 		if it := r.pic.Items[i]; it != nil && it.Pointer() && it.W < stepKnobUnder && inside(it, box) && i > 0 && r.pic.Items[i-1] != nil && r.pic.Items[i-1].Mark == "stepknob" {
 			r.smallKnobs[c.ID] = i
 		}
@@ -193,7 +193,7 @@ func (r *Rack) stepShow(c *racktui.Control, box [4]float64, lo, hi int) {
 		return
 	}
 	angle := controlhand.StepKnobDeg(c.Step, c.Min, c.Max)
-	for i := lo; i < hi; i++ {
+	for _, i := range r.partsIn(box, lo, hi) {
 		it := r.pic.Items[i]
 		if it == nil || !inside(it, box) {
 			continue

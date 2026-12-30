@@ -154,7 +154,7 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 			off = c.Step / 2 // the control's value is on its step, where the page's may not be
 		}
 	}
-	for i := lo; i < hi; i++ {
+	for _, i := range r.partsIn(box, lo, hi) {
 		it := r.pic.Items[i]
 		if it == nil || it.Text == "" || !inside(it, box) || len(it.Text) <= bestLen || display >= 0 && i != display {
 			continue
@@ -193,9 +193,13 @@ func (r *Rack) findReadout(c *racktui.Control, value string, box [4]float64, lo,
 // onButton reports whether it is the letter on a button that sets controls, as the
 // 0 beside a selector is, which reads like the selector's first position.
 func (r *Rack) onButton(it *rackpic.Item) bool {
-	return slices.ContainsFunc(r.pic.Items, func(b *rackpic.Item) bool {
+	on := func(b *rackpic.Item) bool {
 		return b != nil && strings.HasPrefix(b.Mark, "set ") && inside(it, [4]float64{b.X, b.Y, b.W, b.H})
-	})
+	}
+	if r.parts != nil {
+		return slices.ContainsFunc(r.parts.sets, func(i int) bool { return on(r.pic.Items[i]) })
+	}
+	return slices.ContainsFunc(r.pic.Items, on)
 }
 
 // halfTurn is how far from 0 a knob of the View that the page writes in degrees
@@ -280,16 +284,13 @@ func (r *Rack) smallReadout(c *racktui.Control, lo, hi int) (readout, bool) {
 // markedReadout is the display the page says shows c (rackpic collect.js
 // "read" marks), among items lo to hi: Fore's, which is in Zoom's cell, not
 // in the box of Fore's own knob.
-func (r *Rack) markedReadout(c *racktui.Control, lo, hi int) (readout, bool) {
+func (r *Rack) markedReadout(c *racktui.Control) (readout, bool) {
 	if c.IsSelect || c.IsSwitch {
 		return readout{}, false
 	}
 	mark := "read " + c.ID
-	for i := lo; i < hi; i++ {
+	for _, i := range r.parts.reads[mark] {
 		it := r.pic.Items[i]
-		if it == nil || it.Mark != mark {
-			continue
-		}
 		if _, ro, ok := parseReadout(it.Text); ok {
 			ro.item = i
 			return ro, true

@@ -20,7 +20,7 @@ type modelCell struct {
 // findModelCell finds the MODEL cell's parts in box, among items lo to hi.
 func (r *Rack) findModelCell(box [4]float64, lo, hi int) {
 	m := modelCell{-1, -1, -1}
-	for i := lo; i < hi; i++ {
+	for _, i := range r.partsIn(box, lo, hi) {
 		it := r.pic.Items[i]
 		if it == nil || !inside(it, box) {
 			continue

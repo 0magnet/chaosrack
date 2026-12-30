@@ -30,7 +30,7 @@ func (r *Rack) findOptionRing(c *racktui.Control, value string, box [4]float64, 
 		return optionRing{}, false
 	}
 	var words []int
-	for i := lo; i < hi; i++ {
+	for _, i := range r.partsIn(box, lo, hi) {
 		if it := r.pic.Items[i]; it != nil && it.Text != "" && it.Ink != nil && inside(it, box) {
 			words = append(words, i)
 		}

@@ -22,7 +22,7 @@ func isPin(id string) bool { return strings.HasPrefix(id, "mix-") }
 
 // findLamp is a pin's square: the item whose box is the pin's.
 func (r *Rack) findLamp(box [4]float64, lo, hi int) (int, bool) {
-	for i := lo; i < hi; i++ {
+	for _, i := range r.partsIn(box, lo, hi) {
 		it := r.pic.Items[i]
 		if it != nil && it.Fill != nil && math.Abs(it.X-box[0]) < 0.5 && math.Abs(it.Y-box[1]) < 0.5 &&
 			math.Abs(it.W-box[2]) < 0.5 && math.Abs(it.H-box[3]) < 0.5 {

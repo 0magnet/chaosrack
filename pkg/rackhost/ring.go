@@ -37,7 +37,7 @@ func (r *Rack) findRing(box [4]float64, lo, hi int) (ledRing, bool) {
 	}
 	at := map[int]led{}
 	var spec attractor.RingSpec
-	for i := lo; i < hi; i++ {
+	for _, i := range r.partsIn(box, lo, hi) {
 		it := r.pic.Items[i]
 		if it == nil || !strings.HasPrefix(it.Mark, "ring ") || !inside(it, box) {
 			continue

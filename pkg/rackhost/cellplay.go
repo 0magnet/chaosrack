@@ -85,7 +85,7 @@ func (r *Rack) cellsLight() {
 // a small knob, whose place is marked before it, is another control's.
 func (r *Rack) valueDisplay(box [4]float64, lo, hi int) int {
 	at, small := -1, [4]float64{}
-	for i := lo; i < hi; i++ {
+	for _, i := range r.partsIn(box, lo, hi) {
 		it := r.pic.Items[i]
 		if it != nil && it.Mark == "ustep" {
 			small = [4]float64{it.X, it.Y, it.W, it.H}

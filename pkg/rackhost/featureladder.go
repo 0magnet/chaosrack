@@ -76,6 +76,9 @@ func (r *Rack) findLadders() {
 func (r *Rack) ladderWells() []int {
 	items := r.pic.Items
 	for i := range items {
+		if items[i] == nil || items[i].Text != ladderLabels[0] {
+			continue
+		}
 		var wells []int
 		at := i
 		for _, name := range ladderLabels {

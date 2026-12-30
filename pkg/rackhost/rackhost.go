@@ -75,7 +75,8 @@ type Rack struct {
 	synthPresetQuiet bool
 
 	pic   *rackpic.Picture
-	stand rackStand // where the modules stand (rackstand.go)
+	parts *partIndex // while calibrate runs
+	stand rackStand  // where the modules stand (rackstand.go)
 	// reactions is the reaction strip's (reactions.go).
 	reactions reactions
 	ptrs      map[string]pointer // each dial's pointer, by control id
@@ -870,6 +871,8 @@ type pointer struct {
 // control's value now, when nil): what the page drew for those values is
 // where a new value is drawn from.
 func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c *racktui.Control) string) {
+	r.parts = r.partIndexed(lo, hi)
+	defer func() { r.parts = nil }()
 	if captured == nil {
 		captured = func(c *racktui.Control) string { return c.Value }
 	}
@@ -914,7 +917,7 @@ func (r *Rack) calibrate(lo, hi int, only func(id string) bool, captured func(c 
 
 // findDisplay is the display that says c's value v.
 func (r *Rack) findDisplay(c *racktui.Control, v string, box [4]float64, lo, hi int) (readout, bool) {
-	if ro, ok := r.markedReadout(c, lo, hi); ok {
+	if ro, ok := r.markedReadout(c); ok {
 		return ro, true
 	}
 	if ro, ok := r.smallReadout(c, lo, hi); ok {
@@ -944,7 +947,7 @@ func (r *Rack) findPointer(c *racktui.Control, value string, box [4]float64, lo,
 	}
 	mx, my := box[0]+box[2]/2, box[1]+box[3]/2
 	best, dist, fit := -1, math.Inf(1), math.Inf(1)
-	for i := lo; i < hi; i++ {
+	for _, i := range r.partsIn(box, lo, hi) {
 		it := r.pic.Items[i]
 		if !it.Pointer() || !inside(it, box) {
 			continue
