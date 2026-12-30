@@ -14,13 +14,19 @@ import (
 // The Oscilloscope model: the tube of pkg/oscilloscope with a knob for what steers its
 // beam. The XY Scope is what it draws of the sound, on a tube that nothing is set on.
 
-// The Oscilloscope's own knobs. Its INPUT at sound has the XY Scope's too.
+// The Oscilloscope's knobs. Those of the sound are the XY Scope's under names of their
+// own, as knobs of two models stand at one place in the bank for both.
 const (
 	OscilloscopeInput     = "oscilloscope-input"
 	oscilloscopePhosphor  = "oscilloscope-phosphor"
 	oscilloscopeIntensity = "oscilloscope-intensity"
 	oscilloscopeFocus     = "oscilloscope-focus"
 	oscilloscopeGraticule = "oscilloscope-graticule"
+	oscilloscopeBasis     = "oscilloscope-basis"
+	oscilloscopeGain      = "oscilloscope-gain"
+	oscilloscopeWindow    = "oscilloscope-win"
+	oscilloscopeLag       = "oscilloscope-lag"
+	oscilloscopeSmooth    = "oscilloscope-smooth"
 )
 
 // The positions of INPUT.
@@ -57,7 +63,12 @@ var modelOscilloscope = func() Model {
 	return Model{
 		Key: "oscilloscope", Label: "Oscilloscope", Class: ClassGeometry, Native: NativeMoving,
 
-		Knobs: append(own, knobXYBasis, knobXYGain, knobXYWindow, knobXYLag, knobXYSmooth),
+		Knobs: append(own,
+			modelDial(oscilloscopeBasis, "axes", 0, xyBasisNames, xyBasisRing),
+			modelKnob(oscilloscopeGain, "gain", 1, 0.1, 8, 0.1),
+			modelKnob(oscilloscopeWindow, "win", 43, 2, xyWinMax, 1),
+			modelKnob(oscilloscopeLag, "lag", 2.67, 0.1, 25, 0.1),
+			modelKnob(oscilloscopeSmooth, "smth", 4, 1, 16, 1)),
 	}
 }()
 

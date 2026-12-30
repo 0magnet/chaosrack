@@ -15,21 +15,14 @@ import (
 var modelXY = Model{
 	Key: "xy", Label: "XY Scope", NeedsRack: true, Class: ClassAudio, Sound: true, Native: NativeMoving,
 	Knobs: []ModelKnob{
-		knobXYBasis, knobXYGain, knobXYWindow,
+		modelDial("xy-basis", "axes", 0, xyBasisNames, xyBasisRing),
+		modelKnob("xy-gain", "gain", 1, 0.1, 8, 0.1),
+		modelKnob("xy-win", "win", 43, 2, xyWinMax, 1),
 		modelKnob("xy-persist", "glow", 0, 0, 0.98, 0.02),
-		knobXYLag, knobXYSmooth,
+		modelKnob("xy-lag", "lag", 2.67, 0.1, 25, 0.1),
+		modelKnob("xy-smooth", "smth", 4, 1, 16, 1),
 	},
 }
-
-// The knobs of what the sound draws, one control each on the XY Scope and the
-// Oscilloscope.
-var (
-	knobXYBasis  = modelDial("xy-basis", "axes", 0, xyBasisNames, xyBasisRing)
-	knobXYGain   = modelKnob("xy-gain", "gain", 1, 0.1, 8, 0.1)
-	knobXYWindow = modelKnob("xy-win", "win", 43, 2, xyWinMax, 1)
-	knobXYLag    = modelKnob("xy-lag", "lag", 2.67, 0.1, 25, 0.1)
-	knobXYSmooth = modelKnob("xy-smooth", "smth", 4, 1, 16, 1)
-)
 
 // colorsCentroid is the embeddings' coloring by the spectral centroid,
 // through turbo. ModelColors says why.

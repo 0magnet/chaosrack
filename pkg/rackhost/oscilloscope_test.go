@@ -135,7 +135,7 @@ func TestTheMagnetBendsTheOscilloscopesRaster(t *testing.T) {
 	}
 }
 
-// Its sound is the XY Scope's, on the same knobs.
+// Its sound is the XY Scope's, on knobs of its own.
 func TestTheOscilloscopesSoundIsTheXYScopes(t *testing.T) {
 	r, _ := toneRack(t, "xy")
 	xy, _, _ := r.audioFigure("xy")

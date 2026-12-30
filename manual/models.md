@@ -4403,7 +4403,7 @@ Oscilloscope — one beam on a tube with one phosphor, which a picture, a model 
 INPUT on video draws what the Video bay has on line by line, the beam as bright as the picture is there. With nothing on it is a test picture.
 On model the beam goes along the line of the model that MODEL of the module Inside has on, sharp and with no picture lines. That module turns and sizes it.
 A model that is a solid or a picture has no line, and is drawn as its picture. The display BEAM says so.
-On sound left moves the beam sideways and right up: it is the XY Scope with this tube's knobs.
+On sound left moves the beam sideways and right up: it is the XY Scope with this tube's knobs. AXES, GAIN, WIN, LAG and SMTH are for the sound alone.
 PHOS has the phosphors of the Style module, INT is how bright the beam is, FOCUS how sharp, and GRAT lights the graticule of ten by eight.
 The Magnet of the Video bay throws this beam as well. With one phosphor there is no other color for it to land on. Speed of the beam does not change how bright it is.
 It is seen from straight ahead, so X, Y, Z and ZOOM do nothing here. It has no STL.

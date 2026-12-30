@@ -2545,6 +2545,32 @@ focus — how sharp the beam is. In the middle it is sharpest, and it spreads to
 <!-- key: p.oscilloscope-graticule -->
 graticule — how bright the ten by eight lines over the screen are lit. At 0 they are dark.
 
+### Oscilloscope axes
+
+<!-- key: p.oscilloscope-basis -->
+axes — with INPUT on sound, how the figure stands: LR draws left against right, MS turns that an eighth of a turn, the way sound engineers read it.
+
+### Oscilloscope gain
+
+<!-- key: p.oscilloscope-gain -->
+gain — with INPUT on sound, how large the figure is. Turn it up for a quiet sound, down for one that runs off the edge.
+
+### Oscilloscope window
+
+<!-- key: p.oscilloscope-win -->
+window — with INPUT on sound, how much of it is drawn at once, in milliseconds: more draws a longer line, not another shape.
+
+### Oscilloscope lag
+
+<!-- key: p.oscilloscope-lag -->
+lag — with INPUT on sound, opens the figure out when there is only one channel, such as a microphone. With stereo sound it changes nothing.
+On the page only: the native capture always has two channels.
+
+### Oscilloscope smooth
+
+<!-- key: p.oscilloscope-smooth -->
+smooth — with INPUT on sound, how rounded the line is: 1 joins the points with straight strokes, more curves it through them.
+
 ### Scanimate artwork
 
 <!-- key: p.scanimate-art -->

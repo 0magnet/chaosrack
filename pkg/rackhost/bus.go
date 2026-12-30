@@ -435,9 +435,9 @@ func (r *Rack) audioOptions(key string) attractor.AudioOptions {
 			o.PolarMap = float32(r.number("polar-map"))
 			o.PolarDrive = float32(r.number("polar-drive"))
 		}
-	case "xy":
-		o.Smooth = float32(r.number("xy-smooth"))
-		o.MidSide = r.number("xy-basis") > 0.5
+	case "xy", attractor.OscilloscopeModel:
+		o.Smooth = float32(r.number(key + "-smooth"))
+		o.MidSide = r.number(key+"-basis") > 0.5
 	}
 	return o
 }
@@ -453,7 +453,10 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 	if key == "takens" {
 		r.measureTau()
 	}
-	o := r.audioOptions(key)
+	o, gain := r.audioOptions(key), r.audioGain(key)
+	if key == attractor.OscilloscopeModel {
+		key = "xy" // at its own knobs
+	}
 	l, rt := r.cellWindow(attractor.AudioWindow(key, o))
 	r.trailAudio(key, l, rt)
 	if key == "xy" {
@@ -467,7 +470,6 @@ func (r *Rack) audioFigure(key string) (fig, grat attractor.Figure, fit [][3]flo
 	}
 	// At GAIN, as the page uploads it, so the camera's fit and a grid cell's
 	// own gain move the figure as they move the page's.
-	gain := r.audioGain(key)
 	for i, p := range fig.Points {
 		fig.Points[i] = [3]float64{p[0] * gain, p[1] * gain, p[2] * gain}
 	}

@@ -121,6 +121,9 @@ var paramValues = map[string]*float32{
 	OscilloscopeInput: oscilloscopes.knobs[OscilloscopeInput], oscilloscopePhosphor: oscilloscopes.knobs[oscilloscopePhosphor],
 	oscilloscopeIntensity: oscilloscopes.knobs[oscilloscopeIntensity], oscilloscopeFocus: oscilloscopes.knobs[oscilloscopeFocus],
 	oscilloscopeGraticule: oscilloscopes.knobs[oscilloscopeGraticule],
+	oscilloscopeBasis:     oscilloscopes.knobs[oscilloscopeBasis], oscilloscopeGain: oscilloscopes.knobs[oscilloscopeGain],
+	oscilloscopeWindow: oscilloscopes.knobs[oscilloscopeWindow], oscilloscopeLag: oscilloscopes.knobs[oscilloscopeLag],
+	oscilloscopeSmooth: oscilloscopes.knobs[oscilloscopeSmooth],
 
 	"xy-basis": &xy.basisF, "xy-gain": &xy.gain, "xy-lag": &xy.lagMS, "xy-persist": &xy.persist, "xy-smooth": &xy.smoothF, "xy-win": &xy.winMS,
 }

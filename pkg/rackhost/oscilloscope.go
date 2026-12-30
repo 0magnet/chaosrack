@@ -62,7 +62,7 @@ func (r *Rack) oscilloscopeAim() {
 	o, instead := &r.analyzers.oscilloscope, ""
 	switch attractor.OscilloscopeInputNow(r.number) {
 	case attractor.OscilloscopeSound:
-		fig, _, _ := r.audioFigure("xy")
+		fig, _, _ := r.audioFigure(attractor.OscilloscopeModel)
 		o.signal, o.of, o.says = o.signal[:0], nil, attractor.OscilloscopeSaysSound
 		if fig.Kind == attractor.FigurePoints && len(fig.Points) == 1 { // the beam at rest
 			o.signal = o.signal.Dot(0, 0, 1)

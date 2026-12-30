@@ -102,3 +102,21 @@ func TestTheWholeGraticuleIsInTheScene(t *testing.T) {
 		}
 	}
 }
+
+// The Oscilloscope takes none of the XY Scope's knobs, which would move them on the panel
+// (bankSharedSlots).
+func TestTheOscilloscopeSharesNoKnob(t *testing.T) {
+	others := map[string]string{}
+	for _, m := range modelsByKey {
+		for _, k := range m.Knobs {
+			if m.Key != OscilloscopeModel {
+				others[k.ID] = m.Key
+			}
+		}
+	}
+	for _, k := range modelOscilloscope.Knobs {
+		if of := others[k.ID]; of != "" {
+			t.Errorf("%s is %s's too", k.ID, of)
+		}
+	}
+}

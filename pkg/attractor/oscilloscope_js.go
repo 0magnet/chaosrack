@@ -66,6 +66,18 @@ func (o *oscilloscopePage) draw() {
 	xy.beamDraw(land(&tube, o.signal), look)
 }
 
+// hear has the signal be the sound as the XY Scope has it, at this model's knobs.
+func (o *oscilloscopePage) hear() {
+	at := [5]*float32{&xy.basisF, &xy.gain, &xy.winMS, &xy.lagMS, &xy.smoothF}
+	for i, id := range [5]string{oscilloscopeBasis, oscilloscopeGain, oscilloscopeWindow, oscilloscopeLag, oscilloscopeSmooth} {
+		was := *at[i]
+		*at[i] = *o.knobs[id]
+		defer func() { *at[i] = was }()
+	}
+	n := xy.rest(xy.hear(true), 1, 1)
+	o.signal = append(o.signal[:0], xy.line[:n]...)
+}
+
 // oscilloscopeAwayMS is for how long it was not drawn once another model was.
 const oscilloscopeAwayMS = 500
 
@@ -78,8 +90,7 @@ func (o *oscilloscopePage) aim() bool {
 	switch OscilloscopeInputNow(o.knob) {
 	case OscilloscopeSound:
 		o.raster = nil
-		n := xy.rest(xy.hear(true), 1, 1)
-		o.signal = append(o.signal[:0], xy.line[:n]...)
+		o.hear()
 		o.say(OscilloscopeSaysSound)
 		return true
 	case OscilloscopeInside:
