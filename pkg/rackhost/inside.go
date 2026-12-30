@@ -28,13 +28,14 @@ var insideBack = [4]uint8{0, 0, 0, 255}
 // insideStage is the place of the model's colors among the cells'.
 const insideStage = attractor.GridMax
 
-// insideFeed is the model that is the bay's picture. The camera's lock guards on and
-// shown, and the rack's the rest.
+// insideFeed is the model that is the bay's picture. The camera's lock guards on, shown
+// and asked, and the rack's the rest.
 type insideFeed struct {
 	on    bool
 	model string
 	shown *videoin.Frame
 	made  uint64
+	asked bool // something has read shown since the last frame
 
 	stages  gridStages
 	run     *attractor.GridModel
@@ -46,8 +47,13 @@ type insideFeed struct {
 	lined   bool                  // the model has one
 	thick   int                   // Display's Line, in its pixels
 	last    float64               // when shown was made, in seconds
+	readAt  float64               // when it was last read
 	cost    float64               // how long that took
 }
+
+// insideUnread is for how long, in seconds, a flat picture is still drawn after it was
+// last read. Then it is only listened for, and the Rutt-Etra has its lines from that.
+const insideUnread = 0.5
 
 // insideShare is the most of the time that is spent on it.
 const insideShare = 0.25
@@ -73,7 +79,7 @@ func (r *Rack) insideStart(model string) {
 	if r.insideModel() != model {
 		r.insideKnobsLeave()
 	}
-	*n = insideFeed{on: true, model: model, made: n.made}
+	*n = insideFeed{on: true, model: model, made: n.made, asked: true}
 }
 
 // insideStop takes it off.
@@ -124,6 +130,17 @@ func (r *Rack) insideSync() bool {
 		return false
 	}
 	now := float64(r.sound.now().UnixNano()) / 1e9
+	if r.insideAsked() {
+		n.readAt = now
+	}
+	if sheet := n.run.Sheet(); sheet != nil && r.powered() && now-n.readAt > insideUnread {
+		n.framed(r, attractor.Turn{})
+		n.run.Set(n.knob(r))
+		n.run.Hear(&n.stages.frame)
+		sheet.ColorsSet(n.sheetGradient(r))
+		sheet.Listen(n.stages.frame.Seconds)
+		return true
+	}
 	if since := now - n.last; !r.powered() || n.shown != nil && since < max(1./videoin.FPS, n.cost/insideShare) && !r.grid.offline {
 		return true
 	}
@@ -144,6 +161,31 @@ func (r *Rack) insideSync() bool {
 	f.Seq = insideSeqs + n.made
 	n.shown = f
 	return true
+}
+
+// insideAsked reports whether the picture has been read since it was last asked.
+func (r *Rack) insideAsked() bool {
+	c := &r.cam
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n := &r.videoIn.inside
+	asked := n.asked
+	n.asked = false
+	return asked
+}
+
+// insideSheet is the model inside as a flat picture where that is what the camera has,
+// straight on and with no effect on it, for the Rutt-Etra to scan. Else it is nil. Called
+// with r.mu held.
+func (r *Rack) insideSheet() *attractor.InsideSheet {
+	n, c := &r.videoIn.inside, &r.cam
+	c.mu.Lock()
+	seen := n.on && n.shown != nil && c.picture.shown == nil && r.camRaw() == n.shown
+	c.mu.Unlock()
+	if !seen || !attractor.InsideViewOf(r.number, r.value(attractor.InsideFrame)).Straight() {
+		return nil
+	}
+	return n.run.Sheet()
 }
 
 // draw is the model since seconds on, in a frame of its own. Called with r.mu held.
@@ -229,15 +271,23 @@ func (n *insideFeed) figure(r *Rack, knob func(id string) float64, turn attracto
 		n.run = attractor.NewInsideModel(n.model)
 		r.color.tables[insideStage] = attractor.NewAudioColor()
 	}
+	n.framed(r, turn)
+	n.run.Set(knob)
+	if sheet := n.run.Sheet(); sheet != nil {
+		sheet.ColorsSet(n.sheetGradient(r))
+	}
+	fig = n.run.Next(&n.stages.frame, knob)
+	sound[0], sound[1], sound[2] = n.run.Heard()
+	return fig, n.run.Fit(), sound
+}
+
+// framed takes what a model of its own is given for the frame, seen at turn.
+func (n *insideFeed) framed(r *Rack, turn attractor.Turn) {
 	s := &n.stages
 	s.frameNow(r)
 	s.frame.Rows, s.frame.Cells, s.frame.Dots = turn, 1, false
 	s.frame.Picture = attractor.InsideNoPicture
 	_, s.frame.Source = n.gradient(r)
-	n.run.Set(knob)
-	fig = n.run.Next(&s.frame, knob)
-	sound[0], sound[1], sound[2] = n.run.Heard()
-	return fig, n.run.Fit(), sound
 }
 
 // pathFigure is a flow's trail or a map's points, with the model's own constants.

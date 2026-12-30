@@ -2,6 +2,8 @@
 
 package attractor
 
+import "github.com/0magnet/chaosrack/pkg/rasterview"
+
 // The page's half of insidecolors.go.
 
 // colorsModelOn is the model that the rings last followed (followModelColors).
@@ -45,4 +47,13 @@ func (n *insideRack) styleNow() (s traceStyle, shift float32, drift float64) {
 	}
 	s.gradientPhase, s.trailModFrac = n.rainbow, 1
 	return s, shift, drift
+}
+
+// insideSheetGradientOf is what a flat picture's levels are colored by under s. SRC has no
+// say, off neither, as with the spectrogram by itself.
+func insideSheetGradientOf(s *traceStyle, shift float32, drift float64) rasterview.Gradient {
+	return rasterview.Gradient{
+		Colors: s.gradientColors, Base: s.baseColor, Mid: s.midColor, Top: s.topColor,
+		Freq: s.gradientFreq, Shift: shift, Reverse: s.gradientReverse, Drift: float32(drift),
+	}
 }

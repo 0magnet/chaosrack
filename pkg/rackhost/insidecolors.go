@@ -47,3 +47,14 @@ func (n *insideFeed) gradient(r *Rack) (g rasterview.Gradient, src int) {
 	g.Phase = n.rainbow.turn(flow, r.sound.now())
 	return g, src
 }
+
+// sheetGradient is what a flat picture's levels are colored by. SRC has no say, off
+// neither, as with the spectrogram by itself.
+func (n *insideFeed) sheetGradient(r *Rack) rasterview.Gradient {
+	g, _ := n.gradient(r)
+	_, g.Colors = attractor.InsideColors(n.model)
+	if r.insideColored() && attractor.InsideSourced(int(r.number("gradient-source"))) {
+		g.Colors = int(r.number("gradient-colors"))
+	}
+	return g
+}

@@ -60,6 +60,7 @@ func (r *Rack) pictureSync() {
 		}
 		return
 	}
+	r.videoIn.inside.asked = true
 	now := float64(r.sound.now().UnixNano()) / 1e9
 	first := b.shown == nil || b.shown.W != f.W || b.shown.H != f.H
 	if first {

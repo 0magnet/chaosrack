@@ -36,8 +36,10 @@ type sceneLook struct {
 func (r *Rack) look() sceneLook {
 	g := rasterview.DefaultGradient()
 	setSource(&g, int(r.number("gradient-source")))
-	if cf := r.camFrame(); g.Source == rasterview.SourceCamera && cf != nil {
-		g.Camera = cf.RGBA()
+	if g.Source == rasterview.SourceCamera {
+		if cf := r.camFrame(); cf != nil {
+			g.Camera = cf.RGBA()
+		}
 	}
 	if g.Colors != 1 {
 		if cols := int(r.number("gradient-colors")); cols >= 2 {

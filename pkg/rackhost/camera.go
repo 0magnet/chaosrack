@@ -130,6 +130,7 @@ func (r *Rack) camFrame() *videoin.Frame {
 	c := &r.cam
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	r.videoIn.inside.asked = true
 	if f := r.camRaw(); f == nil || c.picture.shown == nil {
 		return f
 	}
@@ -216,22 +217,28 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 		c.soundRead = next
 		c.sound.Hear(attractor.FoldChan(0, l, rt), sampleRate)
 		c.sound.Advance(float64(c.soundClock.frames(r.sound.now())) / 60)
-		scan := r.ruttScan(src)
+		scan := r.ruttScan(src, false)
 		c.lines = *c.sound.Scan(scan, &c.lines)
 		return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, true)
 	}
 	src = attractor.RuttLineSource(src, r.insideColored())
-	scan := r.ruttScan(src)
-	c.lines = *scan.Scan(r.camPicture(), &c.lines)
+	deep, sheet := attractor.RuttDeep(r.number), r.insideSheet()
+	scan := r.ruttScan(src, deep && sheet == nil)
+	if sheet != nil {
+		c.lines = *sheet.Scan(scan, deep, &c.lines)
+	} else {
+		c.lines = *scan.Scan(r.camPicture(), &c.lines)
+	}
 	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, false)
 }
 
-// ruttScan is the scan the knobs and the Colors module, with SRC at src, ask for.
+// ruttScan is the scan the knobs and the Colors module, with SRC at src, ask for, deep one
+// of the depth of the model inside.
 // Called with r.mu held.
-func (r *Rack) ruttScan(src int) videoin.RuttEtra {
+func (r *Rack) ruttScan(src int, deep bool) videoin.RuttEtra {
 	scan := attractor.RuttEtraOf(r.number)
 	if !attractor.RuttColored(r.number, src) {
-		if n := &r.videoIn.inside; attractor.RuttDeep(r.number) && n.on && n.shown != nil {
+		if n := &r.videoIn.inside; deep && n.on && n.shown != nil {
 			n.bend.Take(r.cam.picture.as.Bend(attractor.InsideWide, attractor.InsideHigh))
 			scan.Rise = attractor.RuttRelief(r.number, &n.depth, &n.bend)
 		}

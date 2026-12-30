@@ -10,10 +10,10 @@ const insideTestRate = 24000
 
 // insideSheetPlayed is model inside after seconds of a tone of amplitude, in frames as a
 // screen has them.
-func insideSheetPlayed(t *testing.T, model string, seconds, hz, amplitude float64) *insideSheet {
+func insideSheetPlayed(t *testing.T, model string, seconds, hz, amplitude float64) *InsideSheet {
 	t.Helper()
 	g := NewInsideModel(model)
-	s, ok := g.Sound.(*insideSheet)
+	s, ok := g.Sound.(*InsideSheet)
 	if !ok {
 		t.Fatalf("%s is no sheet", model)
 	}
@@ -31,22 +31,6 @@ func insideSheetPlayed(t *testing.T, model string, seconds, hz, amplitude float6
 		}
 	}
 	return s
-}
-
-// The Rutt-Etra lifts its lines by a picture's brightness, so a louder place has to be
-// brighter, whatever the two levels are.
-func TestTheSheetsColorsGetBrighterWithTheLevel(t *testing.T) {
-	bright := func(c [4]uint8) float64 {
-		return 0.299*float64(c[0]) + 0.587*float64(c[1]) + 0.114*float64(c[2])
-	}
-	for i := 1; i < len(insideSheetColors); i++ {
-		if a, b := bright(insideSheetColors[i-1]), bright(insideSheetColors[i]); b < a-0.8 || i >= 8 && b <= bright(insideSheetColors[i-8]) {
-			t.Errorf("level %d is %.1f bright and level %d %.1f", i-1, a, i, b)
-		}
-	}
-	if low, high := bright(insideSheetColors[0]), bright(insideSheetColors[255]); low > 2 || high < 230 {
-		t.Errorf("they go from %.1f to %.1f", low, high)
-	}
 }
 
 func TestTheSheetsFillThePicture(t *testing.T) {
@@ -181,6 +165,7 @@ func insideSpectrogramBench(b *testing.B, notes, deep bool) {
 func TestTheSpectrogramInsideGoesRound(t *testing.T) {
 	s := newInsideSheet(modelSpectrogram.Key)
 	s.rolling()
+	s.SurfaceNext(0)
 	col := func(level byte) []byte {
 		out := make([]byte, 4*insideSheetHigh)
 		for i := range out {
@@ -190,6 +175,7 @@ func TestTheSpectrogramInsideGoesRound(t *testing.T) {
 	}
 	for k := range insideSheetWide + 100 {
 		s.scroll([][]byte{col(byte(k % 251))})
+		s.SurfaceNext(0)
 		if s.surface.PicRows != [2]int{k % insideSheetWide, k%insideSheetWide + 1} {
 			t.Fatalf("column %d changed the rows %v", k, s.surface.PicRows)
 		}
@@ -199,11 +185,14 @@ func TestTheSpectrogramInsideGoesRound(t *testing.T) {
 			t.Errorf("%d from the left is %d, want %d", x, got, want)
 		}
 	}
-	s.scroll([][]byte{col(1), col(2)})
+	s.scroll([][]byte{col(1)})
+	s.scroll([][]byte{col(2)})
+	s.SurfaceNext(0)
 	if s.surface.PicRows != [2]int{100, 102} {
 		t.Errorf("two columns changed the rows %v", s.surface.PicRows)
 	}
 	s.rolling()
+	s.SurfaceNext(0)
 	if s.surface.PicRows != [2]int{} {
 		t.Error("a new picture says that only some of it changed")
 	}

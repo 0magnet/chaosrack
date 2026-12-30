@@ -27,6 +27,7 @@ type ruttModel struct {
 	cursor            int
 	last              float64 // when the last frame was, in milliseconds
 	buf, verts        []float32
+	colors            []float32 // the lines' own (colorPacked)
 	listened          bool
 
 	heightF     float32
@@ -35,6 +36,7 @@ type ruttModel struct {
 	left, right []float32
 	pastAt      float64 // when it last heard
 	placed      bool    // the lines are colored by their places (RuttEtraLines.Places)
+	sheeted     bool    // they are from the levels of a flat picture inside
 	shown       ruttShown
 }
 
@@ -79,12 +81,13 @@ func (m *ruttModel) knob(id string) float64 {
 // source is what colors the lines.
 func (m *ruttModel) source() int { return RuttLineSource(style.gradientSource, insideColored()) }
 
-// scan is the scan the knobs and the Colors module ask for.
-func (m *ruttModel) scan() videoin.RuttEtra {
+// scan is the scan the knobs and the Colors module ask for, deep one of the depth of the
+// model inside.
+func (m *ruttModel) scan(deep bool) videoin.RuttEtra {
 	s := RuttEtraOf(m.knob)
 	m.placed = RuttColored(m.knob, m.source())
 	if !m.placed {
-		if RuttDeep(m.knob) {
+		if deep {
 			if d := insides.depthNow(); d != nil {
 				set := pictures.settings()
 				insides.bend.Take(set.Bend(InsideWide, InsideHigh))
@@ -129,23 +132,27 @@ func (m *ruttModel) generate() {
 		m.soundLines()
 		return
 	}
-	f, live := cam.picture()
-	if !live {
-		cam.offSay("Rutt-Etra")
-	}
 	l := &m.lines
-	if shown := (ruttShown{f, f.Seq, insides.depthOf, [5]float32{m.linesF, m.dispF, m.threshF, m.contrastF, m.heightF}}); m.placed ||
-		!live || RuttColored(m.knob, m.source()) || shown != m.shown {
-		m.scan().Scan(f, l)
-		shown.relief = insides.depthOf
-		m.shown = shown
+	sheet := insides.sheet()
+	if m.sheeted = sheet != nil; m.sheeted {
+		m.sheetScan(sheet)
+	} else {
+		m.pictureScan()
 	}
 	a, z := l.Aspect, max(m.dispF/2, 0.05)
 	gpu.setGradientRange(-a, a, -1, 1, -z, z)
 	m.colorsSet() // again, for the picture just scanned
-	if m.placed {
+	switch {
+	case m.placed:
 		m.linesDraw(l.Places)
-	} else {
+	case m.sheeted && RuttPictured(m.source(), false):
+		m.colors = m.colors[:0]
+		for _, c := range l.Colors {
+			m.colors = append(m.colors, colorPacked(c))
+		}
+		gpu.ownColorsNext = true
+		m.linesDraw(m.colors)
+	default:
 		// Drawn once its colors are set: the upload draws it.
 		gpu.staticDirty = true
 		gpu.uploadBuffersIndexed(l.Vertices, l.Indices, glctx.Types.Line)
@@ -157,10 +164,39 @@ func (m *ruttModel) generate() {
 	}
 }
 
+// knobsNow are those that a scan is made at.
+func (m *ruttModel) knobsNow() [5]float32 {
+	return [5]float32{m.linesF, m.dispF, m.threshF, m.contrastF, m.heightF}
+}
+
+// pictureScan scans the camera's picture.
+func (m *ruttModel) pictureScan() {
+	f, live := cam.picture()
+	if !live {
+		cam.offSay("Rutt-Etra")
+	}
+	shown := ruttShown{picture: f, seq: f.Seq, relief: insides.depthOf, knobs: m.knobsNow()}
+	if m.placed || !live || RuttColored(m.knob, m.source()) || shown != m.shown {
+		m.scan(RuttDeep(m.knob)).Scan(f, &m.lines)
+		shown.relief = insides.depthOf
+		m.shown = shown
+	}
+}
+
+// sheetScan scans the levels of a flat picture inside.
+func (m *ruttModel) sheetScan(sheet *InsideSheet) {
+	shown := ruttShown{sheet: sheet, relief: sheet.Changes(), knobs: m.knobsNow()}
+	if m.placed || RuttColored(m.knob, m.source()) || shown != m.shown {
+		sheet.Scan(m.scan(false), RuttDeep(m.knob), &m.lines)
+		m.shown = shown
+	}
+}
+
 // ruttShown is what the lines of a picture came from, and while it is the same they are
 // not scanned again.
 type ruttShown struct {
 	picture *videoin.Frame
+	sheet   *InsideSheet
 	seq     uint64
 	relief  int
 	knobs   [5]float32
@@ -200,7 +236,7 @@ func (m *ruttModel) soundLines() {
 	m.sound.Advance(max(frameNowMs-m.last, 0) / 1000)
 	m.last = frameNowMs
 	m.shown = ruttShown{}
-	l := m.sound.Scan(m.scan(), &m.lines)
+	l := m.sound.Scan(m.scan(false), &m.lines)
 	places := l.Ages
 	if m.placed {
 		places = l.Places
@@ -227,7 +263,7 @@ func (m *ruttModel) colorsSet() {
 	switch gl := glctx.GL; {
 	case RuttNoted(style.gradientSource, m.listened), m.placed && RuttColored(m.knob, m.source()):
 		gpu.u.gradientSource.set1i(3)
-	case RuttPictured(m.source(), m.listened) && m.lines.Aspect > 0:
+	case RuttPictured(m.source(), m.listened) && m.lines.Aspect > 0 && !m.sheeted:
 		if !cam.traceBind() {
 			gl.Call("activeTexture", glctx.Types.Texture0.Int()+camUnit)
 			gl.Call("bindTexture", glctx.Types.Texture2D, cam.testTexture())

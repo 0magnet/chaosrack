@@ -183,12 +183,6 @@ func (s *gridStage) draw(p gridStagePass) {
 		}
 		s.framed = paths.framed
 	}
-	value := func(id string) float64 {
-		if p := cellParam(model, id); p != nil {
-			return float64(*p)
-		}
-		return 0
-	}
 	stageNow = s
 	was, center, settled, warm := gpu, sim.centerOffset, sim.centerReady, sim.centerWarmup
 	sim.centerOffset, sim.centerReady = [3]float32{}, true
@@ -217,7 +211,7 @@ func (s *gridStage) draw(p gridStagePass) {
 	if p.routed {
 		defer restoreAudioModulation(pmod.collectAudioModulation(model))
 	}
-	s.run.Set(value)
+	s.run.Set(s.value)
 	if v := viewBeam(); s.run.Fit().Flat && !p.turned {
 		v = beampath.ViewFront
 		g.frame.Rows = [3][3]float64{v.Across, v.Up, v.Toward}
@@ -237,11 +231,19 @@ func (s *gridStage) draw(p gridStagePass) {
 		return
 	}
 	g.frame.Source = style.gradientSource
-	s.figure = s.run.Next(&g.frame, value)
+	s.figure = s.run.Next(&g.frame, s.value)
 	s.fit = p.fitted(s.run.Fit())
 	defer view.cellPose(s.fit, p.aspect, p.turned)()
 	s.traceBegin(s.fit)
 	s.figureDraw(s.figure)
+}
+
+// value is where knob id of the model is.
+func (s *gridStage) value(id string) float64 {
+	if p := cellParam(s.model, id); p != nil {
+		return float64(*p)
+	}
+	return 0
 }
 
 func (p *gridStagePass) fitted(fit GridModelFit) GridModelFit {

@@ -300,3 +300,71 @@ func TestAModelInsideOpensTheCapture(t *testing.T) {
 		}
 	}
 }
+
+// MAP colors the flat pictures inside, all of what is on them. The Rutt-Etra has the same
+// relief of them on every MAP, and scans them without a picture that nothing else shows.
+func TestTheFlatPictureInsideOnEveryMap(t *testing.T) {
+	r, c := toneRack(t, "video")
+	insideControls(r)
+	r.grid.offline = true
+	set(t, r, attractor.InsideModel, "spectrogram")
+	for range 20 {
+		looks(t, r, c, 0.1)
+		insidePicture(t, r)
+	}
+	colored := func(colors, reddest string) {
+		set(t, r, "gradient-colors", colors)
+		looks(t, r, c, 0.05)
+		pix := insidePicture(t, r)
+		red, blue := 0, 0
+		for i := 0; i < len(pix); i += 4 {
+			if int(pix[i]) > int(pix[i+2])+60 {
+				red++
+			}
+			if int(pix[i+2]) > int(pix[i])+60 {
+				blue++
+			}
+		}
+		if got := map[bool]string{true: "red", false: "blue"}[red > blue]; red+blue < 200 || got != reddest {
+			t.Errorf("on MAP %s %d places are red and %d blue", colors, red, blue)
+		}
+	}
+	colored("5", "red")  // heat
+	colored("6", "blue") // blue
+	set(t, r, "mode-select", "ruttetra", attractor.RuttThresh, "0")
+	for range 8 {
+		looks(t, r, c, 0.1)
+		scenePicture(t, r, 80, 60)
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	n := &r.videoIn.inside
+	made, sheet := n.made, r.insideSheet()
+	if sheet == nil {
+		t.Fatal("the Rutt-Etra does not scan its levels")
+	}
+	heights := func(colors string) (out []float64) {
+		r.ctls[r.byID["gradient-colors"]].Value = colors
+		sheet.ColorsSet(n.sheetGradient(r))
+		fig, _ := r.ruttFigure()
+		for _, p := range fig.Points {
+			out = append(out, p[2])
+		}
+		if len(fig.Colors) != len(fig.Points) {
+			t.Errorf("%d points have %d colors", len(fig.Points), len(fig.Colors))
+		}
+		return out
+	}
+	heat := heights("5")
+	if slices.Max(heat)-slices.Min(heat) < 0.3 || !slices.Equal(heat, heights("10")) || !slices.Equal(heat, heights("4")) {
+		t.Error("the relief is flat, or another on another MAP")
+	}
+	changes := sheet.Changes()
+	r.mu.Unlock()
+	looks(t, r, c, 0.2)
+	scenePicture(t, r, 80, 60)
+	r.mu.Lock()
+	if n.made != made || sheet.Changes() == changes {
+		t.Errorf("%d pictures were drawn that nothing shows, and the levels went on: %v", n.made-made, sheet.Changes() != changes)
+	}
+}

@@ -45,6 +45,8 @@ type insideRack struct {
 	made    int // counts the pictures
 	// wantedAt is the frame in which something last read the picture.
 	wantedAt float64
+	// scannedAt is the frame in which the Rutt-Etra last had its lines from the levels.
+	scannedAt float64
 	// pixelsAt and reliefAt are when its pixels and its depth last were.
 	pixelsAt, reliefAt float64
 	pixels             insidePixels
@@ -193,6 +195,10 @@ func (n *insideRack) advance() {
 	}
 	seen := video.monitorOn() && onScreen.moduleOnScreen("video-module")
 	if !seen && frameNowMs-n.wantedAt > insideWantedMS {
+		if insideSheeted(n.model) && frameNowMs-n.scannedAt <= insideWantedMS {
+			n.at = frameNowMs
+			n.listen()
+		}
 		return
 	}
 	n.at = frameNowMs
@@ -281,6 +287,7 @@ func (n *insideRack) draw(wide, high int) {
 	styleWas, cameraWas, passWas, tintWas := style, *view, viewPass, passTint
 	shiftWas, driftWas, phosWas, projWas, pointsWas := gradientShift, paletteDrift.phase, phos.index, gpu.proj, pointCount
 	style, gradientShift, paletteDrift.phase = n.styleNow()
+	colors := insideSheetGradientOf(&style, gradientShift, paletteDrift.phase)
 	phos.index, pointCount = 0, 0
 	viewPass, passTint = GridMax, nil
 	knobs := n.knobsApply()
@@ -329,7 +336,39 @@ func (n *insideRack) draw(wide, high int) {
 	n.stages.frameBegin()
 	n.stages.frame.Picture, n.stages.frame.Cells = InsideNoPicture, 1
 	n.stage.modelSet(n.model)
+	if sheet := n.stage.run.Sheet(); sheet != nil {
+		sheet.ColorsSet(colors)
+	}
 	n.stage.draw(gridStagePass{path: GridMax, aspect: float64(wide) / float64(high), turned: true, sized: n.view.Fit})
+}
+
+// listen runs a flat picture on without drawing it.
+func (n *insideRack) listen() {
+	if n.stage == nil {
+		n.stage = n.stages.stageMade()
+	}
+	n.stages.frameBegin()
+	n.stage.modelSet(n.model)
+	defer n.knobsApply()()
+	n.stage.run.Set(n.stage.value)
+	n.stage.run.Hear(&n.stages.frame)
+	sheet := n.stage.run.Sheet()
+	look, shift, drift := n.styleNow()
+	sheet.ColorsSet(insideSheetGradientOf(&look, shift, drift))
+	sheet.Listen(n.stages.frame.Seconds)
+}
+
+// sheet is the model as a flat picture where that is what the camera has, straight on and
+// with no effect on it, for the Rutt-Etra to scan. Else it is nil.
+func (n *insideRack) sheet() *InsideSheet {
+	if !n.on || !insideSheeted(n.model) || !cam.ready() || !cam.media.Equal(n.canvas) || pictures.up() || !n.viewNow().Straight() {
+		return nil
+	}
+	n.scannedAt = frameNowMs
+	if n.stage == nil || n.stage.model != n.model {
+		n.listen()
+	}
+	return n.stage.run.Sheet()
 }
 
 // knobsApply puts the model's knobs where those of the model inside stand, and is what
