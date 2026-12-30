@@ -272,7 +272,7 @@ func rackStart() (r *rackhost.Rack, stop func(), err error) {
 		stop()
 		return nil, nil, err
 	}
-	return r, stop, nil
+	return r, rackStopOnce(stop), nil
 }
 
 // controlsStart puts r's controls at --set's values.

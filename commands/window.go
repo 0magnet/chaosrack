@@ -87,7 +87,9 @@ func windowCommand(name, short, long string, open func(opt glterm.Options) error
 			buildstamp.FrontEndSet("chaosrack-" + name)
 			opt := WindowOptions(name+" start", "")
 			opt.Font = font
-			return open(opt)
+			err := open(opt)
+			server.RacksStop()
+			return err
 		},
 	}
 	start := &cobra.Command{
@@ -104,7 +106,9 @@ func windowCommand(name, short, long string, open func(opt glterm.Options) error
 			buildstamp.FrontEndSet("chaosrack-" + name)
 			opt := WindowOptions(name+" start", startLine(name, cmd.Flags()))
 			opt.Font = font
-			return open(opt)
+			err := open(opt)
+			server.RacksStop()
+			return err
 		},
 	}
 	for _, c := range []*cobra.Command{term, start} {
