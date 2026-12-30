@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"encoding/base64"
 	"maps"
 	"math"
 	"net/url"
@@ -10,11 +11,12 @@ import (
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/colorspace"
+	"github.com/0magnet/chaosrack/pkg/dynamics"
+	"github.com/0magnet/chaosrack/pkg/looper"
 )
 
 // LinkNow is the rack as a link has it, as the page writes its own: the model, and every
-// control that is off its default. What a link cannot say here, such as Custom's
-// equations, is left out.
+// control that is off its default, and what no one control holds (linkOwnSay).
 func (r *Rack) LinkNow() string {
 	r.scene.mu.Lock()
 	angle := r.scene.angle
@@ -60,6 +62,7 @@ func (r *Rack) LinkNow() string {
 			say(attractor.LookParamKey(model, id), url.QueryEscape(r.ctls[c].Value))
 		}
 	}
+	r.linkOwnSay(model, say, &b)
 	turns, _ := turningAxes(r.value("auto-rotate") != "0", false, true,
 		[3]float64{r.number("rotation-controls-x"), r.number("rotation-controls-y"), r.number("rotation-controls-z")})
 	if !turns {
@@ -226,4 +229,37 @@ func (r *Rack) lookForget(look string, part attractor.LookPart, defaults map[str
 func (r *Rack) numberOf(id string) (float64, bool) {
 	v, err := strconv.ParseFloat(r.value(id), 64)
 	return v, err == nil
+}
+
+// linkOwnSay says what a link carries that no one control holds: the constant swept,
+// Custom's equations, the Player's song and the Looper's layers. Called with r.mu held.
+func (r *Rack) linkOwnSay(model string, say func(key, value string), b *strings.Builder) {
+	switch model {
+	case "bifurcation":
+		flow := r.analyzers.lastFlow
+		idx := -1
+		if v, err := strconv.Atoi(r.value("bif-sweep")); err == nil {
+			idx = v
+		}
+		if id := attractor.BifSweepLink(flow, idx); id != "" {
+			say(attractor.LinkBifSweep, id)
+		}
+		for _, p := range dynamics.Constants(flow) {
+			if c, ok := r.byID[p.ID]; ok && !linkSame(r.ctls[c].Value, r.calib[p.ID]) {
+				say("p."+p.ID, r.ctls[c].Value)
+			}
+		}
+	case "custom":
+		r.customKnobs()
+		r.params.Use(func() { b.WriteString(r.custom.LinkString()) })
+	}
+	s := r.sound
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if song := s.player.file; len(song) > 0 && len(song) <= attractor.PlayerLinkMost {
+		say(attractor.LinkMIDI, base64.RawURLEncoding.EncodeToString(song))
+	}
+	if loop := s.loop.loop.Encode(); len(loop) > 0 && len(loop) <= looper.LinkMost {
+		say(attractor.LinkLoop, base64.RawURLEncoding.EncodeToString(loop))
+	}
 }

@@ -34,10 +34,6 @@ const (
 	playerStartAhead = 0.05
 )
 
-// playerLinkMax is the largest file a link carries: past it, a link would
-// be longer than a browser keeps.
-const playerLinkMax = 1024
-
 // midiPlayer is the song loaded, the notes an agent sent, and the timer
 // that schedules them.
 type midiPlayer struct {
@@ -293,7 +289,7 @@ func (k *keyboard) playNote(midi, vel int, t0, dur float64) *keyVoice {
 
 // linkValue is the file for a link, when it is small enough to carry.
 func (p *midiPlayer) linkValue() string {
-	if len(p.data) == 0 || len(p.data) > playerLinkMax {
+	if len(p.data) == 0 || len(p.data) > PlayerLinkMost {
 		return ""
 	}
 	return base64.RawURLEncoding.EncodeToString(p.data)

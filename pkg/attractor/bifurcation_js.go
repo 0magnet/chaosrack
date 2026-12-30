@@ -25,7 +25,6 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
-	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
@@ -278,7 +277,7 @@ func (b *bifurcation) syncSweepCell() {
 // not Lorenz's first, and the flow's other constants that are off their
 // defaults, which the diagram is drawn at.
 func (b *bifurcation) linkSweepWrite(w *strings.Builder) {
-	if id := bifSweepLink(b.lastFlowMode, b.paramIdx); id != "" {
+	if id := BifSweepLink(b.lastFlowMode, b.paramIdx); id != "" {
 		w.WriteString("&" + LinkBifSweep + "=" + id)
 	}
 	for _, p := range attractorParams[b.lastFlowMode] {
@@ -322,17 +321,3 @@ func (b *bifurcation) appendCursorReadout(host js.Value) {
 func init() {
 	registerGenerate("bifurcation", bif.generateBifurcation)
 }
-
-// bifSweepLink is the id of the constant a diagram of flow sweeps at choice
-// idx, or "" for the one the rack opens on, Lorenz's first.
-func bifSweepLink(flow string, idx int) string {
-	ps := dynamics.Constants(flow)
-	i := SweepParam(ps, idx)
-	if i < 0 || flow == bifFlowDefault && i == SweepParam(ps, -1) {
-		return ""
-	}
-	return ps[i].ID
-}
-
-// bifFlowDefault is the flow the diagram is of until another has been shown.
-const bifFlowDefault = "lorenz"

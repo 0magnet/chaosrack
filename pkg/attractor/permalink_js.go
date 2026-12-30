@@ -118,8 +118,6 @@ func parseModRoute(val string) (paramMod, bool) {
 	return paramMod{channel: sv[0], bands: bands, level: float32(lvl), shape: shape}, true
 }
 
-func permaFmt(v float32) string { return strconv.FormatFloat(float64(v), 'g', 6, 32) }
-
 func paramKey(id string) string { return strings.TrimPrefix(id, run.selectedMode+"-") }
 
 // hashModeToken returns the mode portion of the URL hash (the token before
@@ -242,7 +240,7 @@ func (pe *permalinkState) serializeState() string {
 
 	// Custom mode: the equations + their parameters.
 	if run.selectedMode == "custom" {
-		custom.serializeCustom(&b)
+		b.WriteString(custom.LinkString())
 	}
 
 	writePose(&b)

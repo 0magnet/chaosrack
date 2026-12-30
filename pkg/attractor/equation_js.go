@@ -451,46 +451,6 @@ func (c *customEquation) seedCustomFromMode(mode string) {
 	c.parseCustom()
 }
 
-// serializeCustom appends the custom equations + params to the permalink.
-func (c *customEquation) serializeCustom(b *strings.Builder) {
-	// The flavor first: it decides what the expressions MEAN, and a link that
-	// restored Henon's equations as a flow would restore a different system.
-	// Omitted when false, like every other control at its default.
-	if c.iterate {
-		b.WriteString("&cit=1")
-	}
-	if c.surface {
-		b.WriteString("&csf=1&cex=" + permaFmt(c.extent))
-	}
-	if c.shape {
-		b.WriteString("&csh=1")
-		for _, k := range c.ShapeKnobsNow() {
-			b.WriteString("&" + k.LinkKey + "=" + permaFmt(c.ShapeValue(k)))
-		}
-	}
-	b.WriteString("&eq=")
-	n := 3
-	if c.useW {
-		n = 4
-	}
-	parts := make([]string, n)
-	for i := range n {
-		parts[i] = jsEncodeURI(c.eq[i])
-	}
-	b.WriteString(strings.Join(parts, ";"))
-	for _, name := range c.paramList {
-		if ptr := c.paramVal[name]; ptr != nil {
-			b.WriteString("&cp." + name + "=" + permaFmt(*ptr))
-		}
-	}
-	if c.Kind() == CustomFlow {
-		b.WriteString("&cdt=" + permaFmt(c.dt))
-		if c.RK4() {
-			b.WriteString("&crk=1")
-		}
-	}
-}
-
 // applyCustomEq / applyCustomParam restore permalinked custom state.
 func (c *customEquation) applyCustomEq(val string) {
 	parts := strings.Split(val, ";")
