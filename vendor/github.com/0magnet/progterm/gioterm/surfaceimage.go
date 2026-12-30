@@ -68,6 +68,15 @@ type surfaceDrawnFrame struct {
 	frame uint64
 }
 
+// since is the frame of term the canvas holds, 0 for none or with banded false, when
+// the bands are not of it.
+func (d surfaceDrawnFrame) since(term *glterm.Terminal, banded bool) uint64 {
+	if d.term != term || !banded {
+		return 0
+	}
+	return d.frame
+}
+
 // paintKept paints the bands as last painted, at at, for an image that has
 // not changed since: nothing is compared or copied.
 func (b *bands) paintKept(ops *op.Ops, at image.Point) {

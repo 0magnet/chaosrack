@@ -341,6 +341,9 @@ func loop(w *app.Window, opt glterm.Options, f glterm.Font, windowCloseRequested
 			kept := surfaceDrawnFrame{term, frame}
 			if surface && ts.Confirm == nil && kept == surfaceDrawn && termBands.h == grid.CellH {
 				termBands.paintKept(gtx.Ops, image.Pt(0, stripH))
+			} else if n, changed, ok := term.SurfaceDrawChanges(canvas, surfaceDrawn.since(term, ts.Confirm == nil && termBands.h == grid.CellH)); ok {
+				termBands.paintChanged(gtx.Ops, canvas, image.Pt(0, stripH), grid.CellH, changed)
+				surfaceDrawn = surfaceDrawnFrame{term, n}
 			} else {
 				term.Draw(canvas)
 				if c := ts.Confirm; c != nil {

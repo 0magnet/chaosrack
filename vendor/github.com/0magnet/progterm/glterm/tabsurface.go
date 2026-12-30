@@ -37,6 +37,10 @@ type TabSurface struct {
 	keyReleases bool
 	// frames is the surfaceFrames count at its last frame presented.
 	frames uint64
+	// drawn is the count at the last one drawn, 0 for none, and undrawn what the
+	// frames presented since changed.
+	drawn   uint64
+	undrawn []image.Rectangle
 }
 
 // TabSurfaceEventKind says which of a TabSurfaceEvent's fields is set.
@@ -171,6 +175,7 @@ func (ts *TabSurface) Present(img *image.RGBA, changed []image.Rectangle) {
 		changed = []image.Rectangle{b}
 	}
 	ts.frames = surfaceFrames.Add(1)
+	ts.undrawnAdd(changed)
 	for _, r := range changed {
 		r = r.Intersect(b)
 		for y := r.Min.Y; y < r.Max.Y; y++ {
@@ -228,6 +233,7 @@ func (ts *TabSurface) resize(size image.Point, scale float32) {
 func (ts *TabSurface) draw(dst *image.RGBA, bg *image.Uniform) {
 	ts.mu.Lock()
 	defer ts.mu.Unlock()
+	ts.drawn, ts.undrawn = ts.frames, ts.undrawn[:0]
 	r := ts.shown.Bounds().Intersect(dst.Bounds())
 	for y := r.Min.Y; y < r.Max.Y; y++ {
 		copy(dst.Pix[dst.PixOffset(r.Min.X, y):dst.PixOffset(r.Max.X, y)], ts.shown.Pix[ts.shown.PixOffset(r.Min.X, y):ts.shown.PixOffset(r.Max.X, y)])
@@ -239,6 +245,52 @@ func (ts *TabSurface) draw(dst *image.RGBA, bg *image.Uniform) {
 	if r.Max.Y < d.Max.Y {
 		draw.Draw(dst, image.Rect(d.Min.X, r.Max.Y, min(r.Max.X, d.Max.X), d.Max.Y), bg, image.Point{}, draw.Src)
 	}
+}
+
+// undrawnMost is how many rectangles undrawn keeps before it joins them.
+const undrawnMost = 64
+
+// undrawnAdd notes what a frame changed. Called with mu held.
+func (ts *TabSurface) undrawnAdd(changed []image.Rectangle) {
+	if ts.drawn == 0 {
+		return // the first frame is drawn whole
+	}
+	ts.undrawn = append(ts.undrawn, changed...)
+	if len(ts.undrawn) > undrawnMost {
+		var all image.Rectangle
+		for _, r := range ts.undrawn {
+			all = all.Union(r)
+		}
+		ts.undrawn = append(ts.undrawn[:0], all)
+	}
+}
+
+// SurfaceDrawChanges brings dst, which Draw or this drew frame number since of the
+// surface into, up to the newest frame. It returns that frame's number and the
+// rectangles it drew, or false, having drawn nothing, where only Draw can.
+func (t *Terminal) SurfaceDrawChanges(dst *image.RGBA, since uint64) (frame uint64, drawn []image.Rectangle, ok bool) {
+	ts := t.surface()
+	if ts == nil {
+		return 0, nil, false
+	}
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+	b := ts.shown.Bounds()
+	if since == 0 || since != ts.drawn || b != dst.Bounds() {
+		return 0, nil, false
+	}
+	for _, r := range ts.undrawn {
+		if r = r.Intersect(b); r.Empty() {
+			continue
+		}
+		for y := r.Min.Y; y < r.Max.Y; y++ {
+			from, to := ts.shown.PixOffset(r.Min.X, y), ts.shown.PixOffset(r.Max.X, y)
+			copy(dst.Pix[dst.PixOffset(r.Min.X, y):], ts.shown.Pix[from:to])
+		}
+		drawn = append(drawn, r)
+	}
+	ts.drawn, ts.undrawn = ts.frames, ts.undrawn[:0]
+	return ts.frames, drawn, true
 }
 
 // surfaceShown is the session's open surface, or nil.

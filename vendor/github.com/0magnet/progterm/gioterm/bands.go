@@ -3,6 +3,7 @@ package gioterm
 import (
 	"bytes"
 	"image"
+	"slices"
 
 	"github.com/0magnet/gio/op"
 	"github.com/0magnet/gio/op/clip"
@@ -22,6 +23,12 @@ type bands struct {
 // paint paints img, whose bounds start at the origin, with its top left at
 // at, in bands h pixels high.
 func (b *bands) paint(ops *op.Ops, img *image.RGBA, at image.Point, h int) {
+	b.paintChanged(ops, img, at, h, []image.Rectangle{img.Bounds()})
+}
+
+// paintChanged is paint for an image that has changed only in changed since it was
+// last painted: the other bands are not compared.
+func (b *bands) paintChanged(ops *op.Ops, img *image.RGBA, at image.Point, h int, changed []image.Rectangle) {
 	size := img.Bounds().Size()
 	if h <= 0 || size.X <= 0 || size.Y <= 0 {
 		return
@@ -33,7 +40,7 @@ func (b *bands) paint(ops *op.Ops, img *image.RGBA, at image.Point, h int) {
 	for i := range n {
 		r := image.Rect(0, i*h, size.X, min((i+1)*h, size.Y))
 		px := img.Pix[r.Min.Y*img.Stride : r.Max.Y*img.Stride]
-		if b.pix[i] == nil || !bytes.Equal(b.pix[i], px) {
+		if b.pix[i] == nil || rectsOverlap(changed, r) && !bytes.Equal(b.pix[i], px) {
 			// A copy, as Gio may still be reading the band it replaces.
 			band := image.NewRGBA(image.Rect(0, 0, size.X, r.Dy()))
 			copy(band.Pix, px)
@@ -46,4 +53,8 @@ func (b *bands) paint(ops *op.Ops, img *image.RGBA, at image.Point, h int) {
 		cl.Pop()
 		off.Pop()
 	}
+}
+
+func rectsOverlap(rs []image.Rectangle, with image.Rectangle) bool {
+	return slices.ContainsFunc(rs, with.Overlaps)
 }
