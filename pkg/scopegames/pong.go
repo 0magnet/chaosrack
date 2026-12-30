@@ -174,6 +174,13 @@ func (p *Pong) Seize(left bool, pos float64) {
 	}
 }
 
+// Pointer moves the paddle on the side of a pointer that is x of the way across the
+// picture and y of the way down it. The reach is a little more than the picture, so a
+// drag in the middle gets to the court's corners.
+func (p *Pong) Pointer(x, y float64) {
+	p.Seize(x < 0.5, max(-1, min((0.5-y)*2*1.3, 1)))
+}
+
 // Strokes is the frame as blanked-beam strokes, each a polyline of x, y
 // pairs: court border, a dashed net, detached score marks, paddles, ball —
 // and nothing between them; the retrace is blanked, as a real scope's z-axis

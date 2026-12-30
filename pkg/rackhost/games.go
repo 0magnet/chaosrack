@@ -68,11 +68,13 @@ type games struct {
 	pong    scopegames.Pong
 	// pongArmed is a hand having played a paddle, which lets Pong be heard.
 	pongArmed bool
-	now       func() time.Time // the clock the games step on
-	last      time.Time
-	frac      float64
-	frame     int // the frame stepping within a look, for its blips' wait
-	blips     []blip
+	// held is a hand on the scene with Pong on it, which has a paddle.
+	held  bool
+	now   func() time.Time // the clock the games step on
+	last  time.Time
+	frac  float64
+	frame int // the frame stepping within a look, for its blips' wait
+	blips []blip
 	// strings are the Played String's touches sounding (stringvoice.go), and
 	// strokeCount the last one taken.
 	strings     []stringVoice
@@ -368,3 +370,27 @@ func (r *Rack) GameKey(key string, down bool) bool {
 
 // sounding reports whether a blip or a string is.
 func (g *games) sounding() bool { return len(g.blips)+len(g.strings) > 0 }
+
+// gamePointer has a hand on the scene drag Pong's paddles, each on its half, and
+// reports whether that is all the hand does.
+func (r *Rack) gamePointer(w, h int, x, y float64, kind string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	s := r.sound
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	g := &s.games
+	switch kind {
+	case "up", "up-shift":
+		held := g.held
+		g.held = false
+		return held
+	case "down":
+		g.held = r.model() == "pong" && w > 0 && h > 0
+	}
+	if g.held {
+		g.pongArmed = true
+		g.pong.Pointer(x/float64(w), y/float64(h))
+	}
+	return g.held
+}

@@ -166,27 +166,11 @@ func (p *pongGame) wireInput() {
 // keys use) so the machine hands over immediately.
 func (p *pongGame) pointerPaddle(cx, cy float64) {
 	r := glctx.Canvas.Call("getBoundingClientRect")
-	h := r.Get("height").Float()
-	if h <= 0 {
+	w, h := r.Get("width").Float(), r.Get("height").Float()
+	if w <= 0 || h <= 0 {
 		return
 	}
-	fy := (cy - r.Get("top").Float()) / h
-	// A little gain so mid-screen gestures reach the court's corners even
-	// when the fitted court doesn't span the full canvas height.
-	y := (0.5 - fy) * 2 * pongH * 1.3
-	if y > pongH {
-		y = pongH
-	}
-	if y < -pongH {
-		y = -pongH
-	}
-	if cx < r.Get("left").Float()+r.Get("width").Float()/2 {
-		p.PadL = y
-		p.HumanL = scopegames.PongHuman
-	} else {
-		p.PadR = y
-		p.HumanR = scopegames.PongHuman
-	}
+	p.Pointer((cx-r.Get("left").Float())/w, (cy-r.Get("top").Float())/h)
 }
 
 // beep plays one classic square blip (hit 459 Hz, wall 226 Hz, point
