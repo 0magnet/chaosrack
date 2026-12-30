@@ -38,6 +38,7 @@ type beamState struct {
 	hzEl   js.Value
 	hzText string
 	hzAt   float64 // when it was last measured
+	hzSays func(hz float64) string
 }
 
 var beam beamState
@@ -129,11 +130,20 @@ func beamGenerate(mode string, fn func()) {
 	beam.readout(mode)
 }
 
+// beamHzShortFrom is with how many readouts of a figure the line has room for no more
+// than a half display.
+const beamHzShortFrom = 3
+
 // appendReadout puts the circuit's frequency on mode's readout line
 // (liveReadoutHost), built fresh with each panel.
 func (b *beamState) appendReadout(host js.Value) {
 	b.hzText, b.hzAt = "", 0
-	b.hzEl = liveReadout(host, "hz", dispFullChars, BeamHzText(0), doc("ro.hz"))
+	chars, says := dispFullChars, BeamHzText
+	if len(figureReadouts.els) >= beamHzShortFrom {
+		chars, says = dispHalfChars, beamHzShort
+	}
+	b.hzSays = says
+	b.hzEl = liveReadout(host, "hz", chars, says(0), doc("ro.hz"))
 }
 
 // readout measures the circuit — the beam's speed over the figure's length,
@@ -154,7 +164,7 @@ func (b *beamState) readout(mode string) {
 			hz = beamSpeed() / total
 		}
 	}
-	if s := BeamHzText(hz); s != b.hzText {
+	if s := b.hzSays(hz); s != b.hzText {
 		b.hzText = s
 		setDotText(b.hzEl, s)
 	}

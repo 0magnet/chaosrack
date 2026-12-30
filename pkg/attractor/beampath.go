@@ -257,3 +257,20 @@ func BeamHzText(hz float64) string {
 	}
 	return ">9999999"
 }
+
+// beamHzShort is it in a half display: two or three figures, and thousands with a k.
+func beamHzShort(hz float64) string {
+	switch {
+	case !(hz > 0) || math.IsInf(hz, 0):
+		return "--"
+	case hz < 9.995:
+		return strconv.FormatFloat(hz, 'f', 2, 64)
+	case hz < 99.95:
+		return strconv.FormatFloat(hz, 'f', 1, 64)
+	case hz < 9999.5:
+		return strconv.FormatFloat(hz, 'f', 0, 64)
+	case hz < 999.5e3:
+		return strconv.FormatFloat(hz/1000, 'f', 0, 64) + "k"
+	}
+	return ">1M"
+}

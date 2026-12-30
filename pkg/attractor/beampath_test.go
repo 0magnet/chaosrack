@@ -92,6 +92,14 @@ func TestBeamHzFitsItsDisplay(t *testing.T) {
 			t.Errorf("BeamHzText(%v) = %q: longer than a full display", c.hz, got)
 		}
 	}
+	for hz, want := range map[float64]string{
+		0: "--", 0.971: "0.97", 9.996: "10.0", 66: "66.0", 99.96: "100", 440.4: "440",
+		9999.4: "9999", 12345: "12k", 999499: "999k", 1e6: ">1M",
+	} {
+		if got := beamHzShort(hz); got != want || len(got) > dispHalfChars {
+			t.Errorf("beamHzShort(%v) = %q, want %q", hz, got, want)
+		}
+	}
 }
 
 // A step over many segments lands where as many small ones do, those with no
