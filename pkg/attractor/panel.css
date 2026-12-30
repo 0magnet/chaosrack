@@ -2051,7 +2051,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .info-find .cr-find-in{width:100%;}
 .info-found{display:none;white-space:normal;}
 .finding .info-found{display:block;}
-.finding>:is(.info-model,.info-manual){display:none!important;}
+.finding>:is(.info-model,.info-manual){display:none;}
 /* The search for the panel's controls (panelsearch.js). */
 .rack-find{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:3px 4px;border-radius:3px;}
 .rack-find.on{background:rgba(255,255,255,.28);}
@@ -2075,7 +2075,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .cr-find-say{padding:5px 8px;color:#ffcf66;font:12px/1.45 'B612 Mono',monospace;}
 .cr-find-mark{position:fixed;z-index:100000;box-sizing:border-box;pointer-events:none;border:3px solid #ffb400;border-radius:6px;
   background:rgba(255,180,0,.14);box-shadow:0 0 14px 3px rgba(255,180,0,.55);}
-@media (pointer:coarse){.cr-find-in{font-size:16px;height:28px;}.cr-find-row{padding:8px;}}
+@media (pointer:coarse){input.cr-find-in{font-size:16px;height:28px;}div.cr-find-row{padding:8px;}}
 #rack-manual nav .cr-find-in{width:calc(100% - 16px);margin:0 8px 8px;}
 #rack-manual nav.finding>:not(.brand,.cr-find-in,.nav-found){display:none;}
 .info-model{margin-bottom:12px;white-space:normal;}
