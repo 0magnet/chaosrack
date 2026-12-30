@@ -349,7 +349,7 @@ var rackPortraits = map[string]rackPortrait{
 		link: "lw=2", warm: 6, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("quatjulia-i", 0, -0.3),
 	},
 	"kleinian":      {link: "lw=2", warm: 3, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("kleinian-ai", 0, 0.05)},
-	"dla":           {link: "lw=2", warm: 3, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("dla-grow", 8000, 500)},
+	"dla":           {link: "lw=2&z=20", warm: 3, seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("dla-grow", 8000, 500)},
 	"fractalcurve":  {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractalcurve-bend", 1, 0)},
 	"roughwave":     {link: "z=20&lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("roughwave-rough", 0.7, 0.2)},
 	"fractaltree":   {link: "lw=2", seconds: 12, still: 0, loopPx: 360, whole: true, move: swingKnob("fractaltree-angle", 45, 20)},

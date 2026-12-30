@@ -194,7 +194,7 @@ var unfelt = []struct{ ids, why string }{
 	{"syn-name", "names the preset being saved"},
 	{"syn-outl", "holds a frozen curve as text"},
 	{"measure-mode water-touch grid-back basins-hand escape-hand lyapunovmap-hand buddhabrot-hand mandelbulb-hand mandelbox-hand quatjulia-hand", "waits for the mouse on the picture"},
-	{"looks-", "says how a look comes, or is the projector's (looks_test.go)"},
+	{"looks-bank looks-store looks-change looks-length looks-start looks-chain looks-every looks-carry looks-shape", "says how a look comes, or is the projector's (looks_test.go)"},
 	{"look-pad-", "brings its look on the next bar (looks_test.go)"},
 	{"xy-lag", "is for a source of one channel, and a native capture has two"},
 	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},

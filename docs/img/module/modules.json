@@ -1078,23 +1078,23 @@
     "mode": "lorenz",
     "controls": [
       {
-        "label": "002.5400.0",
+        "label": "000.113066.1",
         "title": "4.12.1.a · Timing / fps / LED readout / Frames a second sustained over the last window — the reciprocal of the MEAN frame, so a hitch counts against it"
       },
       {
-        "label": "366.7433.3",
+        "label": "13066.113066.1",
         "title": "4.12.1.c · Timing / min / LED readout / Shortest frame in the window, in ms — which is the display's own interval, since nothing renders faster than vsync"
       },
       {
-        "label": "000.0380.40",
+        "label": "000.013040.10",
         "title": "4.12.2.b · Timing / late / LED readout / Percentage of frames that missed the display's interval by half again or more.\nThis is the number that corresponds to visible hesitation; the frame rate alone does not."
       },
       {
-        "label": "17.3000.50",
+        "label": "19.0004.80",
         "title": "4.12.3.a · Timing / model / LED readout / Milliseconds a frame spent ISSUING the model's draw calls.\nA WebGL call queues a command and returns without waiting for pixels, so this reads far below what the model really costs — the GPU and compositor share of it is in REST.\nUseful for what it does catch: geometry rebuilt every frame instead of cached."
       },
       {
-        "label": "01.80 TBC",
+        "label": "02.20 TBC",
         "title": "4.12.3.c · Timing / scope / LED readout / Milliseconds a frame spent building the scope's sweep and handing it to the canvas.\nLike MODEL this is the issuing cost, not the rasterizing one — a canvas stroke records a path and returns — so the tube's raster lands in REST."
       },
       {
@@ -1106,7 +1106,7 @@
   {
     "id": "video",
     "label": "Video",
-    "title": "5.1 · Video — a monitor for pictures of every kind: public TV stations, videos and photos of your own, a screen or a window, the camera, a folder of the server's, and test patterns.\nIt shares its bay with the Radio, as one receiver. Each has controls of its own and works without the other, so the Radio can play while the monitor shows a camera or a test pattern.\nWhat is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.\nIts sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last.\nTV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.\nSome stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so.\nTV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them.\nA still picture stands in for a video wherever one is used. It stays until TUNE turns, so a folder of photos can be gone through with the knob. It is a PNG, JPEG, WebP or GIF, or an AVIF where the browser reads it.\nA photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown.\nWhat follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest.\nA native rack has the folder given with --videos on HOST, its videos through ffmpeg and its pictures at up to 640 by 480, the camera on CAM and the test patterns on TEST. AVIF there needs ffmpeg too. TV, FILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST alone.",
+    "title": "5.1 · Video — a monitor for pictures of every kind: public TV stations, videos and photos of your own, a screen or a window, the camera, a folder of the server's, and test patterns.\nIt shares its bay with the Radio, as one receiver. Each has controls of its own and works without the other, so the Radio can play while the monitor shows a camera or a test pattern.\nWhat is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.\nIts sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last.\nTV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.\nSome stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so.\nTV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them.\nA still picture stands in for a video wherever one is used. It stays until TUNE turns, so a folder of photos can be gone through with the knob. It is a PNG, JPEG, WebP or GIF, or an AVIF where the browser reads it.\nA photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown.\nWhat follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest.\nA native rack has TV through ffmpeg, which has to be installed, the folder given with --videos on HOST, videos by ffmpeg, the camera on CAM, the test patterns on TEST and the rack's models on MODEL. Pictures are at most 640 by 480 there, and AVIF needs ffmpeg too.\nFILE and SCREEN are for the page in a browser, also where it draws its panel itself (/hybrid/). The page at /canvas/ has TEST and MODEL alone.",
     "image": "docs/img/module/video.jpg",
     "mode": "lorenz",
     "controls": [
@@ -1116,7 +1116,7 @@
       },
       {
         "label": "band",
-        "title": "5.6.1 · Band — where the picture comes from: TV, public stations; FILE, videos and pictures of your own; SCREEN, a screen, a window or a tab; CAM, the camera; HOST, the folder of chaosrack serve --videos;\nTEST, test patterns made by the rack itself, for the Video scopes and the picture's effects. What is on stays on until something is put on from the new band. The rack opens on FILE"
+        "title": "5.6.1 · Band — where the picture comes from: TV, public stations; FILE, videos and pictures of your own; SCREEN, a screen, a window or a tab; CAM, the camera; HOST, the folder of chaosrack serve --videos;\nTEST, test patterns made by the rack itself, for the Video scopes and the picture's effects; MODEL, a model of the rack, drawn out of sight, which the Inside module turns and sizes. What is on stays on until something is put on from the new band. The rack opens on FILE"
       },
       {
         "label": "country",
@@ -1124,7 +1124,7 @@
       },
       {
         "label": "kind",
-        "title": "5.6.3 · Kind — what the stations show, as the list has it: news, music, education, weather and so on, or all of them. Click its display for the list"
+        "title": "5.6.3 · Kind — what the stations show, as the list has it: news, music, education, weather and so on, or all of them. On the band MODEL it is the category whose models TUNE has. Click its display for the list"
       },
       {
         "label": "load",
@@ -1132,7 +1132,7 @@
       },
       {
         "label": "tune",
-        "title": "5.7.2 · Tune — the station, the video, the picture or the test pattern. It goes on when the knob rests"
+        "title": "5.7.2 · Tune — the station, the video, the picture, the test pattern or the model. It goes on when the knob rests"
       },
       {
         "label": "pos",
@@ -1150,7 +1150,7 @@
       },
       {
         "label": "find",
-        "title": "5.8.1 · Find — on TV, words of a station's name: Search leaves TUNE only those. On FILE and HOST, Search goes to the next video or picture with this in its name.\nOr paste the address of a video or a picture, such as https://example.com/clip.mp4, or of an HLS stream, which ends in .m3u8, and press Enter. It plays on the FILE band, after the videos loaded there, with its sound if SOUND is on. No link carries it.\nAn address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server. Elsewhere the monitor may show it alone, without sound, effects or models.\nThe address of a web page, as a YouTube page's, plays only on the page of chaosrack serve --page-links, which finds the video on it. Elsewhere the status line says that it is a page"
+        "title": "5.8.1 · Find — on TV, words of a station's name: Search leaves TUNE only those. On FILE and HOST, Search goes to the next video or picture with this in its name.\nOr paste the address of a video or a picture, such as https://example.com/clip.mp4, or of an HLS stream, which ends in .m3u8, and press Enter. It plays on the FILE band, after the videos loaded there, with its sound if SOUND is on. No link carries it.\nAn address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server. Elsewhere the monitor may show it alone, without sound, effects or models.\nThe address of a web page, as a YouTube page's, plays only with --page-links, given to chaosrack serve or to a native rack, which finds the video on it. Elsewhere the status line says that it is a page"
       },
       {
         "label": "seek",
@@ -1181,7 +1181,7 @@
   {
     "id": "radio",
     "label": "Radio",
-    "title": "5.9 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them.\nChoose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air.\nA station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.\nServed by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.\nThe station on air is in the page's link, as station= and its directory id, so a link opens on that station.\nFIND also takes the address of a sound or of a stream, and plays it as a station.\nIt shares its bay with the Video, as one receiver. Each has controls of its own and works without the other, but one of the two is heard at a time: whichever was put on last.\nFILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders.\nA native rack plays no stations. On FILE it plays the folders given with --music, wav files by itself and other kinds if ffmpeg is installed. BAND stays at FILE there, and TUNE turns through the songs: the one it rests on goes on air.",
+    "title": "5.9 · Radio — a tuner for internet radio stations from the Radio Browser directory (radio-browser.info), played into the rack in place of what it was listening to, together with the rack's own instruments, so every model draws them.\nChoose a country and an area, and optionally a name or genre. The stations found stand on the dial: on FM or AM at the frequency their name gives, as WRR 101.1 FM does, and the rest on NET in order of name. Tuning to one puts it on air.\nA station plays here only if it lets other sites read its sound (CORS), as most do; one that does not says so, and chaosrack serve --stream relays it from the page's own site.\nServed by chaosrack serve, the page asks the directory through its own server, which waits out the directory's busy spells and keeps its answers for every page it serves.\nThe station on air is in the page's link, as station= and its directory id, so a link opens on that station.\nFIND also takes the address of a sound or of a stream, and plays it as a station.\nIt shares its bay with the Video, as one receiver. Each has controls of its own and works without the other, but one of the two is heard at a time: whichever was put on last.\nFILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders.\nA native rack plays stations and addresses through ffmpeg, which has to be installed. Without it the status line says so. Its FILE band has the folders given with --music, wav files played by itself and other kinds by ffmpeg. It takes no files loaded or dropped.\nA rack that draws its own panel in a browser (/canvas/ and /gio/) shows the stations on the dial and plays none.",
     "image": "docs/img/module/radio.jpg",
     "mode": "lorenz",
     "controls": [
@@ -1225,7 +1225,7 @@
       },
       {
         "label": "find",
-        "title": "5.12.1 · Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches.\nOr paste the address of a sound, such as https://example.com/song.mp3 or a station's stream, and press Enter: it goes on air, by itself on the dial. A file has POS and LOOP and goes off at its end. A stream runs on. MEM stores it on a preset, and the page's link carries it as radio=. A link's address waits until POWER is pressed.\nAn address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server.\nThe address of a web page, as a SoundCloud, Bandcamp or YouTube page's, plays only on the page of chaosrack serve --page-links, which finds the sound on it. An album's tracks then stand on the dial in their order and play one after another. Elsewhere the status line says that it is a page"
+        "title": "5.12.1 · Find — a station's name, or a genre such as jazz or news. A name is tried first, then a genre. Enter searches.\nOr paste the address of a sound, such as https://example.com/song.mp3 or a station's stream, and press Enter: it goes on air, by itself on the dial. A file has POS and LOOP and goes off at its end. A stream runs on. MEM stores it on a preset, and the page's link carries it as radio=. A link's address waits until POWER is pressed.\nAn address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server.\nThe address of a web page, as a SoundCloud, Bandcamp or YouTube page's, plays only with --page-links, given to chaosrack serve or to a native rack, which finds the sound on it. An album's tracks then stand on the dial in their order and play one after another. Elsewhere the status line says that it is a page"
       },
       {
         "label": "seek",
@@ -5851,6 +5851,79 @@
       {
         "label": "cal",
         "title": "18.3.3 · Cal — whether the microphone's own response is taken off what it heard, once LOAD CAL has read the file that came with it"
+      }
+    ]
+  },
+  {
+    "id": "inside",
+    "label": "Inside",
+    "title": "18.5 · Inside — a model of the rack as the picture of the Video bay, and how it is turned there.\nThe model is drawn out of sight and is then what a station or a video is: it is on the monitor and on the Video model's plane, the Rutt-Etra scans it, and the Broadcast, the Picture's effects, KEY, BEHIND, SKIN, SRC's video, the shaders and the Video scopes have it.\nIt is a second model, apart from the one on the screen. Its own knobs stand where they are when it is first chosen, and the bank beside MODEL turns those of the model on the screen alone. TRAIL, SPEED and PAUSE are for both.\nIt moves only as the model itself does, as these knobs and their routes on the Mod matrix turn it, and as the rack turns what shows it. A model that is drawn from the sound listens to the rack, whatever the model on the screen does.\nThe bay's band MODEL has the same models on TUNE, and KIND picks their category.\nWhat there can be only one of is not among them, such as a game, a terminal or the desk, and neither are the models drawn from this very picture: Video, Rutt-Etra, Color Cloud, Waveform 3-D and Slow-scan TV. Popcorn is not there either, as it walks out of any picture. Scanimate is there with its text.\nIt is drawn while something shows it. Its sound is not heard; Model Out plays the model on the screen.",
+    "image": "docs/img/module/inside.jpg",
+    "mode": "lorenz",
+    "controls": [
+      {
+        "label": "model",
+        "title": "18.5.1 · Model — which model is the picture. Turned from off it puts the Video bay's BAND on MODEL and takes the place of what is on. It goes back to off when something else is put on there, or with the bay's POWER"
+      },
+      {
+        "label": "size",
+        "title": "18.5.2 · Size — how large the model is in the picture, in percent. At 100 all of it fits",
+        "positions": [
+          {
+            "label": "10",
+            "title": "10 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "400",
+            "title": "400 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "frame",
+        "title": "18.5.3 · Frame — what the model inside is turned against, while the Video plane or the Rutt-Etra shows it and is turned itself. With any other model on the screen the two are the same"
+      },
+      {
+        "label": "x",
+        "title": "18.6.1 · X — turns the model inside about the line across, in degrees from where it opens",
+        "positions": [
+          {
+            "label": "-180",
+            "title": "-180 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "180",
+            "title": "180 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "y",
+        "title": "18.6.2 · Y — turns the model inside about the upright, in degrees from where it opens",
+        "positions": [
+          {
+            "label": "-180",
+            "title": "-180 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "180",
+            "title": "180 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
+      },
+      {
+        "label": "z",
+        "title": "18.6.3 · Z — turns the model inside about the line toward you, in degrees from where it opens",
+        "positions": [
+          {
+            "label": "-180",
+            "title": "-180 — the lowest this knob goes; turned fully counter-clockwise"
+          },
+          {
+            "label": "180",
+            "title": "180 — the highest this knob goes; turned fully clockwise"
+          }
+        ]
       }
     ]
   }

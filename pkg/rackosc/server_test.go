@@ -81,7 +81,7 @@ func TestAnswerMatchesAddresses(t *testing.T) {
 		{Message{"/chaosrack/auto-rotate", []any{false}}, "auto-rotate", "0"},
 		{Message{"/chaosrack/auto-rotate", []any{float32(1)}}, "auto-rotate", "1"},
 		{Message{"/chaosrack/model", []any{"aizawa"}}, "bay-1-sel-all", "aizawa"},
-		{Message{"/chaosrack/model", []any{int32(1)}}, "bay-1-sel-all", "lorenz"}, // the catalog's order
+		{Message{"/chaosrack/model", []any{int32(1)}}, "bay-1-sel-all", "rossler"}, // the catalog's order
 		{Message{"/chaosrack/model/next", nil}, "bay-1-sel-all", "aizawa"},
 		{Message{"/chaosrack/bay-1-sel-all/norm", []any{float32(0)}}, "bay-1-sel-all", "lorenz"},
 	} {
