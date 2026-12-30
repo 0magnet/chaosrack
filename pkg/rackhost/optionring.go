@@ -70,7 +70,31 @@ func (r *Rack) findOptionRing(c *racktui.Control, value string, box [4]float64, 
 		}
 		return ring, true
 	}
-	return optionRing{}, false
+	return r.findWaveRing(c, value, box, lo, hi)
+}
+
+// findWaveRing is the ring of a selector whose options are drawn round it as waves,
+// and one that is no wave (OFF) by its name.
+func (r *Rack) findWaveRing(c *racktui.Control, value string, box [4]float64, lo, hi int) (optionRing, bool) {
+	ring, waves := optionRing{lit: -1, unlit: -1}, 0
+	for i := lo; i < hi; i++ {
+		it, k := r.pic.Items[i], len(ring.items)
+		if it == nil || it.Ink == nil || !inside(it, box) || k == len(c.Options) {
+			continue
+		}
+		if it.Path != "" {
+			waves++
+		} else if it.Text == "" || it.FontFace != "" || !strings.EqualFold(it.Text, labelOf(c, c.Options[k])) {
+			continue
+		}
+		if c.Options[k] == value {
+			ring.lit = *it.Ink
+		} else {
+			ring.unlit = *it.Ink
+		}
+		ring.items = append(ring.items, i)
+	}
+	return ring, waves > 0 && len(ring.items) == len(c.Options) && ring.lit >= 0 && ring.unlit >= 0
 }
 
 // lightOptions lights the word of c's value in the ring and dims the rest.

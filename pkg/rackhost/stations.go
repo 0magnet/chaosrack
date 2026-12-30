@@ -213,16 +213,32 @@ var findSearchTitles = map[string]string{"Radio": "Search — look for stations"
 // findShow writes text in the field of module's FIND.
 func (r *Rack) findShow(module, text string) {
 	i := r.findItem(module)
-	if i < 0 {
+	if i < 0 || text == "" && r.fieldHintShow(i) {
 		return
 	}
 	it := *r.pic.Items[i]
-	ink := 0xd8dde2
+	ink := fieldInk
 	it.Text, it.Ink, it.FontFace, it.FontSize = "", &ink, "chakra", it.H*0.55
 	if text != "" {
 		it.Text = " " + textEnd(text, int(it.W/(it.FontSize*0.55))-1)
 	}
 	r.setItemAlways(i, &it)
+}
+
+// fieldHintShow puts back what the empty field of item i says in its place, as the page
+// has it, and reports whether it says anything.
+func (r *Rack) fieldHintShow(i int) bool {
+	if i >= len(r.cat.Picture.Items) {
+		return false
+	}
+	hint := r.cat.Picture.Items[i]
+	if hint == nil || strings.TrimSpace(hint.Text) == "" {
+		return false
+	}
+	it := *r.pic.Items[i]
+	it.Text, it.Ink, it.FontFace, it.FontSize = hint.Text, hint.Ink, hint.FontFace, hint.FontSize
+	r.setItemAlways(i, &it)
+	return true
 }
 
 // textEnd is the last n characters of text, which is where an address says which

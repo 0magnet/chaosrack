@@ -112,8 +112,11 @@ func (r *Rack) presetText(id string) {
 	if text == "" && id == presetSaved {
 		text = presetNone
 	}
+	if text == "" && r.fieldHintShow(at) {
+		return
+	}
 	it := *r.pic.Items[at]
-	ink := 0xd8dde2
+	ink := fieldInk
 	it.Ink, it.FontFace, it.FontSize, it.Text = &ink, "chakra", 9.6, " "+text
 	r.setItem(at, &it)
 }

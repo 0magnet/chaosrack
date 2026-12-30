@@ -60,6 +60,8 @@ func (r *Rack) textSet(id, v string) {
 		r.televisionFind()
 	case id == presetName:
 		r.presetText(id)
+	case id == synthPresetField || id == attractor.OutlineFrozenID:
+		r.fieldShow(id, v)
 	case id == stlPath:
 		if v == "" {
 			return
@@ -75,6 +77,34 @@ func (r *Rack) textSet(id, v string) {
 		r.refigure.Store(true)
 	}
 }
+
+// fieldShow writes text in the field of text control id, or what the field says in its
+// place when it is empty.
+func (r *Rack) fieldShow(id, text string) {
+	box, ok := r.pic.Ctls[id]
+	if !ok {
+		return
+	}
+	for i, hint := range r.cat.Picture.Items {
+		if hint == nil || hint.Text == "" || hint.Border == nil || hint.FontFace == "dmd" || hint.FontFace == "dseg" || !inside(hint, box) {
+			continue
+		}
+		if text == "" {
+			r.fieldHintShow(i)
+			return
+		}
+		it, ink := *r.pic.Items[i], fieldInk
+		it.Ink, it.Text = &ink, text
+		if hint.FontSize > 0 {
+			it.Text = textEnd(text, int(hint.W/(hint.FontSize*0.6))-1)
+		}
+		r.setItem(i, &it)
+		return
+	}
+}
+
+// fieldInk is the color of a word typed in a field.
+const fieldInk = 0xd8dde2
 
 // stlFileMax is the largest STL file read: five million triangles, and the
 // model draws some twenty thousand of them.

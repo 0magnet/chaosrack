@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -48,8 +49,9 @@ func (r *Rack) colorLEDs() {
 		*p = &n
 		return true
 	}
+	dots := r.ledColorDots()
 	for i, it := range r.pic.Items {
-		if it == nil {
+		if it == nil || slices.Contains(dots, i) {
 			continue
 		}
 		c := *it
@@ -59,7 +61,49 @@ func (r *Rack) colorLEDs() {
 			r.setItem(i, &c)
 		}
 	}
+	for k, i := range dots {
+		r.ledColorDotShow(i, k < len(attractor.LEDColors) && attractor.LEDColors[k].Name == want.Name)
+	}
 	for id := range r.reads {
 		r.displayLight(&r.ctls[r.byID[id]])
 	}
+}
+
+// ledColorDots are the items of the colors round the knob of the LED color, in the
+// table's order. Each is in its own color, whatever the readouts are in.
+func (r *Rack) ledColorDots() (out []int) {
+	box, ok := r.pic.Ctls["led-color"]
+	if !ok {
+		return nil
+	}
+	for i, it := range r.pic.Items {
+		if it != nil && it.Round != 0 && it.Fill != nil && it.W < ledColorDotUnder && strings.Contains(it.Title, " — ") && !it.Pointer() && inside(it, box) {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// ledColorDotUnder is what a dot is narrower than, and ledColorDotRing how wide the ring
+// round the chosen one is (panel.css .dot-active), in the picture's pixels.
+const (
+	ledColorDotUnder = 12
+	ledColorDotRing  = 1.5
+)
+
+// ledColorDotShow has the dot of item i in a white ring, or in none.
+func (r *Rack) ledColorDotShow(i int, chosen bool) {
+	it := r.pic.Items[i]
+	if (it.Border != nil) == chosen {
+		return
+	}
+	c, by := *it, float64(ledColorDotRing)
+	if c.Border = nil; chosen {
+		white := 0xffffff
+		c.Border = &white
+	} else {
+		by = -by
+	}
+	c.X, c.Y, c.W, c.H = c.X-by, c.Y-by, c.W+2*by, c.H+2*by
+	r.setItem(i, &c)
 }
