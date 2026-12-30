@@ -3,6 +3,7 @@ package rackhost
 import (
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -120,22 +121,34 @@ func sameGlow(a, b *int) bool {
 	return (a == nil) == (b == nil) && (a == nil || *a == *b)
 }
 
-// OptionAt is the selector and the option of it whose name stands at x, y round
-// its knob, where a click chooses it.
+// OptionAt is the selector and the option of it whose name, or whose color, stands at x, y
+// round its knob, where a click chooses it.
 func (r *Rack) OptionAt(x, y float64) (id, value string, ok bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	x, y = r.stand.catalogPoint(x, y)
+	return r.optionAt(r.stand.catalogPoint(x, y))
+}
+
+// optionAt is OptionAt in the catalog's places. Called with r.mu held.
+func (r *Rack) optionAt(x, y float64) (id, value string, ok bool) {
+	at := func(i int) bool {
+		it := r.pic.Items[i]
+		return it != nil && x >= it.X && x <= it.X+it.W && y >= it.Y && y <= it.Y+it.H
+	}
 	for id, rg := range r.optRings {
 		box, shown := r.pic.Ctls[id]
 		if !shown || x < box[0] || x > box[0]+box[2] || y < box[1] || y > box[1]+box[3] {
 			continue
 		}
 		for k, item := range rg.items {
-			it := r.pic.Items[item]
-			if options := r.ctls[r.byID[id]].Options; k < len(options) && x >= it.X && x <= it.X+it.W && y >= it.Y && y <= it.Y+it.H {
+			if options := r.ctls[r.byID[id]].Options; k < len(options) && at(item) {
 				return id, options[k], true
 			}
+		}
+	}
+	for k, i := range r.ledColorDots() {
+		if at(i) && k < len(attractor.LEDColors) {
+			return "led-color", attractor.LEDColors[k].Name, true
 		}
 	}
 	return "", "", false

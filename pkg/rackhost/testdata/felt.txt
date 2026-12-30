@@ -365,6 +365,7 @@ room-slot
 rotation-controls-x
 rotation-controls-y
 rotation-controls-z
+rutt-paints
 scope-chan
 scope-focus
 scope-grat

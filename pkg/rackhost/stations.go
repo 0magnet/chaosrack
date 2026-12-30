@@ -228,10 +228,10 @@ func (r *Rack) findShow(module, text string) {
 // fieldHintShow puts back what the empty field of item i says in its place, as the page
 // has it, and reports whether it says anything.
 func (r *Rack) fieldHintShow(i int) bool {
-	if i >= len(r.cat.Picture.Items) {
+	if i >= len(r.recorded) {
 		return false
 	}
-	hint := r.cat.Picture.Items[i]
+	hint := r.recorded[i]
 	if hint == nil || strings.TrimSpace(hint.Text) == "" {
 		return false
 	}

@@ -85,7 +85,7 @@ func (r *Rack) fieldShow(id, text string) {
 	if !ok {
 		return
 	}
-	for i, hint := range r.cat.Picture.Items {
+	for i, hint := range r.recorded {
 		if hint == nil || hint.Text == "" || hint.Border == nil || hint.FontFace == "dmd" || hint.FontFace == "dseg" || !inside(hint, box) {
 			continue
 		}

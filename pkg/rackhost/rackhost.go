@@ -100,6 +100,7 @@ type Rack struct {
 	// then the bank as the page draws it for the model chosen; inBank is the
 	// controls drawn in the region now, and calib what each was captured at.
 	outside    int
+	recorded   []*rackpic.Item // those as the catalog has them, whatever the rack writes on them
 	outsideBox map[string][4]float64
 	inBank     map[string]bool
 	calib      map[string]string
@@ -358,6 +359,7 @@ func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 			}
 		}
 	}
+	r.recorded = slices.Clone(p.Items)
 	p.Ctls = r.outsideBox
 	r.findCaps()
 	r.calibrate(0, r.outside, func(string) bool { return true }, nil)

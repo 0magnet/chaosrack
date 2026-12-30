@@ -130,7 +130,8 @@ func TestTheDifferencesAgreeWithTheTrials(t *testing.T) {
 	}
 }
 
-// Every control outside the model bank has been tried (felt.txt, from a run of
+// Every control outside the model bank, but for the knobs of a model inside, which stand for
+// the model's own, has been tried (felt.txt, from a run of
 // TestControlsAreFelt), or has a line that says why not.
 func TestEveryControlIsAccountedFor(t *testing.T) {
 	r, err := New()
@@ -148,7 +149,7 @@ func TestEveryControlIsAccountedFor(t *testing.T) {
 	inBank := controlOwners(t)
 	var accounted []string
 	for _, c := range r.ctls {
-		if _, model := inBank[c.ID]; model || unfeltReason(c.ID) != "" {
+		if _, model := inBank[c.ID]; model || bankOnly(c.ID) || r.paging.insideOf[c.ID] != "" || unfeltReason(c.ID) != "" {
 			delete(felt, c.ID)
 			continue
 		}

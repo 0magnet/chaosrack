@@ -30,7 +30,7 @@ func buttonLike(it *rackpic.Item) bool {
 // or a control no larger than about it.
 func (r *Rack) buttonTaken(it *rackpic.Item) bool {
 	x, y := it.X+it.W/2, it.Y+it.H/2
-	if r.markAt(x, y) != "" || r.handAt(x, y) != "" {
+	if _, _, option := r.optionAt(x, y); option || r.markAt(x, y) != "" || r.handAt(x, y) != "" {
 		return true
 	}
 	b, ok := r.pic.Ctls[r.controlAt(x, y)]

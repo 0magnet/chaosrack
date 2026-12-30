@@ -3,6 +3,7 @@ package rackhost
 import (
 	"testing"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/controlsurface"
 )
@@ -66,5 +67,20 @@ func TestOptionAt(t *testing.T) {
 	}
 	if _, _, ok := r.OptionAt(-5, -5); ok {
 		t.Error("an option off the panel")
+	}
+}
+
+// A click on a color round the LED color's knob chooses it.
+func TestALEDColorIsChosenByItsDot(t *testing.T) {
+	r := newRack(t)
+	dots := r.ledColorDots()
+	if len(dots) != len(attractor.LEDColors) {
+		t.Fatalf("%d dots for %d colors", len(dots), len(attractor.LEDColors))
+	}
+	for k, i := range dots {
+		it := r.pic.Items[i]
+		if id, v, _ := r.OptionAt(it.X+it.W/2, it.Y+it.H/2); id != "led-color" || v != attractor.LEDColors[k].Name {
+			t.Errorf("at %s: %s %s", attractor.LEDColors[k].Name, id, v)
+		}
 	}
 }
