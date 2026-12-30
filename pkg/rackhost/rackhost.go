@@ -207,9 +207,11 @@ type Rack struct {
 	saveDir string
 	// still is STILL, views the Presets module, and pressed what the button just pressed
 	// does with no lock held (Act).
-	still   stillShot
-	views   presetDeck
-	pressed func() error
+	still stillShot
+	views presetDeck
+	// measured is MEASURE.
+	measured figureMeasure
+	pressed  func() error
 	// persistSaved is where PERSIST's E last wrote its STL (persistexport.go).
 	persistSaved string
 	// video is the scene as live video, nil without --video-out (videoout.go).
@@ -659,6 +661,8 @@ func (r *Rack) set(id, value string) error {
 		}
 	case "modmx-dest", "modmx-depth", "modmx-src", "modmx-shape":
 		r.modSet(id)
+	case attractor.MeasureControl:
+		r.measured.Turned()
 	case presetSaved:
 		if err := r.set(presetName, v); err != nil {
 			return err
@@ -1728,6 +1732,9 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	heard.tubeView(&o.View, inLat, float64(w)/float64(max(h, 1))/shape)
 	s.scale, s.framed = o.View.Scale, o.Fit
 	s.bands.drawn(key, g.n, inLat, o)
+	r.mu.Lock()
+	r.measureDrawn(key, g.n <= 1 && !inLat, fig, o, farthest(o.Fit, attractor.BoundsMid(o.Fit)))
+	r.mu.Unlock()
 	cut := fore.cutAt(key, s.framing.reach, rec.panelOver())
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
 	worn := skinWorn{skin: skin, key: key, shader: shd, fig: fig, o: o, roll: s.roll, cut: cut}
@@ -1975,6 +1982,9 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 	}
 	if kind != "wheel" && r.gamePointer(w, h, x, y, kind) {
 		r.sound.tell()
+		return nil
+	}
+	if r.measurePointer(w, h, x, y, kind) {
 		return nil
 	}
 	if kind != "wheel" && r.shaderPointer(w, h, x, y, kind) {

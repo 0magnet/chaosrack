@@ -118,6 +118,9 @@ func (r *Rack) SceneFrameAmong(w, h int, around image.Rectangle) (*sceneframe.Fr
 	r.mu.Unlock()
 	if powered {
 		f.Cells = append(f.Cells, r.gridMarkCells(w, h, recording)...)
+		if pic := r.measurePicture(w, h); pic != nil && !recording {
+			f.Cells = append(f.Cells, noteCell(pic, pic.Rect))
+		}
 	}
 	now := r.sound.now()
 	r.scene.mu.Lock()

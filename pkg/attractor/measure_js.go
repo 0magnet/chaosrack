@@ -22,6 +22,7 @@ package attractor
 // frame, through the same matrix as the figure, so it turns with it.
 
 import (
+	"fmt"
 	"math"
 	"strconv"
 	"syscall/js"
@@ -32,25 +33,12 @@ import (
 	"github.com/go-gl/mathgl/mgl32"
 )
 
-// measureResult is one measurement: two points (a distance) or three (an
-// angle at the middle one).
-type measureResult struct {
-	pts []measure.P
-}
-
 var meas struct {
+	Measuring
 	scene     measure.Scene
 	sceneSeq  uint64
 	sceneMode string
 	sceneOK   bool
-
-	pending []measure.P
-	results []measureResult
-	unit    float64
-	unitTag string // which measurement the unit is
-
-	hover    measure.Snapped
-	hovering bool
 
 	overlay js.Value
 	ctx     js.Value
@@ -58,23 +46,12 @@ var meas struct {
 	w, h    float64
 }
 
-// measureSnapPx is how near a point a press must land to take it.
-const measureSnapPx = 14
-
 // measureMode is MODE's position: 0 off, 1 distance, 2 angle.
 func measureMode() int {
-	if !measurableModel(run.selectedMode) {
+	if !MeasureServes(run.selectedMode) {
 		return 0 // armed, but under a model it does not serve: off
 	}
 	return max(selectAt("measure-mode"), 0)
-}
-
-// measurePoints is how many points MODE's measurement takes.
-func measurePoints() int {
-	if measureMode() == 2 {
-		return 3
-	}
-	return 2
 }
 
 // measureScene is the figure as measurable, rebuilt when the figure was.
@@ -129,7 +106,7 @@ func measureSnap(clientX, clientY float64) (measure.Snapped, bool) {
 	if !ok {
 		return measure.Snapped{}, false
 	}
-	return s.Snap(float64(cx), float64(cy), measureProject(float64(w), float64(h)), measureSnapPx)
+	return s.Snap(float64(cx), float64(cy), measureProject(float64(w), float64(h)), MeasureReach)
 }
 
 // measurePick takes the point under a press, if MODE is armed and one is
@@ -139,75 +116,36 @@ func measurePick(clientX, clientY float64) bool {
 	if !ok {
 		return false
 	}
-	meas.pending = append(meas.pending, p.P)
-	if len(meas.pending) >= measurePoints() {
-		r := measureResult{pts: meas.pending}
-		meas.results = append(meas.results, r)
-		meas.pending = nil
-		if len(r.pts) == 2 && meas.unit == 0 {
-			if d := measure.Dist(r.pts[0], r.pts[1]); d > 0 {
-				meas.unit, meas.unitTag = d, string(rune('A'+(len(meas.results)-1)%26))
-			}
-		}
-	}
+	meas.Take(p.P, measureMode())
 	return true
 }
 
 // measureHover moves the ring that shows which point a press would take.
 func measureHover(clientX, clientY float64) {
 	if measureMode() == 0 {
-		meas.hovering = false
+		meas.Hover(measure.Snapped{}, false)
 		return
 	}
-	meas.hover, meas.hovering = measureSnap(clientX, clientY)
-	if meas.hovering {
+	p, near := measureSnap(clientX, clientY)
+	meas.Hover(p, near)
+	if near {
 		setCanvasCursor("crosshair")
 	} else {
 		setCanvasCursor("")
 	}
 }
 
-// measureClear forgets every measurement and the unit.
-func measureClear() {
-	meas.pending, meas.results, meas.unit = nil, nil, 0
-}
-
 // measureModelChanged forgets the measurements: they were of another figure.
 func measureModelChanged() {
 	if meas.sceneMode != "" && meas.sceneMode != run.selectedMode {
-		measureClear()
+		meas.Clear()
 	}
-}
-
-// measureText is a measurement as it reads: a distance as a ratio to the
-// unit, named when it has a name; an angle in degrees, named likewise.
-func measureText(r measureResult) string {
-	f := func(x float64) string { return strconv.FormatFloat(x, 'f', 4, 64) }
-	if len(r.pts) == 3 {
-		a := measure.Angle(r.pts[0], r.pts[1], r.pts[2])
-		if name, ok := measure.RecognizeAngle(a); ok {
-			return name
-		}
-		return strconv.FormatFloat(a, 'f', 2, 64) + "°"
-	}
-	d := measure.Dist(r.pts[0], r.pts[1])
-	if meas.unit <= 0 {
-		return f(d)
-	}
-	x := d / meas.unit
-	if name, ok := measure.Recognize(x); ok {
-		if name == "1" {
-			return "1 (unit)"
-		}
-		return name + "  " + f(x)
-	}
-	return f(x)
 }
 
 // drawMeasureOverlay draws the measurements over the figure, each frame
 // while there are any or MODE is armed.
 func drawMeasureOverlay() {
-	active := measureMode() != 0 || len(meas.results) > 0 || len(meas.pending) > 0
+	active := meas.Shown(measureMode())
 	if !active && !meas.drawn {
 		return
 	}
@@ -246,112 +184,37 @@ func drawMeasureOverlay() {
 	g.Set("lineWidth", 1.5)
 	g.Set("font", "13px ui-monospace, monospace")
 	g.Set("textBaseline", "middle")
-	dot := func(p measure.P, rad float64, color string, fill bool) {
-		x, y, ok := proj(p)
-		if !ok {
+	for _, k := range meas.Marks(proj, measureMode()) {
+		measureMarkDraw(g, k)
+	}
+}
+
+// measureMarkDraw draws k with g.
+func measureMarkDraw(g js.Value, k MeasureMark) {
+	ink := fmt.Sprintf("#%02x%02x%02x", k.Color[0], k.Color[1], k.Color[2])
+	switch {
+	case k.Text != "":
+		g.Set("fillStyle", "rgba(0,0,0,0.65)")
+		tw := g.Call("measureText", k.Text).Get("width").Float()
+		g.Call("fillRect", k.X-3, k.Y-9, tw+6, 18)
+		g.Set("fillStyle", ink)
+		g.Call("fillText", k.Text, k.X, k.Y)
+	case k.Radius > 0:
+		g.Call("beginPath")
+		g.Call("arc", k.X, k.Y, k.Radius, 0, 2*math.Pi)
+		if k.Filled {
+			g.Set("fillStyle", ink)
+			g.Call("fill")
 			return
 		}
-		g.Call("beginPath")
-		g.Call("arc", x, y, rad, 0, 2*math.Pi)
-		if fill {
-			g.Set("fillStyle", color)
-			g.Call("fill")
-		} else {
-			g.Set("strokeStyle", color)
-			g.Call("stroke")
-		}
-	}
-	label := func(x, y float64, text, color string) {
-		g.Set("fillStyle", "rgba(0,0,0,0.65)")
-		tw := g.Call("measureText", text).Get("width").Float()
-		g.Call("fillRect", x-3, y-9, tw+6, 18)
-		g.Set("fillStyle", color)
-		g.Call("fillText", text, x, y)
-	}
-	const (
-		cDist  = "#5ee7ff"
-		cAngle = "#ffd166"
-		cPend  = "#ff8a5c"
-	)
-	var lines []string
-	for i, res := range meas.results {
-		text := measureText(res)
-		tag := string(rune('A' + i%26))
-		lines = append(lines, tag+"  "+text)
-		color := cDist
-		if len(res.pts) == 3 {
-			color = cAngle
-		}
-		g.Set("strokeStyle", color)
-		g.Call("beginPath")
-		ok := true
-		for k, p := range res.pts {
-			x, y, in := proj(p)
-			ok = ok && in
-			if k == 0 {
-				g.Call("moveTo", x, y)
-			} else {
-				g.Call("lineTo", x, y)
-			}
-		}
-		if !ok {
-			continue
-		}
+		g.Set("strokeStyle", ink)
 		g.Call("stroke")
-		for _, p := range res.pts {
-			dot(p, 3, color, true)
-		}
-		if len(res.pts) == 3 {
-			// The angle's arc at its vertex, on screen.
-			bx, by, _ := proj(res.pts[1])
-			ax, ay, _ := proj(res.pts[0])
-			cx, cy, _ := proj(res.pts[2])
-			a0, a1 := math.Atan2(ay-by, ax-bx), math.Atan2(cy-by, cx-bx)
-			d := math.Remainder(a1-a0, 2*math.Pi)
-			g.Call("beginPath")
-			g.Call("arc", bx, by, 22, a0, a0+d, d < 0)
-			g.Call("stroke")
-			label(bx+26*math.Cos(a0+d/2), by+26*math.Sin(a0+d/2), tag+" "+text, color)
-			continue
-		}
-		ax, ay, _ := proj(res.pts[0])
-		bx, by, _ := proj(res.pts[1])
-		// Beside the line rather than on its middle, where two lines that
-		// cross (the vesica's chord and its line of centers) would put
-		// both labels in one place: off to the line's right-hand or upper
-		// side, along its normal.
-		nx, ny := -(by - ay), bx-ax
-		if l := math.Hypot(nx, ny); l > 0 {
-			nx, ny = nx/l, ny/l
-		}
-		if ny > 0 || (ny == 0 && nx < 0) {
-			nx, ny = -nx, -ny
-		}
-		if nx < -0.3 {
-			nx, ny = -nx, -ny
-		}
-		label((ax+bx)/2+nx*16+2, (ay+by)/2+ny*16, tag+" "+text, color)
-	}
-	for _, p := range meas.pending {
-		dot(p, 4, cPend, true)
-	}
-	if meas.hovering && measureMode() != 0 {
-		dot(meas.hover.P, 7, "#ffffff", false)
-		if x, y, ok := proj(meas.hover.P); ok {
-			label(x+10, y+12, measure.KindNames[meas.hover.Kind], "#cccccc")
-		}
-	}
-	// The list, top left: every measurement, the unit, and what MODE is
-	// waiting for.
-	head := []string{"MEASURE  " + []string{"off", "distance: 2 points", "angle: 3 points, the vertex second"}[measureMode()]}
-	if meas.unit > 0 {
-		head = append(head, "unit = "+meas.unitTag)
-	}
-	if n := len(meas.pending); n > 0 {
-		head = append(head, strconv.Itoa(n)+" of "+strconv.Itoa(measurePoints())+" picked")
-	}
-	for i, l := range append(head, lines...) {
-		label(12, 20+float64(i)*20, l, map[bool]string{true: "#ffffff", false: "#bfe9ff"}[i < len(head)])
+	default:
+		g.Set("strokeStyle", ink)
+		g.Call("beginPath")
+		g.Call("moveTo", k.X, k.Y)
+		g.Call("lineTo", k.X1, k.Y1)
+		g.Call("stroke")
 	}
 }
 
@@ -376,19 +239,14 @@ func measureCell() js.Value {
 	// Turning it off ends a half-picked measurement; the finished ones stay
 	// until C or a change of model.
 	dom.On(dom.Doc.Call("getElementById", "measure-mode"), "change", func(js.Value, []js.Value) any {
-		meas.pending = nil
+		meas.Turned()
 		if measureMode() == 0 {
-			meas.hovering = false
 			setCanvasCursor("")
 		}
 		return nil
 	})
 	return c
 }
-
-// measurableModel is whether MEASURE serves a model: the figures of lines,
-// the geometry models, which have no clock and so no Speed.
-func measurableModel(mode string) bool { return modeInfo[mode].Class == ClassGeometry }
 
 // measureModeRing is MODE's positions round its dial.
 var measureModeRing = []string{"off", "dist", "ang"}
@@ -398,25 +256,11 @@ func registerMeasureTrio() {
 	// U: the last distance is the unit. 1: forget the unit (the next
 	// distance becomes it). C: clear everything measured.
 	trioPrograms["measure-mode"] = trioProgram{
-		keys: []string{"U", "1", "C"},
-		help: []string{doc("trio.measure-mode=0"), doc("trio.measure-mode=1"), doc("trio.measure-mode=2")},
-		press: func(i int) {
-			switch i {
-			case 0:
-				for k := len(meas.results) - 1; k >= 0; k-- {
-					if r := meas.results[k]; len(r.pts) == 2 {
-						meas.unit, meas.unitTag = measure.Dist(r.pts[0], r.pts[1]), string(rune('A'+k%26))
-						break
-					}
-				}
-			case 1:
-				meas.unit = 0
-			default:
-				measureClear()
-			}
-		},
+		keys:  []string{"U", "1", "C"},
+		help:  []string{doc("trio.measure-mode=0"), doc("trio.measure-mode=1"), doc("trio.measure-mode=2")},
+		press: meas.Key,
 		lit: func() int {
-			if meas.unit > 0 {
+			if meas.Unit() {
 				return 0
 			}
 			return -1

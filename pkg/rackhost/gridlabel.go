@@ -165,6 +165,9 @@ func (r *Rack) sceneNotesDraw(m *rackpic.Image) {
 	}
 	marks := r.sceneNotes(m.W, m.H)
 	r.colorKeyDraw(m)
+	if pic := r.measurePicture(m.W, m.H); pic != nil {
+		notePicture(m, pic, image.Point{})
+	}
 	gridLabelMu.Lock()
 	defer gridLabelMu.Unlock()
 	for _, k := range marks {

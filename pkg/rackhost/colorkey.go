@@ -156,11 +156,15 @@ func (r *Rack) colorKeyDraw(m *rackpic.Image) {
 	if pic == nil {
 		return
 	}
-	at := colorKeyAt(m.W)
+	notePicture(m, pic, colorKeyAt(m.W).Min)
+}
+
+// notePicture lays pic, whose colors its alpha is in already, over m with its corner at at.
+func notePicture(m *rackpic.Image, pic *image.RGBA, at image.Point) {
 	for y := range pic.Rect.Dy() {
 		for x := range pic.Rect.Dx() {
 			c := pic.Pix[pic.PixOffset(x, y):]
-			o := m.Px[3*((at.Min.Y+y)*m.W+at.Min.X+x):]
+			o := m.Px[3*((at.Y+y)*m.W+at.X+x):]
 			for i := range 3 {
 				o[i] = c[i] + uint8(int(o[i])*(255-int(c[3]))/255) //nolint:gosec // 0 to 255
 			}

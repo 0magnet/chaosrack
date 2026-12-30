@@ -198,6 +198,10 @@ func (c *Canvas) clicked(x, y float64) {
 
 // hoverAt notes the cell, and the lamp or pin, under at.
 func (c *Canvas) hoverAt(at image.Point, x, y float64) {
+	if h, ok := c.sceneActor.(SceneHoverer); ok && c.onScene(x, y) {
+		w, high, sx, sy := c.sceneAt(x, y)
+		h.SceneHover(w, high, sx, sy)
+	}
 	if !image.Pt(int(x), int(y)).In(c.content) {
 		c.hover, c.hoverControl = -1, -1
 		return

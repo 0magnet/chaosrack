@@ -222,7 +222,7 @@ func buildCategoryRow(label string, claimed map[string]bool) []js.Value {
 	if mc := measureCell(); mc.Truthy() && len(mo) >= 2 {
 		var figures []string
 		for _, m := range own {
-			if measurableModel(m) && !runsOnSpeed(m) {
+			if MeasureServes(m) && !runsOnSpeed(m) {
 				figures = append(figures, m)
 			}
 		}
