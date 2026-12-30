@@ -220,9 +220,13 @@ func (r *planeRun) told() (ends []uint8, exponents []float32) {
 	return ends, exponents
 }
 
+// planeFew is the fewest places that a run has, if there are more.
+const planeFew = 8
+
 // planeStart is the run of the next places of c.
 func (c *Chart) planeStart() *planeRun {
-	s := c.Next(fieldcode.Wide)
+	// A coarse round is cut up smaller, for every core to have some of it.
+	s := c.Next(min(max(c.Side*c.Side/runtime.GOMAXPROCS(0), planeFew), fieldcode.Wide))
 	x, y := make([]float64, s.Count), make([]float64, s.Count)
 	for i := range x {
 		at := c.startAt(s.From + i)

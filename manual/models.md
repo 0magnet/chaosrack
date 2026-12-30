@@ -5692,7 +5692,7 @@ The cross is where the two knobs stand in the rack now, and beside the map is th
 Press on the map and drag, and the two knobs go there. They are the flow's own knobs: choose that flow with MODEL, and it stands at the setting you picked. With HAND at go the rack changes to the flow by itself when you let the mouse button go. Come back to the Knob Map and the cross is where you left the knobs.
 FLOW has seventeen flows and ten maps. X and Y say which of its constants go across and up, and their names and ends are written along the map. The other constants are as the rack has them: set the Lorenz's β on the Lorenz, and its Knob Map is another.
 MID X, ZOOM X, MID Y and ZOOM Y choose the part of each knob's range that is shown. Black is past the end of a knob.
-The map comes coarse at first and gets finer by itself. RUN is how long each place is followed. HEIGHT lifts chaos into hills, and SHADE darkens faint chaos and slow rests.
+The map comes coarse at first and gets finer by itself. Without a graphics card, as on the native rack, that is a few large squares within a second, shapes you can read after five, and minutes until it is as fine as it gets. RUN is how long each place is followed. HEIGHT lifts chaos into hills, and SHADE darkens faint chaos and slow rests.
 
 What is counted is the largest Lyapunov exponent: how fast two runs that begin side by side part, as a logarithm for one unit of time, or for one step of a map.
 EXP under the knobs has it for the cross. More than 0 is chaos, 0 is a round of a flow, less than 0 a rest. A map that goes round between a few places has less than 0 too, and is told from a rest by whether it moves.
