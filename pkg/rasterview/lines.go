@@ -71,6 +71,9 @@ func (v View) modelRecord(p projector, vertices []float32, indices []uint16, g G
 	if len(v.Lights) == n {
 		m.Mesh.Lights = slices.Clone(v.Lights)
 	}
+	if len(v.Dwells) == n {
+		m.Mesh.Dwells = v.Dwells
+	}
 	if indices != nil {
 		m.Mesh.Indices = indices
 	} else {

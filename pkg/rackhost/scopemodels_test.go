@@ -153,7 +153,8 @@ func TestLineSOverlaysTheSection(t *testing.T) {
 	}
 	gold := 0
 	for i := 0; i+2 < len(img.Px); i += 3 {
-		if near(img.Px[i:i+3], [3]uint8{255, 204, 38}) {
+		// Of any light: a crossing far from the last is a fast beam's, as on the page.
+		if p := img.Px[i : i+3]; p[0] > 50 && near(p, [3]uint8{p[0], uint8(0.8 * float64(p[0])), uint8(0.15 * float64(p[0]))}) {
 			gold++
 		}
 	}

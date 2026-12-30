@@ -124,6 +124,7 @@ func DrawSpan(pts [][3]float64, lo, hi int, o DrawOptions) *image.RGBA {
 	o = o.withDefaults()
 	img := frameImage(o)
 	v, view := o.place(pts)
+	view.Dwells = trailDwells(pts)
 	view.Render(img, v, SpanIndices(len(v)/3, lo, hi), o.Gradient)
 	return img
 }

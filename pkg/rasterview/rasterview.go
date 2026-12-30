@@ -103,6 +103,9 @@ type View struct {
 	// colors are that much brighter, and the brighter lines are over the
 	// dimmer, as on a tube. None, and every vertex is as bright.
 	Lights []float32
+	// Dwells are how long the beam lingers at each vertex of a trail, 1 being as long as
+	// on the whole (linedraw.StepDwells): the colors are that much brighter.
+	Dwells []float32
 	// Cut leaves out one side of a plane.
 	Cut Cut
 	// Spill, when set, is how far past the frame what Record takes may reach, in its
@@ -422,6 +425,13 @@ func cameraAt(pic *image.RGBA, x, y float64, pw, ph int) [3]float32 {
 // light dims each vertex's color by the beam's light there and gives indices in
 // the order to draw them in, both as they are where there are no lights.
 func (v View) light(colors [][3]float32, indices []uint16) []uint16 {
+	if len(v.Dwells) == len(colors) {
+		for i := range colors {
+			for k := range colors[i] {
+				colors[i][k] = min(colors[i][k]*v.Dwells[i], 1)
+			}
+		}
+	}
 	if len(v.Lights) != len(colors) {
 		return indices
 	}

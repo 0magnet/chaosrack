@@ -9,6 +9,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/conway"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/geom"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/rasterview"
 )
 
@@ -204,8 +205,24 @@ func DrawFigure(f Figure, lo, hi int, o DrawOptions) *image.RGBA {
 		idx = SpanIndices(len(f.Points), lo, hi)
 	}
 	view.Lights = f.Lights
+	if f.Lights == nil && f.Colors == nil && f.Kind != FigureLines {
+		view.Dwells = trailDwells(f.Points)
+	}
 	view.RenderColors(img, v, idx, o.Gradient, f.Ages, f.Colors)
 	return img
+}
+
+// trailDwells is the dwell of a trail at each of pts, as the page has it for whatever it
+// draws from a trail (uploadDwell).
+func trailDwells(pts [][3]float64) []float32 {
+	steps := make([]float32, len(pts))
+	for i := range steps[min(1, len(steps)):] {
+		a, b := pts[i], pts[i+1]
+		dx, dy, dz := b[0]-a[0], b[1]-a[1], b[2]-a[2]
+		steps[i+1] = float32(math.Sqrt(dx*dx + dy*dy + dz*dz))
+	}
+	linedraw.StepDwells(steps)
+	return steps
 }
 
 // surfacePicture is the picture s is drawn with, g's where it has none.

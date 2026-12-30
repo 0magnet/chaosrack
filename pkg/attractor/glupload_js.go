@@ -228,8 +228,7 @@ func (r *renderer) uploadDwell(vertices []float32, n int) {
 		r.sendDwell()
 		return
 	}
-	// mean step distance (squared math avoided: one sqrt per point)
-	var total float32
+	r.dwell.buf[0] = 0
 	for i := 1; i < n; i++ {
 		a, b := (i-1)*4, i*4
 		dx := vertices[b] - vertices[a]
@@ -237,22 +236,8 @@ func (r *renderer) uploadDwell(vertices []float32, n int) {
 		dz := vertices[b+2] - vertices[a+2]
 		d := float32(math.Sqrt(float64(dx*dx + dy*dy + dz*dz)))
 		r.dwell.buf[i] = d
-		total += d
 	}
-	mean := total / float32(n-1)
-	if mean <= 0 {
-		mean = 1e-6
-	}
-	r.dwell.buf[0] = 1
-	for i := 1; i < n; i++ {
-		w := mean / (r.dwell.buf[i] + mean*0.15) // 1.0 at mean speed, ≤~6.7 when parked
-		if w > 1.8 {
-			w = 1.8
-		} else if w < 0.25 {
-			w = 0.25
-		}
-		r.dwell.buf[i] = w
-	}
+	linedraw.StepDwells(r.dwell.buf)
 	r.sendDwell()
 }
 

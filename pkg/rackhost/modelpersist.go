@@ -139,7 +139,9 @@ func (s *scene) persistFrame(frame *sceneframe.Frame, key string, pl persistLook
 	for i := range frame.Cells[0].Lines.Models {
 		m := &frame.Cells[0].Lines.Models[i]
 		if fig == nil || len(m.Mesh.Vertices) > len(fig.Vertices) {
-			fig, u = &m.Mesh, m.Uniforms
+			mesh := m.Mesh
+			mesh.Dwells = nil // a kept line is as bright all along
+			fig, u = &mesh, m.Uniforms
 		}
 	}
 	mp := &sceneframe.ModelPersist{Clear: fresh}
