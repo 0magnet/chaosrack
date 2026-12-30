@@ -25,6 +25,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/0magnet/chaosrack/pkg/cmdfs"
+	"github.com/0magnet/chaosrack/pkg/ffmpeg"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 )
 
@@ -210,8 +211,7 @@ func videoCodec(ext string) (v, a []string) {
 		if crf <= 0 {
 			crf = 30
 		}
-		return []string{"-c:v", "libvpx-vp9", "-crf", strconv.Itoa(crf), "-b:v", "0", "-row-mt", "1", "-pix_fmt", "yuv420p"},
-			[]string{"-c:a", "libopus", "-b:a", "160k"}
+		return ffmpeg.WebMArgs(crf)
 	}
 	if crf <= 0 {
 		crf = 18
@@ -251,7 +251,7 @@ func startVideo(ctx context.Context, name string, w, h, fps int, pixfmt string) 
 	args = append(append(args, vc...), v.part)
 	v.cmd = exec.CommandContext(ctx, ffmpegPath(), args...) //nolint:gosec // fixed arguments and the user's own output name
 	v.cmd.Stderr = &v.msg
-	ownGroup(v.cmd)
+	ffmpeg.OwnGroup(v.cmd)
 	in, err := v.cmd.StdinPipe()
 	if err != nil {
 		return nil, err
@@ -364,7 +364,7 @@ func (v *videoOut) finish(fps int) error {
 	mux := exec.CommandContext(v.ctx, ffmpegPath(), args...) //nolint:gosec // fixed arguments and the user's own output name
 	var msg bytes.Buffer
 	mux.Stderr = &msg
-	ownGroup(mux)
+	ffmpeg.OwnGroup(mux)
 	err := mux.Run()
 	os.Remove(v.part) //nolint:errcheck,gosec // muxed, or failed either way
 	if err != nil {

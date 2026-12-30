@@ -64,27 +64,50 @@ func Out(i int) string {
 // Start runs ffmpeg with args and outs outputs until ctx ends, or this process
 // does, as its pipes go then. More than one output is not to be had on Windows.
 func Start(ctx context.Context, outs int, args ...string) (*Run, error) {
+	r, _, err := start(ctx, outs, false, args)
+	return r, err
+}
+
+// StartFed runs ffmpeg with args on what is written to in, its pipe:0, until in is
+// closed. It gives way to other programs and is left alone by the terminal's Ctrl+C.
+func StartFed(ctx context.Context, args ...string) (r *Run, in io.WriteCloser, err error) {
+	return start(ctx, 0, true, args)
+}
+
+func start(ctx context.Context, outs int, fed bool, args []string) (*Run, io.WriteCloser, error) {
 	bin, err := Find()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	ctx, stop := context.WithCancel(ctx)
 	r := &Run{stop: stop, said: headBuffer{most: saidMost}}
+	fail := func(err error) (*Run, io.WriteCloser, error) {
+		r.endsClose()
+		stop()
+		return nil, nil, err
+	}
 	args = append([]string{"-nostdin", "-hide_banner", "-loglevel", "error"}, args...)
 	r.cmd = exec.CommandContext(ctx, bin, args...) //nolint:gosec // no shell, and each caller names a file or an address as one argument
 	r.cmd.WaitDelay, r.cmd.Stderr = endWait, &r.said
-	first, err := r.cmd.StdoutPipe()
-	if err != nil {
-		stop()
-		return nil, err
+	var in io.WriteCloser
+	if fed {
+		OwnGroup(r.cmd)
+		if in, err = r.cmd.StdinPipe(); err != nil {
+			return fail(err)
+		}
 	}
-	r.Outs = []io.Reader{first}
-	for i := 1; i < outs; i++ {
+	for i := range outs {
+		if i == 0 {
+			first, err := r.cmd.StdoutPipe()
+			if err != nil {
+				return fail(err)
+			}
+			r.Outs = []io.Reader{first}
+			continue
+		}
 		read, write, err := os.Pipe()
 		if err != nil {
-			r.endsClose()
-			stop()
-			return nil, err
+			return fail(err)
 		}
 		r.Outs, r.ends = append(r.Outs, read), append(r.ends, read)
 		r.cmd.ExtraFiles = append(r.cmd.ExtraFiles, write)
@@ -94,11 +117,12 @@ func Start(ctx context.Context, outs int, args ...string) (*Run, error) {
 		write.Close() //nolint:errcheck,gosec // the child has its own
 	}
 	if err != nil {
-		r.endsClose()
-		stop()
-		return nil, fmt.Errorf("ffmpeg: %w", err)
+		return fail(fmt.Errorf("ffmpeg: %w", err))
 	}
-	return r, nil
+	if fed {
+		yield(r.cmd)
+	}
+	return r, in, nil
 }
 
 func (r *Run) endsClose() {
