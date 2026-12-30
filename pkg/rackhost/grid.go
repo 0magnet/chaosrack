@@ -595,7 +595,8 @@ func (r *Rack) sceneSnug(key string, g gridSet, plans []cellPlan, fig attractor.
 	}
 	swept := slices.ContainsFunc(plans, func(p cellPlan) bool { return p.stage == nil && differs(key, p.over) })
 	outlined := fig.Outline != nil && (g.n <= 1 || !swept || key == attractor.ScanimateModel)
-	fits := (g.n > 1 && !g.overlay && attractor.GridFits(key) || g.n <= 1 && opening && attractor.OpeningFits(key)) && fig.Surface == nil
+	cells := g.n > 1 && !g.overlay && attractor.ModelOf(key).Lines == nil && attractor.GridFits(key)
+	fits := (cells || g.n <= 1 && opening && attractor.OpeningFits(key)) && fig.Surface == nil && !attractor.ReachFitted(key)
 	if inLat && !(fits && g.n <= 1) || !outlined && !fits {
 		return 0, aspect
 	}

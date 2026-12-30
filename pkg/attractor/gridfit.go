@@ -145,6 +145,12 @@ func GridFits(mode string) bool {
 	return false
 }
 
+// ReachFitted reports whether mode is framed by how far it can reach, being small or
+// nothing in silence, and not by what it draws.
+func ReachFitted(mode string) bool {
+	return ModelOf(mode).SoundFigure != nil || mode == "quad" || mode == modelCoupledPair.Key || PictureClouded(mode)
+}
+
 // Outlined is a sound's figure that says how far round it goes, so that a view
 // can fill with it as it is posed: one that is much wider than it is high.
 // It gives the same slice until the outline changes, and then a new one.
