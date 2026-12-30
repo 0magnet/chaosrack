@@ -122,6 +122,11 @@ func parityPass(d parityScreen, page *parityPage) (*parityPanel, error) {
 			savePNG(filepath.Join(*parityOut, "native-screen.png"), shot)
 			return nil, fmt.Errorf("a native screen matched no part of the page's panel (mean difference %.1f)", mean)
 		}
+		if i == 0 && top != was {
+			// Home may be under way still: its place is taken once it has kept it.
+			last, asked, was = shot, time.Now(), top
+			continue
+		}
 		nat.paste(shot, page.view0, page.view1, top)
 		last = shot
 		if nat.filledTo() >= end {
