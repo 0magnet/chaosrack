@@ -697,3 +697,7 @@ func (p *glyphPipe) redraw(tex js.Value, light bool) {
 	gl.Call("useProgram", gpu.program)
 	gpu.staticDirty = true
 }
+
+// latticeExtent is how far the camera is fitted to: the volume's corners,
+// nearly, since it turns inside a cube of ±1.
+const latticeExtent = 1.4

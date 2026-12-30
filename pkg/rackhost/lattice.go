@@ -55,8 +55,7 @@ func (r *Rack) latticeFigure(fig *lattice.Figure) (attractor.Figure, [][3]float6
 		f.Points = append(f.Points, g[0])
 		f.Colors = append(f.Colors, [3]float32{float32(g[1][0]), float32(g[1][1]), float32(g[1][2])})
 	}
-	e := attractor.LatticeExtent
-	return f, [][3]float64{{-e, -e, -e}, {e, e, e}}
+	return f, attractor.LatticeVolume
 }
 
 // rotation is the view's turn as rasterview applies it, Rx·Ry·Rz, a row per

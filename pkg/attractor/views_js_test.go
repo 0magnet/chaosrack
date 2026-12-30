@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 // One view is the whole canvas; two split it with a gutter and must tile it
@@ -706,4 +708,17 @@ func paramRange(mode, id string) (lo, hi float32, ok bool) {
 		}
 	}
 	return 0, 0, false
+}
+
+// The Lattice was fitted to the model before it, a dot after the Lorenz.
+func TestTheLatticeIsFittedToItsOwnVolume(t *testing.T) {
+	saved, center := gpu.verts, sim.centerOffset
+	defer func() { gpu.verts, sim.centerOffset = saved, center }()
+	gpu.verts = []float32{50, 0, 90, -50, 0, 10}
+	sim.centerOffset = [3]float32{0, 0, 24}
+	var o openingView
+	s, middle := o.measure("lattice", 2)
+	if s == nil || s.Span() > 2 || middle != (mgl32.Vec3{}) {
+		t.Errorf("the lattice is fitted about %v to %+v", middle, s)
+	}
 }

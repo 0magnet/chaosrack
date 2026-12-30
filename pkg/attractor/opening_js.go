@@ -75,6 +75,8 @@ func (o *openingView) fits(mode string) bool {
 // all of it has been drawn, or nil for one that is all there from the start.
 func openingFrameOf(mode string) *OpeningFrame {
 	switch {
+	case mode == "lattice": // drawn by a program of its own, with the last model still in gpu.verts
+		return NewOpeningWhole(LatticeVolume)
 	case mode == "bifurcation":
 		return NewOpeningWhole(BifurcationBox)
 	case dynamics.IsMap(mode) && density.on:
@@ -129,6 +131,9 @@ func (o *openingView) measure(mode string, aspect float32) (*GridSpan, mgl32.Vec
 	}
 	o.framed(mode)
 	mid, c := o.frame.Middle(), sim.centerOffset
+	if mode == "lattice" {
+		c = [3]float32{} // it is not drawn about the last model's center
+	}
 	s := viewSpan(aspect, GridFill)
 	for _, p := range o.frame.Reached {
 		s.Add(float32(p[0]-mid[0]), float32(p[1]-mid[1]), float32(p[2]-mid[2]))

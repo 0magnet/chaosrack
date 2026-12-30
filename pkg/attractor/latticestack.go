@@ -94,12 +94,9 @@ const latticeFPS = 15
 // handing them.
 const LatticeFPS = latticeFPS
 
-// latticeExtent is how far the camera is fitted to: the volume's corners,
-// nearly, since it turns inside a cube of ±1.
-const latticeExtent = 1.4
-
-// LatticeExtent is the reach of the stack, which frames it.
-const LatticeExtent = latticeExtent
+// LatticeVolume is the corners of the cube it turns in, which its opening view is fitted
+// to: what is in it changes with every frame.
+var LatticeVolume = [][3]float64{{-1, -1, -1}, {1, -1, -1}, {-1, 1, -1}, {1, 1, -1}, {-1, -1, 1}, {1, -1, 1}, {-1, 1, 1}, {1, 1, 1}}
 
 // args are the command line each sheet's program is started with, and n the
 // rows of its terminal: no -n, because the terminal's size is the resolution.
