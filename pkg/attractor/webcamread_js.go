@@ -73,7 +73,7 @@ func (c *webcam) pixels() *videoin.Frame {
 	if rh > camReadH {
 		rw, rh = camReadH*w/h, camReadH
 	}
-	if was := c.frame; was != nil && was.W == rw && was.H == rh && pictures.media.Truthy() && pictures.up() {
+	if was := c.frame; was != nil && was.W == rw && was.H == rh && pictures.media.Truthy() && pictures.changes() {
 		c.frame = pictures.pixels.newest(c, was)
 		return c.frame
 	}
@@ -90,7 +90,11 @@ func (c *webcam) pixels() *videoin.Frame {
 		c.read.Set("width", rw)
 		c.read.Set("height", rh)
 	}
-	data := webcamPixels(c.readCtx, pictures.of(c), rw, rh)
+	media := c.media
+	if pictures.changes() || !pictures.up() {
+		media = pictures.of(c)
+	}
+	data := webcamPixels(c.readCtx, media, rw, rh)
 	if !data.Truthy() {
 		c.barred()
 		return nil

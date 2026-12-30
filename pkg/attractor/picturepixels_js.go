@@ -32,7 +32,7 @@ func (p *picturePixels) newest(c *webcam, was *videoin.Frame) *videoin.Frame {
 		c.frameSeq++
 		f.Seq = c.frameSeq
 	}
-	straight := frameNowMs == pictures.straightAt
+	straight := pictures.straight()
 	if shown := c.shown(); !p.asked && (straight != p.straight || !shown.stands(&c.readOf, c.readAt)) {
 		if picture := pictures.of(c); !picture.Truthy() || !pictures.media.Truthy() {
 			return f

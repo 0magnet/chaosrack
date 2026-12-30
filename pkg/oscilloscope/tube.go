@@ -33,14 +33,25 @@ const farthest = 100
 
 // Beam is a signal as it lands on the tube.
 type Beam struct {
-	bend   videochain.BendPlaces
-	landed Signal
+	bend      videochain.BendPlaces
+	landed    Signal
+	magnet    videochain.Bend // that landed is by, and how bright
+	intensity float64
+}
+
+// Keep is Land for the signal that landed last.
+func (b *Beam) Keep(t *Tube, s Signal) Signal {
+	if len(b.landed) == len(s) && b.magnet == t.Magnet && b.intensity == t.Intensity {
+		return b.landed
+	}
+	return b.Land(t, s)
 }
 
 // Land has s land on t: thrown by the magnet, as bright as INTENSITY has it, and dark off
 // the phosphor. What it returned before is overwritten.
 func (b *Beam) Land(t *Tube, s Signal) Signal {
 	b.bend.Take(t.Magnet)
+	b.magnet, b.intensity = t.Magnet, t.Intensity
 	b.landed = slices.Grow(b.landed[:0], len(s))[:len(s)]
 	bright := float32(max(t.Intensity, 0))
 	bent := t.Magnet.Up()

@@ -41,7 +41,10 @@ func (o *oscilloscopePage) draw() {
 		xy.initXY()
 	}
 	tube := OscilloscopeTube(o.knob, pictures.settings())
-	o.aim()
+	land := o.beam.Land
+	if !o.aim() {
+		land = o.beam.Keep
+	}
 	aspect := stageAspect(gpu.width, gpu.height)
 	tube.Apart = OscilloscopeApart(o.raster, float64(aspect))
 	k := float32(OscilloscopeScale(float64(aspect)))
@@ -60,7 +63,7 @@ func (o *oscilloscopePage) draw() {
 	look.passes, look.apart = graticulePasses, true
 	xy.beamDraw(tube.Lines(), look)
 	look.passes, look.apart = tube.Passes(gpu.height), false
-	xy.beamDraw(o.beam.Land(&tube, o.signal), look)
+	xy.beamDraw(land(&tube, o.signal), look)
 }
 
 // oscilloscopeAwayMS is for how long it was not drawn once another model was.
@@ -69,8 +72,8 @@ const oscilloscopeAwayMS = 500
 // graticulePasses are one line, whatever the focus.
 var graticulePasses = linedraw.WidthPasses(1)
 
-// aim has the signal be what INPUT asks for.
-func (o *oscilloscopePage) aim() {
+// aim has the signal be what INPUT asks for, and reports whether it is another.
+func (o *oscilloscopePage) aim() bool {
 	instead := ""
 	switch OscilloscopeInputNow(o.knob) {
 	case OscilloscopeSound:
@@ -78,14 +81,14 @@ func (o *oscilloscopePage) aim() {
 		n := xy.rest(xy.hear(true), 1, 1)
 		o.signal = append(o.signal[:0], xy.line[:n]...)
 		o.say(OscilloscopeSaysSound)
-		return
+		return true
 	case OscilloscopeInside:
 		drawn := false
 		o.signal, drawn, instead = insides.aim(o.signal[:0])
 		o.raster = nil
 		if drawn {
 			o.say(OscilloscopeSaysLine)
-			return
+			return true
 		}
 	}
 	pictures.straightAt = frameNowMs
@@ -95,10 +98,11 @@ func (o *oscilloscopePage) aim() {
 	}
 	o.say(OscilloscopePictureSays(live, instead))
 	if f == o.raster && f.Seq == o.seq && live {
-		return
+		return false
 	}
 	o.raster, o.seq = f, f.Seq
 	o.signal = o.signal[:0].Raster(f)
+	return true
 }
 
 // aim adds the line of the model inside to s, or says why there is none.

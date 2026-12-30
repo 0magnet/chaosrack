@@ -32,6 +32,7 @@ func TestFeedbackGoesOnOverAStillPictureAndRests(t *testing.T) {
 	})
 	defer run.Release()
 	p := &pictureRack{canvas: object(), run: run.Value, floats: js.Global().Get("Float32Array").New(videochain.StepCount)}
+	p.knobs = pictures.knobs
 	p.knobs[videochain.FeedbackOn], p.knobs[videochain.FeedbackGain] = 1, 0.93
 	c := &webcam{on: true, given: true, still: true, pattern: true, media: object()}
 	set := p.settings()
@@ -91,5 +92,55 @@ func TestAPictureIsNoVideo(t *testing.T) {
 	videoDrop(b.player.el)
 	if got := b.player.el.Get("width").Int(); got != 0 {
 		t.Errorf("its canvas is still %d wide", got)
+	}
+}
+
+// What takes the picture as it is before the magnet does without the effects' picture
+// while there is only a magnet.
+func TestTheMagnetAloneLeavesTheStraightPicture(t *testing.T) {
+	was := frameNowMs
+	defer func() { frameNowMs = was }()
+	frameNowMs = 1e6
+	p := &pictureRack{knobs: pictures.knobs}
+	p.knobs[videochain.MagnetStrength] = 40
+	if !p.changes() {
+		t.Error("the magnet leaves the picture as it is")
+	}
+	p.straightAt = frameNowMs - 20
+	if p.changes() || !p.up() {
+		t.Error("with only a magnet the straight picture is another one")
+	}
+	p.knobs[videochain.MirrorOn] = 1
+	if !p.changes() {
+		t.Error("the mirror is left out with the magnet")
+	}
+}
+
+// A square route of 10 a second on INVERT, as the page has it, turns at most six times in
+// a second.
+func TestARoutedInvertIsHeldOnThePage(t *testing.T) {
+	was := frameNowMs
+	defer func() { frameNowMs = was }()
+	frameNowMs = 1e6
+	p := &pictureRack{knobs: pictures.knobs}
+	p.settings()
+	var turns []int
+	at, way := 0.0, 0.0
+	for i := range 240 {
+		frameNowMs += 1000. / 60
+		p.knobs[videochain.LevelsInvert] = float32(1 - i/3%2)
+		s := p.settings()
+		if by := s.Knobs[videochain.LevelsInvert] - at; by*way < 0 || way == 0 && by != 0 {
+			turns, way = append(turns, i), by
+		}
+		at = s.Knobs[videochain.LevelsInvert]
+	}
+	if len(turns) < 5 {
+		t.Fatalf("it turns %d times only", len(turns))
+	}
+	for i := 6; i < len(turns); i++ {
+		if turns[i]-turns[i-6] < 60 {
+			t.Errorf("more than three flashes in the second from picture %d on", turns[i-6])
+		}
 	}
 }

@@ -85,6 +85,24 @@ func TestASignalLandsWhereItWasAimedWithNoMagnet(t *testing.T) {
 	}
 }
 
+func TestASignalIsKeptWhileTheTubeStandsStill(t *testing.T) {
+	var b Beam
+	tube, s := tubeTest(), Signal{{0.3, 0, 1}, {0, 0.3, 1}}
+	if got := b.Keep(tube, s); got[0] != s[0] {
+		t.Errorf("the first landed as %v", got)
+	}
+	tube.Intensity = 0.5
+	if got := b.Keep(tube, s); got[0].Light != 0.5 {
+		t.Errorf("after INTENSITY it is %v", got[0].Light)
+	}
+	settings := videochain.Rest()
+	settings.Knobs[videochain.MagnetStrength], settings.Knobs[videochain.MagnetDistance] = 60, 30
+	tube.Magnet = settings.Bend(scope.DivX, scope.DivY)
+	if got := b.Keep(tube, s); got[0].Y == 0 {
+		t.Error("the magnet does not move it")
+	}
+}
+
 func TestTheMagnetThrowsTheBeam(t *testing.T) {
 	settings := videochain.Rest()
 	settings.Knobs[videochain.MagnetStrength] = 60

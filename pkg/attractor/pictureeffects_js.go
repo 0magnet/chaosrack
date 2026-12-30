@@ -107,6 +107,21 @@ func (p *pictureRack) up() bool {
 	return s.Up() || broadcasts.on
 }
 
+// straight reports whether its pixels are wanted as they are before the magnet.
+func (p *pictureRack) straight() bool {
+	return p.straightAt > 0 && frameNowMs-p.straightAt < insideWantedMS
+}
+
+// changes reports whether an effect changes the pixels that are wanted, or the broadcast.
+// Without one they are read where they come from, which spares the card a round.
+func (p *pictureRack) changes() bool {
+	s := p.settings()
+	if p.straight() {
+		s.Knobs[videochain.MagnetStrength] = 0
+	}
+	return s.Up() || broadcasts.on
+}
+
 // keyed reports whether the camera's picture has holes in it now.
 func (p *pictureRack) keyed() bool { return p.media.Truthy() && p.as.Keyed() }
 

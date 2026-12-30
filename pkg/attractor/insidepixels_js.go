@@ -46,7 +46,7 @@ return true;`)
 
 // ask asks for the corner's pixels at half its size. The model is in it.
 func (p *insidePixels) ask(n *insideRack, wide, high int) {
-	if p.asked || frameNowMs-p.askedAt < insideReadMS || frameNowMs-n.pixelsAt > insideWantedMS || pictures.up() {
+	if p.asked || frameNowMs-p.askedAt < insideReadMS || frameNowMs-n.pixelsAt > insideWantedMS || pictures.changes() {
 		return
 	}
 	gl, t := glctx.GL, &glctx.Types
@@ -75,7 +75,7 @@ func (p *insidePixels) ask(n *insideRack, wide, high int) {
 // newest is the last picture that came, nil before the first and where the effects make
 // another of it.
 func (p *insidePixels) newest(c *webcam) *videoin.Frame {
-	if pictures.up() {
+	if pictures.changes() {
 		p.frame, p.depth.made = nil, false
 		return nil
 	}
