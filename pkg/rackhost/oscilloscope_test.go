@@ -182,3 +182,18 @@ func BenchmarkOscilloscopeRaster(b *testing.B) {
 		}
 	}
 }
+
+// The window draws a glow round a beam by adding it up, which made a picture's raster one
+// bright green.
+func TestThePictureOnTheOscilloscopeHasNoGlow(t *testing.T) {
+	for input, want := range map[int]bool{attractor.OscilloscopeVideo: false, attractor.OscilloscopeSound: true} {
+		r := oscilloscopeRack(t, input)
+		f, err := r.SceneFrame(640, 480)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := f.Cells[0].Lines.Halo; got != want {
+			t.Errorf("with INPUT at %d the glow is %v", input, got)
+		}
+	}
+}

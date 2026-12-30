@@ -150,3 +150,11 @@ func (heard heard) graticuleLook(o attractor.DrawOptions) attractor.DrawOptions 
 	}
 	return o
 }
+
+// beamHaloed reports whether model key's beam glows round its line, which adds up where
+// lines lie close. The lines of a picture touch: each is only as bright as the picture.
+func (r *Rack) beamHaloed(key string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return attractor.OnTube(key) && (key != attractor.OscilloscopeModel || r.analyzers.oscilloscope.of == nil)
+}
