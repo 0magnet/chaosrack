@@ -191,7 +191,9 @@ func TestAModelInsideAndTheScreenTakeTurns(t *testing.T) {
 	r.insideStart("lorenz")
 	r.sound.mu.Unlock()
 	v := &r.videoIn
-	_ = r.set(videoBand, videodeck.BandScreen)
+	if err := r.set(videoBand, videodeck.BandScreen); err != nil {
+		t.Fatal(err)
+	}
 	v.screen.views = []ScreenView{{7, "Editor"}}
 	r.screenShare()
 	if v.inside.on || !v.screen.on {
