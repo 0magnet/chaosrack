@@ -101,6 +101,7 @@ func sameGlow(a, b *int) bool {
 func (r *Rack) OptionAt(x, y float64) (id, value string, ok bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	x, y = r.stand.catalogPoint(x, y)
 	for id, rg := range r.optRings {
 		box, shown := r.pic.Ctls[id]
 		if !shown || x < box[0] || x > box[0]+box[2] || y < box[1] || y > box[1]+box[3] {

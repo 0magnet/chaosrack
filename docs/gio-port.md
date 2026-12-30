@@ -96,6 +96,7 @@ ones say by what.
 | 36 | FORE did nothing | closed: pkg/rackhost fore.go cuts the model at the page's plane, and the frame carries the near part as a frame of its own (sceneframe.Frame.Front), which the Gio window lays over its panel and the canvas-only page over its own. The ▤ button brings the panel back over it. The X11 window and the terminal's rack have the scene above the panel and never over it, so there FORE shows only with BEHIND on water, whose surface is the plane |
 | 37 | The model had no waterline: no waves where it crosses the surface, no reflection of what is over it and no Foam | closed: pkg/rackhost waterline.go, with the page's own waterline and bubbles (attractor's waterline.go), drawn on the GPU by linedraw's foam.go and in a picture made on the CPU. With more than one Grid cell there is a reflection and no waterline |
 | 38 | No graticule stood under Lissajous and Graphic Artist, nor under a model shown with a phosphor | closed: pkg/rackhost scopeface.go draws the page's lines (attractor's scopeface.go). With a phosphor on, the native frame colors them with the trace, and the page keeps them gray |
+| 39 | Rack bay did nothing and no module or bay could be moved | closed: pkg/rackhost rackmetal.go paints the frame and rackstand.go stands the bays as the page packs them, from the same code (attractor's bayorder.go) and the same stored keys. A phone, where one module fills the panel, has no header to carry |
 
 The GPU model view (phase 3 below) closed the rest of gap 6
 and freed much of the browser's thread for gap 15. The winbox-go Gio port
@@ -193,7 +194,7 @@ draws the rack on the CPU in pkg/rackcanvas for both gioterm and x11term.
 | Meter readouts (Loudness, Distortion, Wow & Flutter, Counter, Timing, Features) | yes: meters.go writes them into the picture's text items | done: `led` items in seven segments (numbers) or the bold face (words), red on #170000 as on the page. Timing reads the window's own frame loop. Features has nothing to show natively yet | 2 |
 | Keys (Keys module) and Matrix pads | yes: keysPic, matrixPic, `Act` | done: keys, pads, tabs and buttons drawn from the picture and hit through `Act`. A key sounds while it is held | 2 |
 | Text controls (equation, banner, STL path) | yes: `Prompt`, text.go | done: a field over the cell, opened by a click or by `Prompt`. Enter sets and Escape cancels. The model's text controls get cells in Visual · Model | 2 |
-| Header drag, reorder, hide/show modules | partly: Console's Modules switches; the order is rack-go's in the page | drag a module header, persist the order (racklayout) | 4 |
+| Header drag, reorder, hide/show modules | yes: rackstand.go, kept as the page keeps it | done: a header carries its module, a screw moves its bay (rackcanvas rackhold.go) | 4 |
 | Docking and floating the panel (winbox-go), Desk and Contain modes | no (page only) | a panel window over the scene, docked to an edge | 4 |
 | Info windows, tooltips, manual | yes: `Manual`, catalog titles | an info pane, hover tooltips from the catalog | 3 |
 | Parts catalog | yes: rackcatalog | a picker for which modules show | 4 |

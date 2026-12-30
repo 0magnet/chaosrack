@@ -17,7 +17,7 @@ const wheelNotch = 100
 
 // dragTurning reports whether a press holds a control and turns it.
 func (c *Canvas) dragTurning() bool {
-	return c.drag.active && !c.drag.pan && !c.drag.scene && !c.drag.step
+	return c.drag.active && !c.drag.pan && !c.drag.scene && !c.drag.step && !c.drag.rack
 }
 
 // onScene reports whether x, y of the image is on the model's pane.

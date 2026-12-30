@@ -59,6 +59,9 @@ func (c *Canvas) Pinch(e glterm.PinchEvent) {
 		if c.drag.scene {
 			c.sceneAct(x, y, "up", 0)
 		}
+		if c.drag.rack {
+			c.rackAct(x, y, "release")
+		}
 		c.touchUndo()
 		c.drag = dragState{}
 		clear(c.held)

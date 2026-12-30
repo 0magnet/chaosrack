@@ -131,6 +131,9 @@ func (r *Rack) reset(c *racktui.Control) error {
 	}
 	err := r.set(c.ID, defaultOf(c))
 	r.effectPanel.Forget(c.ID)
+	if c.ID == rackBaySwitch {
+		r.rackBayKeep()
+	}
 	return err
 }
 

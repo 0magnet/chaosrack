@@ -227,12 +227,20 @@ func (r *Rack) unpoweredTakes(x, y float64, kind string) bool {
 	return r.mechanical(r.controlAt(x, y))
 }
 
-// panel is the picture as the panel is seen: unlit without power.
+// panel is the picture as the panel is seen: unlit without power, and its modules where
+// they stand.
 func (r *Rack) panel() *rackpic.Picture {
 	p := *r.pic
 	p.Items = make([]*rackpic.Item, len(r.pic.Items))
 	for i := range p.Items {
 		p.Items[i] = r.seen(i)
+	}
+	p.Items = append(p.Items, r.stand.metal...)
+	if r.stand.moved {
+		p.H, p.Ctls = r.stand.height, make(map[string][4]float64, len(r.pic.Ctls))
+		for id, b := range r.pic.Ctls {
+			p.Ctls[id] = r.stand.box(b)
+		}
 	}
 	return &p
 }

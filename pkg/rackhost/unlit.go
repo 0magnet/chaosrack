@@ -36,9 +36,9 @@ var unlitTrack = []int{0x141414, 0x242424}
 func (r *Rack) seen(i int) *rackpic.Item {
 	it := r.pic.Items[i]
 	if it == nil || r.powered() || r.printed(i) {
-		return it
+		return r.stand.item(it)
 	}
-	return r.unlit(it)
+	return r.stand.item(r.unlit(it))
 }
 
 // printed reports whether item i is paint however bright its color: the marks

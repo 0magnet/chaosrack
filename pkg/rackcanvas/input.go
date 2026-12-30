@@ -25,6 +25,7 @@ type dragState struct {
 	active   bool
 	pan      bool
 	scene    bool // the model is being turned
+	rack     bool // a module is carried by its header (rackhold.go)
 	moved    bool
 	cell     int
 	control  int
@@ -64,25 +65,7 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 	}
 	switch {
 	case e.Button == glterm.WheelUp || e.Button == glterm.WheelDown:
-		notches := 1
-		if e.Button == glterm.WheelDown {
-			notches = -1
-		}
-		// How far, in device pixels down: what the window says, or a notch.
-		dist := float64(e.Scroll)
-		switch {
-		case dist > 0:
-			notches = -1
-		case dist < 0:
-			notches = 1
-		default:
-			dist = -float64(notches) * wheelNotch * c.baseScale
-		}
-		if c.onScene(x, y) {
-			c.sceneAct(x, y, "wheel", dist/max(c.baseScale, 1e-6))
-			break
-		}
-		c.wheel(e.Mods, x, y, at, notches, dist)
+		c.wheelEvent(e, x, y, at)
 	case e.Action == glterm.Move:
 		c.touchMove(x, y)
 		switch {
@@ -90,6 +73,8 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			c.sceneAct(x, y, "move", 0)
 		case c.keyDown >= 0:
 			c.act(&c.parts[c.keyDown], x, y, "drag")
+		case c.drag.rack:
+			c.rackAct(x, y, "drag")
 		case c.drag.active:
 			c.dragTo(e.Mods, x, y)
 		default:
@@ -130,6 +115,9 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			}
 			break
 		}
+		if e.Button == glterm.ButtonLeft && c.rackPress(x, y) {
+			break
+		}
 		c.press(e, x, y, at)
 		c.touchPressNote()
 	case e.Action == glterm.Release:
@@ -145,6 +133,9 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		if c.keyDown >= 0 {
 			c.act(&c.parts[c.keyDown], x, y, "release")
 			c.keyDown = -1
+		}
+		if c.drag.rack {
+			c.rackAct(x, y, "release")
 		}
 		if c.drag.finger != nil {
 			c.fingerLift(x, y)
@@ -163,6 +154,29 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		}
 		c.hoverAt(at, x, y)
 	}
+}
+
+// wheelEvent takes one turn of the wheel over the model or the panel.
+func (c *Canvas) wheelEvent(e glterm.MouseEvent, x, y float64, at image.Point) {
+	notches := 1
+	if e.Button == glterm.WheelDown {
+		notches = -1
+	}
+	// How far, in device pixels down: what the window says, or a notch.
+	dist := float64(e.Scroll)
+	switch {
+	case dist > 0:
+		notches = -1
+	case dist < 0:
+		notches = 1
+	default:
+		dist = -float64(notches) * wheelNotch * c.baseScale
+	}
+	if c.onScene(x, y) {
+		c.sceneAct(x, y, "wheel", dist/max(c.baseScale, 1e-6))
+		return
+	}
+	c.wheel(e.Mods, x, y, at, notches, dist)
 }
 
 // clicked is a control pressed and let go with no turn. On a selector's display

@@ -199,7 +199,8 @@ var unfelt = []struct{ ids, why string }{
 	{"xy-lag oscilloscope-lag", "is for a source of one channel, and a native capture has two"},
 	{"grid-lbl show-info fullscreen-sw", "the window draws it over the picture"},
 	{"desk-pass", "is where the mouse goes"},
-	{"handles-on desk-contain agent-reactions", "only the page has it"},
+	{"handles-on", "adds the frame to the panel, and only what was there is compared (rackstand_test.go)"},
+	{"desk-contain agent-reactions", "only the page has it"},
 }
 
 func unfeltReason(id string) string {

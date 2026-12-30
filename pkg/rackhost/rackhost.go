@@ -73,6 +73,7 @@ type Rack struct {
 	synthPresetQuiet bool
 
 	pic   *rackpic.Picture
+	stand rackStand          // where the modules stand (rackstand.go)
 	ptrs  map[string]pointer // each dial's pointer, by control id
 	reads map[string]readout // each control's display, by control id
 
@@ -307,6 +308,7 @@ func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 	p := *cat.Picture
 	p.Gen = 1
 	r.pic = &p
+	r.standStart()
 	r.outsideBox = map[string][4]float64{}
 	if cat.Banks == nil {
 		// A catalog without banks: the one picture, whole.
@@ -442,9 +444,11 @@ var (
 	_ racktui.Prompter = (*Rack)(nil)
 )
 
-// Modules is the catalog's.
+// Modules is the catalog's, as they stand (rackstand.go).
 func (r *Rack) Modules() ([]racksurface.Item, int, error) {
-	return append([]racksurface.Item(nil), r.cat.Modules...), r.cat.SlotsPerRow, nil
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.stand.items(r.cat.Modules), r.cat.SlotsPerRow, nil
 }
 
 // Controls is every control with its value now.
@@ -456,6 +460,11 @@ func (r *Rack) ControlsInto(into []racktui.Control) ([]racktui.Control, error) {
 	defer r.mu.Unlock()
 	into = append(into[:0], r.ctls...)
 	r.viewControlsShow(into)
+	if r.stand.moved {
+		for i := range into {
+			into[i].Loc = r.stand.address(into[i].Loc)
+		}
+	}
 	return into, nil
 }
 
@@ -466,7 +475,13 @@ func (r *Rack) Set(id, value string) error {
 	r.mu.Lock()
 	r.effectPanel.Asked(id)
 	r.mu.Unlock()
-	return r.setPlain(id, value)
+	err := r.setPlain(id, value)
+	if id == rackBaySwitch && err == nil {
+		r.mu.Lock()
+		r.rackBayKeep()
+		r.mu.Unlock()
+	}
+	return err
 }
 
 // setPlain is Set for what does not ask for that control in so many words.
@@ -533,8 +548,14 @@ func turningAxes(auto, flat, flatTurning bool, rate [3]float64) (turns bool, axe
 
 // lookSet paints what the panel's look id is of.
 func (r *Rack) lookSet(id string) {
-	if id == "knob-style" {
+	switch id {
+	case "knob-style":
 		r.lookKnobs()
+		return
+	case rackBaySwitch:
+		r.metalMake()
+		r.pic.Gen++
+		r.full = r.pic.Gen
 		return
 	}
 	r.colorLEDs()
@@ -618,7 +639,7 @@ func (r *Rack) set(id, value string) error {
 	switch id {
 	case controlspec.PowerID:
 		r.powerSet()
-	case "led-color", "knob-style":
+	case "led-color", "knob-style", rackBaySwitch:
 		r.lookSet(id)
 	case radioBand:
 		r.tunerBandSet()
@@ -1096,6 +1117,11 @@ func (r *Rack) panelRun() {
 func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 	r.sound.hand()
 	r.mu.Lock()
+	if r.standAct(x, y, kind) {
+		r.mu.Unlock()
+		return nil
+	}
+	x, y = r.stand.catalogPoint(x, y)
 	if !r.powered() && !r.unpoweredTakes(x, y, kind) {
 		r.mu.Unlock()
 		return nil

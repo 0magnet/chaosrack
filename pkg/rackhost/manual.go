@@ -13,16 +13,18 @@ import (
 func (r *Rack) Manual(bay int) (racktui.ManualPage, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	var mods []manual.Module
-	if bay >= 1 && bay <= len(r.cat.Manual) {
-		mods = r.cat.Manual[bay-1]
-	}
 	model := r.panelModel()
-	if b := r.cat.Banks[model]; b != nil {
-		if m, ok := b.Manual[bay]; ok {
-			mods = m
+	mods := r.stand.manual(bay, func(bay int) []manual.Module {
+		if b := r.cat.Banks[model]; b != nil {
+			if m, ok := b.Manual[bay]; ok {
+				return m
+			}
 		}
-	}
+		if bay < 1 || bay > len(r.cat.Manual) {
+			return nil
+		}
+		return r.cat.Manual[bay-1]
+	})
 	pg := racktui.ManualPage{Title: attractor.BayTitle(bay, mods), Bay: bay, Mods: mods}
 	if model != "" && r.powered() {
 		pg.Model, pg.ModelText = attractor.ModelLabel(model), attractor.ModelDescription(model)

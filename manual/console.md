@@ -70,7 +70,8 @@ To have no model and the rest of the rack on, turn the MODEL knob to OFF instead
 Rack bay — draw the 19-inch frame each ROW of modules sits in: rails above and below, an ear each side, and blank panels filling the leftover at the end of the row on the same slot pitch.
 The modules wrap, and a row is a bay, so a rack that has spilled onto a second row gets a second frame.
 While it is on, a click on one of a bay's top screws moves the bay up a place, on a bottom screw down one;
-the order is kept in this browser, and the addresses on a moved bay follow it.
+the order is kept on this machine, and the addresses on a moved bay follow it.
+A module can be carried by its header, with the frame shown or not. Most have a set place in their bay and go back to it as you let go. Sweep, Crush, Blend, Freeze, Keys, Player, Drums, Looper, Voice and Equation stay where you put them.
 
 ### Info
 
