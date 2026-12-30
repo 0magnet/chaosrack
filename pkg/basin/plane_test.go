@@ -47,11 +47,10 @@ func planeSettings(p *Plane, x []float64, y float64) (ends []uint8, exponents []
 		across[i], up[i] = p.Axes[0].Place(x[i]), p.Axes[1].Place(y)
 	}
 	r := p.run(across, up)
-	for !r.on() {
+	for done := false; !done; {
+		done = r.on()
 	}
-	ends, exponents = make([]uint8, len(x)), make([]float32, len(x))
-	r.told(ends, exponents)
-	return ends, exponents
+	return r.told()
 }
 
 // What is known of the Lorenz system at sigma 10 and beta 8/3 (Sparrow, The Lorenz
@@ -123,9 +122,13 @@ func TestPlaneMap(t *testing.T) {
 	e.Atlas = Atlas{Side: 64, First: 16}
 	e.X, e.Y = e.View.Spot(p.Axes[0].Place(1.4), p.Axes[1].Place(0.3))
 	for range 100000 {
-		if e.Advance(1.0 / 60); e.Chart().Finished() && e.Chart().Side == 64 {
+		e.Advance(1.0 / 60)
+		if e.Chart().Finished() && e.Chart().Side == 64 {
 			break
 		}
+	}
+	if end, exponent := p.Does(e.View.Place(e.X, e.Y)); e.way.end != end || e.way.settled != exponent {
+		t.Errorf("the setting does %d by %v, and %d by %v alone", e.way.end, e.way.settled, end, exponent)
 	}
 	c := e.Chart()
 	if !c.Finished() || c.Side != 64 {

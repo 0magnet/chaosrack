@@ -23,6 +23,8 @@ type Card struct {
 	frame    time.Time
 	given    float64  // how much of this frame's share is given away
 	none     bool     // there is no card, or it cannot do this
+	target   js.Value // the framebuffer with texture
+	staged   *Staged
 	aside    js.Value // the extension that compiles without waiting
 	clock    js.Value // and the one that says how long the card took
 }
@@ -38,6 +40,7 @@ type Program struct {
 	ready   bool
 	broken  bool
 	points  float64 // how many it is given at a time
+	most    float64 // and may be, 0 for Most
 	runs    int     // how many it has been given
 }
 
@@ -46,6 +49,7 @@ type run struct {
 	of     *Program
 	count  int
 	take   func(got []byte)
+	done   func() // for one that nothing is taken of
 	lost   func()
 	buffer js.Value
 	fence  js.Value
@@ -81,11 +85,13 @@ void main() {
 // Head begins a program. Its uniform grid is how many points there are across the
 // whole and which is the first of this run, and at() is the pixel's: its column
 // and its row from the top.
-const Head = `#version 300 es
+const Head = headAt + `out vec4 color;
+`
+
+const headAt = `#version 300 es
 precision highp float;
 precision highp int;
 uniform vec2 grid;
-out vec4 color;
 vec2 at() {
   float i = grid.y + floor(gl_FragCoord.y) * min(grid.x, 512.0) + floor(gl_FragCoord.x);
   float row = floor((i + 0.5) / grid.x);
@@ -116,10 +122,10 @@ func (d *Card) Ready() bool {
 	d.aside = gl.Call("getExtension", "KHR_parallel_shader_compile")
 	d.clock = gl.Call("getExtension", "EXT_disjoint_timer_query_webgl2")
 	d.programs = map[string]*Program{}
-	d.texture = gl.Call("createTexture")
+	d.texture, d.target = gl.Call("createTexture"), gl.Call("createFramebuffer")
 	gl.Call("bindTexture", gl.Get("TEXTURE_2D"), d.texture)
 	gl.Call("texStorage2D", gl.Get("TEXTURE_2D"), 1, gl.Get("RGBA8"), wide, high)
-	gl.Call("bindFramebuffer", gl.Get("FRAMEBUFFER"), gl.Call("createFramebuffer"))
+	gl.Call("bindFramebuffer", gl.Get("FRAMEBUFFER"), d.target)
 	gl.Call("framebufferTexture2D", gl.Get("FRAMEBUFFER"), gl.Get("COLOR_ATTACHMENT0"), gl.Get("TEXTURE_2D"), d.texture, 0)
 	gl.Call("bindVertexArray", gl.Call("createVertexArray"))
 	d.bytes = js.Global().Get("Uint8Array").New(4 * Most)
@@ -135,7 +141,9 @@ func (d *Card) Frame() bool {
 	if d.GL.Call("isContextLost").Bool() {
 		d.none = true
 		for _, r := range d.under {
-			r.lost()
+			if r.lost != nil {
+				r.lost()
+			}
 		}
 		d.under = nil
 		return false
@@ -215,22 +223,8 @@ func (d *Card) Set(p *Program, name, kind string, v ...float64) {
 // numbered from. take is given its answers, or lost is called where the card is.
 func (d *Card) Run(p *Program, side, from, count int, take func(got []byte), lost func()) {
 	gl := d.GL
-	d.given += float64(count) / p.points
-	across := min(side, wide)
-	rows := (count + across - 1) / across
-	d.Set(p, "grid", "uniform2fv", float64(side), float64(from))
-	gl.Call("viewport", 0, 0, across, rows)
-	r := &run{of: p, count: count, take: take, lost: lost, given: time.Now()}
-	p.runs++
-	r.timed = d.clock.Truthy() && (p.runs <= timedAll || p.runs%timedSome == 0)
-	if r.timed {
-		r.query = gl.Call("createQuery")
-		gl.Call("beginQuery", d.clock.Get("TIME_ELAPSED_EXT"), r.query)
-	}
-	gl.Call("drawArrays", gl.Get("TRIANGLES"), 0, 3)
-	if r.timed {
-		gl.Call("endQuery", d.clock.Get("TIME_ELAPSED_EXT"))
-	}
+	r := &run{of: p, count: count, take: take, lost: lost}
+	across, rows := d.draw(r, side, from, count)
 	pack := gl.Get("PIXEL_PACK_BUFFER")
 	if n := len(d.free); n > 0 {
 		r.buffer, d.free = d.free[n-1], d.free[:n-1]
@@ -241,8 +235,36 @@ func (d *Card) Run(p *Program, side, from, count int, take func(got []byte), los
 	}
 	gl.Call("bufferData", pack, 4*across*rows, gl.Get("STREAM_READ"))
 	gl.Call("readPixels", 0, 0, across, rows, gl.Get("RGBA"), gl.Get("UNSIGNED_BYTE"), 0)
-	r.fence = gl.Call("fenceSync", gl.Get("SYNC_GPU_COMMANDS_COMPLETE"), 0)
-	gl.Call("flush")
+	d.send(r)
+}
+
+// draw has the card do r, points of a grid side across from the one numbered from,
+// and says how many are across and up in the texture.
+func (d *Card) draw(r *run, side, from, points int) (across, rows int) {
+	gl, p := d.GL, r.of
+	d.given += float64(r.count) / p.points
+	across = min(side, wide)
+	rows = (points + across - 1) / across
+	d.Set(p, "grid", "uniform2fv", float64(side), float64(from))
+	gl.Call("viewport", 0, 0, across, rows)
+	r.given = time.Now()
+	p.runs++
+	r.timed = d.clock.Truthy() && (p.runs <= timedAll || p.runs%timedSome == 0)
+	if r.timed {
+		r.query = gl.Call("createQuery")
+		gl.Call("beginQuery", d.clock.Get("TIME_ELAPSED_EXT"), r.query)
+	}
+	gl.Call("drawArrays", gl.Get("TRIANGLES"), 0, 3)
+	if r.timed {
+		gl.Call("endQuery", d.clock.Get("TIME_ELAPSED_EXT"))
+	}
+	return across, rows
+}
+
+// send has r be one of those that the card is at.
+func (d *Card) send(r *run) {
+	r.fence = d.GL.Call("fenceSync", d.GL.Get("SYNC_GPU_COMMANDS_COMPLETE"), 0)
+	d.GL.Call("flush")
 	d.under = append(d.under, r)
 }
 
@@ -259,6 +281,10 @@ func (d *Card) take() {
 			d.pace(r)
 		}
 		gl.Call("deleteSync", r.fence)
+		if r.take == nil {
+			r.done() // it left what it did in the Staged's textures
+			continue
+		}
 		got := make([]byte, 4*r.count)
 		part := d.bytes.Call("subarray", 0, len(got))
 		gl.Call("bindBuffer", gl.Get("PIXEL_PACK_BUFFER"), r.buffer)
@@ -283,5 +309,5 @@ func (d *Card) pace(r *run) {
 		}
 		gl.Call("deleteQuery", r.query)
 	}
-	r.of.points = min(max(r.of.points*min(max(more, 0.4), 1.6), Few), Most)
+	r.of.points = min(max(r.of.points*min(max(more, 0.4), 1.6), Few), max(Most, r.of.most))
 }

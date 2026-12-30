@@ -104,7 +104,7 @@ func (p *Plane) kind(exponent float64, still bool) uint8 {
 
 // planeWeight is the weight of a look at so much of the count, from 0 to 1. It
 // comes up from nothing and goes back there, so that a round cut off in the middle
-// weighs little: Das, Saiki, Sander and Yorke, Nonlinearity 30, 4111 (2017).
+// weighs little: Das, Saiki, Sander and Yorke, arXiv:1601.06051.
 func planeWeight(part float64) float64 {
 	if part <= 0 || part >= 1 {
 		return 0
@@ -195,28 +195,29 @@ func (r *planeRun) on() (done bool) {
 }
 
 // told is what each place of a run that is done does, and its exponent.
-func (r *planeRun) told(ends []uint8, exponents []float32) {
+func (r *planeRun) told() (ends []uint8, exponents []float32) {
 	p, l := r.plane, r.lanes
 	before := l.State
 	if p.Step == 0 {
 		l.Map(1)
 	}
 	for k := range l.Count {
-		exponents[k] = 0
-		if r.gone[k] || r.none[k] {
-			if ends[k] = EndGone; r.none[k] {
-				ends[k] = EndNone
+		end, exponent := uint8(EndGone), 0.0
+		switch {
+		case r.none[k]:
+			end = EndNone
+		case !r.gone[k]:
+			exponent = r.sum[k] / r.all / planeBlock / p.unit()
+			moved, size := 0.0, 0.0
+			for i := range l.State {
+				moved += (l.State[i][k] - before[i][k]) * (l.State[i][k] - before[i][k])
+				size += before[i][k] * before[i][k]
 			}
-			continue
+			end = p.kind(exponent, moved < planeStill*(1+size))
 		}
-		e := r.sum[k] / r.all / planeBlock / p.unit()
-		moved, size := 0.0, 0.0
-		for i := range l.State {
-			moved += (l.State[i][k] - before[i][k]) * (l.State[i][k] - before[i][k])
-			size += before[i][k] * before[i][k]
-		}
-		ends[k], exponents[k] = p.kind(e, moved < planeStill*(1+size)), float32(e)
+		ends, exponents = append(ends, end), append(exponents, float32(exponent))
 	}
+	return ends, exponents
 }
 
 // planeStart is the run of the next places of c.
@@ -267,8 +268,7 @@ func (c *Chart) planeWork(long time.Duration) {
 		}
 		for i, r := range runs {
 			if done[i] {
-				ends, exponents := make([]uint8, r.span.Count), make([]float32, r.span.Count)
-				r.told(ends, exponents)
+				ends, exponents := r.told()
 				c.Put(r.span, ends, exponents)
 			}
 		}
@@ -348,4 +348,13 @@ func (c *Chart) planeAt(x, y float64) (end uint8, exponent float64) {
 	side := float64(c.Side)
 	col, row := min(int((x+1)/2*side), c.Side-1), min(int((1-y)/2*side), c.Side-1)
 	return c.Ends[row*c.Side+col], float64(c.Ticks[row*c.Side+col])
+}
+
+// Does is what place x, y of the plane does, each from -1 to 1, and its exponent.
+func (p *Plane) Does(x, y float64) (end uint8, exponent float64) {
+	r := p.run([]float64{x}, []float64{y})
+	for !r.on() { //nolint:revive // it is on that does it
+	}
+	ends, exponents := r.told()
+	return ends[0], float64(exponents[0])
 }

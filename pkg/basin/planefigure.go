@@ -3,6 +3,7 @@ package basin
 import (
 	"math"
 	"strconv"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/beampath"
 	"github.com/0magnet/chaosrack/pkg/fieldcode"
@@ -21,9 +22,9 @@ const (
 	// planeWide is half the figure's side, planeAside how far the map is moved to the
 	// left for it, planeMiddle where its middle is and planeReach how far both go.
 	planeWide   = 0.36 * Extent
-	planeAside  = 0.35 * Extent
+	planeAside  = 0.32 * Extent
 	planeMiddle = half + 0.08*Extent + planeWide - planeAside
-	planeReach  = 1.3 * Extent
+	planeReach  = 1.36 * Extent
 	// planePace is how many steps of a flow are heard in a second, and of a map
 	// planeHops.
 	planePace, planeHops = 10000, 2640
@@ -103,6 +104,32 @@ func (p *Plane) turned(v State) (out beampath.Point) {
 	return beampath.Point{x, y, z}
 }
 
+// planeExact is what the very setting of the knobs does, where the map has only the
+// middle of the place that it is in.
+type planeExact struct {
+	run      *planeRun // nil when it is done
+	done     bool
+	end      uint8
+	exponent float64
+}
+
+// planeExactLong is how long a frame may be at work on it.
+const planeExactLong = 2 * time.Millisecond
+
+// work goes on with it, to the end if budget is without one.
+func (x *planeExact) work(budget time.Duration) {
+	long := planeExactLong
+	if budget > time.Hour {
+		long = budget
+	}
+	for begin := time.Now(); x.run != nil && time.Since(begin) < long; {
+		if x.run.on() {
+			ends, exponents := x.run.told()
+			*x = planeExact{done: true, end: ends[0], exponent: float64(exponents[0])}
+		}
+	}
+}
+
 // planeFollow makes the figure and its sound anew where a knob has moved.
 func (e *Explorer) planeFollow() {
 	p, w := e.View.Of, &e.way
@@ -113,9 +140,12 @@ func (e *Explorer) planeFollow() {
 	x, y := e.View.Place(e.X, e.Y)
 	now := wayOf{view: View{Of: p}, x: x, y: y, made: true}
 	if now == w.of {
+		if e.exact.done {
+			w.end, w.settled = e.exact.end, e.exact.exponent
+		}
 		return
 	}
-	w.of = now
+	w.of, e.exact = now, planeExact{run: p.run([]float64{x}, []float64{y})}
 	w.states = p.planeFigure(p.Axes[0].At(x), p.Axes[1].At(y))
 	places := make([]beampath.Point, len(w.states))
 	for i, v := range w.states {
@@ -144,7 +174,7 @@ func (e *Explorer) planeBeam(path *beampath.Path) {
 	}
 	light := 0.8
 	if p.Step == 0 {
-		light = 1.2
+		light = 0.6
 	}
 	for i, v := range e.way.states {
 		lit := light + wayNote*WayLevel(level, i, 0, count)

@@ -7,6 +7,7 @@ import (
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/cardwork"
+	"github.com/0magnet/chaosrack/pkg/fieldcode"
 )
 
 // Card runs the points of maps on the graphics card, some in every frame.
@@ -14,6 +15,8 @@ type Card struct {
 	*cardwork.Card
 	boxes js.Value
 	at    map[*Chart]int // how many runs of each it is at
+	job   *planeJob      // the Knob Map's
+	codes []*fieldcode.Code
 }
 
 const (
@@ -49,6 +52,9 @@ func (d *Card) Ready() bool {
 func (d *Card) Settle(c *Chart) bool {
 	if !d.Ready() || !d.Frame() {
 		return false
+	}
+	if c.View.Of != nil {
+		return d.planeSettle(c)
 	}
 	if c.Finished() || c.left == 0 || d.at[c] >= cardAhead {
 		return true

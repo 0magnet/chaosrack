@@ -44,6 +44,7 @@ type Explorer struct {
 	shown *Chart   // the last of them that there was a whole one of
 	begun []*Chart // those asked for since, which a card is still at
 	way   way
+	exact planeExact
 	ends  endLines
 	mesh  terrain
 	voice Voice
@@ -82,6 +83,7 @@ func (e *Explorer) Advance(dt float64) {
 	if e.chart.Known.Seed(e.View, e.Budget) && !e.chart.Finished() && (e.Settler == nil || e.chart.sum != nil || !e.Settler(e.chart)) {
 		e.chart.Work(e.Budget)
 	}
+	e.exact.work(e.Budget)
 	e.follow()
 	e.voice.Advance(dt)
 	if dt <= 0 {
