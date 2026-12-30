@@ -37,5 +37,9 @@ func (c *Canvas) chromeEventTake(e ChromeEvent, rack controlsurface.Rack) {
 		}
 		return
 	}
+	if e.SearchRead || e.SearchPicked != nil {
+		c.searchEventTake(e, rack)
+		return
+	}
 	c.setOf(e.ID, e.Value)
 }

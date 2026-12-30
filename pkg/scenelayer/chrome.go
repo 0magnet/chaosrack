@@ -8,6 +8,7 @@ import (
 
 	"github.com/0magnet/progterm/glterm"
 
+	"github.com/0magnet/chaosrack/pkg/panelsearch"
 	"github.com/0magnet/chaosrack/pkg/rackcanvas"
 )
 
@@ -32,6 +33,20 @@ func ChromeOpener(open func(ts *glterm.TabSurface) rackcanvas.Chrome) func(ts *g
 type chromeClosing struct {
 	rackcanvas.Chrome
 	ts *glterm.TabSurface
+}
+
+// What of a chrome is optional has to be passed on here too.
+var (
+	_ rackcanvas.SearchField   = chromeClosing{}
+	_ rackcanvas.ReactionStrip = chromeClosing{}
+	_ rackcanvas.Fronted       = chromeClosing{}
+)
+
+// SearchTake is rackcanvas.SearchField's.
+func (c chromeClosing) SearchTake(entries []panelsearch.Entry) {
+	if f, ok := c.Chrome.(rackcanvas.SearchField); ok {
+		f.SearchTake(entries)
+	}
 }
 
 // ReactionsShow is rackcanvas.ReactionStrip's.

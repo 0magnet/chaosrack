@@ -314,6 +314,7 @@ func (c *Canvas) pageRepaint(d image.Rectangle) {
 			c.drawEdit(r, d)
 		}
 	}
+	c.foundDraw(d)
 }
 
 // bareWord reports whether an item is only words: no box, border, ticks or

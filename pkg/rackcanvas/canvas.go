@@ -139,6 +139,8 @@ type Canvas struct {
 	eventAt time.Time
 	// phone is the layout for a phone (phone.go).
 	phone phoneState
+	// found is what the search went to, while it is marked (panelsearch.go).
+	found foundState
 }
 
 // viewKey is everything a change of which redraws the whole image.
@@ -346,6 +348,10 @@ func (c *Canvas) panelDraw(size image.Point, scale float64) []image.Rectangle {
 		c.atlas = panelatlas.AtlasMake(c.scale, c.legends)
 	}
 	c.layout(size)
+	if c.found.away {
+		c.foundScroll()
+		c.layout(size)
+	}
 	l := &c.surf.Layout
 	page := c.pageOn()
 	key := viewKey{size: size, scale: c.scale, offset: [2]int{int(math.Round(c.offset[0])), int(math.Round(c.offset[1]))},
@@ -392,6 +398,7 @@ func (c *Canvas) panelDraw(size image.Point, scale float64) []image.Rectangle {
 	}
 	changed := c.damage
 	c.damage = nil
+	changed = append(changed, c.foundDamage()...)
 	if page {
 		changed = append(changed, c.pageToggleDamage()...)
 		if r := c.pageHoverRect(); r != c.drawnHover {
@@ -452,6 +459,7 @@ func (c *Canvas) drawWhole() {
 		ground = colorScene
 	}
 	fill(c.Image, c.Image.Rect, ground)
+	c.foundDamage() // all is drawn, the mark where it is now
 	if c.pageOn() {
 		c.drawnHover = c.pageHoverRect()
 		c.drawnActive = image.Rectangle{}
@@ -518,6 +526,7 @@ func (c *Canvas) repaint(d image.Rectangle) {
 			c.drawEdit(r, d)
 		}
 	}
+	c.foundDraw(d)
 }
 
 // cellKey sums up what a cell shows, so a frame redraws it when it changes.

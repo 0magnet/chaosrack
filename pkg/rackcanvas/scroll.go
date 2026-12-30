@@ -24,6 +24,7 @@ func (c *Canvas) scrollShift(key viewKey) ([]image.Rectangle, bool) {
 	// The outlines moved with the rest, and are put right where they went.
 	c.drawnHover = c.drawnHover.Sub(d)
 	c.drawnActive = c.drawnActive.Sub(d)
+	c.found.drawn = c.found.drawn.Sub(d)
 	var exposed []image.Rectangle
 	switch {
 	case d.Y > 0:

@@ -4,6 +4,7 @@ import (
 	"image"
 	"strings"
 
+	"github.com/0magnet/chaosrack/pkg/panelsearch"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -48,6 +49,10 @@ type ChromeEvent struct {
 	Value string
 	// Reaction is a press of the reaction strip, if it was one.
 	Reaction *ReactionPress
+	// SearchRead asks for what the panel's search looks through (SearchField), and
+	// SearchPicked is what was picked of it, if something was.
+	SearchRead   bool
+	SearchPicked *panelsearch.Entry
 }
 
 // EquationLine is one of the custom equations: its control and its text.
