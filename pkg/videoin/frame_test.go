@@ -196,3 +196,63 @@ func TestCoverCutsTheSidesOfAWidePicture(t *testing.T) {
 		t.Fatalf("%v", m.Pix)
 	}
 }
+
+// A line of one pixel is seen by the point in whose share of the picture it is, wherever in
+// it, as is what noise comes to.
+func TestRuttEtraReadsAllOfThePicture(t *testing.T) {
+	r := RuttEtra{Lines: 20, Displace: 1, Contrast: 1}
+	var first float32
+	for at := 40; at < 48; at++ { // across one line's share
+		f := solid(640, 160, 0)
+		for x := range 640 {
+			o := 4 * (at*640 + x)
+			f.Pix[o], f.Pix[o+1], f.Pix[o+2] = 255, 0, 0
+		}
+		s := r.Scan(f, nil)
+		n := r.Columns(640, 160)
+		high, c := s.Vertices[3*(5*n+3)+2], s.Colors[5*n+3]
+		if at == 40 {
+			first = high
+		}
+		if high != first || high < -0.45 || c[0] <= 0 || c[1] != 0 {
+			t.Fatalf("a red line on row %d lifts its own to %v, in %v, and one on row 40 to %v", at, high, c, first)
+		}
+	}
+}
+
+func TestRuttEtraOfLevelsIsCutAtTheLeftEdge(t *testing.T) {
+	var gray [256][4]uint8
+	for i := range gray {
+		gray[i] = [4]uint8{uint8(i), uint8(i), uint8(i), 255} //nolint:gosec // below 256
+	}
+	l := &RuttEtraLevels{Lines: 2, Aspect: 2, Colors: &gray, Across: []float32{-0.1, 0.1, 0.5}, Levels: []uint8{0, 255, 255, 0, 0, 255}}
+	s := RuttEtra{Lines: 2, Displace: 1, Contrast: 1}.ScanLevels(l, nil)
+	if len(s.Vertices) != 3*8 || len(s.Indices) != 2*6 {
+		t.Fatalf("%d points and %d ends", len(s.Vertices)/3, len(s.Indices))
+	}
+	if x, z := s.Vertices[0], s.Vertices[2]; x != -2 || z != 0 {
+		t.Errorf("it begins at %v, %v out, want the left edge half way up", x, z)
+	}
+	if x, z := s.Vertices[9], s.Vertices[11]; x != 2 || z != 0.5 {
+		t.Errorf("it ends at %v, %v out", x, z)
+	}
+	s = RuttEtra{Lines: 2, Displace: 1, Contrast: 1, Threshold: 0.1}.ScanLevels(l, nil)
+	if len(s.Vertices) != 3*5 || len(s.Indices) != 2*3 {
+		t.Errorf("blanked it has %d points and %d ends", len(s.Vertices)/3, len(s.Indices))
+	}
+}
+
+func BenchmarkRuttEtraScan(b *testing.B) {
+	for _, size := range [][2]int{{640, 480}, {1280, 960}} {
+		f := solid(size[0], size[1], 200)
+		for _, lines := range []int{60, 240} {
+			b.Run(fmt.Sprint(size[0], " ", lines), func(b *testing.B) {
+				var l RuttEtraLines
+				b.ReportAllocs()
+				for b.Loop() {
+					RuttEtra{Lines: lines, Displace: 1, Contrast: 1}.Scan(f, &l)
+				}
+			})
+		}
+	}
+}
