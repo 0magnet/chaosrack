@@ -1713,9 +1713,9 @@ The same section is available as an overlay on any flow: the S button on LINE (D
 
 [![Symmetric Icons parameters](../img/model/symmetricicon-params.jpg)](https://chaosrack.magnetosphere.net/#symmetricicon)
 
-| density (POINTS D) |
-| --- |
-| [![Symmetric Icons — density (POINTS D)](../img/model/symmetricicon-density.jpg)](https://chaosrack.magnetosphere.net/#symmetricicon&dn=1&gc=4) |
+| Symmetric Icons | moving | density (POINTS D) |
+| --- | --- | --- |
+| [![Symmetric Icons](../img/model/symmetricicon.jpg)](https://chaosrack.magnetosphere.net/#symmetricicon&gs=1&gc=4&rot=0,0,0&tr=60000) | [![Symmetric Icons, moving](https://chaosrack.magnetosphere.net/docs/img/model/symmetricicon.gif)](https://chaosrack.magnetosphere.net/#symmetricicon&gs=1&gc=4&rot=0,0,0&tr=60000) | [![Symmetric Icons — density (POINTS D)](../img/model/symmetricicon-density.jpg)](https://chaosrack.magnetosphere.net/#symmetricicon&dn=1&gc=4) |
 
 Symmetric Icons — a map that treats every turn by one nth alike, so that its chaos draws a flower with n petals. Mike Field and Martin Golubitsky filled a book with such figures, Symmetry in Chaos (1992).
 TYPE has 25 of the book's settings by their names there. The other knobs are added to what the setting has, so at 0 you see the book's figure. All are drawn as large as each other.
