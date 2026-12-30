@@ -96,7 +96,9 @@ func (t *transferMode) drawTransfer() {
 	}
 	lines := t.Lines(analyzerColors())
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
-	clearScreen()
+	if !bgVisualActive() { // renderLoop has cleared, and BEHIND's picture is there
+		clearScreen()
+	}
 	if len(lines) == 0 {
 		return
 	}

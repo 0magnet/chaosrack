@@ -96,7 +96,9 @@ func (r *rtaMode) drawRTA() {
 	}
 
 	glctx.GL.Call("disable", glctx.Types.DepthTest)
-	clearScreen()
+	if !bgVisualActive() { // renderLoop has cleared, and BEHIND's picture is there
+		clearScreen()
+	}
 	glctx.GL.Call("enable", glctx.Types.Blend)
 	glctx.GL.Call("blendFunc", glctx.Types.SrcAlpha, glctx.Types.One)
 
