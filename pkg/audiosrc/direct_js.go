@@ -72,6 +72,19 @@ func (d *direct) HoldSet(seconds float64) {
 // PageQuiet is for how many seconds the page has made no sound.
 func (d *direct) PageQuiet() float64 { return d.quiet }
 
+// PagePrint is a print of what the page plays now, or false while it plays
+// nothing to be known by.
+func (d *direct) PagePrint() (OwnPrint, bool) {
+	page := d.pageReady()
+	if page == nil {
+		return OwnPrint{}, false
+	}
+	n := int(OwnPrintSeconds*float64(page.SampleRate())) + 2
+	l, r := make([]float32, n), make([]float32, n)
+	page.TimeDomainStereo(l, r)
+	return OwnPrintOf(l, r, page.SampleRate())
+}
+
 // PageSounded reports, once, that a sound of the page's has followed at least
 // seconds of nothing at all.
 func (d *direct) PageSounded(seconds float64) bool {

@@ -14,10 +14,11 @@ import "strings"
 // OwnWord is one of them.
 type OwnWord string
 
-// The page's words: what its audio is doing.
+// The page's words: what its audio is doing. A print of it (OwnPrint) is one
+// too.
 const (
 	// OwnIdle is said first by a page that is not playing, and OwnPlaying by
-	// one that is.
+	// one that is, which says it again now and then.
 	OwnIdle    OwnWord = "idle"
 	OwnPlaying OwnWord = "playing"
 	// OwnStarting and OwnStarted are said as its audio is asked to run and as
