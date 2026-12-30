@@ -220,11 +220,12 @@ func (s *Solid) sightFollow(l *spotlight, of Sighting, side int) bool {
 // finish makes the picture for the place as fine as it gets, however long that
 // takes.
 func (s *Solid) finish(l *spotlight) {
-	if of := (Sighting{s.Shape, s.view}); l.shown == nil || l.shown.Of != of {
-		side := s.Side
-		if s.Frame > 0 {
-			side = min(side, max(2*s.Frame, 64))
-		}
+	side := s.Side
+	if s.Frame > 0 {
+		side = min(side, max(2*s.Frame, 64))
+	}
+	// One made for a smaller frame is too coarse for this one.
+	if of := (Sighting{s.Shape, s.view}); l.shown == nil || l.shown.Of != of || l.shown.Side < side {
 		l.shown = NewPicture(of, side, side)
 		l.shown.round(side, runtime.GOMAXPROCS(0) > 3) // four lines of sight a pixel, where that is quick
 	}

@@ -339,3 +339,17 @@ func TestSolidCellsHaveOwnNumbers(t *testing.T) {
 		seen[change] = cell + 1
 	}
 }
+
+// A solid drawn whole for a small frame is drawn anew for a larger one, and not for a
+// smaller one.
+func TestWholePictureIsAsFineAsItsFrame(t *testing.T) {
+	s := NewSolid(Shape{Kind: Mandelbulb, Power: 8, Detail: 4})
+	s.Budget = math.MaxInt64
+	for _, c := range []struct{ frame, side int }{{2, 64}, {60, 120}, {2, 120}} {
+		s.Frame = c.frame
+		s.Surface()
+		if got := s.places[0].shown.Side; got != c.side {
+			t.Errorf("for a frame %d across the picture is %d, want %d", c.frame, got, c.side)
+		}
+	}
+}
