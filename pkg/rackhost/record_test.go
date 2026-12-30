@@ -18,7 +18,10 @@ func TestRecordWritesATake(t *testing.T) {
 	r.mu.Lock()
 	r.press("btn rec-btn")
 	r.mu.Unlock()
-	watch(t, r, c, 1.2)
+	for range 24 { // at its own speed: a take behind drops frames, and the test draws faster than that
+		watch(t, r, c, 0.05)
+		time.Sleep(50 * time.Millisecond)
+	}
 	r.mu.Lock()
 	counter := ledText(r, "rec-status")
 	r.press("btn rec-stop-btn")
