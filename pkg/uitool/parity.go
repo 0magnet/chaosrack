@@ -18,6 +18,16 @@ package uitool
 // baseline (testdata/parity.tsv), which records the differences known and
 // accepted, so a run passes as things are and fails on anything new.
 //
+// A part of a control can be wrong and its mean say nothing: a label turned the
+// other way, or gone. So every word and every tile of 16 pixels is held to a limit
+// too (parityparts.go), with the exceptions in testdata/parity-parts.tsv. A rule
+// between two columns that either panel does not show fails, and so does a style of
+// the page that the panel's picture neither records nor leaves out by a list
+// (pkg/rackpic styles.txt).
+//
+// The captures are kept in --parity-out, and --parity-from DIR compares those of
+// another run again, with no browser and no native rack.
+//
 // The ranked list (rank.tsv), the worst controls side by side (page, native,
 // their difference) and both stitched pictures are written to --parity-out.
 
@@ -46,6 +56,8 @@ var (
 	parityBaseline = fs.String("parity-baseline", "pkg/uitool/testdata/parity.tsv", "parity: each control's accepted difference")
 	parityUpdate   = fs.Bool("parity-update", false, "parity: write the baseline from this run instead of checking against it")
 	parityCrops    = fs.Int("parity-crops", 24, "parity: how many of the worst controls to write side by side")
+	parityPartsOf  = fs.String("parity-parts", "pkg/uitool/testdata/parity-parts.tsv", "parity: the words and tiles that may be more unlike than the rest, and why")
+	parityFrom     = fs.String("parity-from", "", "parity: compare the captures that another run left in this folder, and start nothing")
 	parityLimit    = fs.Float64("parity-limit", 3, "parity: the limit of a control the baseline does not name")
 )
 
@@ -70,6 +82,9 @@ const parityPose = "20,30,0"
 
 // parityPrepare sets the browser up as parity needs it, before setUp starts it.
 func parityPrepare() {
+	if *parityFrom != "" {
+		return // nothing is started
+	}
 	*headless = true
 	browserLook.window = strconv.Itoa(parityW) + "," + strconv.Itoa(parityH)
 	browserLook.scale = "1"
@@ -131,9 +146,23 @@ type parityPage struct {
 	view1      int
 	boxes      map[string]image.Rectangle // in the panel's pixels
 	frameWidth float64
+	picture    *rackpic.Picture
+	left, k    float64  // where the picture's left edge is, and the screen's pixels to one of its
+	unknown    []string // the styles that the picture does not have and no list says so of
 }
 
 func runParity() {
+	if *parityFrom != "" {
+		page, nat, err := parityCaptureRead(*parityFrom)
+		if err != nil {
+			fail("parity: %v", err)
+		}
+		if err := os.MkdirAll(*parityOut, 0o750); err != nil {
+			fail("parity: %v", err)
+		}
+		parityHold(page, nat)
+		return
+	}
 	if *serveBin == "" {
 		fail("parity: --serve BIN is needed, a chaosrack built with -tags gio")
 	}
@@ -158,7 +187,17 @@ func runParity() {
 		fail("parity: the native rack: %v", err)
 	}
 	fmt.Printf("parity: native captured in %s\n", time.Since(start).Round(time.Second))
-	scores := parityCompare(page.passes[0], nat[0], parityLive(page.passes[0], page.passes[1], nat[0], nat[1]), page.boxes)
+	if err := parityCaptureWrite(*parityOut, page, nat); err != nil {
+		fail("parity: %v", err)
+	}
+	parityHold(page, nat)
+}
+
+// parityHold holds the two panels against each other, reports, and exits with 1 when
+// they differ more than they may.
+func parityHold(page *parityPage, nat [2]*parityPanel) {
+	live := parityLive(page.passes[0], page.passes[1], nat[0], nat[1])
+	scores := parityCompare(page.passes[0], nat[0], live, page.boxes)
 	base, err := parityBaselineRead(*parityBaseline)
 	if err != nil && !*parityUpdate {
 		fail("parity: the baseline: %v", err)
@@ -166,6 +205,24 @@ func runParity() {
 	failed := parityJudge(scores, base)
 	if err := parityReport(scores, page.passes[0], nat[0], failed); err != nil {
 		fail("parity: %v", err)
+	}
+	partBase, err := parityPartsRead(*parityPartsOf)
+	if err != nil {
+		fail("parity: the parts' baseline: %v", err)
+	}
+	parts := parityParts(page.passes[0], nat[0], live, parityWords(page.picture.Items, page.left, page.k), page.boxes)
+	partsOver := parityPartsJudge(parts, partBase)
+	if err := parityPartsReport(parts, page.passes[0], nat[0], min(max(partsOver, 6), *parityCrops)); err != nil {
+		fail("parity: %v", err)
+	}
+	rules := parityRules(page.picture.Items, page.left, page.k)
+	gone := parityRulesMissing(page.passes[0], nat[0], rules)
+	fmt.Printf("parity: %d words and tiles, %d over their limit; %d rules between columns, %d missing; %d styles unknown to the picture\n", len(parts), partsOver, len(rules), len(gone), len(page.unknown))
+	for _, s := range append(gone, page.unknown...) {
+		fmt.Println("  ", s)
+	}
+	for i := range min(partsOver, 40) {
+		fmt.Printf("   %.2f of %.2f  %s\n", parts[i].Unlike, parts[i].Limit, parts[i].key())
 	}
 	// The baseline this run would write, to take from CI's artifact when a
 	// difference is meant.
@@ -179,7 +236,7 @@ func runParity() {
 		fmt.Printf("parity: baseline of %d controls written to %s\n", len(scores), *parityBaseline)
 		return
 	}
-	if failed > 0 {
+	if failed+partsOver+len(gone)+len(page.unknown) > 0 {
 		fmt.Printf("parity: %d of %d controls differ more than their limit; see %s\n", failed, len(scores), *parityOut)
 		exit(1)
 	}
@@ -259,6 +316,19 @@ func parityPageCapture() (*parityPage, error) {
 		frameLeft: int(math.Round(geo.Left)), frameTop0: int(math.Round(geo.Top)),
 		view0: max(0, int(math.Ceil(geo.View0))), view1: min(parityH, int(math.Floor(geo.View1))),
 		boxes: map[string]image.Rectangle{}, frameWidth: geo.Width,
+	}
+	p.picture, p.left, p.k = pic, geo.Left, k
+	unknown, err := rackpic.StylesUnknownCall()
+	if err != nil {
+		return nil, err
+	}
+	answer := c.Eval("(function(){try{return " + unknown + "}catch(e){return {wrong:String(e)}}})()")
+	said, ok := answer.(string)
+	if !ok {
+		return nil, fmt.Errorf("the page did not say what styles its panel has: %v", answer)
+	}
+	if err := json.Unmarshal([]byte(said), &p.unknown); err != nil {
+		return nil, fmt.Errorf("the panel's styles: %v", err)
 	}
 	h := int(math.Ceil(pic.H*k)) + 2
 	for id, b := range pic.Ctls {
@@ -539,10 +609,6 @@ func parityReport(scores []parityScore, page, nat *parityPanel, failed int) erro
 	for i := 0; i < len(ranked) && i < n; i++ {
 		s := ranked[i]
 		paritySide(page.img, nat.img, s.Box.Inset(-6), 4, filepath.Join(*parityOut, fmt.Sprintf("%03d-%s.png", i+1, s.ID)))
-	}
-	if failed > 0 || *parityUpdate {
-		savePNG(filepath.Join(*parityOut, "page.png"), page.img)
-		savePNG(filepath.Join(*parityOut, "native.png"), nat.img)
 	}
 	return nil
 }
