@@ -126,9 +126,17 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 		case canvasView:
 			m = r.monitorFrame(w.W, w.H, r.value("view-mon-on") != "0", "")
 		default:
-			// No recorder runs on the host: the monitor shows what one would
-			// take, standing by.
-			m = r.monitorFrame(w.W, w.H, true, "STBY")
+			// The Record module's: what a take has in it, dark at the switch beside it.
+			if r.value("rec-mon-on") == "0" {
+				m = image.NewRGBA(image.Rect(0, 0, w.W, w.H))
+				fillRGBA(m, scopeDark, 1)
+				break
+			}
+			tally := ""
+			if r.rec.on {
+				tally = "REC GIF"
+			}
+			m = r.monitorFrame(w.W, w.H, true, tally)
 		}
 		out[w.Index] = toRackImage(m)
 	}

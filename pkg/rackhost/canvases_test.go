@@ -3,6 +3,7 @@ package rackhost
 import (
 	"image"
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 
@@ -231,6 +232,24 @@ func TestEveryModuleScreenIsDrawn(t *testing.T) {
 				t.Errorf("moduleScreens has nothing to draw %s's screen %s", m.Title, screen)
 			}
 			canvasOf(t, r, panelCanvas{kind: canvasModule, id: screen})
+		}
+	}
+}
+
+// The Record module's monitor shows the model, and goes dark with its switch down.
+func TestTheRecordersMonitorHasItsSwitch(t *testing.T) {
+	r, c := idleRack(t, "lorenz")
+	watch(t, r, c, 0.2)
+	i := canvasOf(t, r, panelCanvas{kind: canvasRecord})
+	shown := screen(t, r, i, 160, 120)
+	set(t, r, "rec-mon-on", "0")
+	dark := screen(t, r, i, 160, 120)
+	if slices.Equal(shown.Px, dark.Px) {
+		t.Error("the switch changes nothing")
+	}
+	for k := 3; k < len(dark.Px); k++ {
+		if dark.Px[k] != dark.Px[k-3] {
+			t.Fatal("the dark monitor has a picture")
 		}
 	}
 }
