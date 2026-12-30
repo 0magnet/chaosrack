@@ -7,6 +7,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/0magnet/gio/io/event"
 	"github.com/0magnet/gio/io/input"
 	"github.com/0magnet/gio/io/key"
 	"github.com/0magnet/gio/layout"
@@ -36,6 +37,13 @@ func (s *surfaceFake) frame(t *testing.T, r *input.Router, ops *op.Ops) {
 	}
 	ops.Reset()
 	gtx := layout.Context{Ops: ops, Metric: unit.Metric{PxPerDp: 1, PxPerSp: 1}, Constraints: layout.Exact(image.Pt(1000, 800)), Source: r.Source()}
+	// The terminal, which can have the keys.
+	event.Op(ops, s)
+	for {
+		if _, ok := gtx.Event(key.FocusFilter{Target: s}); !ok {
+			break
+		}
+	}
 	l(gtx, s)
 	r.Frame(ops)
 }
@@ -56,13 +64,13 @@ func TestThePanelDocksAndFloats(t *testing.T) {
 	if panel.Max.Y != bottom || panel.Min.Y < 200 || scene.Max.Y > panel.Min.Y {
 		t.Fatalf("scene %v panel %v", scene, panel)
 	}
-	c.panel.HeaderButtons[5].OnPress() // float
+	c.panel.HeaderButtons[6].OnPress() // float
 	s.frame(t, &r, &ops)
 	scene, panel = c.Areas(image.Pt(1000, 800))
 	if scene != whole || panel.Max.Y == bottom || panel.Empty() {
 		t.Errorf("floating: scene %v panel %v", scene, panel)
 	}
-	c.panel.HeaderButtons[3].OnPress() // left
+	c.panel.HeaderButtons[4].OnPress() // left
 	s.frame(t, &r, &ops)
 	if _, panel = c.Areas(image.Pt(1000, 800)); panel.Min.X != left || panel.Max.Y != bottom {
 		t.Errorf("docked left: panel %v", panel)

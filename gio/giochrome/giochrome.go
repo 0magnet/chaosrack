@@ -121,6 +121,8 @@ type Chrome struct {
 	toggleAt    time.Time
 	// strip is the reaction strip (reactions.go).
 	strip reactionStrip
+	// search is the search for the panel's controls (search.go).
+	search panelSearch
 	// phoneDepth is the panel's body depth, in Dp, the phone layout asked
 	// for (PhoneSet), 0 when it is not on.
 	phoneDepth float64
@@ -196,6 +198,7 @@ func (c *Chrome) panelOpen() {
 		BodySeeThrough: true,
 		TitleSize:      13,
 		HeaderButtons: append(buttons, []winboxgio.HeaderButton{
+			c.searchButton(),
 			{Label: "DOCK", Size: 10, Spacing: 1, Faint: true},
 			{Label: "↑", OnPress: dockTo(wm.EdgeTop), Lit: lit(wm.EdgeTop)},
 			{Label: "↓", OnPress: dockTo(wm.EdgeBottom), Lit: lit(wm.EdgeBottom)},
@@ -365,28 +368,30 @@ func (c *Chrome) infoLayout(gtx layout.Context) layout.Dimensions {
 	th := c.desk.Theme
 	paras := infoParas(c.infoPage)
 	inset := layout.Inset{Top: 10, Bottom: 10, Left: 14, Right: 14}
-	return inset.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-		return material.List(th, &c.infoList).Layout(gtx, len(paras), func(gtx layout.Context, i int) layout.Dimensions {
-			p := paras[i]
-			lbl := material.Label(th, unit.Sp(13), p.text)
-			lbl.Color = colorInfoText
-			lbl.Font = font.Font{Typeface: faceB612}
-			lbl.LineHeightScale = 1.6
-			top, bottom := unit.Dp(0), unit.Dp(8)
-			switch {
-			case p.title:
-				lbl.TextSize = 15
-				lbl.Font.Weight = font.Bold
-			case p.head:
-				lbl.TextSize = 12
-				lbl.Color = colorInfoHead
-				top = 14
-			case p.address:
-				lbl.TextSize = 12
-				lbl.Color = colorInfoHead
-				bottom = 2
-			}
-			return layout.Inset{Top: top, Bottom: bottom}.Layout(gtx, lbl.Layout)
+	return c.infoSearchLayout(gtx, func(gtx layout.Context) layout.Dimensions {
+		return inset.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return material.List(th, &c.infoList).Layout(gtx, len(paras), func(gtx layout.Context, i int) layout.Dimensions {
+				p := paras[i]
+				lbl := material.Label(th, unit.Sp(13), p.text)
+				lbl.Color = colorInfoText
+				lbl.Font = font.Font{Typeface: faceB612}
+				lbl.LineHeightScale = 1.6
+				top, bottom := unit.Dp(0), unit.Dp(8)
+				switch {
+				case p.title:
+					lbl.TextSize = 15
+					lbl.Font.Weight = font.Bold
+				case p.head:
+					lbl.TextSize = 12
+					lbl.Color = colorInfoHead
+					top = 14
+				case p.address:
+					lbl.TextSize = 12
+					lbl.Color = colorInfoHead
+					bottom = 2
+				}
+				return layout.Inset{Top: top, Bottom: bottom}.Layout(gtx, lbl.Layout)
+			})
 		})
 	})
 }
@@ -470,11 +475,14 @@ func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
 	shift := op.Offset(at.Min).Push(gtx.Ops)
 	dgtx := gtx
 	dgtx.Constraints = layout.Exact(at.Size())
+	c.searchKeys(gtx)
+	c.search.glass = image.Rectangle{}
 	c.desk.Layout(dgtx)
 	shift.Pop()
 	c.frontLayout(gtx)
 	c.stripLayout(gtx)
 	c.panelToggleLayout(gtx)
+	c.searchLayout(gtx)
 	c.tipLayout(gtx)
 
 	// Keys typed into an equation go back to the terminal, and so to the
@@ -483,10 +491,17 @@ func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
 	for _, e := range c.eqEdits {
 		typing = typing || gtx.Focused(e)
 	}
-	if (typing && (c.equation == nil || !c.equation.Focused)) || (c.keysBack && !typing) || (!c.strip.shown && gtx.Focused(&c.strip.note)) {
-		gtx.Execute(key.FocusCmd{Tag: keys})
+	left := gtx.Focused(&c.search.info.edit) && (c.info == nil || !c.info.Focused)
+	if (typing && (c.equation == nil || !c.equation.Focused)) || (c.keysBack && !typing) || (!c.strip.shown && gtx.Focused(&c.strip.note)) || left {
+		to := keys
+		if c.keysBack && c.search.was != nil {
+			to = c.search.was
+		}
+		gtx.Execute(key.FocusCmd{Tag: to})
 	}
-	c.keysBack = false
+	if c.keysBack = false; !c.search.open {
+		c.search.was = nil
+	}
 	if c.keyboardWanted {
 		// The terminal takes the keys, so Ctrl+C and the rack's keys reach it.
 		gtx.Execute(key.FocusCmd{Tag: keys})
