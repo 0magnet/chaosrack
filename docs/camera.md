@@ -184,7 +184,7 @@ MODEL on the Inside module, beside Measure, puts a second model where a station
 or a video would be. It is drawn out of sight, 640 by 480, and all that takes the
 picture takes it: the monitor, the Video model's plane, the Rutt-Etra, KEY and the
 other effects, the Broadcast, BEHIND, SKIN, SRC on video, the shaders, the Video
-scopes and the Mod matrix's br, mv, cx and cy. The Video bay's band MODEL has the
+scopes and the Mod matrix's br, mv, cx and cy. The Video bay's SOURCE on MODEL has the
 same models on TUNE.
 
 SIZE, X, Y and Z are the inside model's alone, and are on the Mod matrix. FRAME says
@@ -281,7 +281,7 @@ and not one by one. A second of sound takes a processor of 2012 about 12 to 16 m
 
 ## What reads it
 
-The panel calls the picture "video", whichever band it comes from. In links and
+The panel calls the picture "video", whichever source it comes from. In links and
 in `--set` its value is still `camera`.
 
 - **Video**, in the MODEL selector's Video category, is the picture itself on a

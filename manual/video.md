@@ -7,23 +7,23 @@ Video — a monitor for pictures of every kind: public TV stations, videos and p
 It shares its bay with the Radio, as one receiver. Each has controls of its own and works without the other, so the Radio can play while the monitor shows a camera or a test pattern.
 What is on is there for the whole rack, as video: the Video model, which is the picture on a plane, BEHIND, SKIN, SRC's video, the Rutt-Etra, the shaders and the Mod matrix's br, mv, cx and cy.
 Its sound is played where the Radio's is, so the Effects are on it and every model can draw it. One of the two sounds at a time: whichever was put on last.
-TV is from the public list of iptv-org. The rack asks for the list when the band is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.
+TV is from the public list of iptv-org. The rack asks for the list when TV is first chosen, plays each station from where it is, and copies none. Every channel the list marks as adult is left out, whatever the controls say. ALL has the rest.
 Some stations let no page read their picture. It is shown on the monitor all the same, without sound, and the models go without; the line under the status says so.
-TV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other bands work in all of them.
+TV streams are in a form (HLS) that Chrome, Edge, Brave and Safari play and Firefox does not. The other sources work in all of them.
 A still picture stands in for a video wherever one is used. It stays until TUNE turns, so a folder of photos can be gone through with the knob. It is a PNG, JPEG, WebP or GIF, or an AVIF where the browser reads it.
 A photo is upright as its camera noted. One longer than 2048 pixels is scaled down to that. Its transparent parts are black, and of one that moves the first picture is shown.
 What follows movement rests on a still picture: the Mod matrix has mv at 0 and cx and cy in the middle. FEEDBACK and TRAILS go on all the same, until they have come to rest.
 A native rack has TV through ffmpeg, which has to be installed, the folder given with --videos on HOST, videos by ffmpeg, the camera on CAM, the test patterns on TEST and the rack's models on MODEL. Pictures are at most 640 by 480 there, and AVIF needs ffmpeg too.
 Its LOAD opens the desktop's file chooser for FILE, and its SCREEN shows the whole screen or a window through ffmpeg, under X11 and not under Wayland. The page at /canvas/ has TEST and MODEL alone.
 
-### Band
+### Source
 
 <!-- key: video-band -->
-Band — where the picture comes from: TV, public stations; FILE, videos and pictures of your own; SCREEN, a screen, a window or a tab; CAM, the camera; HOST, the folder of chaosrack serve --videos;
-TEST, test patterns made by the rack itself, for the Video scopes and the picture's effects; MODEL, a model of the rack, drawn out of sight, which the Inside module turns and sizes. What is on stays on until something is put on from the new band. The rack opens on FILE
+Source — where the picture comes from: TV, public stations; FILE, videos and pictures of your own; SCREEN, a screen, a window or a tab; CAM, the camera; HOST, the folder of chaosrack serve --videos;
+TEST, test patterns made by the rack itself, for the Video scopes and the picture's effects; MODEL, a model of the rack, drawn out of sight, which the Inside module turns and sizes. What is on stays on until something is put on from the new source. The rack opens on FILE
 
 <!-- key: rst-video-band -->
-Reset — FILE. Of the three buttons, + and − turn to the next band and the one before, and 0 goes to FILE
+Reset — FILE. Of the three buttons, + and − turn to the next source and the one before, and 0 goes to FILE
 
 ### Country
 
@@ -36,7 +36,7 @@ Reset — the United States. Of the three buttons, + and − turn to the next co
 ### Kind
 
 <!-- key: video-kind -->
-Kind — what the stations show, as the list has it: news, music, education, weather and so on, or all of them. On the band MODEL it is the category whose models TUNE has. Click its display for the list
+Kind — what the stations show, as the list has it: news, music, education, weather and so on, or all of them. With SOURCE on MODEL it is the category whose models TUNE has. Click its display for the list
 
 <!-- key: rst-video-kind -->
 Reset — every kind
@@ -68,12 +68,12 @@ Sound — the video is heard, in place of the Radio. Off, it plays silently and 
 
 <!-- key: video-share -->
 Share — asks the browser for a screen, a window or a tab to show. The browser has you choose, and shows that it is shared until POWER is off. A tab's sound comes with it if the browser can silence the tab itself; the sound of a window or of the whole screen is left out, as the rack's own would be in it
-On a native rack SHARE turns BAND to SCREEN, TUNE chooses the whole screen or a window, and SHARE shows it without its sound
+On a native rack SHARE turns SOURCE to SCREEN, TUNE chooses the whole screen or a window, and SHARE shows it without its sound
 
 ### Load
 
 <!-- key: video-load -->
-Load — videos and pictures of your own on the FILE band, in place of those loaded before. They stay on this device: nothing is sent anywhere, and no link names them. Each is read only when TUNE comes to it.
+Load — videos and pictures of your own with SOURCE on FILE, in place of those loaded before. They stay on this device: nothing is sent anywhere, and no link names them. Each is read only when TUNE comes to it.
 Videos, pictures or folders dropped on the page do the same, but a folder with songs in it goes to the Radio, its covers left out. SVG pictures are not taken, as they can hold script
 
 <!-- key: video-load-files -->
@@ -111,7 +111,7 @@ Reset — the start of the video
 
 <!-- key: video-find -->
 Find — on TV, words of a station's name: Search leaves TUNE only those. On FILE and HOST, Search goes to the next video or picture with this in its name.
-Or paste the address of a video or a picture, such as https://example.com/clip.mp4, or of an HLS stream, which ends in .m3u8, and press Enter. It plays on the FILE band, after the videos loaded there, with its sound if SOUND is on. No link carries it.
+Or paste the address of a video or a picture, such as https://example.com/clip.mp4, or of an HLS stream, which ends in .m3u8, and press Enter. It plays with SOURCE on FILE, after the videos loaded there, with its sound if SOUND is on. No link carries it.
 An address goes to its own site and to no search. If that site lets no other page read it, the page of chaosrack serve on your own machine gets it through its server. Elsewhere the monitor may show it alone, without sound, effects or models.
 The address of a web page, as a YouTube page's, plays only with --page-links, given to chaosrack serve or to a native rack, which finds the video on it. Elsewhere the status line says that it is a page
 
@@ -145,7 +145,7 @@ The model is drawn out of sight and is then what a station or a video is: it is 
 It is a second model, apart from the one on the screen. Its own knobs stand where they are when it is first chosen, but for the spectrogram, and the bank beside MODEL turns those of the model on the screen alone.
 TRAIL, SPEED, PAUSE and the LINE of the Display module are for both: a line inside is as thick on the Video plane as LINE says where the picture fills the view, and thinner as the plane is smaller.
 It moves only as the model itself does, as these knobs and their routes on the Mod matrix turn it, and as the rack turns what shows it. A model that is drawn from the sound listens to the rack, whatever the model on the screen does.
-The bay's band MODEL has the same models on TUNE, and KIND picks their category.
+The bay's SOURCE on MODEL has the same models on TUNE, and KIND picks their category.
 The Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are there as flat pictures of the rack's sound, seen straight on: at SIZE 100 the first fills the picture to its edges, time across and pitch up.
 They have colors of their own, brighter the louder it is, so that the Rutt-Etra's lines rise with the level whatever MAP is on. The spectrogram has the settings of the rack's own (AXIS, MIN, MAX and the rest).
 What there can be only one of is not among them, such as a game, a terminal or the desk, and neither are the models drawn from this very picture: Video, Rutt-Etra, Color Cloud, Waveform 3-D, Oscilloscope and Slow-scan TV. Popcorn is not there either, as it walks out of any picture. Scanimate is there with its text.
@@ -154,7 +154,7 @@ It is drawn while something shows it. Its sound is not heard; Model Out plays th
 ### Inside model
 
 <!-- key: inside-model -->
-Model — which model is the picture. Turned from off it puts the Video bay's BAND on MODEL and takes the place of what is on. It goes back to off when something else is put on there, or with the bay's POWER
+Model — which model is the picture. Turned from off it puts the Video bay's SOURCE on MODEL and takes the place of what is on. It goes back to off when something else is put on there, or with the bay's POWER
 
 - <!-- key: inside-model=off --> off — the picture is what the Video bay has on
 
@@ -204,11 +204,11 @@ Reset — 0
 
 <!-- key: broadcast -->
 Broadcast — sends the video as television was sent, and receives it again.
-The picture of whatever band is on is made into one real signal, NTSC, the color television of North America and Japan: 525 lines, the brightness and on top of it the color on a carrier of 3.58 MHz, with a sync pulse and a burst of the carrier before each line.
+The picture of whatever source is on is made into one real signal, NTSC, the color television of North America and Japan: 525 lines, the brightness and on top of it the color on a carrier of 3.58 MHz, with a sync pulse and a burst of the carrier before each line.
 The signal goes through the air, and a receiver has to find the lines, the fields and the colors in it again. So nothing here is drawn onto the picture. Each fault is what the receiver makes of a signal that has something the matter with it.
 There is no switch. With every knob at its rest nothing is sent, and the picture is as it came. One knob turned is one fault, and any of them go together.
 The knobs of the first column and CUTOFF are the air's. H HOLD, V HOLD, TINT and COLOR are the receiver's, as on the sets of the time. The Picture module's effects come after it, and the Video scopes show what is left of the picture after both.
-Put the test bars on, band TEST, to see on the scopes what a fault does.
+Put the test bars on, SOURCE at TEST, to see on the scopes what a fault does.
 Some things come by themselves. The edges of strong colors have dots that crawl along them, and fine stripes get colors that are not there, since both are at the carrier's frequency. DECODER says how much of that there is.
 The signal has 29.97 pictures a second, whatever the video has. It goes on while the video is paused, as a station that sends a still picture does.
 While the module is on its knobs are on the Mod matrix as air snow, air ghst, air dely, air cut, air hhld, air vhld, air tint and air colr. A route never turns it on by itself.
@@ -591,9 +591,9 @@ Color — how strong the colors are. At 1 they are as they came, at 0 the pictur
 ## Video scopes
 
 <!-- key: video-scopes -->
-Video scopes — the two instruments that a television studio looks at its picture with, and the picture itself beside them. They show what the Video bay has on, whatever band it is from, as the Broadcast and the effects of the Picture module leave it.
+Video scopes — the two instruments that a television studio looks at its picture with, and the picture itself beside them. They show what the Video bay has on, whatever source it is from, as the Broadcast and the effects of the Picture module leave it.
 The waveform monitor, on the left, shows how bright the picture is. Across is across the picture, and up is brighter: the line at 0 is black and the one at 100 is white. The vectorscope, in the middle, shows which colors there are: the hue is the direction from the middle and the strength is the distance. Grays are all at the middle.
-The knobs under each screen are that screen's. LEVEL and RATE are the test patterns', which are on the Video bay's band TEST. While that band is chosen the two are on the Mod matrix as tst lvl and tst rate.
+The knobs under each screen are that screen's. LEVEL and RATE are the test patterns', which are with the Video bay's SOURCE on TEST. While that source is chosen the two are on the Mod matrix as tst lvl and tst rate.
 A film from the web has no sync and no color burst, as a signal on a cable has. The scopes show its numbers: 0 is the darkest that the screen can show and 100 the brightest, so nothing is ever beyond them until GAIN or POS moves it there.
 Nothing is worked out while the bay is out of sight or no picture is on.
 

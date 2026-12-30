@@ -8,7 +8,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/songdeck"
 )
 
-// The positions of BAND, in order.
+// The positions of SOURCE, in order.
 const (
 	BandTV     = "TV"
 	BandFile   = "FILE"

@@ -292,17 +292,17 @@ func (r *Rack) stationKeysMark() {
 			}
 		}
 	}
-	for _, m := range []struct{ module, name, list string }{{"Radio", radioBand, radioTune}, {"Video", videoBand, videoTune}} {
+	for _, m := range []struct{ module, label, name, list string }{{"Radio", "band", radioBand, radioTune}, {"Video", videoSourceLabel, videoBand, videoTune}} {
 		for step, word := range map[string]string{"@next": "-next", "@home": "-power", "@previous": "-prev"} {
-			mark(r.tuneButton(m.module, "set "+m.name+"="+step), "btn "+m.list+word)
+			mark(r.tuneButton(m.module, m.label, "set "+m.name+"="+step), "btn "+m.list+word)
 		}
 	}
 }
 
 // tuneButton is the button of module's TUNE that stands in its cell where the one
-// marked like stands in BAND's, or -1.
-func (r *Rack) tuneButton(module, like string) int {
-	band, tune, from := r.itemNamed(module+" / band / reset"), r.itemNamed(module+" / tune / reset"), -1
+// marked like stands in the cell under label, or -1.
+func (r *Rack) tuneButton(module, label, like string) int {
+	band, tune, from := r.itemNamed(module+" / "+label+" / reset"), r.itemNamed(module+" / tune / reset"), -1
 	for i, it := range r.pic.Items[:r.outside] {
 		if it != nil && it.Mark == like {
 			from = i

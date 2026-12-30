@@ -97,7 +97,7 @@ func (b *videoBay) wireVideoModule() {
 	}
 	toFile := func() { b.bandChoose(videodeck.BandFile) }
 	radioKnob(byID("video-band-hold"), b.bandSel, chosen(b.bandSel),
-		radioStepTrio(b.bandSel, "the next band", "FILE, videos and pictures of your own", "the band before", toFile), toFile)
+		radioStepTrio(b.bandSel, "the next source", "FILE, videos and pictures of your own", "the source before", toFile), toFile)
 	toUS := func() { radioSelect(b.country, videoCountryFirst) }
 	radioKnob(byID("video-country-hold"), b.country, chosen(b.country),
 		radioStepTrio(b.country, "the next country", "the United States", "the country before", toUS), toUS)
@@ -107,7 +107,7 @@ func (b *videoBay) wireVideoModule() {
 	radioKnob(byID("video-tune-hold"), b.list, b.tuneReadout, b.tuneTrio(), func() { b.dial(0) })
 	// Listed as the rack's other selectors are, so that a native rack turns it
 	// and Reset All puts it back. It has no link key: no link chooses a band.
-	adoptDescControl(ControlDesc{ID: "video-band", Label: "band", IsSelect: true, SelectDef: videodeck.BandFile})
+	adoptDescControl(ControlDesc{ID: "video-band", Label: "source", IsSelect: true, SelectDef: videodeck.BandFile})
 	b.wirePosition()
 	wireTrios()
 	syncTriosIn(mod, ".trio")
@@ -159,7 +159,7 @@ func (b *videoBay) wireVideoModule() {
 	b.show()
 }
 
-// bandChoose turns BAND to band. What is on stays on until something is put on
+// bandChoose turns SOURCE to band. What is on stays on until something is put on
 // from there.
 func (b *videoBay) bandChoose(band string) {
 	b.band = band

@@ -22,6 +22,9 @@ import (
 // its own (songs.go), and its picture is what CAM's is (camera.go), as a test pattern is
 // (videotest.go). The other bands are the page's, in a browser.
 
+// videoSourceLabel is what the panel calls the knob videoBand.
+const videoSourceLabel = "source"
+
 // The Video bay's controls, as the page has them.
 const (
 	videoBand  = "video-band"
@@ -475,7 +478,7 @@ func (r *Rack) showVideo() {
 		} else if r.tuner.player != nil {
 			r.receiverKnobText("Video", "tune", "")
 		}
-		r.receiverKnobText("Video", "band", band)
+		r.receiverKnobText("Video", videoSourceLabel, band)
 		r.receiverLamp("Video", lamp)
 		r.receiverKnobText("Video", "pos", songdeck.Clock(at))
 		r.receiverCount("Video", count)

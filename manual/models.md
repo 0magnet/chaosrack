@@ -4292,7 +4292,7 @@ It comes up colored by NOTE through the hue sweep, a hue for each of the twelve;
 ### Video
 
 <!-- key: model.video -->
-Video — what the Video bay has on, as it is, on a flat plane in space: a station, a video of your own, a shared screen or the camera, from whichever BAND.
+Video — what the Video bay has on, as it is, on a flat plane in space: a station, a video of your own, a shared screen or the camera, from whichever SOURCE.
 The bay's effects are on it. What KEY makes transparent is seen through, to what BEHIND has there.
 Drag it to turn it. From behind it is seen the other way round, as a slide is.
 The plane has the picture's own shape and is never stretched. The view is framed to a box that holds pictures of any shape, so another video does not move it.
@@ -4374,7 +4374,7 @@ Color Cloud — every color of the picture at its own place in space, in that co
 Height is brightness, black at the bottom and white at the top. The colors stand round that line by their hue, and the stronger a color is the farther out it is. Seen from straight above it is the vectorscope itself, so tip it with X.
 It is of what the Video bay has on, or the camera, with the picture's effects on it, or of a test picture with neither.
 CAGE is the outline of all the colors a screen can show, GAIN spreads weak colors out, WAYS lights the way from each color to the next one along a line of the picture, and MATRIX is how brightness and color are taken apart.
-A picture without color is a straight line up the middle. The color bars of BAND's TEST are eight points, joined where one bar meets the next.
+A picture without color is a straight line up the middle. The color bars of the TV's SOURCE on TEST are eight points, joined where one bar meets the next.
 The view is framed for the cage at GAIN 1 and holds, so with more GAIN the strong colors go out of it.
 It is loose points, so it has no STL: PNG and GIF take it as it looks.
 
