@@ -124,6 +124,9 @@ jobs:
           tar -xzf "$RUNNER_TEMP/tinygo.tar.gz" -C "$RUNNER_TEMP"
           (cd scenes/showreel && "$RUNNER_TEMP/tinygo/bin/tinygo" build -target=wasip1 -buildmode=c-shared -no-debug -o ../showreel.wasm .)
           ls -l scenes/showreel.wasm
+      # The copies of the libraries are for the builds above; the site serves none.
+      - name: leave the libraries out of the site
+        run: rm -rf vendor && du -sh --exclude=.git .
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
