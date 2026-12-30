@@ -30,6 +30,7 @@ import (
 	"github.com/0magnet/chaosrack/internal/rackcable"
 	"github.com/0magnet/chaosrack/pkg/hostaudio"
 	"github.com/0magnet/chaosrack/pkg/mediaaddress"
+	"github.com/0magnet/chaosrack/pkg/midiport"
 	"github.com/0magnet/chaosrack/pkg/rackhost"
 	"github.com/0magnet/chaosrack/pkg/racklink"
 	"github.com/0magnet/chaosrack/pkg/racktui"
@@ -283,6 +284,7 @@ func controlsStart(r *rackhost.Rack) error {
 	if err := videosStart(r); err != nil {
 		return err
 	}
+	r.MIDISourceSet(midiport.Open)
 	r.ReactionsAlways(rackReactions)
 	if s, err := rackStoreOpen(); err == nil {
 		r.StoreSet(s)
