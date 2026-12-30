@@ -25,7 +25,7 @@ func cellSame(a, b Cell) bool {
 // linesAlone reports whether f is lines and notes on a plain ground or a backdrop, each frame drawn afresh.
 func (f *Frame) linesAlone() bool {
 	if f.Image != nil || f.Glow != 0 || f.Persist || f.Shader != nil || f.Water != nil ||
-		f.Phosphor != nil || f.Capture != nil || f.Crossfade != nil || f.ModelPersist != nil {
+		f.Phosphor != nil || f.Capture != nil || f.Take != nil || f.Crossfade != nil || f.ModelPersist != nil {
 		return false
 	}
 	return !slices.ContainsFunc(f.Cells, func(c Cell) bool {

@@ -60,10 +60,24 @@ type Frame struct {
 	// a take (the Record module). It is called on the GPU's goroutine.
 	Capture     func(*image.RGBA)
 	CaptureSize image.Point
+	// Take, when set, is given the picture as shown too, for a video as it is made.
+	Take *Take
 	// Crossfade, when set, gives up the picture shown before it over this one.
 	Crossfade *Crossfade
 	// ModelPersist, when set, is drawn over the first cell.
 	ModelPersist *ModelPersist
+}
+
+// Take is how a video takes a frame: read back without holding up the window, and handed
+// over some frames later.
+type Take struct {
+	// Size is how large the picture is drawn, and Crop the part of it that is wanted.
+	Size image.Point
+	Crop image.Rectangle
+	// Into is a picture the size of Crop to read it in, nil to leave the frame out, and
+	// Done is given it. Both are called on the GPU's goroutine.
+	Into func() *image.RGBA
+	Done func(*image.RGBA)
 }
 
 // Cell is a part of the frame and what is drawn in it, clipped to it.

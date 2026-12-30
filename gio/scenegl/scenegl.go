@@ -75,7 +75,9 @@ type Layer struct {
 	picOf   *image.RGBA // the backdrop pic holds, nil for anything else
 	skinPic target      // SKIN's shader where it is not also the backdrop
 	water   target      // the water's heights
-	capture target      // a take's frame
+	capture target      // a frame handed back
+	take    takeReader  // a take's frames on their way back
+	taken   target      // the frame a take is given
 	quadTex []target    // the quads' pictures
 	// shader draws a frame's Shader into pic, on sgl.
 	shader *shaderdraw.Drawer
@@ -314,6 +316,7 @@ func (l *Layer) DrawGL(f *glimage.Functions, fbo glimage.Framebuffer, size image
 	l.mu.Lock()
 	g, gen := l.pending, l.gen
 	l.mu.Unlock()
+	l.take.finish(f)
 	if g != nil && gen != l.drawn {
 		l.drawn = gen
 		l.frameDraw(f, g)
@@ -346,6 +349,10 @@ func (l *Layer) frameDraw(f *glimage.Functions, g *frameGL) {
 	l.crossfadeDraw(f, g, size)
 	if fr := g.f; fr.Image == nil && fr.Capture != nil && fr.CaptureSize.X > 0 && fr.CaptureSize.Y > 0 {
 		l.captureRead(f, g)
+	}
+	if t := g.f.Take; t != nil && g.f.Image == nil && t.Size.X > 0 && t.Size.Y > 0 && t.Crop.In(image.Rectangle{Max: t.Size}) && !t.Crop.Empty() {
+		l.captureDraw(f, g, &l.taken, t.Size)
+		l.take.begin(f, t)
 	}
 }
 
@@ -567,13 +574,18 @@ func (l *Layer) skinDraw(f *glimage.Functions, c *cellGL, pic target, size image
 func (l *Layer) captureRead(f *glimage.Functions, g *frameGL) {
 	fr := g.f
 	sz := fr.CaptureSize
-	l.capture.ensure(f, sz)
-	f.BindFramebuffer(glFramebuffer, l.capture.fbo)
-	f.Viewport(0, 0, sz.X, sz.Y)
-	l.gl.showDraw(f, *l.picture(g), sz, false)
+	l.captureDraw(f, g, &l.capture, sz)
 	m := image.NewRGBA(image.Rectangle{Max: sz})
 	f.ReadPixels(0, 0, sz.X, sz.Y, glRGBA, glUnsignedByte, m.Pix)
 	fr.Capture(m)
+}
+
+// captureDraw draws the picture of g, just drawn, at sz into on, which stays bound.
+func (l *Layer) captureDraw(f *glimage.Functions, g *frameGL, on *target, sz image.Point) {
+	on.ensure(f, sz)
+	f.BindFramebuffer(glFramebuffer, on.fbo)
+	f.Viewport(0, 0, sz.X, sz.Y)
+	l.gl.showDraw(f, *l.picture(g), sz, false)
 }
 
 func boolInt(b bool) int {
