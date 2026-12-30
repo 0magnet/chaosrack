@@ -407,7 +407,6 @@ var rackPortraits = map[string]rackPortrait{
 	"tinkerbell":     {link: "gs=1&gc=4&rot=0,0,0&lw=2", seconds: 6, move: swingKnob("tinkerbell-c", 2, 1.9)},
 	"hopalong":       {link: "gs=1&gc=4&rot=0,0,0&tr=100000", seconds: 6, move: swingKnob("hopalong-a", -30, -20)},
 	"glendinningmap": {link: "gs=1&gc=4&rot=0,0,0&lw=3", seconds: 6, move: swingKnob("glendinningmap-a", 0.5, 0.2)},
-	"metzlermap":     {link: "gs=1&gc=4&rot=0,0,0&lw=3", seconds: 6, move: swingKnob("metzlermap-h", 0.684, 0.6)},
 	"modifiedmira":   {link: "gs=1&gc=4&rot=0,0,0&lw=3", seconds: 6, move: swingKnob("modifiedmira-a", 0.15, 0.3)},
 	"waveletmap":     {link: "gs=1&gc=4&rot=0,0,0&lw=3", seconds: 6, move: swingKnob("waveletmap-a", 0, 1)},
 	// Geometry, building itself or changing form.
@@ -433,7 +432,7 @@ var rackPortraits = map[string]rackPortrait{
 		move: swingKnob("curlicue-fine", 0.1, 0.4),
 	},
 	"oscilloscope": {
-		link: "ivm=globe&p.oscilloscope-input=1", seconds: 5, aspect: 1.25,
+		link: "ivm=lorenz&p.oscilloscope-input=1", seconds: 5, aspect: 1.25,
 	},
 	"turtle":     {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
 	"stlfile":    {link: "gs=1&gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
@@ -565,6 +564,8 @@ var turnOnly = map[string]string{
 	"nestedcube":    "two cubes and nothing else",
 	"magnetosphere": "a fixed set of field lines",
 	"stlfile":       "a solid read from a file",
+	"video":         "a test card, of which only a spot moves",
+	"slowscan":      "a received test card, of which only a spot moves",
 }
 
 // fullFrame are the pictures that reach the edges of the frame because what

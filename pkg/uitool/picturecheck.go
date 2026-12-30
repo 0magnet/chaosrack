@@ -126,15 +126,20 @@ func framesMoving(frames []*image.RGBA) float64 {
 	return sum / float64(max(len(frames)-1, 1))
 }
 
+// loopLit is the least of a loop's frame that is drawn, and loopFillLit that of
+// one that fills in, which may begin with a thin line.
+const loopLit, loopFillLit = 0.003, 0.001
+
 // loopFault is what is wrong with an animation: a frame that is black or a
 // loop in which nothing moves. Every eighth frame is read as a still is, but
-// for its span: a figure may be small on its way.
-func loopFault(frames []*image.RGBA) error {
+// for its span, since a figure may be small on its way, and against least for
+// how much is drawn.
+func loopFault(frames []*image.RGBA, least float64) error {
 	if len(frames) < 2 {
 		return fmt.Errorf("%d frames", len(frames))
 	}
 	for i := 0; i < len(frames); i += max(len(frames)/8, 1) {
-		if lit, _, _ := pictureStats(frames[i]); lit < 0.003 {
+		if lit, _, _ := pictureStats(frames[i]); lit < least {
 			return fmt.Errorf("frame %d is almost empty: %.2f%% of it is drawn", i, 100*lit)
 		}
 	}

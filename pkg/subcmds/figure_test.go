@@ -65,3 +65,22 @@ func TestMapRevealGrows(t *testing.T) {
 		t.Error("a wireframe should be whole in every frame")
 	}
 }
+
+// A figure that fills in only grows, and stands whole at the loop's end and
+// across the seam.
+func TestFillGrowsToTheWholeFigure(t *testing.T) {
+	was, frames := renderFill, renderFrames
+	t.Cleanup(func() { renderFill, renderFrames = was, frames })
+	renderFill, renderFrames = true, 96
+	last := 0
+	for i := range 96 + seamFrames(96) {
+		lo, hi := frameSpan(6000, i, 96+seamFrames(96))
+		if lo != 0 || hi < last || hi < 2 {
+			t.Fatalf("frame %d shows %d to %d after %d", i, lo, hi, last)
+		}
+		if i >= 72 && hi != 6000 {
+			t.Fatalf("frame %d shows %d of 6000 points", i, hi)
+		}
+		last = hi
+	}
+}

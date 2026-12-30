@@ -331,7 +331,7 @@ func renderRackPortrait(key, suffix string, p *rackPortrait) error {
 	}); err != nil {
 		return err
 	}
-	if err := loopFault(frames); err != nil {
+	if err := loopFault(frames, loopLit); err != nil {
 		return fmt.Errorf("the loop: %w", err)
 	}
 	pal := gifenc.AdaptivePalette(frames)
@@ -392,8 +392,8 @@ func loopTurnFault(key string, p *rackPortrait, n int) error {
 }
 
 // portraitFilesFault is what is wrong with key's still and loop as they are
-// on disk.
-func portraitFilesFault(key string) error {
+// on disk, least being the least of a frame that is drawn.
+func portraitFilesFault(key string, least float64) error {
 	img, err := pictureRead(filepath.Join(*portDir, key+".jpg"))
 	if err != nil {
 		return err
@@ -415,7 +415,7 @@ func portraitFilesFault(key string) error {
 		draw.Draw(screen, f.Bounds(), f, f.Bounds().Min, draw.Over)
 		frames[i] = blackCrop(screen, screen.Bounds())
 	}
-	if err := loopFault(frames); err != nil {
+	if err := loopFault(frames, least); err != nil {
 		return fmt.Errorf("the loop: %w", err)
 	}
 	return nil

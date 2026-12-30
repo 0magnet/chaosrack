@@ -63,6 +63,7 @@ var (
 	renderRock   bool
 	renderTumble int
 	renderLive   bool
+	renderFill   bool
 	renderSettle float64
 	renderIntg   string
 )
@@ -95,6 +96,7 @@ func renderFlags(renderCmd *cobra.Command) {
 	renderCmd.Flags().BoolVar(&renderRock, "rock", false, "in an animation, swing the --turn out and back on a sine, centered on --angle, instead of turning steadily; a loop without a seam that need not be a whole turn")
 	renderCmd.Flags().IntVar(&renderTumble, "tumble", 0, "in an animation, make this many eased quarter turns, alternately right and down, instead of --turn; 6 comes back to the start")
 	renderCmd.Flags().BoolVar(&renderLive, "live", false, "in an animation, draw each frame as the page does: a fresh stretch of --trail points, continuing the run from where the last frame ended (needs --points of --trail times --frames)")
+	renderCmd.Flags().BoolVar(&renderFill, "fill", false, "in an animation, keep all that is drawn: the figure fills in, stands whole for the last quarter and fades into its start")
 	renderCmd.Flags().StringVar(&renderWalk, "walk", "", "in an animation, step the colors through COLORS/GRADIENT settings in equal parts, e.g. 4/z,2/x,3/y,1/trail; a still takes the first")
 }
 

@@ -39,7 +39,7 @@ var (
 	portFrames = fs.Int("pframes", 96, "frames per portrait GIF")
 	portWantGi = fs.Bool("pgif", true, "also write the loop GIF")
 	portResume = fs.Bool("presume", false, "skip models whose still already exists")
-	portColors = fs.Bool("pcolors", true, "walk the palette knob's four positions instead of shooting the default coloring")
+	portColors = fs.Bool("pcolors", true, "color a portrait over the whole rainbow, along the source that shows it best, instead of the default coloring")
 	portExtras = fs.Bool("pextras", false, "capture ONLY the per-model Parameters shots, in the browser, and draw nothing")
 )
 
@@ -48,13 +48,8 @@ var (
 // gradient SOURCE ring (0 X, 1 Y, 2 Z, 3 trail).
 type colorVariation struct{ gc, gs int }
 
-// portraitVariations is what a loop walks: its still's coloring, then the other
-// positions of the palette ring, each on a different position of the source
-// ring, so one loop shows both knobs. Mono is last because it ignores the
-// source entirely.
-func portraitVariations(still colorVariation) []colorVariation {
-	return []colorVariation{still, {3, 2}, {2, 0}, {1, 2}}
-}
+// mapFillPoints is how many points of a map its loop fills in.
+const mapFillPoints = 60000
 
 func runPortraits() {
 	if err := os.MkdirAll(*portDir, 0o750); err != nil {
@@ -147,10 +142,9 @@ func gotoModel(c *cdp.Client, hash string) {
 // runs as the page draws it at its defaults — each frame the next stretch of
 // the 20 000-point trail (--live), so new trajectory redraws the figure
 // every frame and the loop has no seam to hide — cropped to what is drawn
-// across every frame (--crop) — and the colors walk the palette knob's
-// positions (portraitVariations), one to a turn, each change falling where
-// the camera is settled. The still is the whole figure, in the walk's first
-// position and in lines wide enough for the page (stillRender).
+// across every frame (--crop). A map's loop fills its figure in instead
+// (--fill). The still is the whole figure, in lines wide enough for the page
+// (stillRender), and the loop has its coloring from end to end.
 func renderPortrait(key string) error {
 	for _, v := range modelVariants[key] {
 		v.stillOnly = true
@@ -174,11 +168,10 @@ func renderPortrait(key string) error {
 	}
 	// A 3-D figure tumbles: six eased quarter turns, right and down by turns,
 	// which come back to the start and show it from several sides. A map is
-	// flat and drawn face-on; it holds still and its colors walk.
-	turn := []string{"--tumble", strconv.Itoa(portraitTurns)}
-	if f, ok := attractor.StaticFigure(key, 2); ok && f.Kind == attractor.FigurePoints {
-		turn = nil
-	} else {
+	// flat and drawn face-on; it holds still and fills in.
+	f, static := attractor.StaticFigure(key, 2)
+	points := static && f.Kind == attractor.FigurePoints
+	if !points {
 		angle := "0.349066,0,0"
 		if a := poseAngle(key); a != "" {
 			angle = a
@@ -192,7 +185,6 @@ func renderPortrait(key string) error {
 		}
 		return nil
 	}
-	var steps []string
 	coloring, line := rackStillColoring(key, rack), 1
 	still := []string{"--width", strconv.Itoa(*portStillP), "--height", strconv.Itoa(*portStillP)}
 	if *portColors && !racked {
@@ -200,21 +192,14 @@ func renderPortrait(key string) error {
 			return err
 		}
 	}
+	var colors []string
 	if *portColors {
-		// One coloring a turn, so each change falls while the figure is
-		// settled between turns.
-		vars := portraitVariations(coloring)
-		for k := range portraitTurns {
-			steps = append(steps, vars[k%len(vars)].walkStep())
-		}
+		colors = []string{"--walk", coloring.walkStep()}
 	}
 	if !racked { // or the rack drew it
 		name := filepath.Join(*portDir, key+".jpg")
 		still = append(still, "-o", name, "--line", strconv.Itoa(line))
-		if len(steps) > 0 {
-			still = append(still, "--walk", steps[0])
-		}
-		if err := run(still...); err != nil {
+		if err := run(append(still, colors...)...); err != nil {
 			return err
 		}
 		if err := stillFileFault(key, name); err != nil {
@@ -226,22 +211,25 @@ func renderPortrait(key string) error {
 	}
 	loop := []string{"-o", filepath.Join(*portDir, key+".gif"),
 		"--width", strconv.Itoa(*portGifP), "--height", strconv.Itoa(*portGifP),
-		"--frames", strconv.Itoa(*portFrames), "--fps", "20", "--live"}
-	if f, static := attractor.StaticFigure(key, 2); !static || f.Kind == attractor.FigurePoints || key == "sprottmorph" {
-		// A flow or a map runs on — the Sprott Morph is a flow, built as a
+		"--frames", strconv.Itoa(*portFrames), "--fps", "20"}
+	least := loopLit
+	if points {
+		least = loopFillLit
+		loop = append(loop, "--fill", "--points", strconv.Itoa(mapFillPoints))
+	} else {
+		loop = append(loop, "--live", "--tumble", strconv.Itoa(portraitTurns))
+	}
+	if !static || key == "sprottmorph" {
+		// A flow runs on — the Sprott Morph is a flow, built as a
 		// figure because its coefficients are blended rather than registered: each frame the next stretch of the
 		// page's default trail, 20 000 points, so the run is that many a
 		// frame. A curve or a wireframe is drawn whole, as the page does.
 		loop = append(loop, "--trail", "20000", "--points", strconv.Itoa(20000**portFrames))
 	}
-	loop = append(loop, turn...)
-	if len(steps) > 0 {
-		loop = append(loop, "--walk", strings.Join(steps, ","))
-	}
-	if err := run(loop...); err != nil {
+	if err := run(append(loop, colors...)...); err != nil {
 		return err
 	}
-	return portraitFilesFault(key)
+	return portraitFilesFault(key, least)
 }
 
 // waitForPanel holds until the wasm has built the control panel. A navigation

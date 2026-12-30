@@ -119,10 +119,10 @@ func TestPictureFault(t *testing.T) {
 			t.Errorf("%s: %v", c.name, err)
 		}
 	}
-	if err := loopFault([]*image.RGBA{disc(40), disc(40), disc(40)}); err == nil {
+	if err := loopFault([]*image.RGBA{disc(40), disc(40), disc(40)}, loopLit); err == nil {
 		t.Error("a loop whose frames are all the same passed")
 	}
-	if err := loopFault([]*image.RGBA{disc(30), disc(35), disc(40)}); err != nil {
+	if err := loopFault([]*image.RGBA{disc(30), disc(35), disc(40)}, loopLit); err != nil {
 		t.Error(err)
 	}
 }

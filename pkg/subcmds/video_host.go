@@ -446,6 +446,7 @@ var figureOnly = map[string]string{
 	"fit-trim":  "camera-zoom",
 	"sweep":     "",
 	"live":      "",
+	"fill":      "",
 	"points":    "trail-slider",
 	"trail":     "trail-slider",
 	"seconds":   "",

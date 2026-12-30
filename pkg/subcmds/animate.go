@@ -75,6 +75,11 @@ func frameViews(n int) [][3]float64 {
 // is a full trail rather than an empty frame and the last frame ends on the
 // last point integrated.
 func frameSpan(total, i, n int) (lo, hi int) {
+	if renderFill {
+		// Whole from three quarters of the loop on, and across its seam.
+		grow := max(renderFrames*3/4, 1)
+		return 0, max(total*min(i+1, grow)/grow, min(total, 2))
+	}
 	if renderLive && renderTrail <= 0 {
 		return 0, total // live with no trail: a figure the page draws whole
 	}
