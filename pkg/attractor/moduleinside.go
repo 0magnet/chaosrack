@@ -77,7 +77,7 @@ func InsideControl(id string) bool { return moduleInside.Has(id) }
 // have for its own and the flat analyzers (insidesheet.go), but not one that is drawn
 // from that picture, nor Popcorn, which walks out of any frame.
 func InsideStands(model string) bool {
-	return insideSheeted(model) || GridModelStands(model) && !PictureClouded(model) && model != "popcorn"
+	return insideSheeted(model) || GridModelStands(model) && !PictureClouded(model) && model != "popcorn" && model != modelVideoCube.Key
 }
 
 // InsideGroup is a category of the MODEL knob and those of its models that can be the
@@ -205,11 +205,13 @@ func TurnOf(angles [3]float64) Turn {
 }
 
 // InsideContains reports whether model shows the bay's picture on something that turns:
-// the Video plane unless it fills the screen, and the Rutt-Etra scanning it.
+// the Video plane unless it fills the screen, the Video Cube, and the Rutt-Etra scanning it.
 func InsideContains(model string, filled bool, knob func(id string) float64) bool {
 	switch model {
 	case modelVideo.Key:
 		return !filled
+	case modelVideoCube.Key:
+		return true
 	case modelRuttEtra.Key:
 		return !RuttListens(knob)
 	}

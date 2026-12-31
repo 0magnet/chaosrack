@@ -138,6 +138,18 @@ dimensions — 3 draws the ring, 2 a flat band.
 The band is what a segment sweeps turning about a point, as the torus is the surface a circle sweeps turning about an axis.
 Its rings and spokes are the torus's own grid, the rings polygons of as many sides as the torus has rings; roll flows them outward across the band.
 
+### faces
+
+<!-- key: p.videocube-faces -->
+faces — what the faces of the cube show, with a model as the SOURCE.
+same: the picture on each. cameras: one camera behind each face, all on the model in the middle. window: the model as it would be seen through the faces.
+A video or a station has one side only, and is the same on each.
+
+### open
+
+<!-- key: p.videocube-open -->
+open — unfolds the cube: 0 closed, 1 flat, its six faces a cross.
+
 ### dimensions
 
 <!-- key: p.nestedcube-dim -->

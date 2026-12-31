@@ -1,6 +1,8 @@
 package rackhost
 
 import (
+	"image"
+	"image/draw"
 	"slices"
 	"strings"
 	"time"
@@ -214,10 +216,17 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 		outer = attractor.TurnOf(pose)
 	}
 	turn := view.Turn(n.model, outer)
+	shows := attractor.VideoCubeShows(r.model(), true, r.number)
+	if shows == attractor.VideoCubeWindow {
+		turn = outer.After(turn)
+	}
 	angles := eulerOf(mat3(turn))
 	fig, fit, sound := n.figure(r, knob, turn, since)
 	if len(fig.Points) == 0 || fit.Reach <= 0 {
 		return nil
+	}
+	if shows == attractor.VideoCubeWindow {
+		fit = attractor.VideoCubeFit(fit)
 	}
 	fit = view.Fit(fit)
 	sight := attractor.InsideSightOf(turn, fit, 0)
@@ -257,14 +266,39 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	c.model, c.w, c.l, c.r = model, w, left, right
 	look := sceneLook{line: float64(n.thick)}
 	fig, o = look.dotted(fig, o, figureEachFrame(n.model), false)
-	m := heard{}.draw(fig, o)
-	if grat := n.run.Graticule(); len(grat.Edges) > 0 {
-		insideLight(m.Pix, attractor.DrawFigure(grat, 0, len(grat.Edges), heard{}.graticuleLook(o)).Pix, 1)
+	paint := func(o attractor.DrawOptions) *image.RGBA {
+		m := heard{}.draw(fig, o)
+		if grat := n.run.Graticule(); len(grat.Edges) > 0 {
+			insideLight(m.Pix, attractor.DrawFigure(grat, 0, len(grat.Edges), heard{}.graticuleLook(o)).Pix, 1)
+		}
+		return m
+	}
+	var m *image.RGBA
+	if shows == attractor.VideoCubeCameras {
+		o.View.Scale = fit.Reach / fit.Span(1)
+		m = insideCameras(o, turn, paint)
+	} else {
+		m = paint(o)
 	}
 	if n.model == "xy" && n.shown != nil && len(n.shown.Pix) == len(m.Pix) {
 		insideLight(m.Pix, n.shown.Pix, glowKeep(knob("xy-persist"), since))
 	}
 	return &videoin.Frame{W: m.Rect.Dx(), H: m.Rect.Dy(), Pix: m.Pix}
+}
+
+// insideCameras is the model as the six cameras of the Video Cube have it, side by side.
+func insideCameras(o attractor.DrawOptions, turn attractor.Turn, paint func(attractor.DrawOptions) *image.RGBA) *image.RGBA {
+	all := image.NewRGBA(image.Rect(0, 0, o.Width, o.Height))
+	for face := range attractor.VideoCubeSides {
+		column, row := attractor.VideoCubeTile(face)
+		at := image.Rect(column*all.Rect.Max.X/3, row*all.Rect.Max.Y/2, (column+1)*all.Rect.Max.X/3, (row+1)*all.Rect.Max.Y/2)
+		angles := eulerOf(mat3(attractor.VideoCubeSight(face).After(turn)))
+		o.Width, o.Height = at.Dx(), at.Dy()
+		o.View.AngleX, o.View.AngleY, o.View.AngleZ = angles[0], angles[1], angles[2]
+		o.View.PixelAspect = float64(at.Dy()) / float64(at.Dx())
+		draw.Draw(all, at, paint(o), image.Point{}, draw.Src)
+	}
+	return all
 }
 
 // insideLight has pix, whose back is black, be nowhere darker than keep of under.

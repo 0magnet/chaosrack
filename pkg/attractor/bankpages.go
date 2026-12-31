@@ -102,7 +102,9 @@ func BankPosed(model string) int {
 }
 
 // BankSourced reports whether model shows the TV's picture, and so has its knobs.
-func BankSourced(model string) bool { return model == modelVideo.Key || model == modelRuttEtra.Key }
+func BankSourced(model string) bool {
+	return model == modelVideo.Key || model == modelVideoCube.Key || model == modelRuttEtra.Key
+}
 
 // BankSourceUses reports whether control id does something in the bank with SOURCE on
 // source. What does not is dark in its place.

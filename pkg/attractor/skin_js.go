@@ -43,23 +43,22 @@ var skin = skinSurface{
 	dirty: true,
 }
 
-// spectroSkin reports whether anything is painted on the surface.
-func (s *skinSurface) spectroSkin() bool { return s.source != "" }
-
 // renderSkinnedMode keeps the spectrogram texture current and draws the
 // current surface model as a filled, textured mesh. Called from
 // generateForMode when the skin is on and the mode is skinnable.
 func (s *skinSurface) renderSkinnedMode(mode string, nowMs float64) {
-	tex, offset, ok := s.texture(nowMs)
+	tex, offset, ok := s.texture(mode, nowMs)
 	if !ok {
 		return // the source has nothing to give yet; it says why itself
 	}
 	if want := skinMeshInputs(mode); s.dirty || s.vBuf.IsUndefined() || want != s.built || linesDraft(mode) {
-		s.record(mode)
+		if mode != modelVideoCube.Key { // its edges are drawn too
+			s.record(mode)
+		}
 		s.buildSkinMesh(mode)
 		s.dirty, s.built = false, want
 	}
-	texp.holesDraw(s.source == "camera" && pictures.keyed(), func() {
+	texp.holesDraw(s.worn(mode) == "camera" && pictures.keyed(), func() {
 		texp.drawTexturedMesh(s.mesh, s.idxCount, tex, offset)
 	})
 }
@@ -69,6 +68,8 @@ type skinMeshKey struct {
 	mode  string
 	knobs [6]float32
 	shape string // the Custom model's (ShapeKey)
+	shows int    // what is on the Video Cube's faces, and the turn that depends on
+	turn  Turn
 }
 
 // skinMeshInputs is what model mode's skin mesh is built from. The skinned
@@ -77,6 +78,11 @@ type skinMeshKey struct {
 func skinMeshInputs(mode string) skinMeshKey {
 	k := skinMeshKey{mode: mode}
 	switch {
+	case mode == modelVideoCube.Key:
+		k.knobs[1] = float32(panelKnobValues(mode)[1])
+		if k.shows = videoCubeShows(); k.shows == VideoCubeWindow {
+			k.turn = insides.outer()
+		}
 	case mode == modelTorus.Key:
 		k.knobs = [6]float32{torus.major, torus.minor, torus.stacksF, torus.slicesF, torus.rollPhi}
 	case mode == modelGlobe.Key:
@@ -97,7 +103,23 @@ func skinnable(mode string) bool {
 }
 
 // skinned reports whether SKIN paints model mode now.
-func (s *skinSurface) skinned(mode string) bool { return s.spectroSkin() && skinnable(mode) }
+func (s *skinSurface) skinned(mode string) bool { return s.worn(mode) != "" && skinnable(mode) }
+
+// worn is what is painted on model mode: the camera on the Video Cube, whatever SKIN has.
+func (s *skinSurface) worn(mode string) string {
+	if mode == modelVideoCube.Key {
+		return "camera"
+	}
+	return s.source
+}
+
+// videoCubeShows is what is on the Video Cube's faces, if that is the model.
+func videoCubeShows() int {
+	if run.selectedMode != modelVideoCube.Key {
+		return VideoCubeSame
+	}
+	return VideoCubeShows(modelVideoCube.Key, insides.on, func(string) float64 { return panelKnobValues(modelVideoCube.Key)[0] })
+}
 
 // record has the model draw its lines unseen, for what follows them: the camera
 // fitted to them, the Equation module and Model Out.
@@ -128,8 +150,8 @@ func linesDraft(mode string) bool {
 // is the only thing the sources do differently here — the mesh, the
 // program and the draw are identical, which is why this was worth generalising
 // rather than writing twice more.
-func (s *skinSurface) texture(nowMs float64) (js.Value, float32, bool) {
-	switch s.source {
+func (s *skinSurface) texture(mode string, nowMs float64) (js.Value, float32, bool) {
+	switch s.worn(mode) {
 	case "terminal":
 		t, ok := termPane.terminalTexture()
 		return t, 0, ok
@@ -142,6 +164,10 @@ func (s *skinSurface) texture(nowMs float64) (js.Value, float32, bool) {
 	case "camera":
 		t, ok := cam.texture()
 		if !ok {
+			if mode == modelVideoCube.Key {
+				cam.offSay("Video Cube")
+				return cam.testTexture(), 0, true
+			}
 			cam.offSay("SKIN")
 		}
 		return t, 0, ok
@@ -165,6 +191,10 @@ func (s *skinSurface) buildSkinMesh(mode string) {
 	var verts []float32
 	var idx []uint16
 	switch m := ModelOf(mode); {
+	case mode == modelVideoCube.Key:
+		k := skinMeshInputs(mode)
+		mesh := VideoCubeSkin(float64(k.knobs[1]), k.shows, k.turn)
+		verts, idx = mesh.Vertices, mesh.Triangles
 	case mode == modelTorus.Key:
 		verts, idx = torusSkinMesh(torus.major, torus.minor, int(torus.stacksF), int(torus.slicesF), float64(torus.rollPhi))
 	case mode == modelGlobe.Key:

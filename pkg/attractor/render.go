@@ -477,7 +477,9 @@ func generateForMode(mode string) {
 	}
 	if surface == nil && skin.skinned(mode) {
 		skin.renderSkinnedMode(mode, frameNowMs)
-		return
+		if mode != modelVideoCube.Key { // which has its edges over it
+			return
+		}
 	}
 	// xy scope draws on its own 2D program via renderAudioFrame; skip the
 	// attractor pipeline entirely. This path is still reached via

@@ -276,7 +276,7 @@ func (r *Rack) ruttScan(src int, deep bool, gradient func() rasterview.Gradient)
 // on model key's surface (skinMesh), posed and framed as fig is
 // under o. bd as it was while there is no frame or no surface.
 func (r *Rack) camSkin(key string, fig attractor.Figure, o attractor.DrawOptions, bd *image.RGBA, w, h int, roll float64) *image.RGBA {
-	f := r.camFrame()
+	f := r.skinCamera(key)
 	if f == nil {
 		return bd
 	}

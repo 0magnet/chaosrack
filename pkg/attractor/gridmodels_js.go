@@ -161,6 +161,8 @@ type gridStagePass struct {
 	// framed by, or nil.
 	turned bool
 	sized  func(GridModelFit) GridModelFit
+	// again has it stand as it was drawn last.
+	again bool
 }
 
 // draw draws cell i's own model in the viewport set for it, with the cell's
@@ -231,7 +233,9 @@ func (s *gridStage) draw(p gridStagePass) {
 		return
 	}
 	g.frame.Source = style.gradientSource
-	s.figure = s.run.Next(&g.frame, s.value)
+	if !p.again {
+		s.figure = s.run.Next(&g.frame, s.value)
+	}
 	s.fit = p.fitted(s.run.Fit())
 	defer view.cellPose(s.fit, p.aspect, p.turned)()
 	s.traceBegin(s.fit)

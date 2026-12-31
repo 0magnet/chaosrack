@@ -1,7 +1,7 @@
 package attractor
 
 // The Colors module and the model inside (moduleinside.go). It colors that model as it
-// would by itself while the Video plane shows it, or the Rutt-Etra with COLOR on model,
+// would by itself while the Video plane or the Video Cube shows it, or the Rutt-Etra with COLOR on model,
 // whose lines then have the picture's colors.
 
 // RuttColorNames label RuttColor's positions: what the Colors module colors with a model
@@ -11,7 +11,7 @@ var RuttColorNames = []string{"model", "lines"}
 // ColorsModel is the model that the Colors module colors, with shown on the screen and
 // inside in the Video bay's picture, or "" there. knob is the Rutt-Etra's.
 func ColorsModel(shown, inside string, knob func(id string) float64) string {
-	if inside != "" && (shown == modelVideo.Key || shown == modelRuttEtra.Key && !RuttListens(knob) && knobInt(knob(RuttColor)) == 0) {
+	if inside != "" && (shown == modelVideo.Key || shown == modelVideoCube.Key || shown == modelRuttEtra.Key && !RuttListens(knob) && knobInt(knob(RuttColor)) == 0) {
 		return inside
 	}
 	return shown

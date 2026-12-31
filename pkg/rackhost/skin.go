@@ -7,6 +7,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/sceneframe"
 	"github.com/0magnet/chaosrack/pkg/shaderdraw"
+	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
 // errSkinShaderNeedsGPU is SKIN's shader on a picture drawn on the CPU, as
@@ -78,6 +79,26 @@ func (r *Rack) shaderSkin(key string, shd *sceneframe.Shader, recording bool, fi
 	return nil, bd, err
 }
 
+// skinCamera is the frame SKIN's camera has for model key. The Video Cube has the test
+// picture where there is none.
+func (r *Rack) skinCamera(key string) *videoin.Frame {
+	if key != attractor.VideoCubeModel {
+		return r.camFrame()
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.camPicture()
+}
+
+// videoCubeWorn is skin and the lines fig of model key turned by angles: the Video Cube
+// has the camera on, whatever SKIN has, and hides the edges behind it.
+func (r *Rack) videoCubeWorn(key, skin string, fig attractor.Figure, angles [3]float64) (string, attractor.Figure) {
+	if key != attractor.VideoCubeModel {
+		return skin, fig
+	}
+	return "camera", attractor.VideoCubeSeen(fig, r.knobs()(attractor.VideoCubeOpen), attractor.Turn(poseOf(angles)))
+}
+
 // skinWorn is what a frame's model wears, and how the model is drawn.
 type skinWorn struct {
 	skin, key string
@@ -115,7 +136,7 @@ func (r *Rack) skinRecord(rec *sceneRecord, s skinWorn, tris []float32) {
 	front := &rec.near.Cells[len(rec.near.Cells)-1]
 	switch s.skin {
 	case "camera":
-		if f := r.camFrame(); f != nil {
+		if f := r.skinCamera(s.key); f != nil {
 			if verts, idx, ok := r.skinMesh(s.key, s.roll); ok {
 				front.Quads = append(front.Quads, sceneframe.Quad{Pic: f.RGBA(), Triangles: attractor.SkinTriangles(s.fig, s.o, verts, idx), Smooth: true})
 			}

@@ -338,7 +338,12 @@ func (n *insideRack) draw(wide, high int) {
 	}
 	n.view = n.viewNow()
 	n.view.Pose = n.stage.run.InsidePose(n.view.Knob)
-	n.turn = n.view.Turn(n.model, n.outer())
+	outer := n.outer()
+	n.turn = n.view.Turn(n.model, outer)
+	shows := videoCubeShows()
+	if shows == VideoCubeWindow {
+		n.turn = outer.After(n.turn)
+	}
 
 	lineWas, modeWas := gpu.lineWidth, gpu.drawMode
 	styleWas, cameraWas, passWas, tintWas := style, *view, viewPass, passTint
@@ -374,14 +379,7 @@ func (n *insideRack) draw(wide, high int) {
 	uploadSwatches()
 	setViewport([4]int{0, 0, wide, high})
 	view.initDist, view.snug, view.defaultDist, view.panX, view.panY, view.cellScale = insidePerspective, 0, insidePerspective, 0, 0, 0
-	view.modelMat = mgl32.Ident4()
-	for i := range 3 {
-		for j := range 3 {
-			view.modelMat.Set(i, j, float32(n.turn[i][j]))
-		}
-	}
-	view.updateViewMatrix()
-	view.updateModelMatrix()
+	n.turnedBy(n.turn)
 
 	gl.Call("enable", t.ScissorTest)
 	gl.Call("scissor", 0, 0, wide, high)
@@ -403,8 +401,46 @@ func (n *insideRack) draw(wide, high int) {
 	if sheet := n.stage.run.Sheet(); sheet != nil {
 		sheet.ColorsSet(colors)
 	}
-	n.stage.draw(gridStagePass{path: GridMax, aspect: float64(wide) / float64(high), turned: true, sized: n.view.Fit})
+	pass := gridStagePass{path: GridMax, aspect: float64(wide) / float64(high), turned: true, sized: n.view.Fit}
+	switch shows {
+	case VideoCubeCameras:
+		n.camerasDraw(pass, wide, high)
+		return
+	case VideoCubeWindow:
+		pass.sized = func(fit GridModelFit) GridModelFit { return n.view.Fit(VideoCubeFit(fit)) }
+	}
+	n.stage.draw(pass)
 }
+
+// camerasDraw draws the model as the six cameras of the Video Cube have it, side by side.
+func (n *insideRack) camerasDraw(pass gridStagePass, wide, high int) {
+	pass.aspect = 1
+	paused, frame := run.paused, n.stages.frame
+	defer func() { run.paused, n.stages.frame = paused, frame }()
+	for face := range VideoCubeSides {
+		column, row := VideoCubeTile(face)
+		x, y := column*wide/3, (1-row)*high/2
+		setViewport([4]int{x, y, (column+1)*wide/3 - x, (2-row)*high/2 - y})
+		n.turnedBy(VideoCubeSight(face).After(n.turn))
+		n.stage.draw(pass)
+		// The others see it as the first did.
+		run.paused, pass.again, n.stages.frame.Seconds, n.stages.frame.Fresh = true, true, 0, [4][]float32{}
+	}
+}
+
+// turnedBy has what is drawn next in the picture be turned by t.
+func (n *insideRack) turnedBy(t Turn) {
+	view.modelMat = mgl32.Ident4()
+	for i := range 3 {
+		for j := range 3 {
+			view.modelMat.Set(i, j, float32(t[i][j]))
+		}
+	}
+	view.updateViewMatrix()
+	view.updateModelMatrix()
+}
+
+// listen runs}
 
 // listen runs a flat picture on without drawing it.
 func (n *insideRack) listen() {
