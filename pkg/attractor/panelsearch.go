@@ -129,11 +129,11 @@ func (c panelSearchCell) shownMark(shown map[string]bool) {
 // first of them, and lists those knobs.
 func panelSearchOwners(live string) (owners map[string]string, knobs []panelsearch.Entry) {
 	owners, own := map[string]string{}, map[string]bool{}
-	for _, p := range panelSearchKnobs(live) {
+	for _, p := range modelKnobsAll(live) {
 		own[p.ID] = true
 	}
 	for _, m := range CatalogKeys() {
-		for _, p := range panelSearchKnobs(m) {
+		for _, p := range modelKnobsAll(m) {
 			if own[p.ID] || owners[p.ID] != "" {
 				continue
 			}
@@ -144,8 +144,8 @@ func panelSearchOwners(live string) (owners map[string]string, knobs []panelsear
 	return owners, knobs
 }
 
-// panelSearchKnobs are model's knobs, with the ones a flow has besides.
-func panelSearchKnobs(model string) []ModelParam {
+// modelKnobsAll are model's knobs, with the INTG, HOLD and LOOP that a flow has besides.
+func modelKnobsAll(model string) []ModelParam {
 	knobs := ModelParams(model)
 	if dynamics.HasFlow(model) {
 		knobs = append(knobs, ModelParam{model + dynamics.IntegratorSuffix, "intg"})

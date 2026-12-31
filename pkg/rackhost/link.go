@@ -426,10 +426,30 @@ func (r *Rack) linkDefaults(link string, merge bool, part attractor.LookPart, by
 	case part != linkWhole:
 		r.lookForget(link, part, r.lookDefaults(link, part, byKey, defaults))
 	case !merge:
+		r.linkKnobsForget(attractor.LookModel(link), defaults)
 		r.linkForget(defaults)
 		return defaults
 	}
 	return nil
+}
+
+// linkKnobsForget has in defaults the knobs of every model that are off theirs. All INTG
+// knobs turn the one integrator, so that of the link's model stands for them.
+func (r *Rack) linkKnobsForget(model string, defaults map[string]string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	integrator := model + dynamics.IntegratorSuffix
+	if _, ok := r.byID[integrator]; !ok {
+		integrator = "lorenz" + dynamics.IntegratorSuffix
+	}
+	for _, m := range attractor.CatalogKeys() {
+		for _, id := range attractor.LookParams(m) {
+			_, there := r.byID[id]
+			if d, ok := r.calib[id]; there && ok && !linkSame(r.value(id), d) && (id == integrator || !strings.HasSuffix(id, dynamics.IntegratorSuffix)) {
+				defaults[id] = d
+			}
+		}
+	}
 }
 
 // linkPartHas reports whether a load of part takes link key k.

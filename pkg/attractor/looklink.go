@@ -207,7 +207,7 @@ var lookHomedModels = []string{"poincare", "turtle", "water", "spectrogram"}
 // of the modules that work on any model.
 func LookParams(model string) (out []string) {
 	for _, m := range append([]string{model}, lookHomedModels...) {
-		for _, p := range ModelParams(m) {
+		for _, p := range modelKnobsAll(m) {
 			if !slices.Contains(out, p.ID) {
 				out = append(out, p.ID)
 			}
