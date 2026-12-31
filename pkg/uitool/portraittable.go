@@ -446,6 +446,7 @@ var rackPortraits = map[string]rackPortrait{
 	"turtle":     {link: "z=-60&lw=4&gs=3&gc=4&p.trail=2&rot=20,30,0", warm: 1.5, seconds: 10, still: 8},
 	"stlfile":    {link: "gs=1&gc=4&rot=20,30,0&p.builtin=module-2slot", turn: wholeTurn, seconds: 6},
 	"video":      {link: "rot=-18,28,0", turn: [3]float64{0.15, 0.45, 0}, rock: true, seconds: 5, aspect: 1.5},
+	"videocube":  {link: "ivm=globe&p.faces=1&p.edges=1&gc=8&rot=25,-35,0", turn: [3]float64{0.15, 0.6, 0}, rock: true, seconds: 8, aspect: 1.5, move: swingKnob("videocube-open", 0, 1)},
 	"ruttetra":   {link: "gc=8&lw=2&rot=-40,0,0", turn: [3]float64{0.2, 0.4, 0}, rock: true, seconds: 5, aspect: 1.2},
 	"scanimate":  {link: "tx=SCAN+IMATE&p.scanimate-sect=2&p.scanimate-rate=0.35", turn: [3]float64{0.15, 0.35, 0}, rock: true, seconds: 5, aspect: 1.5},
 	"slowscan":   {link: "rot=-18,28,0&mx=rl.cl:0,rr.cr:0,rl.fx,rr.fx&svs=robot36", turn: [3]float64{0.15, 0.45, 0}, rock: true, warm: 37, seconds: 5, aspect: 1.5},
