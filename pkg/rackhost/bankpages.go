@@ -55,10 +55,11 @@ func bankOnly(id string) bool { return id == bankInside || strings.HasSuffix(id,
 // knobKind is the control whose way of turning and reading knob id has: of a knob of the
 // model inside, the rack's of that model.
 func knobKind(id string) string {
+	id = bankFaceOf(id)
 	if of := attractor.InsideKnobOf(id); of != "" {
 		return of
 	}
-	return bankFaceOf(id)
+	return id
 }
 
 // ringOf is knob id's ring, or that of its cell in the catalog while the bank has another
