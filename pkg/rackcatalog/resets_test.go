@@ -16,7 +16,6 @@ var resetless = map[string]string{
 	"mix-??-*":     "it is a pin: a press takes it out",
 	"gen-?-wave":   "off is its first detent, and it shares its cell with the output's dial",
 	"gen-?-out":    "off is its first detent, and it shares its cell with the wave's dial",
-	"fx-pit-from":  "it is on HARMONY's small knob, and the small reset there is its own",
 	"scope*-tmode": "one of the trigger's three small dials, in a cell whose reset is the level's",
 	"scope*-slope": "one of the trigger's three small dials, in a cell whose reset is the level's",
 	"scope*-chan":  "one of the trigger's three small dials, in a cell whose reset is the level's",
