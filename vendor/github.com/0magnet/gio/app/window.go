@@ -446,6 +446,12 @@ func (c *callbacks) SemanticAt(pos f32.Point) (input.SemanticID, bool) {
 	return c.w.queue.SemanticAt(pos)
 }
 
+// DropType is the type the target at pos takes of those a drag from another
+// program offers.
+func (c *callbacks) DropType(pos f32.Point, offered func(mime string) bool) (string, bool) {
+	return c.w.queue.DropType(pos, offered)
+}
+
 func (c *callbacks) EditorState() editorState {
 	return c.w.imeState
 }

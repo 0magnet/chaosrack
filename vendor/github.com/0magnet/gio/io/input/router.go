@@ -481,6 +481,13 @@ func (q *Router) processEvent(e event.Event, system bool) {
 			evts = append(evts, taggedEvent{tag: f, event: e})
 		}
 		q.changeState(e, state, evts)
+	case DropEvent:
+		tag, mime := q.pointer.queue.dropTarget(q.handlers, e.Position, func(mime string) bool { return mime == e.Data.Type })
+		var evts []taggedEvent
+		if mime != "" {
+			evts = append(evts, taggedEvent{tag: tag, event: e.Data})
+		}
+		q.changeState(e, state, evts)
 	case transfer.DataEvent:
 		cstate, evts := q.cqueue.Push(state.clipboardState, e)
 		state.clipboardState = cstate

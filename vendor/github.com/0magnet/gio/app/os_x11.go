@@ -110,6 +110,7 @@ type x11Window struct {
 	pointerBtns pointer.Buttons
 
 	clipboard clipboardContent
+	drop      x11Drop
 	cursor    pointer.Cursor
 	config    Config
 	closing   *ClosingEvent
@@ -764,6 +765,9 @@ func (h *x11EventHandler) handleEvents() bool {
 			// redraw will be done by a later expose event
 		case C.SelectionNotify:
 			cevt := (*C.XSelectionEvent)(unsafe.Pointer(xev))
+			if w.dropSelection(cevt) {
+				break
+			}
 			prop := w.atoms.clipboardContent
 			if cevt.property != prop {
 				break
@@ -787,6 +791,8 @@ func (h *x11EventHandler) handleEvents() bool {
 					return io.NopCloser(strings.NewReader(str))
 				},
 			})
+		case C.PropertyNotify:
+			w.dropPart((*C.XPropertyEvent)(unsafe.Pointer(xev)))
 		case C.SelectionRequest:
 			cevt := (*C.XSelectionRequestEvent)(unsafe.Pointer(xev))
 			// reply tells the requestor that the data is in property, or,
@@ -860,6 +866,9 @@ func (h *x11EventHandler) handleEvents() bool {
 			}
 		case C.ClientMessage: // extensions
 			cevt := (*C.XClientMessageEvent)(unsafe.Pointer(xev))
+			if w.dropMessage(cevt) {
+				break
+			}
 			switch *(*C.long)(unsafe.Pointer(&cevt.data)) {
 			case C.long(w.atoms.evDelWindow):
 				if w.closing != nil {
@@ -931,6 +940,7 @@ func newX11Window(gioWin *callbacks, options []Option) error {
 			C.ButtonPressMask | C.ButtonReleaseMask | // mouse clicks
 			C.PointerMotionMask | // mouse movement
 			C.LeaveWindowMask | // pointer leaving the window
+			C.PropertyChangeMask | // parts of dropped data
 			C.StructureNotifyMask, // resize
 		background_pixmap: C.None,
 		override_redirect: C.False,
@@ -988,6 +998,7 @@ func newX11Window(gioWin *callbacks, options []Option) error {
 
 	// extensions
 	C.XSetWMProtocols(dpy, win, &w.atoms.evDelWindow, 1)
+	w.dropInit()
 
 	// IBus IME
 	if strings.Contains(os.Getenv("XMODIFIERS"), "@im=ibus") {

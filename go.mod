@@ -9,7 +9,7 @@ require (
 	github.com/0magnet/cdp v0.0.0-20261218112816-11a13bb25d5f
 	github.com/0magnet/desk v0.0.3-0.20261230131222-163f7a9e9dad
 	github.com/0magnet/desk/panes v0.0.1-0.20261230130739-307e923e41d9
-	github.com/0magnet/gio v0.10.4-0.20261217162117-bc442ee43a8e
+	github.com/0magnet/gio v0.10.4-0.20261231030909-60af3bfde391
 	github.com/0magnet/go-dsp v0.0.1-0.20261013221717-1ec76fa9affb
 	github.com/0magnet/lattice v0.0.0-20261209190720-e6e26c08cf92
 	github.com/0magnet/pisano v0.0.0-20261230125851-4a262c756a0a

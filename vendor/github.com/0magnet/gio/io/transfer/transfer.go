@@ -15,6 +15,11 @@
 // to the source and all potential targets.
 //
 // Note that the RequestEvent is sent to the source upon drop.
+//
+// On X11, data that another program drops on the window goes to the topmost
+// target under the pointer that has a TargetFilter for one of the types
+// offered, such as "text/uri-list" for files. That target gets a DataEvent
+// and no InitiateEvent or CancelEvent.
 package transfer
 
 import (

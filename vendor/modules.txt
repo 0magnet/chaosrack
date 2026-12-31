@@ -39,7 +39,7 @@ github.com/0magnet/desk/panes/hostproto
 github.com/0magnet/desk/panes/hostterm
 github.com/0magnet/desk/panes/term
 github.com/0magnet/desk/panes/viewer
-# github.com/0magnet/gio v0.10.4-0.20261217162117-bc442ee43a8e
+# github.com/0magnet/gio v0.10.4-0.20261231030909-60af3bfde391
 ## explicit; go 1.24.0
 github.com/0magnet/gio/app
 github.com/0magnet/gio/app/internal/ibus
