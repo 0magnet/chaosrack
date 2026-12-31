@@ -1,6 +1,7 @@
 package attractor
 
 import (
+	"math"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/videoin"
@@ -31,5 +32,25 @@ func TestRuttEtraSoundColorsByNote(t *testing.T) {
 	}
 	if f, _ := RuttEtraFigure(l, 1, gradientSourceCamera, true); f.Noted || f.Ages[1] != 1 || f.Colors != nil {
 		t.Errorf("video: %v noted %v, %d colors", f.Ages, f.Noted, len(f.Colors))
+	}
+}
+
+// SRC on Z colors a line by how high it stands in all that DISPLACE gives, as on the page,
+// so that a quiet picture is not as bright as a loud one.
+func TestTheLinesAreColoredOverAllOfTheHeight(t *testing.T) {
+	for _, level := range []uint8{255, 128, 0} {
+		f := &videoin.Frame{W: 32, H: 24, Pix: make([]byte, 4*32*24)}
+		for i := range f.Pix {
+			f.Pix[i] = level
+		}
+		copy(f.Pix, make([]byte, len(f.Pix)/2)) // dark above
+		l := videoin.RuttEtra{Lines: 8, Displace: 0.8, Contrast: 1}.Scan(f, nil)
+		fig, _ := RuttEtraFigure(l, 0.8, 2, false)
+		if !fig.Placed || len(fig.Ages) != len(fig.Points) {
+			t.Fatal("the lines have no places on the ramp")
+		}
+		if got, want := fig.Ages[len(fig.Ages)-1], float32(level)/255; math.Abs(float64(got-want)) > 0.01 {
+			t.Errorf("a line at %v of the height is %v along the ramp", want, got)
+		}
 	}
 }

@@ -92,7 +92,21 @@ func RuttEtraFigure(l *videoin.RuttEtraLines, displace float64, src int, listens
 			}
 		}
 	}
+	if src >= 0 && src <= 2 && !f.Placed {
+		f.Ages, f.Placed = ruttEtraPlaces(f.Points, box, src), true
+	}
 	return f, box
+}
+
+// ruttEtraPlaces is how far along an axis of the box each point is, 0 to 1, for SRC on it.
+// Over the lines alone a quiet picture would have the colors of a loud one.
+func ruttEtraPlaces(points, box [][3]float64, axis int) []float32 {
+	out := make([]float32, len(points))
+	low, wide := box[0][axis], box[1][axis]-box[0][axis]
+	for i, p := range points {
+		out[i] = float32(min(max((p[axis]-low)/wide, 0), 1))
+	}
+	return out
 }
 
 // ruttEtraBox is the corners of the box a scan of a picture aspect wide
