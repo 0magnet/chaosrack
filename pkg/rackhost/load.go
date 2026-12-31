@@ -27,11 +27,13 @@ type FileList struct {
 	Picture func(name string, seconds float64) (videoin.Source, error)
 }
 
-// FileLoader has a person choose files.
+// FileLoader has a person choose files, and reads ones dropped.
 type FileLoader interface {
 	// Load answers the songs chosen, or with videos the videos and pictures, from one
 	// folder or as files: none if nothing was chosen. It waits for the person.
 	Load(ctx context.Context, videos, folder bool) (FileList, error)
+	// FilesOf are the songs at paths, or with videos the videos and pictures.
+	FilesOf(paths []string, videos bool) FileList
 }
 
 // errLoadMissing is what LOAD says on a rack with nothing to ask with.

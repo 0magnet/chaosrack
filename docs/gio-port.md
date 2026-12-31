@@ -49,7 +49,7 @@ Left to close, most noticed first:
 | What | Page | Native rack | Why | Size |
 |---|---|---|---|---|
 | MIDI input off Linux | a keyboard or a controller plays the Keys and turns knobs, on any system whose browser has WebMIDI | the same on Linux. On Windows, macOS and Android the switch goes back off and says so. A scene's own controls are turned on the page only | each system takes a driver of its own. Linux has one, through the ALSA sequencer | middle |
-| Dropped files | songs, MIDI files, videos, scenes, shaders, STL files and Matrix patterns | nothing | the Gio fork has no code for a drop on X11, Wayland, Windows or macOS. It takes an event there, a platform at a time | large |
+| Dropped files off X11, and scenes | songs, MIDI files, videos, pictures, shaders and scenes | the same but scenes, in the Gio window on X11. On Wayland, Windows and macOS nothing | the Gio fork takes a drop on X11 alone, and each other system needs code of its own. A native rack plays no scene file | middle |
 | Sound of other programs in the effects | EFFECTS takes the machine's sound through the server, and a scene's own sound has pins (SCENE) | neither: the pins are there and carry nothing | a native rack has no server of its own, and plays no scene file | middle |
 | The Lattice's cells | a letter or a block in each, as large as its cell, on glass or as light | a point of the cell's color | the glyphs come from a texture the scene's pipeline has no pass for | middle |
 | The Turtle with weight, by hand | a hand on the scene picks it up, throws it, spins it and tilts the floor | a drag turns the view | not made: pkg/attractor turtlegrab_js.go is the page's | middle |

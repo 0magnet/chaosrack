@@ -51,6 +51,13 @@ func (l rackLoader) Load(ctx context.Context, videos, folder bool) (rackhost.Fil
 	return fileList(files, names), nil
 }
 
+// FilesOf is rackhost.FileLoader's.
+func (l rackLoader) FilesOf(paths []string, videos bool) rackhost.FileList {
+	files := songplay.FilesPicked(paths, videos, l.rate)
+	names, _ := files.Songs() //nolint:errcheck // paths given have none
+	return fileList(files, names)
+}
+
 // fileList are the files names of f for the rack.
 func fileList(f *songplay.Folder, names []string) rackhost.FileList {
 	return rackhost.FileList{

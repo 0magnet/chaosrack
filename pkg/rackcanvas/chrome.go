@@ -53,6 +53,8 @@ type ChromeEvent struct {
 	// SearchPicked is what was picked of it, if something was.
 	SearchRead   bool
 	SearchPicked *panelsearch.Entry
+	// Dropped is the list of files dropped on the window (filedrop.ListType), if some were.
+	Dropped string
 }
 
 // EquationLine is one of the custom equations: its control and its text.

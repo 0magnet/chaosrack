@@ -84,7 +84,8 @@ type Canvas struct {
 	touchDown    touchPress            // what the finger now down began, with touch first
 	held         map[int]bool          // buttons held, by glterm.Button
 	errText      string
-	soundErrText string // why the rack's sound is off (SoundErrer)
+	soundErrText string     // why the rack's sound is off (SoundErrer)
+	dropped      chan error // why the last drops were not taken (drop.go)
 
 	// The page's own parts over the cells: screens, displays, keys, pads.
 	parts      []part

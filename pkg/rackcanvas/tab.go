@@ -182,6 +182,7 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 			}
 			chromeSync.sync(c, rack)
 			dirty = c.soundErrTake(rack) || dirty
+			dirty = c.dropErrTake() || dirty
 			if prompter != nil {
 				if id, ask, ok := prompter.Prompt(); ok {
 					c.EditOpenID(id, ask)

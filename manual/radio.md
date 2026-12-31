@@ -11,7 +11,7 @@ The station on air is in the page's link, as station= and its directory id, so a
 FIND also takes the address of a sound or of a stream, and plays it as a station.
 It shares its bay with the Video, as one receiver. Each has controls of its own and works without the other, but one of the two is heard at a time: whichever was put on last.
 FILE plays songs of your own in place of stations: press LOAD, or drop songs or a folder on the page. They stay on this device, and no link ever names one. chaosrack serve --music FOLDER has that folder's songs on the dial on every visit. Give --music again for more folders.
-A native rack plays stations and addresses through ffmpeg, which has to be installed. Without it the status line says so. Its FILE band has the folders given with --music and what LOAD opens, wav files played by itself and other kinds by ffmpeg. It takes no dropped files.
+A native rack plays stations and addresses through ffmpeg, which has to be installed. Without it the status line says so. Its FILE band has the folders given with --music and what LOAD opens, wav files played by itself and other kinds by ffmpeg. Files and folders dropped on the window load too, on X11.
 A rack that draws its own panel in a browser (/canvas/ and /gio/) shows the stations on the dial and plays none.
 
 ### Band
