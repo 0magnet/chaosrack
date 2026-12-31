@@ -169,6 +169,8 @@ type Rack struct {
 	back backLayer
 	// behind is BEHIND's picture as last drawn (backdrop.go).
 	behind backdropShown
+	// behindLines is the Rutt-Etra BEHIND as it was last drawn.
+	behindLines ruttBehindShown
 	// mod is the Mod module's matrix and what its routes make (modmatrix.go).
 	mod modView
 	// knobParts are the picture's knobs, which KNOB restyles (knobstyle.go).
@@ -2043,10 +2045,11 @@ const modelModule = "visual · model"
 
 // figureFree is whether a bank control is read as it is used, each frame,
 // rather than being one a figure is made from: the water lens, Model Out and
-// the spectrogram's analysis, which share the bank with the models. Moving
+// the spectrogram's analysis, which share the bank with the models, and the Rutt-Etra's,
+// whose lines are new each frame, or are behind the model. Moving
 // one remade the figure every frame of the drag, for nothing.
 func figureFree(id string) bool {
-	for _, p := range []string{"water-", "mo-", "spect-"} {
+	for _, p := range []string{"water-", "mo-", "spect-", "rutt-"} {
 		if strings.HasPrefix(id, p) {
 			return true
 		}

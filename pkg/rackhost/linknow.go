@@ -92,11 +92,16 @@ func (r *Rack) LinkNow() string {
 }
 
 // lookParams are the parameters that a look of model settles: a Knob Map's are the
-// constants of its flow too. Called with r.mu held.
+// constants of its flow too. Those of what is behind or on it are among them. Called with r.mu held.
 func (r *Rack) lookParams(model string) []string {
 	out := attractor.LookParams(model)
 	if model == "knobmap" {
 		out = append(out, attractor.KnobMapCarries(r.number("knobmap-flow"))...)
+	}
+	for _, id := range attractor.BackLinkParams(r.value("bg-visual"), r.value("skin-visual")) {
+		if !slices.Contains(out, id) {
+			out = append(out, id)
+		}
 	}
 	return out
 }

@@ -11,11 +11,12 @@ import (
 // (attractor/audiocolorlut.go) — each stretch of an embedding's trail by the
 // audio it was drawn from, and any other model as one, by the sound now.
 
-// colorFeed is what the audio sources color from: a table a grid cell, the
+// colorFeed is what the audio sources color from: a table a grid cell, one for the
+// model inside (insideStage) and one for the lines behind (ruttBehindStage), the
 // trail's own audio when the model on show draws a window of it, and the
 // sound now, followed as the page follows its features.
 type colorFeed struct {
-	tables [attractor.GridMax + 1]attractor.AudioColor
+	tables [attractor.GridMax + 2]attractor.AudioColor
 	// w is the trail's audio, one channel in trail order, and l and r the
 	// pair; nil while the model's trail is not a time axis.
 	w, l, r []float32
@@ -110,7 +111,7 @@ func (r *Rack) audioColored(fig attractor.Figure, g *rasterview.Gradient, src, i
 // when it, or a cell of g, is colored by it. Called with r.mu held.
 func (r *Rack) gradientSource(g gridSet) int {
 	src := int(r.number("gradient-source"))
-	if attractor.IsAudioSource(src) || g.soundColored() {
+	if attractor.IsAudioSource(src) || g.soundColored() || r.ruttBehindNow() && attractor.IsAudioSource(r.backPalette().Source) {
 		r.soundNow()
 	}
 	return src

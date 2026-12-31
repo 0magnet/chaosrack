@@ -39,6 +39,9 @@ func (n *insideFeed) gradient(r *Rack) (g rasterview.Gradient, src int) {
 	}
 	if at := int(r.number("gradient-source")); r.insideColored() && attractor.InsideSourced(at) {
 		g, src = r.look().gradient, at
+	} else if _, p := r.ruttBehindColors(); p != nil {
+		g, src = p.Gradient(), p.Source
+		setSource(&g, src)
 	}
 	flow := 0.0
 	if r.value("pause-sw") != "1" && attractor.RainbowFlows(n.model, src) {
@@ -55,6 +58,8 @@ func (n *insideFeed) sheetGradient(r *Rack) rasterview.Gradient {
 	_, g.Colors = attractor.InsideColors(n.model)
 	if r.insideColored() && attractor.InsideSourced(int(r.number("gradient-source"))) {
 		g.Colors = int(r.number("gradient-colors"))
+	} else if _, p := r.ruttBehindColors(); p != nil {
+		g.Colors = p.Colors
 	}
 	return g
 }
