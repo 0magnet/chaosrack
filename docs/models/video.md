@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Video](#video) · [Rutt-Etra](#rutt-etra) · [Scanimate](#scanimate) · [Atari Video Music](#atari-video-music) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d) · [Slow-scan TV](#slow-scan-tv) · [Oscilloscope](#oscilloscope)
+[Video](#video) · [Video Cube](#video-cube) · [Rutt-Etra](#rutt-etra) · [Scanimate](#scanimate) · [Atari Video Music](#atari-video-music) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d) · [Slow-scan TV](#slow-scan-tv) · [Oscilloscope](#oscilloscope)
 
 ## Video
 
@@ -26,6 +26,23 @@ With nothing on it shows a test picture, color bars under a disc going round, an
 BEHIND and SKIN put the same picture behind any other model and on a model's surface, and Rutt-Etra beside this one stands its lines out by how bright it is.
 
 `#video` · geometry
+
+## Video Cube
+
+| Video Cube | moving |
+| --- | --- |
+| [![Video Cube](../img/model/videocube.jpg)](https://chaosrack.magnetosphere.net/#videocube) | [![Video Cube, moving](https://chaosrack.magnetosphere.net/docs/img/model/videocube.gif)](https://chaosrack.magnetosphere.net/#videocube) |
+
+Video Cube — a cube with the picture of the Video bay on its faces: a station, a video of your own, the camera or a model.
+With SOURCE on model, FACES picks what they show. same has the picture on each face. cameras has a camera behind each face, all six looking at the model in the middle, so each shows another side of it, and the bay's monitor shows the six side by side.
+window shows the model where you would see it through the faces, as if it stood in the cube. Turn the cube and look at it from the side.
+With FACES on channels each face has a picture of its own: CHAN picks the face, and SOURCE what is on it. Six models are on them to begin with.
+HEAR has each face heard as it turns to you and fade as it turns away.
+OPEN unfolds the cube until its six faces lie flat, as a cross.
+FRAME has the model inside stand still in the rack while the cube turns round it, or turn with the cube.
+With nothing on it shows the test picture.
+
+`#videocube` · geometry
 
 ## Rutt-Etra
 
