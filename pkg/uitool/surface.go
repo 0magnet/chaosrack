@@ -7,9 +7,13 @@
 package uitool
 
 import (
+	"encoding/json"
 	"fmt"
 	"maps"
+	"os"
+	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -41,6 +45,14 @@ var surfaceMoves = []string{
 	"17.6.1 readout", "17.6.2 readout", "17.6.3 readout", // the Mod matrix's rows
 	"17.6.3 button", // its pages
 }
+
+// A run may try a part of the models and selectors, and write what moved for one
+// that judges the parts together: the lists need them all to be judged.
+var (
+	layoutPart   = fs.String("layout-part", "1/1", "layout: which part of the models and selectors to try, K/N")
+	layoutFound  = fs.String("layout-found", "", "layout: write what moved to this file and leave the exceptions no longer needed to --layout-judge")
+	layoutJudged = fs.String("layout-judge", "", "layout: open no page, and hold the --layout-found files that match this pattern to the lists")
+)
 
 // surfaceKnobOff is how far, in pixels, a knob may be off its column or row.
 const surfaceKnobOff = 2.5
@@ -140,12 +152,23 @@ func surfaceFails(c *cdp.Client) []string {
 	if !*headless {
 		return append(fails, surfaceCellFails(cells)...)
 	}
+	part, parts, ok := partOf(*layoutPart)
+	if !ok {
+		return append(fails, fmt.Sprintf("--layout-part %q is not K/N", *layoutPart))
+	}
+	share := fmt.Sprintf(`.filter((_,i)=>i%%%d===%d)`, parts, part-1)
 	found := map[string][]string{}
-	surfaceSweep(c, found, `__surfaceSweep(__surfaceModels(),['mode-select','lorenz'])`, "models")
+	surfaceSweep(c, found, fmt.Sprintf(`__surfaceSweep(__surfaceModels()%s,['mode-select','lorenz'])`, share), "models")
 	c.Eval(`(()=>{const s=document.getElementById('mode-select');s.value='lorenz';s.dispatchEvent(new Event('change'));return true})()`)
 	time.Sleep(2 * time.Second)
 	fails = append(fails, surfaceCellFails(append(cells, rowsOf(c.EvalJSON(`__surface()`)["cells"])...))...)
-	surfaceSweep(c, found, `__surfaceSweep(__surfaceSelectors())`, "selectors")
+	surfaceSweep(c, found, fmt.Sprintf(`__surfaceSweep(__surfaceSelectors()%s)`, share), "selectors")
+	if *layoutFound == "" {
+		return append(fails, append(surfaceMoveFails(found), surfaceMovesUnneeded(found)...)...)
+	}
+	if err := surfaceFoundWrite(*layoutFound, found); err != nil {
+		fails = append(fails, err.Error())
+	}
 	return append(fails, surfaceMoveFails(found)...)
 }
 
@@ -213,9 +236,8 @@ func surfaceCellFails(cells []map[string]any) []string {
 }
 
 func surfaceMoveFails(found map[string][]string) []string {
-	var fails, moved []string
+	var fails []string
 	for at, how := range found {
-		moved = append(moved, at)
 		line := fmt.Sprintf("%s: %s", at, strings.Join(how, "; "))
 		if slices.Contains(surfaceMoves, at) {
 			fmt.Println("known:", line)
@@ -224,7 +246,52 @@ func surfaceMoveFails(found map[string][]string) []string {
 		}
 	}
 	slices.Sort(fails)
-	return append(fails, surfaceUnneeded("part that moves", surfaceMoves, moved)...)
+	return fails
+}
+
+// surfaceMovesUnneeded are the exceptions that nothing found needs.
+func surfaceMovesUnneeded(found map[string][]string) []string {
+	return surfaceUnneeded("part that moves", surfaceMoves, slices.Collect(maps.Keys(found)))
+}
+
+func surfaceFoundWrite(path string, found map[string][]string) error {
+	b, err := json.Marshal(found)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, b, 0o600)
+}
+
+// surfaceJudge is what the parts whose files match pattern break together.
+func surfaceJudge(pattern string) []string {
+	files, err := filepath.Glob(pattern)
+	if err != nil || len(files) == 0 {
+		return []string{fmt.Sprintf("no part's file matches %q", pattern)}
+	}
+	all := map[string][]string{}
+	for _, file := range files {
+		b, err := os.ReadFile(file) //nolint:gosec // the pattern's own
+		if err != nil {
+			return []string{err.Error()}
+		}
+		var found map[string][]string
+		if err := json.Unmarshal(b, &found); err != nil {
+			return []string{file + ": " + err.Error()}
+		}
+		for at, how := range found {
+			all[at] = append(all[at], how...)
+		}
+	}
+	fmt.Printf("layout: %d parts judged together\n", len(files))
+	return append(surfaceMoveFails(all), surfaceMovesUnneeded(all)...)
+}
+
+// partOf reads K/N, the Kth of N parts.
+func partOf(s string) (part, parts int, ok bool) {
+	k, n, cut := strings.Cut(s, "/")
+	part, err := strconv.Atoi(k)
+	parts, err2 := strconv.Atoi(n)
+	return part, parts, cut && err == nil && err2 == nil && part >= 1 && part <= parts
 }
 
 // surfaceUnneeded is a line for each place that listed excepts and that is not

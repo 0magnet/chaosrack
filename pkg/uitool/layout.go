@@ -120,6 +120,16 @@ type layoutBox struct {
 }
 
 func runLayout() {
+	if *layoutJudged != "" {
+		fails := surfaceJudge(*layoutJudged)
+		for _, f := range fails {
+			fmt.Fprintln(os.Stderr, "  -", f)
+		}
+		if len(fails) > 0 {
+			exit(1)
+		}
+		return
+	}
 	c, err := dial()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "layout: no tab —", err)
