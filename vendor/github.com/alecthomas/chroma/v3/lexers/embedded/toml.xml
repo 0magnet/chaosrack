@@ -1,0 +1,69 @@
+<lexer>
+  <config>
+    <name>TOML</name>
+    <alias>toml</alias>
+    <filename>*.toml</filename>
+    <filename>Pipfile</filename>
+    <filename>poetry.lock</filename>
+    <filename>uv.lock</filename>
+    <mime_type>text/x-toml</mime_type>
+  </config>
+  <rules>
+    <state name="root">
+      <rule pattern="\s+">
+        <token type="Text"/>
+      </rule>
+      <rule pattern="#.*">
+        <token type="Comment"/>
+      </rule>
+      <rule words="false true" suffix="\b">
+        <token type="KeywordConstant"/>
+      </rule>
+      <rule pattern="\d{4}-\d{2}-\d{2}([Tt ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?([Zz]|[+-]\d{2}:\d{2})?)?">
+        <token type="LiteralDate"/>
+      </rule>
+      <rule pattern="\d{2}:\d{2}(:\d{2}(\.\d+)?)?">
+        <token type="LiteralDate"/>
+      </rule>
+      <rule pattern="[+-]?[0-9](?:_?[0-9])*(?:\.[0-9](?:_?[0-9])*)?[eE][+-]?[0-9](?:_?[0-9])*(?=[ \t]*(?:[#,\]}]|\r?$))">
+        <token type="LiteralNumberFloat"/>
+      </rule>
+      <rule pattern="[+-]?[0-9](_?\d)*\.[0-9](?:_?[0-9])*">
+        <token type="LiteralNumberFloat"/>
+      </rule>
+      <rule pattern="[+-]?(?:inf|nan)(?=[ \t]*(?:[#,\]}]|\r?$))">
+        <token type="LiteralNumberFloat"/>
+      </rule>
+      <rule pattern="0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*">
+        <token type="LiteralNumberHex"/>
+      </rule>
+      <rule pattern="0o[0-7](?:_?[0-7])*">
+        <token type="LiteralNumberOct"/>
+      </rule>
+      <rule pattern="0b[01](?:_?[01])*">
+        <token type="LiteralNumberBin"/>
+      </rule>
+      <rule pattern="[+-]?[0-9](_?\d)*">
+        <token type="LiteralNumberInteger"/>
+      </rule>
+      <rule pattern="(?s)&#34;{3}(?:\\.|&#34;(?!&#34;&#34;)|[^&#34;\\])*&#34;{3,5}">
+        <token type="LiteralStringDouble"/>
+      </rule>
+      <rule pattern="(?s)&#39;{3}.*?&#39;{3,5}">
+        <token type="LiteralStringSingle"/>
+      </rule>
+      <rule pattern="&#34;(\\\\|\\&#34;|[^&#34;])*&#34;">
+        <token type="LiteralStringDouble"/>
+      </rule>
+      <rule pattern="&#39;[^&#39;]*&#39;">
+        <token type="LiteralStringSingle"/>
+      </rule>
+      <rule pattern="[.,=\[\]{}]">
+        <token type="Punctuation"/>
+      </rule>
+      <rule pattern="[A-Za-z0-9_-]+">
+        <token type="NameOther"/>
+      </rule>
+    </state>
+  </rules>
+</lexer>

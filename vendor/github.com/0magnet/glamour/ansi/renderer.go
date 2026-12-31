@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
-	"strings"
+	"sync/atomic"
 
 	east "github.com/yuin/goldmark-emoji/ast"
 	"github.com/yuin/goldmark/ast"
@@ -26,6 +26,27 @@ const (
 	HyperlinkModeInline
 )
 
+// ImageProtocol is the graphics protocol used to render images inline.
+type ImageProtocol int
+
+const (
+	// ImageProtocolNone renders images as styled text and links only.
+	ImageProtocolNone ImageProtocol = iota
+	// ImageProtocolKitty renders images using the Kitty graphics protocol.
+	ImageProtocolKitty
+	// ImageProtocolSixel renders images using the Sixel graphics format.
+	ImageProtocolSixel
+	// ImageProtocolKittyPlaceholders renders images using the Kitty
+	// graphics protocol with Unicode placeholders. The image is transmitted
+	// out-of-band (see [ANSIRenderer.GraphicsCommands]) and displayed via
+	// Unicode placeholder characters that anchor the image to the text
+	// grid. This is meant for full-screen TUI applications whose
+	// cell-based renderers would drop raw graphics escape sequences, and
+	// makes images move naturally with the text when scrolling, without
+	// re-transmitting the image data.
+	ImageProtocolKittyPlaceholders
+)
+
 // Options is used to configure an ANSIRenderer.
 type Options struct {
 	BaseURL          string
@@ -36,11 +57,51 @@ type Options struct {
 	Styles           StyleConfig
 	ChromaFormatter  string
 	HyperlinkMode    HyperlinkMode
+	ImageProtocol    ImageProtocol
+
+	// MaxImageColumns and MaxImageRows limit the number of terminal cells an
+	// image may occupy, in addition to the constraints of the surrounding
+	// blocks. Zero means no limit.
+	MaxImageColumns int
+	MaxImageRows    int
+
+	// MaxImagePixels limits the number of pixels of images that are decoded
+	// and displayed. Images exceeding the limit are skipped, since decoding
+	// them can exhaust memory. The limit is checked against the image header
+	// before any pixel decoding. Zero applies [DefaultMaxImagePixels]; a
+	// negative value means no limit.
+	MaxImagePixels int
+
+	// LoadRemoteImages enables loading images referenced by http(s) URLs.
+	// It is disabled by default: fetching remote images reveals the
+	// reader's IP address to the image's host and uses bandwidth, much
+	// like a tracking pixel would.
+	LoadRemoteImages bool
+
+	// RemoteImageNotLoadedNote is appended right after the URL of a remote
+	// image that was not loaded because LoadRemoteImages is disabled. A nil
+	// value renders a generic note; an empty string renders none, which is
+	// useful for applications that load the images in a second pass and
+	// don't want to claim they were not loaded in between.
+	RemoteImageNotLoadedNote *string
+
+	// ImageCache caches the images the renderer loads. Renderers that
+	// render the same document, e.g. at different widths, can share one to
+	// avoid loading its images again. When nil, the renderer gets a cache
+	// of its own.
+	ImageCache *ImageCache
 }
 
 // ANSIRenderer renders markdown content as ANSI escaped sequences.
+//
+// The first goldmark renderer that it is added to uses its render state, which
+// [ANSIRenderer.NewElement] uses as well. Each later one has a state of its own,
+// so use one for each render to render several documents at the same time.
 type ANSIRenderer struct { //nolint: revive
 	context RenderContext
+
+	// registered is set once a goldmark renderer uses the context.
+	registered atomic.Bool
 }
 
 // NewRenderer returns a new ANSIRenderer with style and options set.
@@ -50,8 +111,21 @@ func NewRenderer(options Options) *ANSIRenderer {
 	}
 }
 
+// GraphicsCommands returns the out-of-band graphics protocol sequences
+// (image transmission and placement commands) collected during all renders
+// so far. Callers using [ImageProtocolKittyPlaceholders] must write these
+// sequences to the terminal before displaying the rendered document, since
+// the document itself only contains Unicode placeholders referencing them.
+func (r *ANSIRenderer) GraphicsCommands() []string {
+	return r.context.graphicsCommands.all()
+}
+
 // RegisterFuncs implements NodeRenderer.RegisterFuncs.
 func (r *ANSIRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
+	if !r.registered.CompareAndSwap(false, true) {
+		r = &ANSIRenderer{context: r.context.forRender()}
+	}
+
 	// blocks
 	reg.Register(ast.KindDocument, r.renderNode)
 	reg.Register(ast.KindHeading, r.renderNode)
@@ -144,6 +218,13 @@ func (r *ANSIRenderer) renderNode(w util.BufWriter, source []byte, node ast.Node
 			}
 		}
 
+		// flush any remaining image sequences at the end of the document
+		if node.Type() == ast.TypeDocument {
+			if err := r.context.flushPendingImages(w); err != nil {
+				return ast.WalkStop, err
+			}
+		}
+
 		_, _ = io.WriteString(bs.Current().Block, e.Exiting)
 	}
 
@@ -163,6 +244,9 @@ func isChild(node ast.Node) bool {
 }
 
 func resolveRelativeURL(baseURL string, rel string) string {
+	if baseURL == "" {
+		return rel
+	}
 	u, err := url.Parse(rel)
 	if err != nil {
 		return rel
@@ -170,7 +254,6 @@ func resolveRelativeURL(baseURL string, rel string) string {
 	if u.IsAbs() {
 		return rel
 	}
-	u.Path = strings.TrimPrefix(u.Path, "/")
 
 	base, err := url.Parse(baseURL)
 	if err != nil {
