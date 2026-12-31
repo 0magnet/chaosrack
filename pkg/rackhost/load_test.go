@@ -22,6 +22,14 @@ func (l *loaderMade) Load(_ context.Context, videos, folder bool) (FileList, err
 	return l.files, l.err
 }
 
+func (l *loaderMade) FilesOf(paths []string, videos bool) FileList {
+	level := float32(0.1)
+	if videos {
+		level = 0.2
+	}
+	return filesMade(level, paths...)
+}
+
 // cameraMade is a picture that stands.
 type cameraMade struct {
 	frame  *videoin.Frame

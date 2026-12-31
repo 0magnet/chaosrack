@@ -251,6 +251,7 @@ type Rack struct {
 	tuner       radioTuner       // the Radio's stations (tuner.go)
 	television  television       // the Video bay's (television.go)
 	loader      loader           // LOAD (load.go)
+	dropping    sync.Mutex       // held while dropped files are taken (drop.go)
 	midi        midiInput        // MIDI (midi.go)
 	videoScopes videoScopeBank   // the scopes on it (videoscopes.go)
 	slow        slowScanReceiver // what the Slow scan receives (slowscan.go)
