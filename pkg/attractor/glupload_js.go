@@ -209,11 +209,14 @@ func (r *renderer) uploadDwell(vertices []float32, n int) {
 	if n < 2 {
 		return
 	}
-	if len(r.dwell.buf) != n {
-		r.dwell.buf = make([]float32, n)
-		r.dwell.u8 = js.Global().Get("Uint8Array").New(n * 4)
-		r.dwell.f32 = js.Global().Get("Float32Array").New(r.dwell.u8.Get("buffer"), 0, n)
+	if room := cap(r.dwell.buf); n > room || n < room/4 {
+		// A little more, as the points of some figures change in number each frame.
+		room = n * 5 / 4
+		r.dwell.buf = make([]float32, room)
+		r.dwell.u8 = js.Global().Get("Uint8Array").New(room * 4)
+		r.dwell.f32 = js.Global().Get("Float32Array").New(r.dwell.u8.Get("buffer"), 0, room)
 	}
+	r.dwell.buf = r.dwell.buf[:n]
 	if len(r.lights) == n {
 		for i, light := range r.lights {
 			r.dwell.buf[i] = linedraw.LightDwell(light)

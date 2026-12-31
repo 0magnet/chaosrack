@@ -147,8 +147,12 @@ func (m *ruttModel) generate() {
 		m.linesDraw(l.Places)
 	case m.sheeted && RuttPictured(m.source(), false):
 		m.colors = m.colors[:0]
+		was, packed := [3]float32{}, float32(0)
 		for _, c := range l.Colors {
-			m.colors = append(m.colors, colorPacked(c))
+			if c != was { // most are as dark as the last
+				was, packed = c, colorPacked(c)
+			}
+			m.colors = append(m.colors, packed)
 		}
 		gpu.ownColorsNext = true
 		m.linesDraw(m.colors)

@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
@@ -103,9 +104,11 @@ func (s *InsideSheet) reliefRolled(l *videoin.RuttEtraLevels, cols int) {
 	for share := first; share < done; share++ {
 		l.Across = append(l.Across, float32((share+1)*r.per-oldest)/w)
 	}
-	for li := range l.Lines {
-		for share := first; share < done; share++ {
-			l.Levels = append(l.Levels, r.levels[floorMod(share, slots)*l.Lines+li])
+	across := done - first
+	l.Levels = slices.Grow(l.Levels, across*l.Lines)[:across*l.Lines]
+	for i := range across {
+		for li, level := range r.levels[floorMod(first+i, slots)*l.Lines:][:l.Lines] {
+			l.Levels[li*across+i] = level
 		}
 	}
 }
