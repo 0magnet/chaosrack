@@ -84,8 +84,38 @@ jobs:
       - run: |
           exec="$(go env GOROOT)/lib/wasm/go_js_wasm_exec"
           test -x "$exec"
-          CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -timeout 30m -exec="$exec" $(GOOS=js GOARCH=wasm go list ./... | grep -v '/pkg/rackhost$')
+          CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -timeout 30m -exec="$exec" $(GOOS=js GOARCH=wasm go list ./... | grep -vE '/pkg/(rackhost|attractor)$')
           CGO_ENABLED=0 GOOS=js GOARCH=wasm go test -tags gio -exec="$exec" ./gio/...
+
+  # The page's own tests, twelve lists of them four at a time: wasm has one
+  # thread, and the arguments and the environment 8 KB.
+  test-wasm-page:
+    env:
+      GODEBUG: memprofilerate=0
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+      - run: |
+          set -o pipefail
+          export EXEC="$(go env GOROOT)/lib/wasm/go_js_wasm_exec" CGO_ENABLED=0 GOOS=js GOARCH=wasm
+          go test -c -o "$RUNNER_TEMP/page.test" ./pkg/attractor
+          cd pkg/attractor
+          "$EXEC" "$RUNNER_TEMP/page.test" -test.list . | grep -E '^(Test|Example|Fuzz)' > "$RUNNER_TEMP/names"
+          echo "$(wc -l < "$RUNNER_TEMP/names") tests in all"
+          part() {
+            names=$(awk "NR % 12 == $1" "$RUNNER_TEMP/names" | paste -sd'|')
+            test -n "$names" || return 1
+            env -i PATH="$PATH" HOME="$HOME" GODEBUG="$GODEBUG" "$EXEC" "$RUNNER_TEMP/page.test" -test.timeout 30m -test.run "^($names)\$" > "$RUNNER_TEMP/page$1.log" 2>&1 ||
+              { echo "list $1 failed"; cat "$RUNNER_TEMP/page$1.log"; return 1; }
+          }
+          export -f part
+          seq 0 11 | xargs -P 4 -I{} bash -c 'part {}'
 
   # The rack's tests take as long as all the others together, so they go side
   # by side: every fifth test in the order of the source, from each part.
