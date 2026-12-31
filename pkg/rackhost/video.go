@@ -286,6 +286,9 @@ func (r *Rack) videoPress(id string) bool {
 // airTake reads the next n samples of what is on the air, a song or a video,
 // and reports whether there are any. Called with the sound's lock held.
 func (s *sound) airTake(n int) bool {
+	if s.facesTake(n) {
+		return true
+	}
 	s.air = &s.songs
 	if s.stations.playing() {
 		s.air = &s.stations
@@ -307,18 +310,21 @@ func (s *sound) airTake(n int) bool {
 	return s.air.take(s.effects.Effects, s.nowMS(), n)
 }
 
-// pass is n samples of a muted video going by.
-func (b *songBank) pass(now float64, n int) {
+// pass is n samples of a video going by whose sound is not on the air by itself, and how
+// many it had.
+func (b *songBank) pass(now float64, n int) (got int) {
 	if share, rested := b.seek.Rested(now); rested && !b.live {
 		b.start(b.at, share)
 	}
 	b.l, b.r = grown(b.l, n), grown(b.r, n)
-	b.taken += b.song.Take(b.l, b.r)
+	got = b.song.Take(b.l, b.r)
+	b.taken += got
 	if b.live {
 		b.stationNext(now)
-		return
+		return got
 	}
 	b.next(n)
+	return got
 }
 
 // videoSync opens the picture of the video whose sound is on, and lets go of the
@@ -328,6 +334,7 @@ func (r *Rack) videoSync() {
 	r.videoChannelsFollow()
 	r.colorsModelFollow()
 	r.videoChannelsAdvance()
+	r.faceSoundsFollow()
 	test := r.videoTestSync() || r.insideSync()
 	test = r.televisionSync() || test
 	test = r.screenSync() || test

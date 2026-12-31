@@ -133,6 +133,7 @@ func (p *pictureRack) frame() {
 	colorsModelFollow()
 	insides.advance()
 	videoChannels.advance()
+	faceSounds.follow()
 	switch {
 	case !cam.ready():
 		p.leave()

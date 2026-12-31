@@ -115,6 +115,7 @@ type sound struct {
 	stations, tv songBank
 	// videoKept are those of the Video bay's other channels (videochannels.go).
 	videoKept []*songBank
+	faces     faceSounds
 	air       *songBank  // which of the two was made last
 	loop      *loopBank  // the Looper (looper.go)
 	wander    wanderBank // Wander (wander.go)

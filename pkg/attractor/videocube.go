@@ -16,6 +16,11 @@ const (
 	VideoCubeOpen  = "videocube-open"
 	// VideoCubeChannel is which channel the Video bay's knobs are of.
 	VideoCubeChannel = "videocube-channel"
+	// VideoCubeHear is what is heard with a channel on each face, VideoCubeFocus how
+	// narrowly, and VideoCubeWidth how far apart (videocubesound.go).
+	VideoCubeHear  = "videocube-hear"
+	VideoCubeFocus = "videocube-focus"
+	VideoCubeWidth = "videocube-width"
 )
 
 // The positions of VideoCubeFaces.
@@ -40,6 +45,9 @@ var modelVideoCube = Model{
 		modelDial(VideoCubeFaces, "faces", VideoCubeCameras, []string{"same", "cameras", "window", "channels"}, []string{"same", "cams", "wind", "chan"}),
 		modelKnob(VideoCubeOpen, "open", 0, 0, 1, 0.01),
 		{ID: VideoCubeChannel, Label: "chan", Min: 1, Max: VideoChannels, Step: 1, Def: 1, Quiet: true, Unlinked: true, Unswept: true},
+		modelDial(VideoCubeHear, "hear", VideoCubeHearFaces, []string{"channel", "faces"}, []string{"chan", "face"}),
+		modelKnob(VideoCubeFocus, "focus", 1, 0, 8, 0.05),
+		modelKnob(VideoCubeWidth, "width", 1, 0, 1, 0.01),
 	},
 }
 

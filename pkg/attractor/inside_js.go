@@ -393,7 +393,11 @@ func (n *insideRack) outer() Turn {
 	default:
 		return turnIdentity
 	}
-	var out Turn
+	return viewTurn()
+}
+
+// viewTurn is how the model is seen.
+func viewTurn() (out Turn) {
 	m := view.modelMat.Mat3()
 	for i := range 3 {
 		for j := range 3 {

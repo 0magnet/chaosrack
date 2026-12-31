@@ -4309,6 +4309,7 @@ Video Cube — a cube with the picture of the Video bay on its faces: a station,
 With SOURCE on model, FACES picks what they show. same has the picture on each face. cameras has a camera behind each face, all six looking at the model in the middle, so each shows another side of it, and the bay's monitor shows the six side by side.
 window shows the model where you would see it through the faces, as if it stood in the cube. Turn the cube and look at it from the side.
 With FACES on channels each face has a picture of its own: CHAN picks the face, and SOURCE what is on it.
+HEAR has each face heard as it turns to you and fade as it turns away.
 OPEN unfolds the cube until its six faces lie flat, as a cross.
 FRAME has the model inside stand still in the rack while the cube turns round it, or turn with the cube.
 With nothing on it shows the test picture.

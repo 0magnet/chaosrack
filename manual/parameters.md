@@ -151,6 +151,22 @@ A video or a station has one side only, and is the same on each.
 channel — which of the six channels of the Video bay SOURCE, KIND, TUNE and the bay's other controls are of. 1 is the front face, 2 the right, 3 the back, 4 the left, 5 the top and 6 the bottom.
 Put something on, turn to the next channel and put on something else: the first plays on. Only the channel you are at is heard, and has the picture's effects.
 
+### hear
+
+<!-- key: p.videocube-hear -->
+hear — what is heard with a channel on each face. faces: every channel, each as loud as its face is turned to you and from the side it is on, so that it comes up as the face turns to you and fades as it turns away. channel: only the one at CHAN.
+
+### focus
+
+<!-- key: p.videocube-focus -->
+focus — how narrowly the faces are heard. At 0 all in sight are as loud, at 1 each by how far it is turned to you, and higher up almost only the one that is turned to you most.
+The whole stays as loud however the cube is turned.
+
+### width
+
+<!-- key: p.videocube-width -->
+width — how far apart the faces are heard. At 0 all are in the middle, and at 1 a face at the side is heard from that side alone.
+
 ### open
 
 <!-- key: p.videocube-open -->

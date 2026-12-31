@@ -450,23 +450,31 @@ func (b *videoBay) soundSync() {
 	if !ctx.Truthy() {
 		return
 	}
-	if !p.node.Truthy() {
-		if p.stream.Truthy() {
-			p.node = ctx.Call("createMediaStreamSource", p.stream)
-		} else {
-			p.node = ctx.Call("createMediaElementSource", p.el)
-			p.keep = ctx.Call("createGain")
-			p.keep.Get("gain").Set("value", 0)
-			p.keep.Call("connect", ctx.Get("destination"))
-		}
-	}
+	p.nodeMake(ctx)
 	p.keepOn()
 	if !p.stream.Truthy() {
 		p.el.Set("muted", false)
 	}
+	if faceSounds.on {
+		return // which plays it from its next frame on
+	}
 	aud.tuneNode(p.node)
 	mixSpreadHearsRadio()
 	b.noteSay("")
+}
+
+// nodeMake makes the node that has the element's sound, once.
+func (p *videoPlayer) nodeMake(ctx js.Value) {
+	switch {
+	case p.node.Truthy():
+	case p.stream.Truthy():
+		p.node = ctx.Call("createMediaStreamSource", p.stream)
+	default:
+		p.node = ctx.Call("createMediaElementSource", p.el)
+		p.keep = ctx.Call("createGain")
+		p.keep.Get("gain").Set("value", 0)
+		p.keep.Call("connect", ctx.Get("destination"))
+	}
 }
 
 // keepOn has the element's sound pulled whether or not it is heard: the picture
@@ -479,7 +487,7 @@ func (p *videoPlayer) keepOn() {
 
 // soundLeave takes the sound off the air.
 func (p *videoPlayer) soundLeave() {
-	if !aud.video {
+	if !aud.video || faceSounds.on {
 		return
 	}
 	aud.tune("")

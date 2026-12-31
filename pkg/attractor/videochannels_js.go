@@ -39,6 +39,7 @@ type videoChannelRack struct {
 	canvas  js.Value // the six side by side, and its context
 	ctx     js.Value
 	texture js.Value
+	unseen  js.Value // has the elements of the kept, which pause outside the page
 	madeAt  float64
 }
 
@@ -84,10 +85,12 @@ func (r *videoChannelRack) leave() *videoChannelKept {
 		c.media.Call("getContext", "2d").Call("drawImage", videoTests.canvas, 0, 0)
 	case b.playing.band == videodeck.BandCamera:
 		c.media, c.stream = cam.media, cam.stream
+		r.hold(c.media)
 		cam.stream, cam.given = js.Undefined(), true // or it would be stopped
 	default:
 		c.player, c.media = b.player, b.player.el
 		if c.media.Truthy() && !c.player.still {
+			r.hold(c.media)
 			c.media.Set("muted", true)
 			c.media.Set("loop", b.playing.clip.about == "")
 		}
@@ -102,6 +105,16 @@ func (r *videoChannelRack) leave() *videoChannelKept {
 	setSwitch(camSwitch, false)
 	b.offShow()
 	return c
+}
+
+// hold moves a playing element from the monitor to where nobody sees it.
+func (r *videoChannelRack) hold(media js.Value) {
+	if !r.unseen.Truthy() {
+		r.unseen = dom.Doc.Call("createElement", "div")
+		r.unseen.Set("hidden", true)
+		dom.Doc.Get("body").Call("appendChild", r.unseen)
+	}
+	r.unseen.Call("appendChild", media)
 }
 
 // take puts what c has on at the knobs.
@@ -145,9 +158,11 @@ func (r *videoChannelRack) forget() {
 		}
 		if c.stream.Truthy() {
 			camStreamStop(c.stream)
+			c.media.Call("remove")
 		}
 		if c.player.el.Truthy() {
 			videoDrop(c.player.el)
+			c.player.el.Call("remove")
 		}
 		c.player.streamStop()
 		if c.player.object != "" {

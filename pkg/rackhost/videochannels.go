@@ -178,7 +178,7 @@ func (r *Rack) videoChannelsForget() {
 			}
 		}
 	}
-	s.videoKept = nil
+	s.videoKept, s.faces.banks = nil, [attractor.VideoCubeSides][]*songBank{}
 	r.videoChannels = videoChannelRack{made: r.videoChannels.made}
 }
 
