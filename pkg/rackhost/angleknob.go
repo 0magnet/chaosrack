@@ -119,3 +119,6 @@ func (r *Rack) insideAnglesTurn(seconds float64) {
 		r.turn(c)
 	}
 }
+
+// AngleRated reports whether id is the speed of such an angle.
+func (r *Rack) AngleRated(id string) bool { return attractor.AngleRated(id) }

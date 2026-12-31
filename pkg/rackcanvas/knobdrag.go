@@ -4,7 +4,6 @@ import (
 	"math"
 	"time"
 
-	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/controlsurface"
 	"github.com/0magnet/chaosrack/pkg/racktui"
@@ -58,6 +57,7 @@ func (c *Canvas) knobNudge(i, notches int, fine bool) {
 // hand on the knob stops. *rackhost.Rack is one.
 type AngleRater interface {
 	AngleRate(id string) string
+	AngleRated(id string) bool
 	AngleGrab(id string) error
 }
 
@@ -143,7 +143,7 @@ func (c *Canvas) knobDragStart(ctl *racktui.Control, x, y float64, fine bool) {
 		c.drag.onCap, c.drag.last = c.headedPartAt(i, x, y) == headedCap, [2]float64{x - cx, y - cy}
 		c.drag.held = &fingerDrag{value: ctl.Value, was: ctl.Value}
 	}
-	if fine && attractor.AngleRated(ctl.ID) {
+	if rack, ok := c.surf.Rack().(AngleRater); fine && ok && rack.AngleRated(ctl.ID) {
 		fine = false // the cap is its whole knob
 	}
 	c.angleHeld(ctl)
