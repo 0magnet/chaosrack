@@ -222,14 +222,14 @@ func (p modulePage) standard(m *RackModule, mod js.Value) {
 			if d.OffApart {
 				switchPots[d.ID] = switchPot{off: d.Min, low: d.Lowest()}
 			}
-			cell.Call("appendChild", makeKnob(control, readout, d.Inner == nil, false, true))
+			cell.Call("appendChild", makeKnob(control, readout, AngleRate(d.ID) == "", false, true))
 		}
 		rst := moduleEl("button", "rst", docf("reset", "label", d.Label))
 		rst.Set("id", "rst-"+d.ID)
 		rst.Set("textContent", "↺")
 		cell.Call("appendChild", rst)
 		p.adopt(d, d.ID)
-		if !d.IsSelect && d.Inner != nil {
+		if AngleRate(d.ID) != "" {
 			angleCell(cell, control)
 			rate, shown := d.Inner.knobParts()
 			shown.Get("classList").Call("add", "u-step")

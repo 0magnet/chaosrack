@@ -343,7 +343,7 @@ func (b *bankPager) knobFace(d *ControlDesc) js.Value {
 	wheelNudge(readout, slider, d.Step, d.Min, d.Max)
 
 	first := knobRefresh[d.ID]
-	cell.Call("appendChild", makeKnob(slider, js.Undefined(), d.Inner == nil, false, true))
+	cell.Call("appendChild", makeKnob(slider, js.Undefined(), AngleRate(d.ID) == "", false, true))
 	second := knobRefresh[d.ID]
 	knobRefresh[d.ID] = func() {
 		if first != nil {
@@ -352,7 +352,7 @@ func (b *bankPager) knobFace(d *ControlDesc) js.Value {
 		second()
 	}
 	faceReset(cell, d.ID)
-	if d.Inner != nil {
+	if AngleRate(d.ID) != "" {
 		angleCell(cell, slider)
 		rate, led := dom.Doc.Call("getElementById", d.Inner.ID), dom.Doc.Call("getElementById", d.Inner.ID+"-led")
 		said := moduleEl("input", "numin u-step", d.Inner.help())
