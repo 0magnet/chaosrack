@@ -307,6 +307,8 @@ in `--set` its value is still `camera`.
   The view is framed to a box of 16 to 9 that every picture is fitted into, so
   another picture does not move it. With nothing on it shows a test picture. It
   has nothing to export to STL: it is flat.
+- **BEHIND = rutt-etra** draws the Rutt-Etra's lines of it behind the model,
+  on their own knobs, which BEHIND's B puts in the bank.
 - **BEHIND = video** (Layers module) draws the picture behind the model,
   filling the stage and cut to its shape rather than stretched.
 - **Shaders.** `rackCamera` is the camera as a texture, and `rackCameraOn`

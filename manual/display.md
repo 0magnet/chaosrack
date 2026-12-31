@@ -12,7 +12,7 @@ The buttons: F (fill) and B (back) on BEHIND, I (invert) on MAP, H (held) on SRC
 ### Backdrop
 
 <!-- key: bg-cell -->
-Backdrop — what is drawn behind the model, filling the canvas: the scrolling spectrogram, the XY oscilloscope, a live terminal, or the whole desk.
+Backdrop — what is drawn behind the model, filling the canvas: the scrolling spectrogram, the XY oscilloscope, a live terminal, the whole desk, the video or the Rutt-Etra's lines.
 Water is the exception: it is a LENS, drawn through the finished frame rather than behind it — drag on the canvas to make waves.
 One at a time, or off.
 
@@ -32,6 +32,8 @@ Backdrop — what is drawn behind the model
 - <!-- key: bg-visual=desk --> desk — the whole 3-D desktop, windows and all, behind the model
 - <!-- key: bg-visual=shader --> shader — the Shader model's shader, on its own knobs, behind the model
 - <!-- key: bg-visual=camera --> video — what the Video bay has on, or the camera (CAM, on the Console), cut to the canvas's shape and filling it, behind the model
+- <!-- key: bg-visual=ruttetra --> rutt-etra — the Rutt-Etra's lines behind the model, of what the Video bay has on or of the sound, on their own knobs (B puts them in the bank).
+  They are seen as the Rutt-Etra opens and stay so, whatever the view does. With the Rutt-Etra itself as the model there is nothing more behind it.
 - <!-- key: bg-visual=water --> water (lens) — the exception: water is drawn THROUGH the finished frame rather than behind it; drag on the canvas to make waves
 
 ### Skin
@@ -329,7 +331,7 @@ The module's switches are buttons on the P-units they concern.
   The video is cut to the screen's shape. Only those two models;
   either picture behind another model always fills.
 - <!-- key: trio.bg-visual=1 --> B (BEHIND): back — Layers · Colors edits the backdrop's colors instead of the model's, and the bank shows the backdrop's controls.
-  Applies to a flat backdrop, and to the shader BEHIND or on SKIN.
+  Applies to a flat backdrop, to the Rutt-Etra BEHIND, and to the shader BEHIND or on SKIN.
 - <!-- key: trio.gradient-colors=0 --> I (MAP): invert — reverse the palette direction (start and end swapped)
 - <!-- key: trio.gradient-colors=1 --> K (MAP): key — the color key at the top left of the model: what the color follows, and what the bottom, middle and top of the ramp mean now; dark until pressed
 - <!-- key: trio.gradient-source=0 --> H (SRC): held — the color range stops refitting to the source
@@ -364,6 +366,7 @@ The MODEL knob and the bank show the backdrop's own controls while it is on, and
 With src OFF a terminal, animation, desk or scope keeps its own colors;
 any other src redraws it through the map by brightness.
 The shader, BEHIND or on SKIN, puts its picker, MIX, SPD and knobs A to H in the bank and keeps its own colors.
+The Rutt-Etra BEHIND puts its own knobs there, SOURCE and those of a model inside the picture as well. With src OFF it has the colors it opens with.
 Off, the panel is on the model again.
 With BEHIND off and nothing on SKIN there is no backdrop to edit, and it changes nothing.
 

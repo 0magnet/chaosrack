@@ -5,6 +5,7 @@ package attractor
 import (
 	"math"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -336,7 +337,7 @@ func writeBuiltControls(b *strings.Builder) {
 }
 
 // writeParams appends the parameters that differ from their defaults: the
-// running model's, a shader's behind or on it, then the homed modules'.
+// running model's, those of what is behind or on it, then the homed modules'.
 func writeParams(b *strings.Builder) {
 	// Attractor parameters that differ from their default.
 	for _, p := range attractorParams[run.selectedMode] {
@@ -355,9 +356,9 @@ func writeParams(b *strings.Builder) {
 	for _, p := range attractorParams[run.selectedMode] {
 		own[p.ID] = true
 	}
-	if !own["shader-pick"] && (bgVisual == "shader" || skin.source == "shader") {
-		for _, p := range attractorParams["shader"] {
-			if linkCarries(p) {
+	if carried := BackLinkParams(bgVisual, skin.source); len(carried) > 0 {
+		for _, p := range attractorParams[backLayerModel()] {
+			if !own[p.ID] && slices.Contains(carried, p.ID) && linkCarries(p) {
 				b.WriteString("&p." + paramKey(p.ID) + "=" + permaFmt(*p.Value))
 			}
 		}

@@ -261,7 +261,14 @@ func (n *insideRack) viewNow() InsideView {
 
 // outer is how what shows the picture is turned.
 func (n *insideRack) outer() Turn {
-	if !InsideContains(run.selectedMode, spect.fill, rutt.knob) || run.stopped {
+	switch {
+	case run.stopped:
+		return turnIdentity
+	case InsideContains(run.selectedMode, spect.fill, rutt.knob):
+	case ruttBehindNow() && InsideContains(bgVisual, false, rutt.knob):
+		pose, _ := OpeningPose(bgVisual, false)
+		return TurnOf(pose)
+	default:
 		return turnIdentity
 	}
 	var out Turn

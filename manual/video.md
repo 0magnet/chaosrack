@@ -141,7 +141,7 @@ Loop — on, the video plays again and again. Off, the next video starts when on
 
 <!-- key: inside -->
 Inside — a model of the rack as the picture of the Video bay, and how it is turned there.
-The model is drawn out of sight and is then what a station or a video is: it is on the monitor and on the Video model's plane, the Rutt-Etra scans it, and the Broadcast, the Picture's effects, KEY, BEHIND, SKIN, SRC's video, the shaders and the Video scopes have it.
+The model is drawn out of sight and is then what a station or a video is: it is on the monitor and on the Video model's plane, the Rutt-Etra scans it, as the model or BEHIND another, and the Broadcast, the Picture's effects, KEY, BEHIND, SKIN, SRC's video, the shaders and the Video scopes have it.
 It is a second model, apart from the one on the screen, with knobs of its own.
 With Video or Rutt-Etra on the screen and the bay's SOURCE on MODEL they are in the bank beside MODEL, with the module's own.
 They stand where the model has them at first until they are turned, links have them, and routes on the Mod matrix turn them. The spectrogram has the rack's own settings.

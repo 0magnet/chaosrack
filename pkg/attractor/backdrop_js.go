@@ -38,7 +38,7 @@ func bgVisualActive() bool {
 	if isSpectroSurface(run.selectedMode) || isAudioMode(run.selectedMode) || run.selectedMode == "shader" {
 		return false
 	}
-	return true
+	return bgVisual != modelRuttEtra.Key || RuttBehindShown(bgVisual, run.selectedMode)
 }
 
 // setBackgroundVisual switches the background layer. Turning one on ensures the
@@ -73,6 +73,8 @@ func renderBackgroundVisual(nowMs float64) {
 		shd.draw()
 	case "camera":
 		cam.drawBehind()
+	case modelRuttEtra.Key:
+		ruttBehind.draw()
 	}
 }
 
@@ -125,7 +127,7 @@ func paintBackdrop() {
 	glctx.GL.Call("clear", glctx.Types.DepthBufferBit)
 	// The backdrop bound its own program / buffers; force geometry models
 	// to re-upload their static vertex+index buffers next draw.
-	if !isAttractorMode(run.selectedMode) {
+	if !isAttractorMode(run.selectedMode) && bgVisual != modelRuttEtra.Key { // which has its own
 		gpu.staticDirty = true
 	}
 }

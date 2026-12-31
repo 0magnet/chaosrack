@@ -37,6 +37,7 @@ type ruttModel struct {
 	pastAt      float64 // when it last heard
 	placed      bool    // the lines are colored by their places (RuttEtraLines.Places)
 	sheeted     bool    // they are from the levels of a flat picture inside
+	behind      bool    // they are being drawn as the backdrop (ruttbehind_js.go)
 	shown       ruttShown
 }
 
@@ -79,7 +80,9 @@ func (m *ruttModel) knob(id string) float64 {
 }
 
 // source is what colors the lines.
-func (m *ruttModel) source() int { return RuttLineSource(style.gradientSource, insideColored()) }
+func (m *ruttModel) source() int {
+	return RuttLineSource(style.gradientSource, !m.behind && insideColored())
+}
 
 // scan is the scan the knobs and the Colors module ask for, deep one of the depth of the
 // model inside.
@@ -123,14 +126,23 @@ func (m *ruttModel) scan(deep bool) videoin.RuttEtra {
 	return s
 }
 
-// generate scans this frame's picture and draws it.
+// generate draws this frame's lines, and frames the camera on the first of them.
 func (m *ruttModel) generate() {
+	if wide := m.draw(); !m.fitted && wide > 0 {
+		m.fitted = true
+		view.fitOverride = wide
+		view.autoFitCamera()
+	}
+}
+
+// draw scans this frame's picture and draws it, and is half as wide as the lines are.
+func (m *ruttModel) draw() (wide float32) {
 	if listens := RuttListens(m.knob); listens != m.listened {
 		m.listened, m.fitted = listens, false
 	}
 	if m.listened {
 		m.soundLines()
-		return
+		return soundraster.Size * m.lines.Aspect
 	}
 	l := &m.lines
 	sheet := insides.sheet()
@@ -161,11 +173,7 @@ func (m *ruttModel) generate() {
 		gpu.staticDirty = true
 		gpu.uploadBuffersIndexed(l.Vertices, l.Indices, glctx.Types.Line)
 	}
-	if !m.fitted && a > 0 {
-		m.fitted = true
-		view.fitOverride = a
-		view.autoFitCamera()
-	}
+	return a
 }
 
 // knobsNow are those that a scan is made at.
@@ -253,11 +261,6 @@ func (m *ruttModel) soundLines() {
 	gpu.setGradientRange(-size*l.Aspect, size*l.Aspect, -size, size, -z, z)
 	m.colorsSet()
 	m.linesDraw(places)
-	if !m.fitted {
-		m.fitted = true
-		view.fitOverride = size * l.Aspect
-		view.autoFitCamera()
-	}
 }
 
 // colorsSet has the trace read SRC's video at each point's own place in the
