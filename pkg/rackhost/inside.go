@@ -156,7 +156,8 @@ func (r *Rack) insideSync() bool {
 	n.last = now
 	from := time.Now()
 	w, h := r.sceneWide, r.sceneHigh
-	n.thick = attractor.InsideLine(lineWidth(r.look().line, w), attractor.InsideHigh, h)
+	// The rack over the view leaves a strip of it, whose height says nothing of the lines.
+	n.thick = attractor.InsideLine(lineWidth(r.look().line, w), attractor.InsideHigh, max(h, w/2))
 	f := n.draw(r, since)
 	n.cost = time.Since(from).Seconds()
 	if f == nil {

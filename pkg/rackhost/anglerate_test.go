@@ -103,3 +103,22 @@ func TestTheModelInsideTurnsByTheClock(t *testing.T) {
 		t.Errorf("in two seconds it turned %.2f degrees, want %.2f", got, want)
 	}
 }
+
+// Where the rack leaves a strip of the view, the model inside keeps its lines' width.
+func TestTheModelInsideKeepsItsLinesInAStrip(t *testing.T) {
+	r := newRack(t)
+	if _, _, _, err := r.LinkLoad("#ruttetra&ivm=turtle&lw=2", false); err != nil {
+		t.Fatal(err)
+	}
+	thick := map[int]int{}
+	for _, high := range []int{443, 20} {
+		r.videoIn.inside.last = 0
+		if _, err := r.SceneFrame(787, high); err != nil {
+			t.Fatal(err)
+		}
+		thick[high] = r.videoIn.inside.thick
+	}
+	if thick[20] > thick[443]+1 {
+		t.Errorf("lines are %d pixels wide in a strip, %d in the whole view", thick[20], thick[443])
+	}
+}
