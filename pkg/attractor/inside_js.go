@@ -174,19 +174,25 @@ func (n *insideRack) kindsFill(b *videoBay) {
 	b.setQuietly(b.kind, "")
 }
 
+// canvasMake makes the canvas that the picture is on, once.
+func (s *insideScene) canvasMake() {
+	if s.canvas.Truthy() {
+		return
+	}
+	s.canvas = dom.Doc.Call("createElement", "canvas")
+	s.canvas.Set("className", "video-pattern")
+	s.canvas.Set("width", InsideWide)
+	s.canvas.Set("height", InsideHigh)
+	s.ctx = s.canvas.Call("getContext", "2d", map[string]any{"alpha": false})
+}
+
 // show puts model on in place of what the bay has.
 func (n *insideRack) show(b *videoBay, model string) {
 	if !n.on {
 		b.player.shut(b)
 		n.pixels.frame, n.pixels.depth.made = nil, false
 	}
-	if !n.canvas.Truthy() {
-		n.canvas = dom.Doc.Call("createElement", "canvas")
-		n.canvas.Set("className", "video-pattern")
-		n.canvas.Set("width", InsideWide)
-		n.canvas.Set("height", InsideHigh)
-		n.ctx = n.canvas.Call("getContext", "2d", map[string]any{"alpha": false})
-	}
+	n.canvasMake()
 	n.on, n.model, n.rainbow, n.wantedAt = true, model, 0, frameNowMs
 	n.glow.wide = 0
 	n.own.modelSet(model)

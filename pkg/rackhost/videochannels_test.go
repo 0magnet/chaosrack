@@ -31,7 +31,7 @@ func TestTheVideoChannels(t *testing.T) {
 		picture("one")
 		if model == "" {
 			set(t, r, videoBand, videodeck.BandTest)
-			set(t, r, videoTune, "3")
+			set(t, r, videoPower, "0", videoPower, "1")
 		} else {
 			set(t, r, attractor.InsideModel, model)
 		}
@@ -75,7 +75,8 @@ func TestTheVideoChannels(t *testing.T) {
 			t.Errorf("the first's model is turned to %s, not 40", x)
 		}
 	}
-	if _, _, _, err := r.LinkLoad("#videocube&ivm=globe", false); err != nil {
+	if _, skipped, _, err := r.LinkLoad("#videocube&ivm=globe", false); err != nil || len(skipped) > 0 {
+		t.Log(skipped)
 		t.Fatal(err)
 	}
 	picture("linked")

@@ -40,6 +40,9 @@ func (r *Rack) LinkNow() string {
 		}
 	}
 	r.insideKnobsSay(say)
+	if v := r.videoChannelsSay(); v != "" {
+		say(attractor.LinkVideoChannels, v)
+	}
 	for _, s := range r.effectPanel.Link() {
 		say(s.ID, s.Value)
 	}

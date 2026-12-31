@@ -3,6 +3,7 @@ package rackhost
 import (
 	"maps"
 	"slices"
+	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
@@ -26,11 +27,13 @@ type videoChannelKept struct {
 // videoChannelRack is the channels. The rack's lock guards it, and the sound's what
 // the kept have to play.
 type videoChannelRack struct {
-	at    int // the one at the knobs, from 0
-	kept  [attractor.VideoChannels]*videoChannelKept
-	sheet *videoin.Frame // the six side by side
-	drawn [attractor.VideoChannels]videoChannelDrawn
-	made  uint64
+	at int // the one at the knobs, from 0
+	// started is that they had something put on, or that a link said what.
+	started bool
+	kept    [attractor.VideoChannels]*videoChannelKept
+	sheet   *videoin.Frame // the six side by side
+	drawn   [attractor.VideoChannels]videoChannelDrawn
+	made    uint64
 }
 
 // videoChannelDrawn is the frame that a face's part of the sheet is of.
@@ -57,6 +60,13 @@ func (r *Rack) videoChannelsFollow() {
 	if _, ok := r.byID[attractor.VideoCubeChannel]; !ok || r.model() != attractor.VideoCubeModel || !r.powered() {
 		return
 	}
+	if !v.started && r.videoChannelsShown() {
+		v.started = true
+		if !r.videoChannelOn() {
+			_ = r.set(attractor.InsideModel, attractor.VideoChannelsStart[v.at]) //nolint:errcheck // one of its positions
+		}
+		r.videoChannelsFill(attractor.VideoChannelsStart)
+	}
 	at := int(r.knob(attractor.VideoCubeChannel)+0.5) - 1
 	if at == v.at || at < 0 || at >= len(v.kept) {
 		return
@@ -75,12 +85,117 @@ func (r *Rack) videoChannelsFollow() {
 		v.kept[at] = nil
 		r.videoChannelTake(k)
 	}
-	s.videoKept = nil
-	for _, k := range v.kept {
+	r.videoChannelsHeard()
+}
+
+// videoChannelsHeard has the sound know what is kept. Called with its lock held.
+func (r *Rack) videoChannelsHeard() {
+	r.sound.videoKept = nil
+	for _, k := range r.videoChannels.kept {
 		if k != nil {
-			s.videoKept = append(s.videoKept, &k.video, &k.tv)
+			r.sound.videoKept = append(r.sound.videoKept, &k.video, &k.tv)
 		}
 	}
+}
+
+// videoChannelOn reports whether the channel at the knobs has something on.
+func (r *Rack) videoChannelOn() bool {
+	s, c, f := r.sound, &r.cam, &r.videoIn
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return s.video.playing() || s.tv.playing() || f.test.on || f.inside.on || f.screen.on || c.on
+}
+
+// videoChannelsFill puts on on the channels that have nothing and are not at the knobs.
+// Called with r.mu held.
+func (r *Rack) videoChannelsFill(on attractor.VideoChannelSources) {
+	v, s := &r.videoChannels, r.sound
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i, source := range on {
+		if i != v.at && v.kept[i] == nil && source != "" {
+			v.kept[i] = r.videoChannelOf(source)
+		}
+	}
+	r.videoChannelsHeard()
+}
+
+// videoChannelOf is a channel with source on, as if it had been left with it.
+func (r *Rack) videoChannelOf(source string) *videoChannelKept {
+	s, f := r.sound, &r.videoIn
+	k := &videoChannelKept{
+		feed:  videoFeed{open: f.open, lists: f.lists, from: f.from, screen: screenFeed{source: f.screen.source}},
+		video: s.video, tv: s.tv, stood: map[string]string{videoKind: ""}, insideOver: map[string]float64{},
+	}
+	for _, b := range []*songBank{&k.video, &k.tv} {
+		b.on, b.tuning, b.song, b.failed = false, false, nil, nil
+	}
+	if p, test := attractor.VideoChannelPattern(source); test {
+		k.stood[videoBand], k.stood[videoTune] = videodeck.BandTest, strconv.Itoa(int(p)+1)
+		k.feed.test.start(p)
+		k.feed.test.advance(1, 1, 0)
+		return k
+	}
+	k.stood[videoBand], k.stood[attractor.InsideModel] = videodeck.BandModel, source
+	k.feed.inside = insideFeed{on: true, model: source}
+	for _, id := range []string{attractor.InsideSize, attractor.InsideFrame, attractor.InsideX, attractor.InsideY, attractor.InsideZ} {
+		k.stood[id] = r.calib[id]
+		if v, err := strconv.ParseFloat(r.calib[id], 64); err == nil {
+			k.insideOver[id] = v
+		}
+	}
+	for _, own := range attractor.InsideKnobs(source) {
+		k.insideOver[own.ID] = float64(own.Def)
+	}
+	return k
+}
+
+// videoChannelsLinked puts on what a link says. Called with r.mu held.
+func (r *Rack) videoChannelsLinked(text string) bool {
+	at, on, ok := attractor.VideoChannelsRead(text)
+	i, has := r.byID[attractor.VideoCubeChannel]
+	if !ok || !has {
+		return false
+	}
+	r.ctls[i].Value = strconv.Itoa(at + 1)
+	r.turn(&r.ctls[i])
+	r.videoChannels.at, r.videoChannels.started = at, true
+	if p, test := attractor.VideoChannelPattern(on[at]); test {
+		_ = r.set(videoBand, videodeck.BandTest)     //nolint:errcheck // one of its positions
+		_ = r.set(videoTune, strconv.Itoa(int(p)+1)) //nolint:errcheck // as above
+	}
+	r.videoChannelsFill(on)
+	return true
+}
+
+// videoChannelsSay is what a link says of them, or "" where that is what they start with.
+func (r *Rack) videoChannelsSay() string {
+	if !r.videoChannelsShown() {
+		return ""
+	}
+	v, on := &r.videoChannels, attractor.VideoChannelSources{}
+	of := func(f *videoFeed) string {
+		switch {
+		case f.inside.on:
+			return f.inside.model
+		case f.test.on:
+			return attractor.VideoChannelPatternText(f.test.pattern)
+		}
+		return ""
+	}
+	for i, k := range v.kept {
+		if i == v.at {
+			on[i] = of(&r.videoIn)
+		} else if k != nil {
+			on[i] = of(&k.feed)
+		}
+	}
+	if v.at == 0 && on == attractor.VideoChannelsStart {
+		return ""
+	}
+	return attractor.VideoChannelsText(v.at, on)
 }
 
 // opening reports whether a picture is on its way. Called with the camera's lock held.
@@ -191,6 +306,9 @@ func (r *Rack) videoChannelsAdvance() {
 	for i, k := range r.videoChannels.kept {
 		if k == nil {
 			continue
+		}
+		if t := &k.feed.test; t.on && t.shown == nil {
+			t.advance(1, 1, 0)
 		}
 		if k.feed.inside.on {
 			r.videoChannelInside(k, insideStage+2+i)

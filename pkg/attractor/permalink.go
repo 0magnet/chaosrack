@@ -278,14 +278,15 @@ var panelCtls = []permaCtl{
 
 // Link keys the page and the native rack both read by name.
 const (
-	LinkRackBay   = "hb"  // the frame's ears and rails, Console's Rack bay
-	LinkBifSweep  = "bfs" // the constant the bifurcation diagram sweeps, by its id
-	LinkFVFEffect = "fvx" // the wobbulator's switch, once named FX
-	LinkFVFWave   = "fvw" // and its two selectors
-	LinkFVFMod    = "fvm"
-	LinkRadio     = "radio" // the address on air (radioaddress_js.go)
-	LinkMIDI      = "midi"  // the Player's tune, a small MIDI file in base64
-	LinkLoop      = "loop"  // the Looper's layers (pkg/looper Encode), in base64
+	LinkRackBay       = "hb"  // the frame's ears and rails, Console's Rack bay
+	LinkBifSweep      = "bfs" // the constant the bifurcation diagram sweeps, by its id
+	LinkFVFEffect     = "fvx" // the wobbulator's switch, once named FX
+	LinkFVFWave       = "fvw" // and its two selectors
+	LinkFVFMod        = "fvm"
+	LinkRadio         = "radio" // the address on air (radioaddress_js.go)
+	LinkMIDI          = "midi"  // the Player's tune, a small MIDI file in base64
+	LinkVideoChannels = "vc"    // the Video bay's channels (videochannels.go)
+	LinkLoop          = "loop"  // the Looper's layers (pkg/looper Encode), in base64
 
 )
 

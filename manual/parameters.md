@@ -167,6 +167,21 @@ The whole stays as loud however the cube is turned.
 <!-- key: p.videocube-width -->
 width — how far apart the faces are heard. At 0 all are in the middle, and at 1 a face at the side is heard from that side alone.
 
+### edges
+
+<!-- key: p.videocube-edges -->
+edges — which edges of the cube are seen. front: those of the faces turned to you. through: the ones behind them too, drawn on the faces where you would see them if the cube were of glass.
+
+### hue
+
+<!-- key: p.videocube-hue -->
+hue — the color of the cube's edges, in degrees round the color circle. The Colors module colors the model on the faces.
+
+### level
+
+<!-- key: p.videocube-level -->
+level — how bright the cube's edges are: 0 has none, 50 is the pure color and 100 is white.
+
 ### open
 
 <!-- key: p.videocube-open -->

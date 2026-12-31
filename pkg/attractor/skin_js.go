@@ -119,7 +119,29 @@ func (s *skinSurface) worn(mode string) string {
 	return s.source
 }
 
-// videoCubeShows is what is on the Video Cube's faces, if that is the model.
+// videoCubeEdgesBegin has the edges of the Video Cube drawn in their color until done, and
+// reports whether any are.
+func videoCubeEdgesBegin() (done func(), drawn bool) {
+	color, drawn := VideoCubeEdgeColor(videoCubeKnob)
+	if !drawn {
+		return nil, false
+	}
+	tintWas, through := passTint, videoCubeKnob(VideoCubeEdges) >= 0.5
+	if tintWas == nil {
+		passTint = &GridTint{Colors: 1, Base: color, Mid: color, Top: color}
+	}
+	if through {
+		glctx.GL.Call("depthFunc", glctx.GL.Get("ALWAYS"))
+	}
+	return func() {
+		passTint = tintWas
+		if through {
+			glctx.GL.Call("depthFunc", glctx.GL.Get("LEQUAL"))
+		}
+	}, true
+}
+
+// videoCubeShows is what its faces have now.
 func videoCubeShows() int {
 	if run.selectedMode != modelVideoCube.Key {
 		return VideoCubeSame

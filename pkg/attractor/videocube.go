@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"slices"
 
 	"github.com/0magnet/chaosrack/pkg/geom"
 )
@@ -21,6 +22,11 @@ const (
 	VideoCubeHear  = "videocube-hear"
 	VideoCubeFocus = "videocube-focus"
 	VideoCubeWidth = "videocube-width"
+	// VideoCubeEdges is which of the edges are seen, and VideoCubeHue and VideoCubeLevel
+	// their color, as a knob of the Colors module has one.
+	VideoCubeEdges = "videocube-edges"
+	VideoCubeHue   = "videocube-hue"
+	VideoCubeLevel = "videocube-level"
 )
 
 // The positions of VideoCubeFaces.
@@ -48,6 +54,9 @@ var modelVideoCube = Model{
 		modelDial(VideoCubeHear, "hear", VideoCubeHearFaces, []string{"channel", "faces"}, []string{"chan", "face"}),
 		modelKnob(VideoCubeFocus, "focus", 1, 0, 8, 0.05),
 		modelKnob(VideoCubeWidth, "width", 1, 0, 1, 0.01),
+		modelDial(VideoCubeEdges, "edges", 0, []string{"front", "through"}, []string{"front", "thru"}),
+		modelKnob(VideoCubeHue, "hue", 200, 0, 360, 1),
+		modelKnob(VideoCubeLevel, "level", 70, 0, 100, 1),
 	},
 }
 
@@ -218,10 +227,24 @@ func linesVideoCube(k []float64, _ bool) (out geom.Lines) {
 // videoCubeEnds is how many ends of edges a face has.
 const videoCubeEnds = 8
 
-// VideoCubeSeen is the edges fig of the cube without those behind it, for what draws them
+// VideoCubeEdgeColor is the color of the cube's edges, and whether any are drawn.
+func VideoCubeEdgeColor(knob func(id string) float64) ([3]float32, bool) {
+	level := knob(VideoCubeLevel)
+	return KnobColor(knob(VideoCubeHue), level), level > 0
+}
+
+// VideoCubeSeen is the edges fig of the cube in its color, without those behind it but
+// where VideoCubeEdges has them seen through the faces, for what draws them
 // over the faces. turn is how it is seen. Opened, it hides none.
-func VideoCubeSeen(fig Figure, open float64, turn Turn) Figure {
-	if open > 0 || len(fig.Edges) != videoCubeEnds*VideoCubeSides {
+func VideoCubeSeen(fig Figure, knob func(id string) float64, turn Turn) Figure {
+	color, drawn := VideoCubeEdgeColor(knob)
+	if !drawn {
+		fig.Edges = nil
+		return fig
+	}
+	fig.Colors = slices.Repeat([][3]float32{color}, len(fig.Points))
+	open := knob(VideoCubeOpen)
+	if knobInt(knob(VideoCubeEdges)) != 0 || open > 0 || len(fig.Edges) != videoCubeEnds*VideoCubeSides {
 		return fig
 	}
 	all, cube := fig.Edges, videoCubeOpened(0)

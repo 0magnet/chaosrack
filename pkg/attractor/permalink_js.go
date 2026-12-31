@@ -238,6 +238,9 @@ func (pe *permalinkState) serializeState() string {
 
 	writeParams(&b)
 	insides.own.linkWrite(&b)
+	if s := videoChannels.linkText(); s != "" {
+		b.WriteString("&" + LinkVideoChannels + "=" + s)
+	}
 
 	if run.selectedMode == "bifurcation" {
 		bif.linkSweepWrite(&b)
@@ -765,7 +768,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		return
 	}
 
-	var poseVal, eqVal, dragVal string
+	var poseVal, eqVal, dragVal, channelsVal string
 	haveCustom, haveFlavor, haveRK4 := false, false, false
 	for _, part := range parts[1:] {
 		kv := strings.SplitN(part, "=", 2)
@@ -779,6 +782,8 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		switch {
 		case key == "rot":
 			poseVal = val
+		case key == LinkVideoChannels:
+			channelsVal = val
 		case key == "drag":
 			dragVal = val
 		case key == LinkOpening:
@@ -833,6 +838,9 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		}
 	}
 	grid.cellsLinked(h)
+	if channelsVal != "" {
+		videoChannels.linked(channelsVal)
+	}
 	// The routes are in; modulation runs if any of them needs it.
 	syncAudioMod()
 	applyLinkedCustom(eqVal, haveCustom, haveFlavor, haveRK4)

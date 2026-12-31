@@ -480,6 +480,11 @@ func generateForMode(mode string) {
 		if mode != modelVideoCube.Key { // which has its edges over it
 			return
 		}
+		done, drawn := videoCubeEdgesBegin()
+		if !drawn {
+			return
+		}
+		defer done()
 	}
 	// xy scope draws on its own 2D program via renderAudioFrame; skip the
 	// attractor pipeline entirely. This path is still reached via

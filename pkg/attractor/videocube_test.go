@@ -72,13 +72,33 @@ func TestTheVideoCubeAsAWindow(t *testing.T) {
 // Three faces at most of a closed cube are seen, and all of an open one.
 func TestTheVideoCubeHidesItsBack(t *testing.T) {
 	fig := linesFigure(linesVideoCube([]float64{0, 0}, false))
-	if n := len(VideoCubeSeen(fig, 0, TurnOf([3]float64{-0.4, 0.6, 0})).Edges); n != 24 {
+	if n := len(VideoCubeSeen(fig, videoCubeKnobs(0, 0), TurnOf([3]float64{-0.4, 0.6, 0})).Edges); n != 24 {
 		t.Errorf("%d ends of edges on three faces", n)
 	}
-	if n := len(VideoCubeSeen(fig, 0, turnIdentity).Edges); n != 8 {
+	if n := len(VideoCubeSeen(fig, videoCubeKnobs(0, 0), turnIdentity).Edges); n != 8 {
 		t.Errorf("%d ends of edges on the front face", n)
 	}
-	if n := len(VideoCubeSeen(fig, 0.5, turnIdentity).Edges); n != 48 {
+	if n := len(VideoCubeSeen(fig, videoCubeKnobs(0.5, 0), turnIdentity).Edges); n != 48 {
 		t.Errorf("%d ends of edges opened", n)
+	}
+}
+
+// videoCubeKnobs has the cube opened by open and EDGES at edges.
+func videoCubeKnobs(open, edges float64) func(id string) float64 {
+	return func(id string) float64 {
+		return map[string]float64{VideoCubeOpen: open, VideoCubeEdges: edges, VideoCubeLevel: 70}[id]
+	}
+}
+
+// With EDGES on through none is hidden, and at LEVEL 0 none is drawn.
+func TestTheVideoCubeHasItsEdgesSeenThroughIt(t *testing.T) {
+	fig, _ := StaticFigure(VideoCubeModel, 0)
+	front := len(VideoCubeSeen(fig, videoCubeKnobs(0, 0), turnIdentity).Edges)
+	through := VideoCubeSeen(fig, videoCubeKnobs(0, 1), turnIdentity)
+	if front != videoCubeEnds || len(through.Edges) != videoCubeEnds*VideoCubeSides || len(through.Colors) != len(fig.Points) {
+		t.Errorf("%d ends in front, %d through, and %d colors of %d", front, len(through.Edges), len(through.Colors), len(fig.Points))
+	}
+	if dark := VideoCubeSeen(fig, func(string) float64 { return 0 }, turnIdentity); len(dark.Edges) != 0 {
+		t.Errorf("%d ends at level 0", len(dark.Edges))
 	}
 }

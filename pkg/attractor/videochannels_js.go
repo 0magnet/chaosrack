@@ -4,10 +4,12 @@ package attractor
 
 import (
 	"slices"
+	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/testpattern"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 )
 
@@ -34,7 +36,8 @@ type insideKept struct {
 }
 
 type videoChannelRack struct {
-	at      int // the one at the knobs, from 0
+	at      int  // the one at the knobs, from 0
+	started bool // they had something put on, or a link said what
 	kept    [VideoChannels]*videoChannelKept
 	canvas  js.Value // the six side by side, and its context
 	ctx     js.Value
@@ -52,6 +55,9 @@ const videoCubeChannelKnob = 2
 func (r *videoChannelRack) follow() {
 	if run.selectedMode != modelVideoCube.Key || !video.face.Truthy() || !rackPowered() {
 		return
+	}
+	if !r.started && videoCubeShows() == VideoCubeChannels {
+		r.start()
 	}
 	at := int(panelKnobValues(modelVideoCube.Key)[videoCubeChannelKnob]+0.5) - 1
 	if at == r.at || at < 0 || at >= VideoChannels || video.player.coming() {
@@ -170,7 +176,94 @@ func (r *videoChannelRack) forget() {
 		}
 		r.kept[i] = nil
 	}
-	r.at = 0
+	r.at, r.started = 0, false
+}
+
+// start puts something on each channel, with nothing on any.
+func (r *videoChannelRack) start() {
+	r.started = true
+	if video.playing.band == "" && !video.player.coming() {
+		_ = inPageRack{}.Set(InsideModel, VideoChannelsStart[r.at]) //nolint:errcheck // one of its positions
+	}
+	r.fill(VideoChannelsStart)
+}
+
+// fill puts on on the channels that have nothing and are not at the knobs.
+func (r *videoChannelRack) fill(on VideoChannelSources) {
+	for i, source := range on {
+		if i != r.at && r.kept[i] == nil && source != "" {
+			r.kept[i] = videoChannelOf(source)
+		}
+	}
+}
+
+// videoChannelOf is a channel with source on, as if it had been left with it.
+func videoChannelOf(source string) *videoChannelKept {
+	if p, test := VideoChannelPattern(source); test {
+		w, h := p.Size()
+		f := testpattern.Shown(testpattern.Draw(p, 0, w, h, nil), 0, 1, nil)
+		c := &videoChannelKept{band: videodeck.BandTest, media: dom.Doc.Call("createElement", "canvas")}
+		c.playing = videoPlaying{band: c.band, at: int(p)}
+		c.media.Set("width", f.W)
+		c.media.Set("height", f.H)
+		pix := js.Global().Get("Uint8ClampedArray").New(len(f.Pix))
+		js.CopyBytesToJS(pix, f.Pix)
+		c.media.Call("getContext", "2d").Call("putImageData", js.Global().Get("ImageData").New(pix, f.W, f.H), 0, 0)
+		return c
+	}
+	k := &insideKept{model: source, frame: insideByRack, view: map[string]float32{}, own: map[string]float32{}}
+	for _, d := range moduleInside.Cells {
+		if insides.knobs[d.ID] != nil {
+			k.view[d.ID] = float32(d.Def)
+		}
+	}
+	for _, own := range InsideKnobs(source) {
+		k.own[strings.TrimPrefix(own.ID, InsideKnobPrefix)] = own.Def
+	}
+	k.scene.canvasMake()
+	c := &videoChannelKept{band: videodeck.BandModel, media: k.scene.canvas, inside: k}
+	c.playing = videoPlaying{band: c.band, clip: videoClip{url: source, name: modeLabel(source)}}
+	return c
+}
+
+// linkText is what a link says of them, or "" where that is what they start with.
+func (r *videoChannelRack) linkText() string {
+	if videoCubeShows() != VideoCubeChannels {
+		return ""
+	}
+	on := VideoChannelSources{}
+	for i, c := range r.kept {
+		switch {
+		case i == r.at && insides.on:
+			on[i] = insides.model
+		case i == r.at && videoTests.on:
+			on[i] = VideoChannelPatternText(testpattern.Pattern(video.playing.at)) //nolint:gosec // one of a few
+		case c == nil:
+		case c.inside != nil:
+			on[i] = c.inside.model
+		case c.playing.band == videodeck.BandTest:
+			on[i] = VideoChannelPatternText(testpattern.Pattern(c.playing.at)) //nolint:gosec // one of a few
+		}
+	}
+	if r.at == 0 && on == VideoChannelsStart {
+		return ""
+	}
+	return VideoChannelsText(r.at, on)
+}
+
+// linked puts on what a link says.
+func (r *videoChannelRack) linked(text string) {
+	at, on, ok := VideoChannelsRead(text)
+	if !ok {
+		return
+	}
+	r.at, r.started = at, true
+	setParamSlider(VideoCubeChannel, float64(at+1))
+	if p, test := VideoChannelPattern(on[at]); test {
+		video.bandChoose(videodeck.BandTest)
+		video.play(int(p))
+	}
+	r.fill(on)
 }
 
 // drawn is the six pictures side by side as a texture, each on its face's part.

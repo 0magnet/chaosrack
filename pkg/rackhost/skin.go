@@ -99,7 +99,7 @@ func (r *Rack) videoCubeWorn(key, skin string, fig attractor.Figure, angles [3]f
 	if key != attractor.VideoCubeModel {
 		return skin, fig
 	}
-	return "camera", attractor.VideoCubeSeen(fig, r.knobs()(attractor.VideoCubeOpen), attractor.Turn(poseOf(angles)))
+	return "camera", attractor.VideoCubeSeen(fig, r.knobs(), attractor.Turn(poseOf(angles)))
 }
 
 // skinWorn is what a frame's model wears, and how the model is drawn.
