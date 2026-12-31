@@ -127,6 +127,7 @@ const handPageJS = `(function(){
 	while(s&&s.scrollHeight<=s.clientHeight+1)s=s.parentElement;
 	var ids=JSON.parse(rackctl.list()).map(function(c){return c.id});
 	function later(n,ok){requestAnimationFrame(function(){n?later(n-1,ok):setTimeout(ok,0)})}
+	function shades(){return [].filter.call(document.querySelectorAll('.optshade'),function(l){return l.getClientRects().length>0})}
 	window.__hand={
 		place:function(w,b){return new Promise(function(ok){
 			var k=f.getBoundingClientRect().width/w;
@@ -135,7 +136,8 @@ const handPageJS = `(function(){
 		values:function(){var o={};ids.forEach(function(i){var v=rackctl.get(i);if(v!==null)o[i]=String(v)});return JSON.stringify(o)},
 		quiet:function(){return new Promise(function(ok){later(2,function(){
 			var a=document.activeElement, open=!!a&&!a.classList.contains('xterm-helper-textarea')&&(a.tagName==='SELECT'||a.tagName==='INPUT'&&a.type!=='range'||a.tagName==='TEXTAREA');
-			ok(open?'open':'')})})},
+			ok(open||shades().length?'open':'')})})},
+		shut:function(){shades().forEach(function(l){l.click()});document.activeElement.blur()},
 		options:function(){var o={};ids.forEach(function(i){var e=document.getElementById(i);if(e&&e.tagName==='SELECT')o[i]=[].filter.call(e.options,function(p){return !p.disabled&&!p.hidden}).map(function(p){return [p.value,p.text.trim()]})});return JSON.stringify(o)}
 	}})()`
 
@@ -260,7 +262,7 @@ func (p *handPage) settle() (bool, error) {
 	}
 	said, err := p.text(`__hand.quiet()`)
 	if said == "open" {
-		p.c.Eval(`document.activeElement.blur()`)
+		p.c.Eval(`__hand.shut()`)
 	}
 	return said == "open", err
 }
