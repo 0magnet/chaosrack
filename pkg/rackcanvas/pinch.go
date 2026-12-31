@@ -67,11 +67,15 @@ func (c *Canvas) Pinch(e glterm.PinchEvent) {
 		clear(c.held)
 		c.pinch = pinchState{on: true, d0: float64(e.Dist), z0: c.zoom, at: [2]float64{x, y},
 			scene: c.onScene(x, y), d: float64(e.Dist)}
+		if c.pinch.scene {
+			c.sceneAct(x, y, "pan-begin", 0)
+		}
 	case glterm.PinchMove:
 		if !c.pinch.on {
 			return
 		}
 		if c.pinch.scene {
+			c.sceneAct(x, y, "pan", 0)
 			if c.pinch.d > 0 && e.Dist > 0 {
 				c.sceneAct(x, y, "wheel", -pinchSceneWheel*(float64(e.Dist)/c.pinch.d-1))
 			}

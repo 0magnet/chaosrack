@@ -21,6 +21,9 @@ const (
 	InsideX     = "inside-x"
 	InsideY     = "inside-y"
 	InsideZ     = "inside-z"
+	InsideMouse = "inside-mouse"
+	InsidePosX  = "inside-pos-x"
+	InsidePosY  = "inside-pos-y"
 )
 
 // The positions of its selectors that have a meaning in code.
@@ -29,6 +32,9 @@ const (
 	insideByRack   = "rack"
 	insidePictured = "picture"
 )
+
+// insidePlaceMost is as far as POS goes, in percent of half the picture's height.
+const insidePlaceMost = 200
 
 // The picture's size in pixels: about as high as the view is, so that a line a pixel
 // wide in it is about that on the screen.
@@ -50,20 +56,25 @@ var moduleInside = RackModule{
 	Title: "Inside", Section: secInside, Page: "play", ID: "inside-module", Doc: "inside", Standard: true,
 	Cells: []ControlDesc{
 		{ID: InsideModel, Label: "model", IsSelect: true, SelectDef: InsideOff, PermaKey: "ivm", Options: insideOptions()},
-		{ID: InsideSize, Label: "size", Min: 10, Max: 400, Step: 1, Def: 100, PermaKey: "ivs"},
+		{ID: InsideSize, Label: "zoom", Min: 10, Max: 400, Step: 1, Def: 100, PermaKey: "ivs"},
 		{ID: InsideFrame, Label: "frame", IsSelect: true, SelectDef: insideByRack, PermaKey: "ivf", Options: []ControlOption{
 			{Value: insideByRack, Text: "rack"}, {Value: insidePictured, Text: "picture"},
 		}},
 		insideAngle(InsideX, "x", "ivx", "ivrx"),
 		insideAngle(InsideY, "y", "ivy", "ivry"),
 		insideAngle(InsideZ, "z", "ivz", "ivrz"),
+		{ID: InsideMouse, Label: "mouse", IsSelect: true, SelectDef: "outer", PermaKey: "ivh", Options: []ControlOption{
+			{Value: "outer", Text: "outer"}, {Value: InsideMouseInner, Text: "inner"},
+		}},
+		{ID: InsidePosX, Label: "pos x", Min: -insidePlaceMost, Max: insidePlaceMost, Step: 1, Signed: true, PermaKey: "ivpx"},
+		{ID: InsidePosY, Label: "pos y", Min: -insidePlaceMost, Max: insidePlaceMost, Step: 1, Signed: true, PermaKey: "ivpy"},
 	},
 }
 
 // insideRouting are the module's knobs that a route of the Mod matrix can turn.
 var insideRouting = func() EffectRoutes {
 	out := EffectRoutes{Switch: "video-band", On: videodeck.BandModel}
-	for _, k := range [][2]string{{InsideX, "in x"}, {InsideY, "in y"}, {InsideZ, "in z"}, {InsideSize, "in size"}} {
+	for _, k := range [][2]string{{InsideX, "in x"}, {InsideY, "in y"}, {InsideZ, "in z"}, {InsideSize, "in zoom"}, {InsidePosX, "in px"}, {InsidePosY, "in py"}} {
 		d := moduleInside.control(k[0])
 		out.Knobs = append(out.Knobs, modelKnob(k[0], k[1], float32(d.Def), float32(d.Min), float32(d.Max), float32(d.Step)))
 	}
@@ -222,6 +233,7 @@ func InsideContains(model string, filled bool, knob func(id string) float64) boo
 type InsideView struct {
 	Angles [3]float64 // X, Y and Z in degrees, from the pose it opens in
 	Size   float64    // in percent
+	Place  [2]float64 // right and up, in percent of half the picture's height
 	// ByRack has it stand still in the rack while what shows the picture turns.
 	ByRack bool
 	// Knob is where the knobs of the model stand, or nil where it has them at first.
@@ -234,6 +246,7 @@ type InsideView struct {
 func InsideViewOf(number func(id string) float64, frame string) InsideView {
 	return InsideView{
 		Angles: [3]float64{number(InsideX), number(InsideY), number(InsideZ)},
+		Place:  [2]float64{number(InsidePosX), number(InsidePosY)},
 		Size:   number(InsideSize), ByRack: frame != insidePictured,
 	}
 }
@@ -243,6 +256,18 @@ func InsideViewOf(number func(id string) float64, frame string) InsideView {
 // stands there, seen square to that plane. A flat analyzer is a picture and no thing in
 // the rack, and stands so whatever FRAME is on.
 func (v InsideView) Turn(model string, outer Turn) Turn {
+	t := v.own(model)
+	if v.racked(model) {
+		t = outer.Back().After(t)
+	}
+	return t
+}
+
+// racked reports whether model stands still in the rack.
+func (v InsideView) racked(model string) bool { return v.ByRack && !insideSheeted(model) }
+
+// own is how the knobs turn model, in the rack or in the picture.
+func (v InsideView) own(model string) Turn {
 	knob := v.Knob
 	if knob == nil {
 		knob = InsideKnob(model)
@@ -252,23 +277,29 @@ func (v InsideView) Turn(model string, outer Turn) Turn {
 	if v.Pose != nil {
 		pose = *v.Pose
 	}
-	angles := v.Angles
-	for i := range angles {
-		angles[i] *= math.Pi / 180
-	}
-	t := TurnOf(angles).After(pose)
-	if v.ByRack && !insideSheeted(model) {
-		t = outer.Back().After(t)
-	}
-	return t
+	return TurnOf(v.radians()).After(pose)
 }
 
-// Fit is fit at the view's size.
-func (v InsideView) Fit(fit GridModelFit) GridModelFit {
+func (v InsideView) radians() (out [3]float64) {
+	for i, deg := range v.Angles {
+		out[i] = deg * math.Pi / 180
+	}
+	return out
+}
+
+// Fit is model's fit at the view's size and place.
+func (v InsideView) Fit(model string, fit GridModelFit) GridModelFit {
 	k := 100 / max(v.Size, 1)
 	fit.Reach *= k
 	fit.Half[0] *= k
 	fit.Half[1] *= k
+	if v.Place == [2]float64{} {
+		return fit
+	}
+	by := fit.Span(insideAspect) / 100
+	for i, d := range v.own(model).Back().Of([3]float64{v.Place[0] * by, v.Place[1] * by, 0}) {
+		fit.Mid[i] -= d
+	}
 	return fit
 }
 

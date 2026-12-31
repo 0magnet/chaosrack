@@ -51,6 +51,7 @@ const (
 var videoChannelKnobs = []string{
 	videoBand, videoCountry, videoKind, videoTune,
 	attractor.InsideModel, attractor.InsideSize, attractor.InsideFrame, attractor.InsideX, attractor.InsideY, attractor.InsideZ,
+	attractor.InsidePosX, attractor.InsidePosY,
 }
 
 // videoChannelsFollow has the bay be of the channel that the Video Cube's knob stands
@@ -140,7 +141,7 @@ func (r *Rack) videoChannelOf(source string) *videoChannelKept {
 	}
 	k.stood[videoBand], k.stood[attractor.InsideModel] = videodeck.BandModel, source
 	k.feed.inside = insideFeed{on: true, model: source}
-	for _, id := range []string{attractor.InsideSize, attractor.InsideFrame, attractor.InsideX, attractor.InsideY, attractor.InsideZ} {
+	for _, id := range []string{attractor.InsideSize, attractor.InsideFrame, attractor.InsideX, attractor.InsideY, attractor.InsideZ, attractor.InsidePosX, attractor.InsidePosY} {
 		k.stood[id] = r.calib[id]
 		if v, err := strconv.ParseFloat(r.calib[id], 64); err == nil {
 			k.insideOver[id] = v
@@ -150,6 +151,16 @@ func (r *Rack) videoChannelOf(source string) *videoChannelKept {
 		k.insideOver[own.ID] = float64(own.Def)
 	}
 	return k
+}
+
+// linkChannelsSet is videoChannelsLinked for a link that may say nothing of them.
+func (r *Rack) linkChannelsSet(text string) bool {
+	if text == "" {
+		return false
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.videoChannelsLinked(text)
 }
 
 // videoChannelsLinked puts on what a link says. Called with r.mu held.

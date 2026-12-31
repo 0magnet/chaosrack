@@ -167,10 +167,10 @@ Model — which model is the picture. Turned from off it puts the Video bay's SO
 <!-- key: rst-inside-model -->
 Reset — off
 
-### Inside size
+### Inside zoom
 
 <!-- key: inside-size -->
-Size — how large the model is in the picture, in percent. At 100 all of it fits
+Zoom — how large the model is in the picture, in percent. At 100 all of it fits. The wheel or a pinch turns it too, with MOUSE on inner
 
 <!-- key: rst-inside-size -->
 Reset — 100
@@ -185,6 +185,31 @@ Frame — what the model inside is turned against, while the Video plane or the 
 
 <!-- key: rst-inside-frame -->
 Reset — rack
+
+### Mouse
+
+<!-- key: inside-mouse -->
+Mouse — which model the mouse or a finger has in the scene, while the one on the screen shows a model inside it
+
+- <!-- key: inside-mouse=outer --> outer — the model on the screen, the plane, the cube or the relief: a drag turns it and the wheel or a pinch zooms the view
+- <!-- key: inside-mouse=inner --> inner — the model inside: a drag turns it, the wheel or a pinch zooms it, and a drag with Shift or with two fingers moves it
+
+<!-- key: rst-inside-mouse -->
+Reset — outer
+
+### Pos
+
+<!-- key: inside-pos-x -->
+Pos X — how far to the right of the middle the model inside is, in percent of half the picture's height. Below 0 it is to the left
+
+<!-- key: rst-inside-pos-x -->
+Reset — 0
+
+<!-- key: inside-pos-y -->
+Pos Y — how far above the middle the model inside is. Below 0 it is under it
+
+<!-- key: rst-inside-pos-y -->
+Reset — 0
 
 ### Inside turn
 

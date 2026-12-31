@@ -1,14 +1,26 @@
 package rackcanvas
 
-import "image"
+import (
+	"image"
+
+	"github.com/0magnet/progterm/glterm"
+)
 
 // SceneActor is a rack whose model a hand turns and zooms, as the page's
 // canvas is: a drag turns it, the wheel zooms it. *rackhost.Rack is one.
 type SceneActor interface {
-	// SceneAct does kind ("down", "move", "up", "up-shift" for a release with
-	// Shift held, or "wheel") at x, y of a w by h scene, in CSS pixels; delta
+	// SceneAct does kind ("down", "move", "up", "up-shift" and "move-shift"
+	// for those with Shift held, "pan-begin" and "pan" for two fingers, or "wheel") at x, y of a w by h scene, in CSS pixels; delta
 	// is the wheel's, positive down.
 	SceneAct(w, h int, shape, x, y float64, kind string, delta float64) error
+}
+
+// shiftedKind is kind as SceneAct has it with mods held.
+func shiftedKind(kind string, mods glterm.Mods) string {
+	if mods&glterm.Shift != 0 {
+		return kind + "-shift"
+	}
+	return kind
 }
 
 // SceneHoverer is a SceneActor that shows what a press on its model would take.

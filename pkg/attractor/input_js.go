@@ -138,7 +138,7 @@ func wireModelInput() {
 			dragging = false
 			return nil
 		}
-		dragMove(e.Get("clientX").Float(), e.Get("clientY").Float())
+		dragMove(e.Get("clientX").Float(), e.Get("clientY").Float(), e.Get("shiftKey").Truthy())
 		return nil
 	})
 	dom.On(js.Global(), "mouseup", func(this js.Value, args []js.Value) any {
@@ -169,6 +169,10 @@ func wireModelInput() {
 		dy := a.Get("clientY").Float() - b.Get("clientY").Float()
 		return dx*dx + dy*dy // squared is fine — only ratios of change matter
 	}
+	touchMiddle := func(touches js.Value) (x, y float64) {
+		a, b := touches.Index(0), touches.Index(1)
+		return (a.Get("clientX").Float() + b.Get("clientX").Float()) / 2, (a.Get("clientY").Float() + b.Get("clientY").Float()) / 2
+	}
 	dom.On(dom.Doc, "touchstart", func(this js.Value, args []js.Value) any {
 		e := args[0]
 		if isInteractiveDragTarget(e.Get("target")) {
@@ -190,6 +194,7 @@ func wireModelInput() {
 			dragging = false
 			pinching = true
 			pinchDist = touchDist(touches)
+			insides.handBegin(touchMiddle(touches))
 			return nil
 		}
 		t := touches.Index(0)
@@ -222,6 +227,8 @@ func wireModelInput() {
 		if pinching && touches.Get("length").Int() >= 2 {
 			e.Call("preventDefault")
 			d := touchDist(touches)
+			x, y := touchMiddle(touches)
+			insides.handMove(x, y, true)
 			if pinchDist > 0 {
 				// Spread → zoom in. Log-ratio keeps the gesture scale-free.
 				applyZoomDelta(float32(-8 * (d/pinchDist - 1)))
@@ -242,7 +249,7 @@ func wireModelInput() {
 		}
 		e.Call("preventDefault")
 		t := touches.Index(0)
-		dragMove(t.Get("clientX").Float(), t.Get("clientY").Float())
+		dragMove(t.Get("clientX").Float(), t.Get("clientY").Float(), false)
 		return nil
 	})
 	lifted := func(this js.Value, args []js.Value) any {
@@ -318,6 +325,9 @@ func wireModelDragNative() {
 // nothing however long it went on. What a step leaves over is carried to the
 // next.
 func applyZoomDelta(delta float32) {
+	if insides.handZoom(float64(delta)) {
+		return
+	}
 	zoomCarry += delta
 	steps := float32(math.Trunc(float64(zoomCarry / zoomStep)))
 	if steps == 0 {

@@ -20,7 +20,9 @@ type insideSheetRelief struct {
 }
 
 // Straight reports whether the picture shows a flat one as it is.
-func (v InsideView) Straight() bool { return v.Angles == [3]float64{} && v.Size == 100 }
+func (v InsideView) Straight() bool {
+	return v.Angles == [3]float64{} && v.Size == 100 && v.Place == [2]float64{}
+}
 
 // Sheet is the model as a flat picture, or nil.
 func (g *GridModel) Sheet() *InsideSheet {

@@ -78,6 +78,7 @@ func bankSays(r *Rack) string {
 func TestTheBankOfVideoHasTheSourceControls(t *testing.T) {
 	r := sourcedRack(t, "video", "lorenz")
 	want := []string{videoBand + bankFaceMark, bankInside, attractor.InsideSize + bankFaceMark, attractor.InsideFrame + bankFaceMark,
+		attractor.InsideMouse + bankFaceMark, attractor.InsidePosX + bankFaceMark, attractor.InsidePosY + bankFaceMark,
 		"inside-lorenz-dt", "inside-lorenz-s", "inside-lorenz-r", "inside-lorenz-b", "inside-lorenz-intg"}
 	turn := faces(attractor.InsideX, attractor.InsideY, attractor.InsideZ)
 	if got := bankHas(r, bankLook(t, r)); !slices.Equal(got[:len(want)], want) {
@@ -131,7 +132,8 @@ func TestTheBankOfRuttEtraTurnsTheInnerKnobsAlone(t *testing.T) {
 	turned := func(id string) bool { return id == "-" || slices.Contains(knobs, id) }
 	first := bankHas(r, bankLook(t, r))
 	at := slices.Index(first, knobs[0])
-	head := []string{attractor.RuttColor, videoBand + bankFaceMark, bankInside, attractor.InsideSize + bankFaceMark, attractor.InsideFrame + bankFaceMark}
+	head := []string{attractor.RuttColor, videoBand + bankFaceMark, bankInside, attractor.InsideSize + bankFaceMark, attractor.InsideFrame + bankFaceMark,
+		attractor.InsideMouse + bankFaceMark, attractor.InsidePosX + bankFaceMark, attractor.InsidePosY + bankFaceMark}
 	if at < len(head) || !slices.Equal(first[at-len(head):at], head) || !strings.HasPrefix(first[at-len(head)-1], "rutt-") {
 		t.Fatalf("the first page is %q", first)
 	}
@@ -347,7 +349,7 @@ func TestARouteTurnsAKnobInside(t *testing.T) {
 	if _, still := r.mod.routes["inside-lorenz-r"]; still || r.modRow("inside-lorenz-r") >= 0 {
 		t.Error("the route outlived the model")
 	}
-	if r.modRow("inside-globe-twist") < 0 {
+	if at, _ := r.modDestAt("inside-globe-twist"); at < 0 {
 		t.Error("the matrix has no row for the next model's")
 	}
 }

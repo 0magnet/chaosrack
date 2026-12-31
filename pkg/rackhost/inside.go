@@ -34,6 +34,9 @@ const insideStage = attractor.GridMax
 // insideFeed is the model that is the bay's picture. The camera's lock guards on, shown
 // and asked, and the rack's the rest.
 type insideFeed struct {
+	hand attractor.InsideHand // on the scene (insidehand.go)
+	held bool
+
 	on    bool
 	model string
 	shown *videoin.Frame
@@ -219,13 +222,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	view := attractor.InsideViewOf(r.number, r.value(attractor.InsideFrame))
 	knob := n.knob(r)
 	view.Knob, view.Pose = knob, n.run.InsidePose(knob)
-	outer := attractor.Turn(poseOf([3]float64{}))
-	if attractor.InsideContains(r.model(), r.value("spect-fill") == "1", r.number) {
-		outer = attractor.Turn(poseOf(r.viewAngle))
-	} else if r.ruttBehindNow() && attractor.InsideContains("ruttetra", false, r.number) {
-		pose, _ := attractor.OpeningPose("ruttetra", false)
-		outer = attractor.TurnOf(pose)
-	}
+	outer := r.insideOuter()
 	turn := view.Turn(n.model, outer)
 	shows := attractor.VideoCubeShows(r.model(), true, r.number)
 	if shows == attractor.VideoCubeWindow {
@@ -239,7 +236,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	if shows == attractor.VideoCubeWindow {
 		fit = attractor.VideoCubeFit(fit)
 	}
-	fit = view.Fit(fit)
+	fit = view.Fit(n.model, fit)
 	sight := attractor.InsideSightOf(turn, fit, 0)
 	if r.oscilloscopeInside() {
 		n.line, n.lined = attractor.OscilloscopeLine(n.line[:0], fig, &sight)

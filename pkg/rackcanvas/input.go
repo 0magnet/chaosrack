@@ -74,7 +74,7 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		c.touchMove(x, y)
 		switch {
 		case c.drag.scene:
-			c.sceneAct(x, y, "move", 0)
+			c.sceneAct(x, y, shiftedKind("move", e.Mods), 0)
 		case c.keyDown >= 0:
 			c.act(&c.parts[c.keyDown], x, y, "drag")
 		case c.drag.rack:
@@ -128,11 +128,7 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		delete(c.held, int(e.Button))
 		c.touchLift()
 		if c.drag.scene {
-			up := "up"
-			if e.Mods&glterm.Shift != 0 {
-				up = "up-shift" // a shift click on the Grid narrows its sweep
-			}
-			c.sceneAct(x, y, up, 0)
+			c.sceneAct(x, y, shiftedKind("up", e.Mods), 0) // a shift click on the Grid narrows its sweep
 		}
 		if c.keyDown >= 0 {
 			c.act(&c.parts[c.keyDown], x, y, "release")

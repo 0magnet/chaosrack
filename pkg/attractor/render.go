@@ -54,12 +54,11 @@ func (c *camera) setDragQuat(x, y, z, w float32) {
 // beginDrag starts a trackball drag at screen (cx,cy): it records the
 // canvas center and decides z-roll (grab near the rim) vs x/y-tilt.
 func beginDrag(cx, cy float64) {
-	if glctx.Canvas.Truthy() {
-		r := glctx.Canvas.Call("getBoundingClientRect")
-		w, h := r.Get("width").Float(), r.Get("height").Float()
-		view.ball.cx = r.Get("left").Float() + w/2
-		view.ball.cy = r.Get("top").Float() + h/2
-		view.ball.r = math.Min(w, h) / 2
+	if insides.handBegin(cx, cy) {
+		return
+	}
+	if x, y, w, h, ok := stageBox(); ok {
+		view.ball.cx, view.ball.cy, view.ball.r = x+w/2, y+h/2, math.Min(w, h)/2
 	}
 	dx, dy := cx-view.ball.cx, cy-view.ball.cy
 	view.ball.zMode = view.ball.r > 0 && math.Hypot(dx, dy) > 0.65*view.ball.r
@@ -78,8 +77,11 @@ func beginDrag(cx, cy float64) {
 // dragMove applies a trackball step: near the rim it rolls about the
 // camera Z axis (angle swept around center); otherwise it tilts about the
 // camera Y (horizontal) and X (vertical) axes. Camera-relative, so it's
-// pre-multiplied onto view.ball.orient.
-func dragMove(cx, cy float64) {
+// pre-multiplied onto view.ball.orient. moving is that Shift is held.
+func dragMove(cx, cy float64, moving bool) {
+	if insides.handMove(cx, cy, moving) {
+		return
+	}
 	// Spinning the figure rather than rolling the view: same swept angle, aimed
 	// at the body.
 	if grab.spinDrag {

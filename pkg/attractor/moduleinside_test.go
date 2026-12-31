@@ -64,7 +64,7 @@ func TestASheetInsideIsSeenStraightOn(t *testing.T) {
 
 func TestInsideSize(t *testing.T) {
 	fit := GridModelFit{Reach: 2, Half: [2]float64{1, 3}}
-	if got := (InsideView{Size: 200}).Fit(fit); got.Reach != 1 || got.Half != [2]float64{0.5, 1.5} {
+	if got := (InsideView{Size: 200}).Fit("globe", fit); got.Reach != 1 || got.Half != [2]float64{0.5, 1.5} {
 		t.Errorf("twice as large it is framed by %+v", got)
 	}
 }

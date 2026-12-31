@@ -32,12 +32,13 @@ func VideoChannelsRead(text string) (at int, on VideoChannelSources, ok bool) {
 		return 0, on, false
 	}
 	models := InsideModels("")
-	for i, name := range strings.Split(rest, ",") {
-		if i >= len(on) {
+	names := strings.Split(rest, ",")
+	for i := range on {
+		if i >= len(names) {
 			break
 		}
-		if _, test := VideoChannelPattern(name); test || slices.Contains(models, name) {
-			on[i] = name
+		if _, test := VideoChannelPattern(names[i]); test || slices.Contains(models, names[i]) {
+			on[i] = names[i]
 		}
 	}
 	return at - 1, on, true

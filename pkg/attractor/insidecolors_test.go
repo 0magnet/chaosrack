@@ -36,10 +36,10 @@ func TestWhatTheColorsModuleColors(t *testing.T) {
 	}
 }
 
-// The Rutt-Etra's COLOR stands after FRAME, and not among its own knobs.
+// The Rutt-Etra's COLOR stands after POS, and not among its own knobs.
 func TestTheColorOfTheRuttEtraStandsWithTheModelInside(t *testing.T) {
-	at := slices.Index(BankPoseControls, InsideFrame)
+	at := slices.Index(BankPoseControls, InsidePosY)
 	if BankPoseControls[at+1] != RuttColor || BankPosed("ruttetra") != 1 || BankPosed("video") != 0 {
-		t.Errorf("after FRAME stands %v", BankPoseControls[at+1:])
+		t.Errorf("after POS stands %v", BankPoseControls[at+1:])
 	}
 }

@@ -86,12 +86,12 @@ const (
 // the Rutt-Etra's COLOR, which no other model has.
 var (
 	BankSourceControls = []string{BankSource, BankKind, BankTune}
-	BankPoseControls   = []string{InsideX, InsideY, InsideZ, InsideSize, InsideFrame, RuttColor}
+	BankPoseControls   = []string{InsideX, InsideY, InsideZ, InsideSize, InsideFrame, InsideMouse, InsidePosX, InsidePosY, RuttColor}
 )
 
-// bankPoseKept is how many of those stand from TUNE's place on: SIZE and FRAME. The three
+// bankPoseKept is how many of those stand from TUNE's place on, SIZE to POS. The three
 // before them, which turn the model inside, are in the last column.
-const bankPoseKept = 2
+const bankPoseKept = 5
 
 // BankPosed is how many of model's own knobs stand among those of the model inside.
 func BankPosed(model string) int {

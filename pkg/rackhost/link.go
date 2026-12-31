@@ -166,12 +166,8 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 	if part == attractor.LookPartSound {
 		return applied, skipped, nil, nil
 	}
-	if channels != "" {
-		r.mu.Lock()
-		if r.videoChannelsLinked(channels) {
-			applied = append(applied, attractor.LinkVideoChannels+"="+channels)
-		}
-		r.mu.Unlock()
+	if r.linkChannelsSet(channels) {
+		applied = append(applied, attractor.LinkVideoChannels+"="+channels)
 		delete(defaults, attractor.VideoCubeChannel)
 	}
 	r.linkCustomSet(custom)

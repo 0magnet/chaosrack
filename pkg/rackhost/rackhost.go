@@ -2069,12 +2069,22 @@ func figureFree(id string) bool {
 // times as tall as wide, and a unit is turned as the page turns a CSS pixel.
 // delta is the wheel's, in the page's pixels, positive down.
 // A click, a press that comes up where it went down, points at a cell of
-// the Grid; "up-shift" is a release with Shift held.
+// the Grid; "up-shift" is a release with Shift held, "move-shift" a move with it, and
+// "pan-begin" and "pan" are two fingers.
 func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delta float64) error {
 	if kind != "up" && kind != "up-shift" && !r.poweredNow() {
 		return nil
 	}
 	s := &r.scene
+	if r.insideHanded(w, h, x, y, kind, delta) {
+		return nil
+	}
+	switch kind {
+	case "move-shift":
+		kind = "move"
+	case "pan-begin", "pan":
+		return nil
+	}
 	if kind != "wheel" {
 		r.mu.Lock()
 		taken := r.region.hand(w, h, x, y, kind)
@@ -2154,12 +2164,15 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 // zoomStep is the zoom control's step, which the page's slider snaps to.
 const zoomStep = 0.25
 
+// zoomPerPixel is the zoom a pixel of the wheel, two a notch.
+const zoomPerPixel = 0.02
+
 // zoomWheel is the zoom after a wheel's delta, in the page's pixels, as the
 // page's applyZoomDelta moves it (pkg/attractor/input_js.go): 0.02 a pixel,
 // so 2 a notch of 100, in whole steps, carrying what is left to the next.
 // moved is false when the zoom stays.
 func zoomWheel(zoom float64, carry *float64, delta float64) (z float64, moved bool) {
-	*carry += delta * 0.02
+	*carry += delta * zoomPerPixel
 	steps := math.Trunc(*carry / zoomStep)
 	if steps == 0 {
 		return zoom, false

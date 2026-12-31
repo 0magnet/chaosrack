@@ -31,14 +31,14 @@ func TestBankPagesOfAModelThatFitsAreOneInItsOwnOrder(t *testing.T) {
 func TestBankPagesTurnTheKnobsOfTheModelInsideAlone(t *testing.T) {
 	kept := func(at int) BankSpot { return BankSpot{BankEveryPage, at} }
 	ruttetra := BankPlan{Own: 7, Posed: 1, Sourced: true, Inside: 11, InsideLive: true}.Pages()
-	if ruttetra.Own[6] != kept(6) || ruttetra.Source[0] != kept(8) || ruttetra.Inside[9] != (BankSpot{0, 21}) || ruttetra.Inside[10] != (BankSpot{1, 12}) || ruttetra.Count != 2 {
+	if ruttetra.Own[6] != kept(6) || ruttetra.Source[0] != kept(8) || ruttetra.Inside[6] != (BankSpot{0, 21}) || ruttetra.Inside[7] != (BankSpot{1, 15}) || ruttetra.Count != 2 {
 		t.Errorf("Rutt-Etra: %+v", ruttetra)
 	}
-	if want := []BankSpot{kept(22), kept(23), kept(24), kept(10), kept(11), kept(7)}; !slices.Equal(ruttetra.Pose, want) {
+	if want := []BankSpot{kept(22), kept(23), kept(24), kept(10), kept(11), kept(12), kept(13), kept(14), kept(7)}; !slices.Equal(ruttetra.Pose, want) {
 		t.Errorf("Rutt-Etra has the pose at %v, want %v", ruttetra.Pose, want)
 	}
-	video := BankPlan{Sourced: true, Inside: 18, InsideLive: true}.Pages()
-	if video.Source[0] != kept(0) || video.Inside[0] != (BankSpot{0, 4}) || video.Inside[17] != (BankSpot{0, 21}) || video.Count != 1 || len(video.Pose) != 5 {
+	video := BankPlan{Sourced: true, Inside: 15, InsideLive: true}.Pages()
+	if video.Source[0] != kept(0) || video.Inside[0] != (BankSpot{0, 7}) || video.Inside[14] != (BankSpot{0, 21}) || video.Count != 1 || len(video.Pose) != 8 {
 		t.Errorf("Video: %+v", video)
 	}
 	for at, column := range map[int]int{22: 9, 24: 9} { // 1.11, the first being the MODEL cell's
@@ -97,7 +97,7 @@ func TestBankPagesPutARunWhereItIsFree(t *testing.T) {
 		t.Errorf("beside 12 knobs: %+v", p)
 	}
 	p = BankPlan{Sourced: true, Inside: 2, InsideLive: true, Runs: runs}.Pages()
-	if p.Runs[1][0] != (BankSpot{0, 6}) || p.Runs[0][0] != (BankSpot{0, 14}) || p.Count != 1 {
+	if p.Runs[1][0] != (BankSpot{0, 9}) || p.Runs[0][0] != (BankSpot{0, 17}) || p.Count != 1 {
 		t.Errorf("after a model inside with 2 knobs: %+v", p)
 	}
 }

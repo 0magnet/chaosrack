@@ -8,6 +8,7 @@ import (
 	"github.com/go-gl/mathgl/mgl32"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
 )
 
 // The stage: the part of the window the docked panel leaves uncovered, which
@@ -59,6 +60,16 @@ func measureStage() {
 	if gpu.ready {
 		setupMatrices()
 	}
+}
+
+// stageBox is where the stage is on the page, in CSS pixels.
+func stageBox() (x, y, w, h float64, ok bool) {
+	if !glctx.Canvas.Truthy() {
+		return 0, 0, 0, 0, false
+	}
+	r := glctx.Canvas.Call("getBoundingClientRect")
+	w, h = r.Get("width").Float(), r.Get("height").Float()
+	return r.Get("left").Float() + stage.x0*w, r.Get("top").Float() + stage.y0*h, (stage.x1 - stage.x0) * w, (stage.y1 - stage.y0) * h, true
 }
 
 // panelCover is the part of the window the panel covers, as fractions of it:

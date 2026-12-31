@@ -61,6 +61,9 @@ type insideRack struct {
 
 	kinds, kind string // KIND as the other bands have it
 	kindsKept   bool
+
+	mouse string // MOUSE
+	hand  InsideHand
 }
 
 // insideScene is a model inside as it runs, and the canvas that has its picture.
@@ -96,6 +99,7 @@ func (n *insideRack) page() modulePage {
 	out := modulePage{turned: map[string]func(float64){}, picked: map[string]func(string){
 		InsideModel: n.picked,
 		InsideFrame: func(v string) { n.frame = v },
+		InsideMouse: func(v string) { n.mouse = v },
 	}}
 	for id, at := range n.knobs {
 		out.turned[id] = func(v float64) { *at = float32(v) }
@@ -485,13 +489,13 @@ func (n *insideRack) draw(wide, high int) {
 	if sheet := n.stage.run.Sheet(); sheet != nil {
 		sheet.ColorsSet(colors)
 	}
-	pass := gridStagePass{path: n.path, aspect: float64(wide) / float64(high), turned: true, sized: n.view.Fit}
+	pass := gridStagePass{path: n.path, aspect: float64(wide) / float64(high), turned: true, sized: func(fit GridModelFit) GridModelFit { return n.view.Fit(n.model, fit) }}
 	switch shows {
 	case VideoCubeCameras:
 		n.camerasDraw(pass, wide, high)
 		return
 	case VideoCubeWindow:
-		pass.sized = func(fit GridModelFit) GridModelFit { return n.view.Fit(VideoCubeFit(fit)) }
+		pass.sized = func(fit GridModelFit) GridModelFit { return n.view.Fit(n.model, VideoCubeFit(fit)) }
 	}
 	n.stage.draw(pass)
 }
