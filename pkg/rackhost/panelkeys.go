@@ -146,7 +146,7 @@ func (r *Rack) poseSquare(axis int, back bool) {
 func (r *Rack) panelKeysMark(lo, hi int) {
 	kept := r.keysAt[:0]
 	for _, k := range r.keysAt {
-		if k.item < lo || k.item >= hi {
+		if k.item < lo || k.item >= hi && k.item < len(r.pic.Items) {
 			kept = append(kept, k)
 		}
 	}

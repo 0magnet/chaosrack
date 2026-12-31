@@ -46,3 +46,17 @@ func TestTheSmallKeysDoWhatTheySay(t *testing.T) {
 		t.Errorf("Normalize leaves the model turning at %s", got)
 	}
 }
+
+// A bank with fewer parts than the last leaves no key past the panel's end.
+func TestNoKeyIsLeftPastTheBank(t *testing.T) {
+	r := newRack(t)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.keysAt = append(r.keysAt, panelKeyAt{item: len(r.pic.Items) + 5})
+	r.useBank("lorenz")
+	for _, k := range r.keysAt {
+		if k.item >= len(r.pic.Items) {
+			t.Errorf("a key at %d of %d parts", k.item, len(r.pic.Items))
+		}
+	}
+}

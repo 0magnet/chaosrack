@@ -175,6 +175,9 @@ grid-ovl
 grid-page
 inside-frame
 inside-model
+inside-rate-x
+inside-rate-y
+inside-rate-z
 inside-size
 inside-x
 inside-y
