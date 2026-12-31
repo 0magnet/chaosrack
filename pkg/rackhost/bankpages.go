@@ -573,10 +573,11 @@ func (r *Rack) bankInsideKnobs(m *bankMade, spots []attractor.BankSpot) {
 	}
 }
 
-// bankBlank is a position of b with nothing in it, drawn where the MODEL cell is.
+// bankBlank is a position of b with nothing in it, drawn where the MODEL cell is. The
+// first two of the last column are looked at too, as a page may be full.
 func (r *Rack) bankBlank(b *rackcatalog.Bank) (blank []*rackpic.Item) {
 	head, _ := r.bankHead()
-	for at := attractor.BankPagePositions - 1; at >= 0; at-- {
+	for at := attractor.BankPagePositions + 1; at >= 0; at-- {
 		box, _ := r.bankSpot(at)
 		in := cellItems(b.Items, box)
 		if !slices.ContainsFunc(in, func(i int) bool { return strings.Contains(b.Items[i].Title, "Unassigned") }) {
