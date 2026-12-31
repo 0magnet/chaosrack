@@ -371,9 +371,18 @@ func pictured(f *sceneframe.Frame) bool {
 	})
 }
 
-// part is the part of a picture of size the monitor shows: all of it with no rec.
+// stripWide is how many times wider than high a view is a strip: what the rack over it
+// leaves, the model small in its middle.
+const stripWide = 3
+
+// part is the part of a picture of size the monitor shows: all of it with no rec, and
+// of a strip its middle, 4 by 3.
 func (rec *recordScreen) part(size image.Point) image.Rectangle {
 	if rec == nil {
+		if wide := size.Y * 4 / 3; size.X > stripWide*size.Y && wide > 0 {
+			left := (size.X - wide) / 2
+			return image.Rect(left, 0, left+wide, size.Y)
+		}
 		return image.Rectangle{Max: size}
 	}
 	return rec.area.on(size)
