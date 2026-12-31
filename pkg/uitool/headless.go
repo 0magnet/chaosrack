@@ -185,7 +185,7 @@ func startBrowser() error {
 
 	// Wait for the tab, then for the rack: a harness that starts on a page
 	// still booting finds no controls and passes, having tested nothing.
-	for deadline := time.Now().Add(20 * time.Second); ; time.Sleep(200 * time.Millisecond) {
+	for deadline := time.Now().Add(90 * time.Second); ; time.Sleep(200 * time.Millisecond) {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 		_, err := cdp.Local(port).Find(ctx, *target)
 		cancel()

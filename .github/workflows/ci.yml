@@ -308,10 +308,18 @@ jobs:
           gh release view wasm >/dev/null 2>&1 || gh release create wasm --prerelease \
             --title "wasm builds" \
             --notes "The page's wasm builds, published by CI on every push to main: one bundle a commit, and chaosrack-wasm.tar.gz, the newest. A chaosrack binary built without them fetches its own from here."
+          # GitHub answers an upload with a 500 now and then.
+          upload() {
+            for wait in 10 30 60 0; do
+              gh release upload wasm "$1" --clobber && return
+              sleep $wait
+            done
+            return 1
+          }
           # This commit's first: a run that dies between the two leaves the
           # newest as it was, not pointing at a commit with no bundle.
-          gh release upload wasm "$mine" --clobber
-          gh release upload wasm chaosrack-wasm.tar.gz --clobber
+          upload "$mine"
+          upload chaosrack-wasm.tar.gz
           tar -czf chaosrack-canvas.tar.gz -C assets \
             canvaswasm/chaosrack-canvas.wasm canvaswasm/chaosrack-canvas.size canvaswasm/wasm_exec.js
           tar -czf chaosrack-hybrid.tar.gz -C assets \
@@ -319,8 +327,8 @@ jobs:
           for kind in canvas hybrid; do
             own="chaosrack-$kind-${GITHUB_SHA::12}.tar.gz"
             cp "chaosrack-$kind.tar.gz" "$own"
-            gh release upload wasm "$own" --clobber
-            gh release upload wasm "chaosrack-$kind.tar.gz" --clobber
+            upload "$own"
+            upload "chaosrack-$kind.tar.gz"
           done
           # Keep the twenty newest commits' bundles. A binary older than that
           # is served the newest, and told so.
