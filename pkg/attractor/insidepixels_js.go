@@ -23,14 +23,14 @@ type insidePixels struct {
 	depth      insideDepths
 }
 
-// insidePixelsAsk has the card copy its corner to memory, and insidePixelsTake is false
-// until it has.
+// insidePixelsAsk has the card copy its corner to memory, made anew each time as Chromium
+// warns of one that is written twice. insidePixelsTake is false until the card has.
 var (
 	insidePixelsAsk = videoJS("gl, own, w, h", `
 const size = w * h * 4;
 own.pack ||= gl.createBuffer();
 gl.bindBuffer(gl.PIXEL_PACK_BUFFER, own.pack);
-if (own.size !== size) { gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ); own.size = size; }
+gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ);
 gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0);
 gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
 own.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
