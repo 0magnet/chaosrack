@@ -31,7 +31,7 @@ func TestTheVideoCubeFoldsAndOpens(t *testing.T) {
 	}
 	for open := 0.; open <= 1; open += 0.05 {
 		for _, p := range linesFigure(linesVideoCube([]float64{0, open}, false)).Points {
-			if far := math.Hypot(math.Hypot(p[0], p[1]), p[2]); far > 1.74 {
+			if far := math.Hypot(math.Hypot(p[0], p[1]), p[2]); far > 1.76 {
 				t.Errorf("opened by %.2f it reaches %.2f from its middle", open, far)
 			}
 		}

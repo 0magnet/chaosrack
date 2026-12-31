@@ -210,7 +210,7 @@ func VideoCubeSkin(open float64, shows int, turn Turn, aspect float64) (out geom
 
 // linesVideoCube is the edges of each face in turn, a little outside it.
 func linesVideoCube(k []float64, _ bool) (out geom.Lines) {
-	const outside = 1.002
+	const outside = 1.01
 	cube := videoCubeOpened(k[1])
 	for face := range VideoCubeSides {
 		from := uint16(len(out.Vertices) / 3) //nolint:gosec // 24 in all
