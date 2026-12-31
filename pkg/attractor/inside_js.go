@@ -32,6 +32,7 @@ type insideRack struct {
 	// rates are how fast its angles turn by themselves, last at the frame turnedAt.
 	rates    [3]float64
 	turnedAt float64
+	clock    TurtleCycle
 	stages   gridStages
 	stage    *gridStage
 	view     InsideView // as it was drawn last, and turn too
@@ -210,6 +211,7 @@ func (n *insideRack) advance() {
 	}
 	n.at = frameNowMs
 	n.anglesTurn()
+	n.turtleCycle()
 	wide, high := InsideWide, InsideHigh
 	if k := min(float64(gpu.width)/InsideWide, float64(gpu.height)/InsideHigh); k < 1 {
 		wide, high = max(int(InsideWide*k), 1), max(int(InsideHigh*k), 1)
@@ -220,6 +222,21 @@ func (n *insideRack) advance() {
 	n.made++
 	n.pixels.ask(n, wide, high)
 	n.underBack(wide, high)
+}
+
+// turtleCycle is the CYCLE of a Turtle inside, which turns that Turtle's MOD.
+func (n *insideRack) turtleCycle() {
+	if n.model != "turtle" || n.own.model != n.model {
+		return
+	}
+	knobs := n.own.now()
+	secs := float64(knobs["turtle-cycle"])
+	if run.paused {
+		secs = 0
+	}
+	if next, due := n.clock.Next(float64(knobs["turtle-mod"]), secs, frameNowMs/1000); due {
+		setParamSlider(InsideKnobPrefix+"turtle-mod", float64(next))
+	}
 }
 
 // underKeep keeps what the corner has.
@@ -296,6 +313,7 @@ func (n *insideRack) draw(wide, high int) {
 		n.stage = n.stages.stageMade()
 	}
 	n.view = n.viewNow()
+	n.view.Pose = n.stage.run.InsidePose(n.view.Knob)
 	n.turn = n.view.Turn(n.model, n.outer())
 
 	lineWas, modeWas := gpu.lineWidth, gpu.drawMode

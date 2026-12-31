@@ -35,6 +35,21 @@ func (r *TurtleRun) Axis() ([3]float64, bool) {
 	return [3]float64{float64(d[0]), -float64(d[1]), float64(d[2])}, true
 }
 
+// InsidePose is how the model inside is turned before its angles where a knob of its own
+// asks for it, as the Turtle's VIEW does, or nil for the pose it opens in.
+func (g *GridModel) InsidePose(knob func(id string) float64) *Turn {
+	if g == nil || g.Model != "turtle" || knob == nil {
+		return nil
+	}
+	to, aim := TurtleViewTarget(int(knob("turtle-view") + 0.5))
+	axis, advances := g.turtle.Axis()
+	if !aim || !advances {
+		return nil
+	}
+	pose := TurnBetween(axis, [3]float64{float64(to[0]), float64(to[1]), float64(to[2])})
+	return &pose
+}
+
 func turtleViewNames() []string {
 	return turtleNames(len(turtleViews), func(i int) string { return turtleViews[i].name })
 }

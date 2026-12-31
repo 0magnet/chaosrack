@@ -85,8 +85,7 @@ type turtleMode struct {
 	// a fresh one with each new walk.
 	body turtleBody
 
-	// cycleAt is when the CYCLE knob next steps the modulus (frameNowMs).
-	cycleAt float64
+	clock TurtleCycle // CYCLE's
 
 	// infoTick paces the Info overlay's refresh. What it says about the walk
 	// — how much of it is on screen, how far it has got — is true only for the
@@ -211,25 +210,13 @@ func (tu *turtleMode) generateTurtle() {
 // and the restart all follow from the one place they normally would.
 func (tu *turtleMode) cycle() {
 	secs := float64(tu.cycleF)
-	if secs <= 0 || run.paused {
-		tu.cycleAt = 0
-		return
+	if run.paused {
+		secs = 0
 	}
-	if tu.cycleAt == 0 {
-		tu.cycleAt = frameNowMs + secs*1000
-		return
-	}
-	if frameNowMs < tu.cycleAt {
-		return
-	}
-	tu.cycleAt = frameNowMs + secs*1000
+	next, due := tu.clock.Next(float64(tu.modF), secs, frameNowMs/1000)
 	knob := dom.Doc.Call("getElementById", "turtle-mod")
-	if !knob.Truthy() {
+	if !due || !knob.Truthy() {
 		return
-	}
-	next := int(tu.modF) + 1
-	if next > TurtleModTop {
-		next = 1
 	}
 	knob.Set("value", next)
 	dom.Fire(knob, "input")

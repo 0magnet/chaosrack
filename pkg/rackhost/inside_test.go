@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlspec"
@@ -367,4 +368,51 @@ func TestTheFlatPictureInsideOnEveryMap(t *testing.T) {
 	if n.made != made || sheet.Changes() == changes {
 		t.Errorf("%d pictures were drawn that nothing shows, and the levels went on: %v", n.made-made, sheet.Changes() != changes)
 	}
+}
+
+// CYCLE of a Turtle inside turns that Turtle's MOD, past a turn of the knob too, and
+// leaves the rack's own Turtle alone.
+func TestTheCycleOfATurtleInside(t *testing.T) {
+	r := insideRack(t, "turtle", "inside-turtle-mod", "300", "inside-turtle-cycle", "1")
+	c := clocked(r)
+	watch(t, r, c, 1.5)
+	if in, own := r.number("inside-turtle-mod"), r.value("turtle-mod"); in != 301 || own != "25" {
+		t.Errorf("after a second and a half the Turtle inside is at %v and the rack's at %v", in, own)
+	}
+	set(t, r, "pause-sw", "1")
+	watch(t, r, c, 2.5)
+	if in := r.number("inside-turtle-mod"); in != 301 {
+		t.Errorf("paused, it went on to %v", in)
+	}
+}
+
+// VIEW of a Turtle inside looks down that Turtle's axis.
+func TestTheViewOfATurtleInside(t *testing.T) {
+	r := insideRack(t, "turtle")
+	c := clocked(r)
+	watch(t, r, c, 0.5)
+	before := insidePicture(t, r)
+	r.mu.Lock()
+	n := &r.videoIn.inside
+	free := n.run.InsidePose(n.knob(r))
+	r.mu.Unlock()
+	set(t, r, "pause-sw", "1", "inside-turtle-view", "1")
+	watch(t, r, c, 0.5)
+	r.mu.Lock()
+	end := n.run.InsidePose(n.knob(r))
+	r.mu.Unlock()
+	if free != nil || end == nil {
+		t.Fatalf("free has the pose %v and end %v", free, end)
+	}
+	if bytes.Equal(before, insidePicture(t, r)) {
+		t.Error("the picture is the same end-on")
+	}
+}
+
+// clocked gives r a clock of its own, to be moved on by watch.
+func clocked(r *Rack) *clock {
+	c := &clock{t: time.Unix(1000, 0)}
+	r.sound.now = c.now
+	r.sound.games.now = c.now
+	return c
 }

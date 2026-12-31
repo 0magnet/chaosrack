@@ -51,6 +51,7 @@ type insideFeed struct {
 	// turnedAt is when its angles last turned on, 0 before they have.
 	turnedAt float64
 	cost     float64 // how long that took
+	clock    attractor.TurtleCycle
 }
 
 // insideUnread is for how long, in seconds, a flat picture is still drawn after it was
@@ -138,6 +139,9 @@ func (r *Rack) insideSync() bool {
 		r.insideAnglesTurn(min(max(now-n.turnedAt, 0), 0.25))
 	}
 	n.turnedAt = now
+	if n.model == "turtle" {
+		r.turtleCycle(&n.clock, attractor.InsideKnobPrefix, r.sound.now(), r.powered() && r.value("pause-sw") != "1")
+	}
 	if r.insideAsked() {
 		n.readAt = now
 	}
@@ -201,7 +205,7 @@ func (r *Rack) insideSheet() *attractor.InsideSheet {
 func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	view := attractor.InsideViewOf(r.number, r.value(attractor.InsideFrame))
 	knob := n.knob(r)
-	view.Knob = knob
+	view.Knob, view.Pose = knob, n.run.InsidePose(knob)
 	outer := attractor.Turn(poseOf([3]float64{}))
 	if attractor.InsideContains(r.model(), r.value("spect-fill") == "1", r.number) {
 		outer = attractor.Turn(poseOf(r.viewAngle))

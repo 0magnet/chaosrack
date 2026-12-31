@@ -94,3 +94,11 @@ func TestLeavingTheTurtleGivesAutoRotateBack(t *testing.T) {
 		t.Errorf("auto-rotate is %q on Lorenz after the Turtle's view, want it back", spin)
 	}
 }
+
+func unit(v [3]float64) [3]float64 {
+	n := math.Sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2])
+	if n == 0 {
+		return v
+	}
+	return [3]float64{v[0] / n, v[1] / n, v[2] / n}
+}

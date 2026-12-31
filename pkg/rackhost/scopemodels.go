@@ -19,10 +19,9 @@ type scopeModels struct {
 	ga     *attractor.GraphicArtist
 	text   *attractor.FourierText
 	turtle attractor.TurtleRun
-	struck int // the keys struck the Turtle was told of
-	// cycleAt is when CYCLE next steps the Turtle's modulus.
-	cycleAt time.Time
-	last    time.Time
+	struck int                   // the keys struck the Turtle was told of
+	clock  attractor.TurtleCycle // CYCLE's
+	last   time.Time
 	// reached is what the Graphic Artist reaches, as of the framing it was made
 	// at (Rack.framings), nil for not yet.
 	reached [][3]float64
@@ -70,7 +69,7 @@ func (r *Rack) scopeFigure(key string, running bool) (fig attractor.Figure, fit,
 		}
 		return f, [][3]float64{{-1.5, 0, 0}, {1.5, 0, 0}}, reached
 	case "turtle":
-		r.turtleCycle(now, running)
+		r.turtleCycle(&sm.clock, "", now, running)
 		k := attractor.TurtleDefaults
 		for i, id := range attractor.TurtleKnobs {
 			if _, ok := r.byID[id]; ok { // as for the Graphic Artist
@@ -139,29 +138,16 @@ func square(pts [][3]float64) [][3]float64 {
 	return [][3]float64{{-e, -e, 0}, {e, e, 0}}
 }
 
-// turtleCycle is CYCLE: every so many seconds the Turtle steps to the next
-// modulus, turning the MOD knob as the page's does, so its readout follows.
-// Called with r.mu held.
-func (r *Rack) turtleCycle(now time.Time, running bool) {
-	sm := &r.analyzers.scope
-	secs := r.number("turtle-cycle")
-	if secs <= 0 || !running {
-		sm.cycleAt = time.Time{}
-		return
+// turtleCycle is CYCLE by clock, for the Turtle whose knobs have prefix before their ids:
+// it turns the MOD knob as the page's does, so its readout follows. Called with r.mu held.
+func (r *Rack) turtleCycle(clock *attractor.TurtleCycle, prefix string, now time.Time, running bool) {
+	secs := r.number(prefix + "turtle-cycle")
+	if !running {
+		secs = 0
 	}
-	if sm.cycleAt.IsZero() {
-		sm.cycleAt = now.Add(time.Duration(secs * float64(time.Second)))
-		return
+	if next, due := clock.Next(r.number(prefix+"turtle-mod"), secs, float64(now.UnixNano())/1e9); due {
+		_ = r.set(prefix+"turtle-mod", strconv.Itoa(next)) //nolint:errcheck // within the knob's travel
 	}
-	if now.Before(sm.cycleAt) {
-		return
-	}
-	sm.cycleAt = now.Add(time.Duration(secs * float64(time.Second)))
-	next := int(r.number("turtle-mod")) + 1
-	if next > attractor.TurtleModTop {
-		next = 1
-	}
-	_ = r.set("turtle-mod", strconv.Itoa(next)) //nolint:errcheck // within the knob's travel
 }
 
 // turtleRoom is half the native Turtle's room, up and down, with weight: the

@@ -224,6 +224,8 @@ type InsideView struct {
 	ByRack bool
 	// Knob is where the knobs of the model stand, or nil where it has them at first.
 	Knob func(id string) float64
+	// Pose is the one the angles are from in place of the model's own, or nil (InsidePose).
+	Pose *Turn
 }
 
 // InsideViewOf is the view the module's knobs ask for.
@@ -243,12 +245,16 @@ func (v InsideView) Turn(model string, outer Turn) Turn {
 	if knob == nil {
 		knob = InsideKnob(model)
 	}
-	pose, _ := OpeningPose(model, GridModelFlat(model, knob))
+	opens, _ := OpeningPose(model, GridModelFlat(model, knob))
+	pose := TurnOf(opens)
+	if v.Pose != nil {
+		pose = *v.Pose
+	}
 	angles := v.Angles
 	for i := range angles {
 		angles[i] *= math.Pi / 180
 	}
-	t := TurnOf(angles).After(TurnOf(pose))
+	t := TurnOf(angles).After(pose)
 	if v.ByRack && !insideSheeted(model) {
 		t = outer.Back().After(t)
 	}
