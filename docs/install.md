@@ -2,7 +2,8 @@
 
 [← README](../README.md)
 
-There is no build step. The release binaries carry the page, and one made with
+There is no build step to use it, and [one command](#everything-in-one-program-from-a-checkout)
+builds all of it from a checkout. The release binaries carry the page, and one made with
 `go install` downloads it from this repository's GitHub release the first time
 it serves. The page also runs with no server at all: see
 [SERVERLESS.md](../SERVERLESS.md).
@@ -74,6 +75,38 @@ Other commands, which also run in the page's own terminal:
 | `chaosrack render --model lorenz -o lorenz.png` | draw a model to PNG, SVG or GIF without a browser, or a video with sound (`--audio-file song.flac -o song.mp4`) |
 | `chaosrack models` · `chaosrack manual` · `chaosrack rack` | list models · read the manual · draw the bays as text |
 | `chaosrack stlgen` | write the rack and the models as STL |
+
+## Everything in one program, from a checkout
+
+One command builds all the frontends of the checkout and puts them in a single program,
+so that nothing you test is from another commit:
+
+```
+git clone https://github.com/0magnet/chaosrack
+cd chaosrack
+make full        # build/chaosrack, from the files as they are here
+make latest      # the same, after git pull
+```
+
+| then run | and see |
+|---|---|
+| `build/chaosrack serve --audio` | the page at [/](http://127.0.0.1:8080/), the canvas-only one at [/canvas/](http://127.0.0.1:8080/canvas/), the hybrid one at [/hybrid/](http://127.0.0.1:8080/hybrid/) and the Gio window in a browser at [/gio/](http://127.0.0.1:8080/gio/) |
+| `build/chaosrack gio start` | the Gio window on the desktop |
+| `build/chaosrack x11 start` | the X11 window |
+| `build/chaosrack tui` | the text panel in the terminal |
+
+`-p 8081` serves on another port while something else has 8080. Reload a page that was
+open before. Only `/tinygo/` is not compiled here: `serve` downloads the published one
+where there is a network, and has none of it without.
+
+It needs what the Gio window alone does, a C compiler and
+[Gio's libraries](https://gioui.org/doc/install/linux). For that window with no pages in
+it:
+
+```
+go build -tags gio -o chaosrack-gio .      # in a checkout
+go install -tags gio github.com/0magnet/chaosrack@main
+```
 
 ## Compile the page yourself
 

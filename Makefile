@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm gio-wasm-embed canvas-wasm hybrid-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check compare-check site-check sweep lint-panel documents publish-gifs highlights catalog control-check check-names check-inits wasm-size
+.PHONY: help format tidy lint vet test test-wasm test-browser cover check install-linters docs pages gio-wasm gio-wasm-embed canvas-wasm hybrid-wasm sceneplayer tinysceneplayer android-apk onefile site readme-check compare-check site-check sweep lint-panel documents publish-gifs highlights catalog control-check check-names check-inits wasm-size full latest
 
 # The targets that matter are `format` and `check`, and they mean the same
 # thing here as in 0pcom/skywire, which is the reference for these repos.
@@ -414,6 +414,18 @@ tinysceneplayer: ## Rebuild the TinyGo scene player scene export --tinygo writes
 	@ls -l assets/sceneplayer/player-tiny.wasm
 
 wasms: wasm tinywasm metersworker sceneplayer tinysceneplayer canvas-wasm hybrid-wasm ## Rebuild every embedded wasm binary
+
+full: ## Build every page and window of this checkout into one program, build/chaosrack (docs/install.md)
+	@# Two at a time: each takes up to 1.5 GB. The TinyGo page, tens of
+	@# minutes of building, is downloaded by serve instead, when there is a network.
+	$(MAKE) -j2 wasm metersworker sceneplayer canvas-wasm hybrid-wasm gio-wasm-embed
+	@mkdir -p build
+	CGO_ENABLED=1 ${OPTS} go build -trimpath -tags gio -o build/chaosrack .
+	@ls -l build/chaosrack
+
+latest: ## Take in the newest commits, then make full
+	git pull --ff-only
+	$(MAKE) full
 
 CATALOG_PAGE ?= http://127.0.0.2:8080
 control-check: ## Turn every control of the native rack and want something to change (about 13 minutes of CPU; go test takes one control in five)
