@@ -286,9 +286,8 @@ func TestTheListTakesTheKeys(t *testing.T) {
 	}
 }
 
-// The large knob turned a set angle goes a set number of models, on into the next
-// category, and the small one a model every 12 pixels down. The cell names each, and the model is
-// taken up once the finger rests.
+// The large knob goes a model every set angle, on into the next category, and the small
+// one a model every 12 pixels down. The model is taken up once the finger rests.
 func TestAFingerTurnsTheModelKnobs(t *testing.T) {
 	b := fingerBenchNew(t)
 	x, y, r := b.knob()

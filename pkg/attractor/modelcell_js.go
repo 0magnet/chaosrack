@@ -10,11 +10,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 )
 
-// The MODEL cell, a standard cell like the ones beside it: the encoder and the small
-// knob turn through the models, on from one category into the next, and the cap in the
-// middle of the encoder through the categories. Each is named on its own display. A
-// press on the upper lists the categories, and one on the lower or on the cell's name
-// every model. So does a finger's tap on either knob.
+// The MODEL cell: its encoder and small knob turn the models, on through every
+// category, and the encoder's cap the categories. manual/bays.md has the whole of it.
 
 // buildBayRotary is the cell that picks which of this bay's models plays.
 func buildBayRotary(label string, bay int, modes []string) js.Value {

@@ -105,9 +105,8 @@ func (f *FingerTurn) Step(detent float64) int {
 	return 0
 }
 
-// CapBearing is the turn, in radians, of a mouse from one place to another round the
-// middle of a knob whose cap, radius wide each way, it holds. Within the cap it counts
-// for less, as a pixel there is many degrees.
+// CapBearing is the turn, in radians, of a mouse that holds a knob's cap of radius.
+// Within the cap it counts for less, as a pixel there is many degrees.
 func CapBearing(from, to [2]float64, radius float64) float64 {
 	return fingerBearing(from, to, radius)
 }

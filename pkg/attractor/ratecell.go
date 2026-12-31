@@ -7,9 +7,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 )
 
-// An angle with its speed in one cell, as the View module's X, Y and Z are: the knob
-// turns the angle round and round, and the cap in its middle and the small knob the
-// speed. The angles of the model inside another are such.
+// An angle of the model inside, with its speed in one cell as the View module's have:
+// the knob turns the angle, and its cap and the small knob the speed.
 
 // The speeds of the Inside module's X, Y and Z, in the units of the View module's.
 const (

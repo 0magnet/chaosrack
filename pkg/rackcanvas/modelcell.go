@@ -9,10 +9,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
-// A selector whose options stand under headings is the MODEL cell's: its large knob
-// and its small one turn through the options, and the cap in the middle of the large one
-// and its upper display through the headings. The list of its knobs, its lower display
-// and its name has every option (pkg/attractor modelcell_js.go).
+// A selector whose options stand under headings is the MODEL cell's: its knobs turn
+// the options, and the large one's cap the headings (pkg/attractor modelcell_js.go).
 
 // listKind is which of a selector's options a list has.
 type listKind int
