@@ -157,6 +157,18 @@ func xyWindowSamples(winMS float32, sr int) int {
 // drift apart.
 const xySpanMax = audiosrc.DefaultRingSize
 
+// xyLagSamples is the LAG knob in source samples, at least one: a zero lag is
+// the raw mono diagonal this exists to avoid.
+func xyLagSamples(lagMS float32, sr int) int {
+	if sr <= 0 {
+		sr = 48000
+	}
+	if !(lagMS > 0) {
+		return 1
+	}
+	return max(int(lagMS/1000*float32(sr)), 1)
+}
+
 // AudioFigure builds a mode's figure from the window of l and r that ends
 // just before sample end, as the page draws its newest window. It reports
 // false for a model that is not an audio model, or a window that does not

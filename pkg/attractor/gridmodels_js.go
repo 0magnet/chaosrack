@@ -90,7 +90,7 @@ func (g *gridStages) frameBegin() {
 	if run.paused {
 		f.Seconds = 0
 	}
-	f.Picture = cameraPicture
+	f.Picture, f.Mono = cameraPicture, aud.activeAudioSource().Channels() < 2
 	f.Trail, f.Steps, f.Scale = sim.steps, sim.speedSteps, float64(sim.speedScale)
 	f.Cells = grid.n()
 	f.Window, f.Feeds, f.Text, f.Follow, f.Rest = g.window, gaFeeds, ftext.str, lissKeysOn, style.beamRest
@@ -235,6 +235,9 @@ func (s *gridStage) draw(p gridStagePass) {
 	s.fit = p.fitted(s.run.Fit())
 	defer view.cellPose(s.fit, p.aspect, p.turned)()
 	s.traceBegin(s.fit)
+	if s.run.stereo != nil {
+		s.run.stereo.drawGraticule()
+	}
 	s.figureDraw(s.figure)
 }
 

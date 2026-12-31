@@ -342,7 +342,7 @@ var gratBuf []float32
 // it, and the uniforms are put back afterwards for the same reason: the
 // trail's own gradient is whatever the color knobs say, and leaving the
 // override set paints the next thing drawn in graticule gray.
-func (s *stereoInst) drawGraticule() {
+func (s *StereoScope) drawGraticule() {
 	if s.gratMode() == gratOff || !(s.gain*s.vgain > 0) {
 		return
 	}

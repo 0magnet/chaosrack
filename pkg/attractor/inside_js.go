@@ -11,6 +11,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 	"github.com/0magnet/chaosrack/pkg/dynamics"
 	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/linedraw"
 	"github.com/0magnet/chaosrack/pkg/videochain"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 	"github.com/go-gl/mathgl/mgl32"
@@ -56,9 +57,8 @@ type insideRack struct {
 	pixels             insidePixels
 
 	canvas, ctx js.Value
-	under       js.Value // what was in the corner, as a texture
-	underWide   int
-	underHigh   int
+	under       insideCorner // what was in the corner
+	glow        insideCorner // the last picture, while the XY Scope's GLOW is up
 
 	kinds, kind string // KIND as the other bands have it
 	kindsKept   bool
@@ -178,6 +178,7 @@ func (n *insideRack) show(b *videoBay, model string) {
 		n.ctx = n.canvas.Call("getContext", "2d", map[string]any{"alpha": false})
 	}
 	n.on, n.model, n.rainbow, n.wantedAt = true, model, 0, frameNowMs
+	n.glow.wide = 0
 	n.own.modelSet(model)
 	b.faceShow(n.canvas)
 	cam.givePattern(n.canvas)
@@ -216,8 +217,13 @@ func (n *insideRack) advance() {
 	if k := min(float64(gpu.width)/InsideWide, float64(gpu.height)/InsideHigh); k < 1 {
 		wide, high = max(int(InsideWide*k), 1), max(int(InsideHigh*k), 1)
 	}
-	n.underKeep(wide, high)
+	n.under.keep(wide, high)
 	n.draw(wide, high)
+	if n.glowKeep() > 0 {
+		n.glow.keep(wide, high)
+	} else {
+		n.glow.wide = 0
+	}
 	n.ctx.Call("drawImage", glctx.Canvas, 0, gpu.height-high, wide, high, 0, 0, InsideWide, InsideHigh)
 	n.made++
 	n.pixels.ask(n, wide, high)
@@ -239,16 +245,22 @@ func (n *insideRack) turtleCycle() {
 	}
 }
 
-// underKeep keeps what the corner has.
-func (n *insideRack) underKeep(wide, high int) {
+// insideCorner is a copy of the corner the model is drawn in, as a texture.
+type insideCorner struct {
+	texture    js.Value
+	wide, high int // 0 for none kept
+}
+
+// keep copies the corner.
+func (k *insideCorner) keep(wide, high int) {
 	gl, t := glctx.GL, &glctx.Types
-	if !n.under.Truthy() {
-		n.under = gl.Call("createTexture")
+	if !k.texture.Truthy() {
+		k.texture = gl.Call("createTexture")
 	}
 	gl.Call("activeTexture", t.Texture0)
-	gl.Call("bindTexture", t.Texture2D, n.under)
-	if n.underWide != wide || n.underHigh != high {
-		n.underWide, n.underHigh = wide, high
+	gl.Call("bindTexture", t.Texture2D, k.texture)
+	if k.wide != wide || k.high != high {
+		k.wide, k.high = wide, high
 		gl.Call("copyTexImage2D", t.Texture2D, 0, t.RGBA, 0, 0, wide, high, 0)
 		gl.Call("texParameteri", t.Texture2D, t.TextureMinFilter, t.Nearest)
 		gl.Call("texParameteri", t.Texture2D, t.TextureMagFilter, t.Nearest)
@@ -259,13 +271,25 @@ func (n *insideRack) underKeep(wide, high int) {
 	gl.Call("copyTexSubImage2D", t.Texture2D, 0, 0, 0, 0, 0, wide, high)
 }
 
-// underBack puts it back.
+// draw puts it back, over the viewport.
+func (k *insideCorner) draw() {
+	glctx.GL.Call("disable", glctx.Types.DepthTest)
+	cam.bg.draw(k.texture, [2]float32{1, 1}, [4]float64{0, 0, 1, 1}, true)
+}
+
+// underBack puts back what the corner had.
 func (n *insideRack) underBack(wide, high int) {
-	gl, t := glctx.GL, &glctx.Types
-	gl.Call("viewport", 0, 0, wide, high)
-	gl.Call("disable", t.DepthTest)
-	cam.bg.draw(n.under, [2]float32{1, 1}, [4]float64{0, 0, 1, 1}, true)
-	gl.Call("viewport", 0, 0, gpu.width, gpu.height)
+	glctx.GL.Call("viewport", 0, 0, wide, high)
+	n.under.draw()
+	glctx.GL.Call("viewport", 0, 0, gpu.width, gpu.height)
+}
+
+// glowKeep is how much of the last picture is still lit: the XY Scope's GLOW.
+func (n *insideRack) glowKeep() float32 {
+	if n.model != "xy" || n.view.Knob == nil {
+		return 0
+	}
+	return float32(linedraw.GlowKeep(n.view.Knob("xy-persist"), 1))
 }
 
 // viewNow is the view the knobs and their routes ask for.
@@ -365,6 +389,13 @@ func (n *insideRack) draw(wide, high int) {
 	gl.Call("clearColor", 0, 0, 0, 1)
 	gl.Call("clear", t.ColorDepthBufferBit)
 	gl.Call("clearColor", style.bgColor[0], style.bgColor[1], style.bgColor[2], 0)
+
+	if k := n.glowKeep(); k > 0 && n.glow.wide == wide && n.glow.high == high {
+		n.glow.draw()
+		phos.drawFadeQuad(k, k, k)
+		gl.Call("useProgram", gpu.program)
+		gl.Call("enable", t.DepthTest)
+	}
 
 	n.stages.frameBegin()
 	n.stages.frame.Picture, n.stages.frame.Cells = InsideNoPicture, 1

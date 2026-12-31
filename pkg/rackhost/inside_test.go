@@ -416,3 +416,37 @@ func clocked(r *Rack) *clock {
 	r.sound.games.now = c.now
 	return c
 }
+
+// GLOW of an XY Scope inside keeps the light of a tone that has stopped, and GRID of a
+// Stereo Embedding has its lines behind it.
+func TestTheGlowAndTheGridInside(t *testing.T) {
+	light := func(model string, after []string, pairs ...string) (sum int) {
+		r, c := toneRack(t, "ruttetra")
+		insideControls(r)
+		r.grid.offline = true // drawn each frame, however slow the machine is
+		set(t, r, append([]string{attractor.InsideModel, model}, pairs...)...)
+		var picture []byte
+		frames := func(n int) {
+			for range n {
+				looks(t, r, c, 0.05)
+				picture = insidePicture(t, r)
+			}
+		}
+		frames(20)
+		set(t, r, after...)
+		frames(6)
+		for i, v := range picture {
+			if i%4 != 3 {
+				sum += int(v)
+			}
+		}
+		return sum
+	}
+	stops := []string{"gen-x-wave", "off"}
+	if with, without := light("xy", stops, "inside-xy-persist", "0.98"), light("xy", stops); with < 2*without+1000 {
+		t.Errorf("a tone just stopped has %d of light with GLOW and %d without", with, without)
+	}
+	if with, without := light("stereo", nil, "inside-stereo-grat", "2"), light("stereo", nil); with < without+without/20+1000 {
+		t.Errorf("the embedding has %d of light with GRID and %d without", with, without)
+	}
+}

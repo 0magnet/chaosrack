@@ -195,19 +195,6 @@ func (x *xyScope) smoothSel() int {
 // isMidSide reports the basis knob's position, by the same clamp.
 func (x *xyScope) isMidSide() bool { return x.basisF > 0.5 }
 
-// xyLagSamples is the LAG knob in source samples, at least one — a zero lag is
-// the raw mono diagonal this exists to avoid.
-func xyLagSamples(lagMS float32, sr int) int {
-	if sr <= 0 {
-		sr = 48000
-	}
-	if !(lagMS > 0) {
-		return 1
-	}
-	n := max(int(lagMS/1000*float32(sr)), 1)
-	return n
-}
-
 func (x *xyScope) initXY() {
 	if x.ready {
 		return

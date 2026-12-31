@@ -160,6 +160,8 @@ type GridModelFrame struct {
 	Rate   int
 	Fresh  [4][]float32
 	Window func(n int) (left, right []float32)
+	// Mono is that the sound's source has one channel, on both sides of RACK.
+	Mono bool
 	// Held are the keys that sound, and Struck those gone down since.
 	Held, Struck []int
 	// Trail is TRAIL, and Steps and Scale what SPEED asks of a frame.
@@ -213,21 +215,23 @@ type GridModel struct {
 	roll    float64
 	stereo  *StereoScope
 	gainFit float64 // the stereo embedding's GAIN when it was framed
-	turning takens.Turning
-	spiral  *PitchSpiral
-	fall    *Waterfall
-	heard   [2][]float32 // the waterfall's window
-	artist  *GraphicArtist
-	text    *FourierText
-	turtle  TurtleRun
-	beam    LissajousBeam
-	morph   *SprottMorph
-	morphed int // the trail the morph was entered at
-	owed    float64
-	lines   HeardLines // what a model with Lines hears with, or nil
-	cloud   *PictureCloud
-	scan    *Scanimate
-	rung    int // the drawings lines has made with the sound in them
+	// wholeFit is that its graticule, which is at full scale, was up then.
+	wholeFit bool
+	turning  takens.Turning
+	spiral   *PitchSpiral
+	fall     *Waterfall
+	heard    [2][]float32 // the waterfall's window
+	artist   *GraphicArtist
+	text     *FourierText
+	turtle   TurtleRun
+	beam     LissajousBeam
+	morph    *SprottMorph
+	morphed  int // the trail the morph was entered at
+	owed     float64
+	lines    HeardLines // what a model with Lines hears with, or nil
+	cloud    *PictureCloud
+	scan     *Scanimate
+	rung     int // the drawings lines has made with the sound in them
 }
 
 // NewGridModel is model for a cell, or nil for one that GridModelStands
@@ -508,7 +512,14 @@ func (g *GridModel) soundNext(f *GridModelFrame, value func(id string) float64) 
 	if f.Seconds == 0 && len(g.figure.Points) > 0 {
 		return g.figure
 	}
-	left, right := f.Window(AudioWindow(g.Model, o))
+	size, lag := AudioWindow(g.Model, o), 0
+	if g.Model == "xy" && f.Mono {
+		lag = xyLagSamples(float32(value("xy-lag")), f.Rate)
+	}
+	left, right := f.Window(size + lag)
+	if lag > 0 && len(left) == size+lag {
+		left, right = left[lag:], left[:size]
+	}
 	signal := left
 	if g.Model != "xy" {
 		signal = FoldChan(o.Chan, left, right)
@@ -573,10 +584,21 @@ func (g *GridModel) stereoNext(f *GridModelFrame, value func(id string) float64)
 	peak := gridModelPeak(g.figure.Points) / gain
 	level := float64(g.frame.Take(float32(PairPeak(peak, left, right)), float32(f.frames())))
 	if g.gainFit == 0 {
-		g.gainFit = gain
+		g.gainFit, g.wholeFit = gain, len(g.Graticule().Edges) > 0
+	}
+	if g.wholeFit {
+		level = 1
 	}
 	g.fitReach(float64(TakensFitExtent(float32(g.gainFit))) * level)
 	return g.figure.BeamRested(peak, f.Rest)
+}
+
+// Graticule is the lines GRID puts behind the figure, or none.
+func (g *GridModel) Graticule() Figure {
+	if g == nil || g.stereo == nil {
+		return Figure{}
+	}
+	return g.stereo.Graticule()
 }
 
 func (g *GridModel) fallNext(f *GridModelFrame) Figure {

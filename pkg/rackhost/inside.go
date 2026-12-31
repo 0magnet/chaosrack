@@ -258,7 +258,25 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	look := sceneLook{line: float64(n.thick)}
 	fig, o = look.dotted(fig, o, figureEachFrame(n.model), false)
 	m := heard{}.draw(fig, o)
+	if grat := n.run.Graticule(); len(grat.Edges) > 0 {
+		insideLight(m.Pix, attractor.DrawFigure(grat, 0, len(grat.Edges), heard{}.graticuleLook(o)).Pix, 1)
+	}
+	if n.model == "xy" && n.shown != nil && len(n.shown.Pix) == len(m.Pix) {
+		insideLight(m.Pix, n.shown.Pix, glowKeep(knob("xy-persist"), since))
+	}
 	return &videoin.Frame{W: m.Rect.Dx(), H: m.Rect.Dy(), Pix: m.Pix}
+}
+
+// insideLight has pix, whose back is black, be nowhere darker than keep of under.
+func insideLight(pix, under []uint8, keep float64) {
+	if keep <= 0 {
+		return
+	}
+	for i, v := range pix {
+		if i%4 != 3 {
+			pix[i] = max(v, uint8(keep*float64(under[i])))
+		}
+	}
 }
 
 // knob is where the model's knobs stand, routes and all: those of its own, the rack's

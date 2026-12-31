@@ -54,3 +54,29 @@ func TestInsidePoseOfTheTurtle(t *testing.T) {
 		t.Errorf("a quarter turn from there it is toward %v", seen)
 	}
 }
+
+// LAG opens the figure of a source with one channel, and leaves a pair alone.
+func TestTheLagOfTheScopeInside(t *testing.T) {
+	g, lag := NewInsideModel("xy"), 1.
+	knob := func(id string) float64 {
+		if id == "xy-lag" {
+			return lag
+		}
+		return InsideKnob("xy")(id)
+	}
+	apart := func(mono bool) (most float64) {
+		f := &GridModelFrame{Seconds: 1. / 60, Rate: 48000, Trail: 2000, Cells: 1, Mono: mono, Window: func(n int) (l, r []float32) {
+			for i := range n {
+				l = append(l, float32(math.Sin(float64(i)/20)))
+			}
+			return l, l
+		}}
+		for _, p := range g.Next(f, knob).Points {
+			most = max(most, math.Abs(p[0]-p[1]))
+		}
+		return most
+	}
+	if both, one := apart(false), apart(true); both > 1e-6 || one < 0.1 {
+		t.Errorf("two channels alike are %v apart, and one with LAG %v", both, one)
+	}
+}
