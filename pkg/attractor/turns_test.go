@@ -2,6 +2,7 @@ package attractor
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -135,6 +136,51 @@ func TestParamTurnsNotOfTheModelsName(t *testing.T) {
 			if got, want := paramTurns(k.ID, k.Label, lo, hi, step, named), paramTurns(own, k.Label, lo, hi, step, named); got != want {
 				t.Errorf("%s: kind %d, and %s alone %d", k.ID, got, own, want)
 			}
+		}
+	}
+}
+
+// The Turtle's modulus goes on past the end of its first turn, by whole
+// numbers, and stops at 0 and at its top.
+func TestTheModulusTurnsOn(t *testing.T) {
+	s := paramTurnSpec("turtle-mod", "mod", 0, 300, 1)
+	if got := s.clamp(301); got != 301 {
+		t.Errorf("301 is held at %v", got)
+	}
+	if lo, hi := s.domain(); lo != 0 || hi != TurtleModTop {
+		t.Errorf("it goes from %v to %v", lo, hi)
+	}
+	if lap, _ := s.lap(750); lap != 2 {
+		t.Errorf("750 is on lap %d", lap)
+	}
+	ring, ok := ParseRing(RingSpec{turn: s}.String())
+	if lo, hi, laps := ring.Domain(); !ok || !laps || lo != 0 || hi != TurtleModTop {
+		t.Errorf("the ring the window reads goes from %v to %v", lo, hi)
+	}
+	if s := paramTurnSpec("turtle-mul", "mul", 1, 12, 1); s.kind != turnBounded {
+		t.Error("a count without a top turns on too")
+	}
+}
+
+// The same knob of the Turtle inside another model goes as far.
+func TestTheModulusInsideTurnsOn(t *testing.T) {
+	for _, id := range []string{"turtle-mod", InsideKnobPrefix + "turtle-mod"} {
+		if got := paramTurnSpec(id, "mod", 0, 300, 1).clamp(55559); got != 55559 {
+			t.Errorf("%s: 55559 is held at %v", id, got)
+		}
+	}
+	if top, ok := KnobTop("lorenz-rho"); ok {
+		t.Errorf("a constant has the top %v", top)
+	}
+}
+
+// The primes never repeat, so a large modulus does not ask for more of them than CAP can.
+func TestThePrimesOfALargeModulusAreBounded(t *testing.T) {
+	at := slices.IndexFunc(turtleSequences, func(s turtleSequence) bool { return s.endless })
+	for mod, want := range map[int]int{300: 2464, TurtleModTop: turtleCapMost} {
+		p, err := turtleKey{mod: mod, seq: at}.periodOf(turtleSequences[at])
+		if err != nil || len(p.Terms) != want {
+			t.Errorf("modulus %d takes %d primes, want %d (%v)", mod, len(p.Terms), want, err)
 		}
 	}
 }

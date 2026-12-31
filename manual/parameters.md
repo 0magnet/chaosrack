@@ -2175,6 +2175,7 @@ It rotates the delay vector through the axes that are not drawn. Crossings that 
 <!-- key: p.turtle-mod -->
 modulus — picks the figure: each number walks the path another way, and some close into a ring and some run off.
 Each term of the sequence is reduced modulo this before it turns the turtle; 0 walks the sequence unreduced.
+One turn of the knob is 300, and it goes on, a turn at a time, to 99999.
 
 ### sequence
 

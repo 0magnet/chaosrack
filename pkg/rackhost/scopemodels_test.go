@@ -205,6 +205,11 @@ func TestTheTurtleWalks(t *testing.T) {
 	if got := r.value("turtle-mod"); got == "25" {
 		t.Error("CYCLE did not step the modulus")
 	}
+	set(t, r, "turtle-mod", "300")
+	watch(t, r, c, 1.2)
+	if got := r.number("turtle-mod"); got <= 300 {
+		t.Errorf("CYCLE went from 300 to %v", got)
+	}
 }
 
 // TURN on arc draws the same walk with its corners rounded: each corner
@@ -477,4 +482,25 @@ func TestTheTurtleDrawsInTheLattice(t *testing.T) {
 		t.Fatalf("the Turtle's walk is %d points on the lattice", len(line))
 	}
 	latticeDraws(t, r, c, plain)
+}
+
+// A link's modulus past the first turn of the knob stays, for the Turtle on the
+// screen and for the one inside the Rutt-Etra.
+func TestALinkKeepsALargeModulus(t *testing.T) {
+	for link, id := range map[string]string{
+		"#turtle&p.turtle-mod=55559":             "turtle-mod",
+		"#ruttetra&ivm=turtle&ip.mod=55559&op=1": "inside-turtle-mod",
+	} {
+		r, _ := idleRack(t, "turtle")
+		if _, skipped, _, err := r.LinkLoad(link, false); err != nil {
+			t.Fatalf("%s: %v, skipped %v", link, err, skipped)
+		}
+		if got := r.value(id); got != "55559" {
+			t.Errorf("%s: %s stands at %s", link, id, got)
+		}
+		set(t, r, id, "750")
+		if got := r.value(id); got != "750" {
+			t.Errorf("%s set to 750 stands at %s", id, got)
+		}
+	}
 }

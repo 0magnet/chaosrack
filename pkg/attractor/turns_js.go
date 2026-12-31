@@ -52,11 +52,10 @@ func makeTurning(c js.Value) {
 	if l := c.Call("querySelector", ".u-lbl"); l.Truthy() {
 		label = l.Get("textContent").String()
 	}
-	kind := paramTurns(id, label, lo, hi, step, false)
-	if kind == turnBounded {
+	spec := paramTurnSpec(id, label, lo, hi, step)
+	if spec.kind == turnBounded {
 		return
 	}
-	spec := turnSpec{kind: kind, lo: lo, hi: hi}
 	turnSpecs[id] = spec
 	dlo, dhi := spec.domain()
 	slider.Set("min", strconv.FormatFloat(dlo, 'g', -1, 64))

@@ -16,7 +16,7 @@ import (
 //
 // What a lap means is the parameter's:
 //
-//   - bounded: no laps — a count, a setting, anything with a hard edge
+//   - bounded: no laps — a count without a Top, a setting, anything with a hard edge
 //   - linear: each lap is another range's worth, above or below (a system's
 //     constants, which have no edge but the one the scale was drawn with)
 //   - log: each lap is ten times the one before, up from the top of the range
@@ -89,6 +89,29 @@ func paramTurns(id, label string, lo, hi, step float64, named bool) turnKind {
 		return turnLog
 	}
 	return turnLinear
+}
+
+// KnobTop is where the laps of a model's count end, the model inside's too, and
+// false for any other knob.
+func KnobTop(id string) (float64, bool) {
+	if of := InsideKnobOf(id); of != "" {
+		id = of
+	}
+	key, _, _ := strings.Cut(id, "-")
+	for _, k := range ModelOf(key).Knobs {
+		if k.ID == id && k.Top > k.Max {
+			return float64(k.Top), true
+		}
+	}
+	return 0, false
+}
+
+// paramTurnSpec is a parameter's knob: its kind, and a count's laps up to its top.
+func paramTurnSpec(id, label string, lo, hi, step float64) turnSpec {
+	if top, ok := KnobTop(id); ok {
+		return turnSpec{kind: turnLinear, lo: lo, hi: hi, bounded: true, floor: lo, ceil: top}
+	}
+	return turnSpec{kind: paramTurns(id, label, lo, hi, step, false), lo: lo, hi: hi}
 }
 
 func nearly(a, b float64) bool { return math.Abs(a-b) < 1e-3*math.Max(1, math.Abs(b)) }

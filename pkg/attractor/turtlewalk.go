@@ -21,6 +21,7 @@ type turtleSequence struct {
 	build   func(mul int) pisano.Sequence
 	term    func(n int) int
 	reading turtleReading
+	endless bool // it never repeats, so CAP bounds the round
 }
 
 // turtleSequences is the SEQ knob's dial, in the order pisano lists them and
@@ -37,7 +38,7 @@ var turtleSequences = []turtleSequence{
 	{name: "lucas", build: func(int) pisano.Sequence { return pisano.Lucas() }},
 	{name: "tri", build: func(int) pisano.Sequence { return pisano.Triangular() }},
 	{name: "nat", build: func(int) pisano.Sequence { return pisano.Naturals() }},
-	{name: "prime", build: func(int) pisano.Sequence { return pisano.Primes() }},
+	{name: "prime", endless: true, build: func(int) pisano.Sequence { return pisano.Primes() }},
 	{name: "fold", told: "paper folding", term: foldTerm},
 	{name: "thue", told: "Thue-Morse", term: thueTerm, reading: turtleReadsApart},
 	{name: "pi", told: "digits of pi", term: piTerm},

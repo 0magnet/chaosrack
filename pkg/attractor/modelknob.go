@@ -23,6 +23,10 @@ type ModelKnob struct {
 	// spell "whole" only as "bhoL").
 	Ring []string
 
+	// Top is where a count's laps end: a turn is Min to Max, and it goes on by whole
+	// turns to here. 0 is a count with stops.
+	Top float32
+
 	Unswept  bool // the Grid's sweeps do not offer it (GridSweepParams)
 	Quiet    bool // turning it rebuilds nothing: it is read anew every frame
 	Unlinked bool // a link does not carry it

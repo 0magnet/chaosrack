@@ -17,7 +17,7 @@ var modelTurtle = Model{
 		// itself, and they are pisano's flags — mod, seq, mul, cap, reps, tint,
 		// trail, cycle. MOD 0 means no modulus at all: the sequence unreduced.
 		// CAP 0 lets the modulus pick its own term limit.
-		modelKnob("turtle-mod", "mod", 25, 0, turtleModMax, 1),
+		{ID: "turtle-mod", Label: "mod", Def: 25, Max: 300, Step: 1, Top: TurtleModTop},
 		modelDial("turtle-seq", "seq", 0, turtleSeqNames(), nil),
 		modelKnob("turtle-mul", "mul", 1, 1, 12, 1),
 		modelKnob("turtle-cap", "cap", 0, 0, turtleCapMost, 100),
@@ -108,9 +108,9 @@ var modelBounceBall = Model{
 	},
 }
 
-// turtleModMax is the MOD knob's top, kept beside the knob definition it has to
-// agree with so cycling wraps where the dial does.
-const turtleModMax float32 = 300
+// TurtleModTop is the largest modulus: where the MOD knob's laps end and CYCLE
+// starts over.
+const TurtleModTop = 99999
 
 // The dials' names, for the page's panel.
 

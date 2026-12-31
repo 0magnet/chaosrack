@@ -37,7 +37,9 @@ func (r *Rack) held(id string, lo, hi, v float64) float64 {
 		}
 		return controlhand.Circled(v, lo, hi)
 	}
-	if rg, ok := r.ringOf(id); ok {
+	if top, ok := attractor.KnobTop(id); ok {
+		hi = top
+	} else if rg, ok := r.ringOf(id); ok {
 		if l, h, laps := rg.spec.Domain(); laps {
 			lo, hi = l, h
 		}

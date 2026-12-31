@@ -287,7 +287,11 @@ func (k turtleKey) periodOf(seq turtleSequence) (pisano.Period, error) {
 		// Unreduced: which way each term turns, and not how large it is.
 		return pisano.UnreducedPeriod(seq.build(k.mul))
 	}
-	return pisano.Compute(seq.build(k.mul), k.mod, k.cap), nil
+	terms := k.cap
+	if terms <= 0 && seq.endless {
+		terms = min(pisano.DefaultCap(k.mod), turtleCapMost)
+	}
+	return pisano.Compute(seq.build(k.mul), k.mod, terms), nil
 }
 
 // startFree starts a walk that pisano's turtle cannot take.

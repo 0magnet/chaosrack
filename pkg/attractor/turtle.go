@@ -228,7 +228,7 @@ func (tu *turtleMode) cycle() {
 		return
 	}
 	next := int(tu.modF) + 1
-	if next > int(turtleModMax) {
+	if next > TurtleModTop {
 		next = 1
 	}
 	knob.Set("value", next)

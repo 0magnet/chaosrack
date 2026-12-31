@@ -158,14 +158,11 @@ func (r *Rack) turtleCycle(now time.Time, running bool) {
 	}
 	sm.cycleAt = now.Add(time.Duration(secs * float64(time.Second)))
 	next := int(r.number("turtle-mod")) + 1
-	if next > turtleModMax {
+	if next > attractor.TurtleModTop {
 		next = 1
 	}
 	_ = r.set("turtle-mod", strconv.Itoa(next)) //nolint:errcheck // within the knob's travel
 }
-
-// turtleModMax is the Turtle's MOD knob's top, where CYCLE wraps.
-const turtleModMax = 300
 
 // turtleRoom is half the native Turtle's room, up and down, with weight: the
 // frame it is fitted to then (±1 at 0.85 of the half frame), which is what
