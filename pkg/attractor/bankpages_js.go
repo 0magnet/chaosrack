@@ -441,15 +441,18 @@ func (c *innerModelCell) build(grid js.Value) {
 		help: []string{doc("trio.bank-inside=0"), doc("trio.bay-model=1"), doc("trio.bank-inside=2")},
 	}, step)
 	c.cell.Call("appendChild", c.category)
+	turn := func() smallKnobTurn { return optionTurn{c.sel} }
+	knobShafts[innerCategoryID] = knobShaft{sel: c.sel, list: c.list, help: doc("bank-inside-knob"), turn: turn}
 	resetButton(c.cell, c.list, "model", func() { c.choose(InsideGroups[0].Models[0]) })
 	bankPosition(c.cell)
+	knobCapShow(c.cell, doc("bank-inside-category"))
 	c.cell.Call("appendChild", c.sel)
 	c.cell.Call("appendChild", c.list)
 	displayTapAdd(c.cell.Call("querySelector", ".punit-top .ledpickwrap"), c.category)
 	smallSelector{
 		sel: c.sel, list: c.list, help: doc("bank-inside-knob"), resetHelp: doc("bay-model-first"),
 		reset: func() { stepSelect(innerModelID, 0) },
-		turn:  func() smallKnobTurn { return optionTurn{c.sel} },
+		turn:  turn,
 	}.mount(c.cell)
 	everyModelListMount(c.cell, c.list)
 

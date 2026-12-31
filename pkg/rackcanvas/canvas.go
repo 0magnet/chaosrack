@@ -784,8 +784,8 @@ func (c *Canvas) statusText() string {
 	}
 	ctl := &c.surf.Controls[i]
 	value := ctl.Value
-	if c.drag.finger != nil {
-		value = c.drag.finger.value
+	if f := c.drag.option(); f != nil {
+		value = f.value
 	}
 	msg := fmt.Sprintf("%s · %s = %s", ctl.Module, ctl.Label, value)
 	if ctl.IsSelect {

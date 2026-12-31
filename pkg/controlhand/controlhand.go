@@ -97,6 +97,10 @@ func SelectorDetentDeg(n int) float64 {
 	return 360 / float64(n)
 }
 
+// ModelDetents is how many steps the knob of the models has a turn, of which there are
+// too many for one turn to pass them all.
+const ModelDetents = 24
+
 // SelectorTurn is a drag on a selector, gathering the turn into its steps.
 type SelectorTurn struct {
 	turned float64

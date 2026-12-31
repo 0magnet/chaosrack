@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/rackcatalog"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
@@ -141,26 +141,16 @@ func (d *dragsCheck) touchesCanvas(name string) {
 	now = d.canvasModelComes(is)
 	d.expect(now == want, fmt.Sprintf("%s: and 28 up from %s to %s, want %s", name, was, now, want))
 
-	starts := func(model string) (category int) {
-		last := ""
-		for _, o := range cell.options[:index(model)+1] {
-			if c := attractor.ModelCategory(o); c != last {
-				last = c
-				category++
-			}
-		}
-		return category
-	}
 	was = now
-	arc := detentDeg(float64(len(attractor.Catalog())+1), cell.radius)
+	arc := detentDeg(controlhand.ModelDetents, cell.radius)
 	d.arc(cell.knob, cell.radius-1, 0, 2.4*arc*math.Pi/180)
-	now = d.canvasModelComes(func(model string) bool { return starts(model)-starts(was) == 2 })
-	d.expect(starts(now)-starts(was) == 2, fmt.Sprintf("%s: the large knob turned two detents of %.0f degrees goes from %s to %s", name, arc, was, now))
+	now = d.canvasModelComes(func(model string) bool { return index(model)-index(was) == 2 })
+	d.expect(index(now)-index(was) == 2, fmt.Sprintf("%s: the large knob turned two detents of %.0f degrees goes from %s to %s", name, arc, was, now))
 	shot("turned")
 	was = now
 	d.canvasTurnOff(cell, 0, -arc)
-	now = d.canvasModelComes(func(model string) bool { return starts(model)-starts(was) == -4 })
-	d.expect(starts(now)-starts(was) == -4, fmt.Sprintf("%s: a turn back that slides off the knob goes on, %s to %s", name, was, now))
+	now = d.canvasModelComes(func(model string) bool { return index(model)-index(was) == -4 })
+	d.expect(index(now)-index(was) == -4, fmt.Sprintf("%s: a turn back that slides off the knob goes on, %s to %s", name, was, now))
 	shot("turned-back")
 }
 

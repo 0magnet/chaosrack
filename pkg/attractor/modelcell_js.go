@@ -10,10 +10,11 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 )
 
-// The MODEL cell, a standard cell like the ones beside it: the encoder turns
-// through the categories and the small knob through the models of the one it is
-// on, each named on its own display. A press on the upper display, or a finger's tap
-// on its knob, lists the categories; one on the lower or on the cell's name every model.
+// The MODEL cell, a standard cell like the ones beside it: the encoder and the small
+// knob turn through the models, on from one category into the next, and the cap in the
+// middle of the encoder through the categories. Each is named on its own display. A
+// press on the upper lists the categories, and one on the lower or on the cell's name
+// every model. So does a finger's tap on either knob.
 
 // buildBayRotary is the cell that picks which of this bay's models plays.
 func buildBayRotary(label string, bay int, modes []string) js.Value {
@@ -59,19 +60,22 @@ func buildBayRotary(label string, bay int, modes []string) js.Value {
 	trioPrograms[bayCatSelectID(label, bay)] = modelTrio(label, bay)
 	cell.Call("appendChild", catSel) // the one select there is as the part is made
 	picker := bayPicker(label, bay, sel, cats, modes)
+	turn := func() smallKnobTurn {
+		if t := bayTurnOf(sel); t != nil {
+			return t
+		}
+		return optionTurn{sel}
+	}
+	knobShafts[bayCatSelectID(label, bay)] = knobShaft{sel: sel, list: picker, help: doc("bay-model-knob"), turn: turn}
 	resetButton(cell, picker, "model", func() { onBayPick(label, bay, modelHome()) })
 	bankPosition(cell)
+	knobCapShow(cell, doc("bay-category"))
 	cell.Call("appendChild", sel)
 	cell.Call("appendChild", picker)
 	displayTapAdd(cell.Call("querySelector", ".punit-top .ledpickwrap"), catSel)
 	small := smallSelector{sel: sel, list: picker, help: doc("bay-model-knob"), resetHelp: doc("bay-model-first")}
 	small.reset = func() { stepSelect(sel.Get("id").String(), 0) }
-	small.turn = func() smallKnobTurn {
-		if t := bayTurnOf(sel); t != nil {
-			return t
-		}
-		return nil
-	}
+	small.turn = turn
 	small.mount(cell)
 	everyModelListMount(cell, picker)
 	bankPaging.name = cell.Call("querySelector", ".dmdwin.dmdv")

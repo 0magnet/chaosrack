@@ -108,6 +108,10 @@ func (c *Canvas) knobDragStart(ctl *racktui.Control, x, y float64, fine bool) {
 		}
 		return
 	}
+	if i := c.drag.control; c.headed(i) {
+		c.drag.onCap, c.drag.last = c.headedPartAt(i, x, y) == headedCap, [2]float64{x - cx, y - cy}
+		c.drag.held = &fingerDrag{value: ctl.Value, was: ctl.Value}
+	}
 	if !ctl.IsSelect {
 		c.drag.knob = c.knobHand(ctl)
 		c.drag.turn = controlhand.KnobTurnStart(c.drag.knob, controlsurface.Number(ctl), fine)
@@ -151,6 +155,11 @@ func (c *Canvas) knobDragTo(ctl *racktui.Control, x, y float64, shift bool) {
 	cur := math.Atan2(y-c.drag.center[1], x-c.drag.center[0])
 	d := controlhand.AngleStep(c.drag.angle, cur)
 	c.drag.angle = cur
+	if c.drag.onCap {
+		was := c.drag.last
+		c.drag.last = [2]float64{x - c.drag.center[0], y - c.drag.center[1]}
+		d = controlhand.CapBearing(was, c.drag.last, c.knobCapRadius(c.drag.control)*c.scale)
+	}
 	switch {
 	case c.drag.turner != nil:
 		if shift {
@@ -161,14 +170,19 @@ func (c *Canvas) knobDragTo(ctl *racktui.Control, x, y float64, shift bool) {
 		c.set(c.drag.control, controlsurface.HueAt(ctl, x-c.drag.center[0], y-c.drag.center[1]))
 	case ctl.IsSelect:
 		c.drag.turned.Add(d * 180 / math.Pi)
-		v := ctl.Value
-		stops := c.knobStops(ctl)
+		v, was := ctl.Value, ctl.Value
+		if held := c.drag.held; held != nil {
+			v, was = held.value, held.was
+		}
+		stops := c.knobStops(ctl, c.drag.onCap)
 		for dir := c.drag.turned.Step(stops); dir != 0; dir = c.drag.turned.Step(stops) {
 			step := *ctl
 			step.Value = v
-			v = c.knobStepped(&step, ctl.Value, dir)
+			v = c.knobStepped(&step, was, dir, c.drag.onCap)
 		}
-		if v != ctl.Value {
+		if c.drag.held != nil {
+			c.heldShow(v)
+		} else if v != ctl.Value {
 			c.set(c.drag.control, v)
 		}
 	default:

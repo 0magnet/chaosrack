@@ -157,8 +157,8 @@ func (b *fingerBench) rowAt(k int) (float64, float64) {
 	return 0, 0
 }
 
-// A tap on the large knob or the upper display lists the categories, one on the
-// small knob or the lower display every model under its category.
+// A tap on the upper display lists the categories, and one on a knob or the lower display
+// every model under its category.
 func TestATapOnTheModelCellOpensItsLists(t *testing.T) {
 	b := fingerBenchNew(t)
 	was := b.value()
@@ -170,8 +170,8 @@ func TestATapOnTheModelCellOpensItsLists(t *testing.T) {
 		at    [2]float64
 		first []string
 	}{
-		"the middle":                  {[2]float64{x, y}, categories},
-		"the edge":                    {[2]float64{x + r - 2, y}, categories},
+		"the middle":                  {[2]float64{x, y}, models},
+		"the edge":                    {[2]float64{x + r - 2, y}, models},
 		"the upper display":           {up, categories},
 		"just under it":               {[2]float64{up[0], float64(upper.Max.Y) + 2}, categories},
 		"the small knob":              {small, models},
@@ -286,8 +286,8 @@ func TestTheListTakesTheKeys(t *testing.T) {
 	}
 }
 
-// The large knob turned a set angle goes a set number of categories, and the
-// small one a model every 12 pixels down. The cell names each, and the model is
+// The large knob turned a set angle goes a set number of models, on into the next
+// category, and the small one a model every 12 pixels down. The cell names each, and the model is
 // taken up once the finger rests.
 func TestAFingerTurnsTheModelKnobs(t *testing.T) {
 	b := fingerBenchNew(t)
@@ -317,24 +317,75 @@ func TestAFingerTurnsTheModelKnobs(t *testing.T) {
 	}
 
 	headings := b.c.optionHeadings(modelSelector)
-	starts := headingStarts(headings)
+	b.c.set(i, b.c.surf.Controls[i].Options[headingStarts(headings)[2]-2])
 	b.draw()
-	h := slices.Index(starts, slices.Index(headings, headings[b.option()]))
+	from := b.option()
 	b.finger(glterm.Press, x+r-1, y)
 	detent := b.c.drag.finger.detent
 	b.turn(x, y, r-1, 0, 2.4*detent)
 	// Off the knob and on.
 	b.turn(x, y, 90, 2.4*detent, 3.4*detent)
 	b.finger(glterm.Release, x, y+90)
-	if got := b.option(); got != starts[h+3] {
-		t.Fatalf("three detents of %v from %s went to %s", detent, headings[starts[h]], headings[got])
+	if got := b.option(); got != from+3 || headings[got] == headings[from] {
+		t.Fatalf("three detents of %v went %d models, from %s to %s", detent, got-from, headings[from], headings[got])
 	}
 	b.draw()
 	b.finger(glterm.Press, x+r-1, y)
 	b.turn(x, y, r-1, 0, -3.4*detent)
 	b.finger(glterm.Release, x, y+r)
-	if got := headings[b.option()]; got != headings[starts[h]] {
-		t.Fatalf("three back went to %s, want %s", got, headings[starts[h]])
+	if got := b.option(); got != from {
+		t.Fatalf("three back went %d models", got-from-3)
+	}
+}
+
+// A mouse turns the models by the large knob, 24 a turn, and the categories by its cap,
+// with a drag and with the wheel. The cell names what it passes, which is taken up at rest.
+func TestAMouseTurnsTheModelsAndTheCategories(t *testing.T) {
+	b := fingerBenchNew(t)
+	x, y, r := b.knob()
+	i, _ := b.c.surf.Index(modelSelector)
+	headings := b.c.optionHeadings(modelSelector)
+	starts := headingStarts(headings)
+	capped := b.c.knobCapRadius(i) * b.c.scale
+	if capped < 3 || capped > r/2 {
+		t.Fatalf("the cap is %v pixels on a knob of %v", capped, r)
+	}
+	turn := func(at, deg float64) {
+		b.mouse(glterm.Press, x+at, y)
+		for a := 0.0; a <= deg; a += 3 {
+			s, c := math.Sincos(a * math.Pi / 180)
+			b.mouse(glterm.Move, x+r*c, y+r*s)
+		}
+		b.draw()
+	}
+	k, was := b.option(), b.value()
+	turn(r-2, 3.4*360/24)
+	if got, want := b.c.drag.held.value, b.c.surf.Controls[i].Options[k+3]; got != want || b.value() != was {
+		t.Fatalf("the knob stands at %s, want %s, and %s plays", got, want, b.value())
+	}
+	b.mouse(glterm.Release, x, y)
+	if b.option() != k+3 {
+		t.Fatalf("the knob let go went %d models, want 3", b.option()-k)
+	}
+	b.draw()
+	turn(0, 2.6*360/float64(len(starts))) // the way out from the middle turns nothing
+	b.at = b.at.Add(time.Second)
+	b.draw()
+	h := slices.Index(starts, slices.Index(headings, headings[k]))
+	if got := b.option(); got != starts[h+2] {
+		t.Fatalf("the cap went to %s, want %s", headings[got], headings[starts[h+2]])
+	}
+	b.mouse(glterm.Release, x, y)
+
+	for _, w := range []struct {
+		at   float64
+		want int
+	}{{r - 2, b.option() + 1}, {0, starts[h+3]}} {
+		b.draw()
+		b.c.Pointer(glterm.MouseEvent{X: float32(x + w.at), Y: float32(y), Button: glterm.WheelDown, Action: glterm.Press})
+		if b.option() != w.want {
+			t.Errorf("a notch %v from the middle went to option %d, want %d", w.at, b.option(), w.want)
+		}
 	}
 }
 

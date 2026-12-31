@@ -139,13 +139,14 @@ A finger is treated as one, and a pen with it. `Rack.Touch` marks its events
 - A tap on a selector's knob opens its list. It is a tap until the finger has
   gone 8 pixels, so a finger that wanders a little steps nothing. A selector
   of two is thrown like a switch.
-- On MODEL a tap on the large knob lists the categories, and one on the small
-  knob every model.
+- On MODEL a tap on either knob lists every model, and one on the upper display
+  the categories. The cap in the middle of the large knob, which turns the
+  categories for a mouse, is too small for a finger and counts as the knob.
 - A turn steps one option for every 6 pixels along the rim, or the mouse's
   detent where that is more. A finger can start 14 pixels outside the knob
   and slide off it, where the same angle is a longer way and so finer.
-- On MODEL the large knob turns the categories, and the small one goes a model
-  for every 12 pixels of a drag down, or back for up.
+- On MODEL the large knob turns the models, 24 a turn, and the small one goes a
+  model for every 12 pixels of a drag down, or back for up.
   The cell names what the turn stands at, and the model is drawn when the
   finger rests or lifts.
 - A switch is thrown when the finger lifts, so a pinch that begins on one

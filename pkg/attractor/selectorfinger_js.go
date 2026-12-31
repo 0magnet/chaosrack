@@ -195,9 +195,9 @@ func (t *bayTurn) settleSoon() {
 
 // fingerPressed begins a finger's turn at dx, dy from the middle of the knob.
 func (s *selectorKnobTurn) fingerPressed(dx, dy, radius float64) {
-	n := s.sel.Get("options").Get("length").Int()
-	if s.bay = bayTurnOf(s.sel); s.bay != nil {
-		n = len(s.bay.positions())
+	n := s.stops
+	if n == 0 {
+		n = s.sel.Get("options").Get("length").Int()
 	}
 	f := controlhand.FingerPress(dx, dy, radius)
 	s.finger, s.detent = &f, controlhand.FingerDetentDeg(n, radius)
@@ -208,26 +208,12 @@ func (s *selectorKnobTurn) fingerMoved(dx, dy float64) {
 	s.finger.Move(dx, dy)
 	going := s.finger.Strayed()
 	for dir := s.finger.Step(s.detent); dir != 0; dir = s.finger.Step(s.detent) {
-		if s.bay != nil {
-			s.bay.step(dir)
-			going = true
-		} else {
-			s.step(dir)
-		}
+		s.step(dir)
+		going = true
 	}
-	if s.bay != nil && going {
-		s.bay.settleSoon()
+	if s.through != nil && going {
+		s.through.settleSoon()
 	}
-}
-
-// fingerLifted ends the turn: what MODEL stands at is drawn, or dropped where
-// the finger was taken away.
-func (s *selectorKnobTurn) fingerLifted(taken bool) {
-	touchTurned = touchTurned || s.finger.Moving()
-	if s.bay == nil {
-		return
-	}
-	s.bay.lifted(taken)
 }
 
 // lifted ends the turn at once: what it stands at is drawn, or dropped.

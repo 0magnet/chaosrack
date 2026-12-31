@@ -205,17 +205,24 @@ type selectorKnobTurn struct {
 	sel, knob    js.Value
 	cx, cy, prev float64
 	turn         controlhand.SelectorTurn
-	// finger is a finger's turn, a step each detent degrees, and bay the merged
-	// bay's MODEL it turns, if it does (selectorfinger_js.go).
+	// finger is a finger's turn, a step each detent degrees (selectorfinger_js.go).
 	finger *controlhand.FingerTurn
 	detent float64
-	bay    *bayTurn
+	// through takes the steps, stops a turn, where they are not the selector's own.
+	through smallKnobTurn
+	stops   int
+	// capped is the radius of the cap that is held, and last where the mouse was from it.
+	capped float64
+	last   [2]float64
 }
 
 var selk = selectorKnob{turns: map[int]*selectorKnobTurn{}}
 
 func (s *selectorKnobTurn) step(dir int) {
-	if s.sel.Truthy() {
+	switch {
+	case s.through != nil:
+		s.through.step(dir)
+	case s.sel.Truthy():
 		selStep(s.sel, dir, true)
 	}
 }
@@ -242,22 +249,30 @@ func (k *selectorKnob) initSelKnobDrag() {
 			return
 		}
 		cur := math.Atan2(dy, dx)
+		was := s.last
+		s.last = [2]float64{dx, dy}
 		if math.Abs(cx-s.cx) > 1 || math.Abs(cy-s.cy) > 1 {
 			s.cx, s.cy, s.prev = cx, cy, cur
 			return
 		}
 		d := controlhand.AngleStep(s.prev, cur)
+		if s.capped > 0 {
+			d = controlhand.CapBearing(was, s.last, s.capped)
+		}
 		s.prev = cur
 		// The pointer isn't turned freely here — it snaps to the selected slot
 		// via the select's 'change' handler each time a detent steps it.
 		// One full turn = one pass through the options (controlhand).
-		n := 0
-		if s.sel.Truthy() {
+		n := s.stops
+		if n == 0 && s.sel.Truthy() {
 			n = s.sel.Get("options").Get("length").Int()
 		}
 		s.turn.Add(d * 180 / math.Pi)
 		for dir := s.turn.Step(n); dir != 0; dir = s.turn.Step(n) {
 			s.step(dir)
+			if s.through != nil {
+				s.through.settleSoon()
+			}
 		}
 	})
 	rel := dom.FuncOf(func(this js.Value, args []js.Value) any {
@@ -265,7 +280,10 @@ func (k *selectorKnob) initSelKnobDrag() {
 		if s := k.turns[pointerOf(e)]; s != nil {
 			delete(k.turns, pointerOf(e))
 			if s.finger != nil {
-				s.fingerLifted(e.Get("type").String() == "pointercancel")
+				touchTurned = touchTurned || s.finger.Moving()
+			}
+			if s.through != nil {
+				s.through.lifted(e.Get("type").String() == "pointercancel")
 			}
 		}
 		return nil
@@ -279,7 +297,12 @@ func (k *selectorKnob) initSelKnobDrag() {
 func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	knob := dom.Doc.Call("createElement", "span")
 	knob.Set("className", "knob knobsel")
-	knob.Set("knobSel", sel) // whose list it turns through (legendLists)
+	shaft, shafted := shaftOf(sel)
+	listed := sel // whose list a tap opens (legendLists)
+	if shafted {
+		listed = shaft.list
+	}
+	knob.Set("knobSel", listed)
 	legendListsSoon()
 	knob.Call("setAttribute", "data-no-drag", "")
 	// Name the knob from the select it drives (single source: set the title on
@@ -290,6 +313,9 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	// change selection" on the knob hid that sentence under the hand.
 	if t := sel.Get("title").String(); t != "" {
 		knob.Set("title", t+" — turn to select")
+	}
+	if shafted {
+		knob.Set("title", shaft.help)
 	}
 	ptr := dom.Doc.Call("createElement", "i")
 	ptr.Set("className", "knob-ptr")
@@ -317,8 +343,13 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	snap()
 	dom.On(knob, "pointerdown", func(this js.Value, args []js.Value) any {
 		e := args[0]
+		onCap := shafted && onKnobCap(knob, e)
 		if !onKnobTap(e) {
-			if !knobTakes(e, func() { controlHome(sel) }) {
+			turned := sel
+			if shafted && !onCap {
+				turned = shaft.sel
+			}
+			if !knobTakes(e, func() { controlHome(turned) }) {
 				return nil
 			}
 			e.Call("preventDefault") // the browser opens a list for a finger's tap
@@ -326,9 +357,18 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 		e.Call("stopPropagation")
 		r := knob.Call("getBoundingClientRect")
 		t := &selectorKnobTurn{sel: sel, knob: knob}
+		if shafted && !onCap {
+			t.through, t.stops = shaft.turn(), controlhand.ModelDetents
+		} else if bay := bayTurnOf(sel); bay != nil {
+			t.through, t.stops = bay, len(bay.positions())
+		}
 		t.cx = r.Get("left").Float() + r.Get("width").Float()/2
 		t.cy = r.Get("top").Float() + r.Get("height").Float()/2
 		t.prev = math.Atan2(e.Get("clientY").Float()-t.cy, e.Get("clientX").Float()-t.cx)
+		t.last = [2]float64{e.Get("clientX").Float() - t.cx, e.Get("clientY").Float() - t.cy}
+		if onCap {
+			t.capped = knob.Call("querySelector", ".knob-fine").Call("getBoundingClientRect").Get("width").Float() / 2
+		}
 		if fingerOf(e) {
 			t.fingerPressed(e.Get("clientX").Float()-t.cx, e.Get("clientY").Float()-t.cy, r.Get("width").Float()/2)
 		}
@@ -337,8 +377,12 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 	})
 	// One step of the selection, shared by the wheel and the arrow keys, for
 	// the same reason the value knobs share theirs.
-	step := func(up bool) {
-		selStep(sel, controlhand.SelectorWheelStep(up), false)
+	step := func(up, onCap bool) {
+		turned := sel
+		if shafted && !onCap {
+			turned = shaft.sel
+		}
+		selStep(turned, controlhand.SelectorWheelStep(up), false)
 	}
 	// Scroll wheel over the knob steps the selection (like scrolling the
 	// select itself), firing change so the bound handler reacts.
@@ -347,13 +391,17 @@ func (k *selectorKnob) makeSelectorKnob(sel js.Value) js.Value {
 		e.Call("preventDefault")
 		e.Call("stopPropagation")
 		if n := wheelNotch(e); n != 0 {
-			step(n > 0)
+			step(n > 0, shafted && onKnobCap(knob, e))
 		}
 		return nil
 	})
 	// Up steps the same way scrolling up does — towards the earlier option —
 	// so the two agree about which direction "up" is on a detented ring.
-	registerKnobHover(knob, step)
+	onCap := func() bool { return false }
+	if shafted {
+		onCap = shaftWatch(knob)
+	}
+	registerKnobHover(knob, func(up bool) { step(up, onCap()) })
 	return knob
 }
 

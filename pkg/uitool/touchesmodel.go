@@ -7,6 +7,8 @@ import (
 	"math"
 	"strings"
 	"time"
+
+	"github.com/0magnet/chaosrack/pkg/controlhand"
 )
 
 // The page's MODEL cell under a finger: a tap opens the list of the
@@ -60,14 +62,13 @@ func (d *dragsCheck) touchesModel(name string) {
 	shot("rest")
 
 	was := d.modelName()
-	categories := d.number(`__cat.options.length`)
 	for _, tap := range []struct {
 		where string
 		p     dragsPoint
 		of    string // the select whose options the list has
 	}{
 		{"upper display", upper, `__cat`}, {"under the upper display", dragsPoint{upper.x, upper.y + h/2 + 3}, `__cat`},
-		{"middle", middle, `__cat`}, {"edge of the knob", dragsPoint{middle.x, middle.y - r + 1.5}, `__cat`},
+		{"middle", middle, `__sel`}, {"edge of the knob", dragsPoint{middle.x, middle.y - r + 1.5}, `__sel`},
 		{"lower display", lower, `__sel`}, {"over the lower display", dragsPoint{lower.x, lower.y - h/2 - 3}, `__sel`},
 		{"small knob", small, `__sel`}, {"beside the small knob", dragsPoint{small.x - 2, small.y - sw/2 - 3}, `__sel`},
 		{"name", d.boxMiddle(`__name`), `__pick`},
@@ -111,19 +112,26 @@ func (d *dragsCheck) touchesModel(name string) {
 	turned("and up", -3, d.modelPosition, drag(-40))
 	// From the top: at the right a browser gives a finger to the buttons there.
 	const fromTop = -90.0
-	arc := detentDeg(categories, r)
-	turned(fmt.Sprintf("the large knob turned 2.4 detents of %.0f degrees", arc), 2, category, func() { d.arcSteps(middle, r-1, fromTop, 2.4*arc, 7) })
+	arc := detentDeg(controlhand.ModelDetents, r)
+	turned(fmt.Sprintf("the large knob turned 2.4 detents of %.0f degrees", arc), 2, d.modelPosition, func() { d.arcSteps(middle, r-1, fromTop, 2.4*arc, 7) })
 	shot("turned")
-	turned("a turn that slides off the knob", 4, category, func() { d.canvasTurnOff(canvasModelCell{knob: middle, radius: r}, fromTop, arc) })
-	turned("and back", -6, category, func() { d.arcSteps(middle, r-1, fromTop, -6.4*arc, 20) })
+	turned("a turn that slides off the knob", 4, d.modelPosition, func() { d.canvasTurnOff(canvasModelCell{knob: middle, radius: r}, fromTop, arc) })
+	turned("and back", -6, d.modelPosition, func() { d.arcSteps(middle, r-1, fromTop, -6.4*arc, 20) })
 
 	// A mouse on the same page turns it and opens no list.
-	at := category()
-	d.mouse("mousePressed", dragsPoint{middle.x + r - 3, middle.y})
-	d.mouse("mouseMoved", dragsPoint{middle.x + (r-3)*0.7, middle.y + (r-3)*0.7})
-	d.mouse("mouseReleased", dragsPoint{middle.x + (r-3)*0.7, middle.y + (r-3)*0.7})
-	time.Sleep(800 * time.Millisecond)
-	d.expect(!d.yes(`__open()`) && category() > at, fmt.Sprintf("%s: a mouse turns it from %d to %d and opens no list", name, at, category()))
+	for _, held := range []struct {
+		what string
+		from float64 // the middle
+		at   func() int
+	}{{"the models", r - 3, d.modelPosition}, {"the categories by the cap", 4, category}} {
+		at := held.at()
+		d.mouse("mousePressed", dragsPoint{middle.x + held.from, middle.y})
+		d.mouse("mouseMoved", dragsPoint{middle.x + r - 3, middle.y})
+		d.mouse("mouseMoved", dragsPoint{middle.x + (r-3)*0.7, middle.y + (r-3)*0.7})
+		d.mouse("mouseReleased", dragsPoint{middle.x + (r-3)*0.7, middle.y + (r-3)*0.7})
+		time.Sleep(800 * time.Millisecond)
+		d.expect(!d.yes(`__open()`) && held.at() > at, fmt.Sprintf("%s: a mouse turns %s from %d to %d and opens no list", name, held.what, at, held.at()))
+	}
 }
 
 // arcSteps takes one finger deg round middle from a bearing, r out, in moves each

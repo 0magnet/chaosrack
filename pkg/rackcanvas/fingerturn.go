@@ -47,6 +47,22 @@ type selectorKnob struct {
 	x, y, r float64
 }
 
+// option is what a turn of a selector stands at, by a finger or a mouse, or nil.
+func (d *dragState) option() *fingerDrag {
+	if d.finger != nil {
+		return d.finger
+	}
+	return d.held
+}
+
+// heldShow has the cell held by a mouse stand at value, which is taken up once it rests.
+func (c *Canvas) heldShow(value string) {
+	if f := c.drag.held; value != f.value {
+		f.value, f.settleAt = value, c.now().Add(controlhand.FingerSettle)
+		c.optionShow(c.drag.control, value)
+	}
+}
+
 // optionHeadings is control id's headings, or nil.
 func (c *Canvas) optionHeadings(id string) []string {
 	if s, ok := c.surf.Rack().(OptionShower); ok {
@@ -137,7 +153,7 @@ func (c *Canvas) fingerPress(i int, x, y float64) {
 		return
 	}
 	f.knob = true
-	f.detent = controlhand.FingerDetentDeg(c.knobStops(ctl), radius)
+	f.detent = controlhand.FingerDetentDeg(c.knobStops(ctl, false), radius)
 	f.turn = controlhand.FingerPress(dx, dy, radius)
 }
 
@@ -166,7 +182,7 @@ func (c *Canvas) fingerMove(x, y float64) {
 	headings := c.optionHeadings(ctl.ID)
 	for dir := f.turn.Step(f.detent); dir != 0; dir = f.turn.Step(f.detent) {
 		ctl.Value = f.value
-		f.value = c.knobStepped(&ctl, f.was, dir)
+		f.value = c.knobStepped(&ctl, f.was, dir, false)
 	}
 	if headings != nil && (f.turn.Strayed() || f.value != before) {
 		f.settleAt = c.now().Add(controlhand.FingerSettle)
@@ -199,14 +215,14 @@ func headingStepped(ctl *racktui.Control, headings []string, was string, dir int
 
 // fingerWaits reports whether a finger turned to an option not yet taken up.
 func (c *Canvas) fingerWaits() bool {
-	f := c.drag.finger
+	f := c.drag.option()
 	return f != nil && f.value != c.surf.Controls[c.drag.control].Value
 }
 
 // fingerSettle takes up what a resting finger has turned to.
 func (c *Canvas) fingerSettle(now time.Time) {
-	if c.fingerWaits() && !now.Before(c.drag.finger.settleAt) {
-		c.set(c.drag.control, c.drag.finger.value)
+	if c.fingerWaits() && !now.Before(c.drag.option().settleAt) {
+		c.set(c.drag.control, c.drag.option().value)
 	}
 }
 

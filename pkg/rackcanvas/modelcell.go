@@ -9,10 +9,10 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
-// A selector whose options stand under headings is the MODEL cell's: its large
-// knob and upper display are the headings', and its small knob the options' under the
-// one it is on. The list of its lower display and of its name has every option
-// (pkg/attractor modelcell_js.go).
+// A selector whose options stand under headings is the MODEL cell's: its large knob
+// and its small one turn through the options, and the cap in the middle of the large one
+// and its upper display through the headings. The list of its knobs, its lower display
+// and its name has every option (pkg/attractor modelcell_js.go).
 
 // listKind is which of a selector's options a list has.
 type listKind int
@@ -27,13 +27,14 @@ type headedPart int
 
 const (
 	headedElsewhere headedPart = iota
-	headedLarge                // the large knob or the upper display
+	headedLarge                // the large knob, off its cap for a mouse
+	headedCap                  // the cap, which is too small for a finger, or the upper display
 	headedSmall                // the small knob or the lower display
 )
 
 // lists is the list a press on p opens.
 func (p headedPart) lists() listKind {
-	if p == headedLarge {
+	if p == headedCap {
 		return listHeadings
 	}
 	return listAll
@@ -105,7 +106,7 @@ func (c *Canvas) headedPartAt(i int, x, y float64) headedPart {
 	mark, _ := c.pageHandAt(x, y)
 	switch {
 	case p.In(upper):
-		return headedLarge
+		return headedCap
 	case mark == "stepknob" || p.In(lower) || c.finger && p.In(small):
 		return headedSmall
 	}
@@ -115,11 +116,25 @@ func (c *Canvas) headedPartAt(i int, x, y float64) headedPart {
 		if c.finger {
 			r += headedRoundKnob * px
 		}
-		if math.Hypot(x-float64(at.X), y-float64(at.Y)) <= r {
+		switch off := math.Hypot(x-float64(at.X), y-float64(at.Y)); {
+		case !c.finger && off <= c.knobCapRadius(i)*c.scale:
+			return headedCap
+		case off <= r:
 			return headedLarge
 		}
 	}
 	return headedElsewhere
+}
+
+// knobCapRadius is that of the cap on the large knob of selector i, on the page.
+func (c *Canvas) knobCapRadius(i int) float64 {
+	b := c.surf.Picture.Ctls[c.surf.Controls[i].ID]
+	for _, it := range c.surf.Picture.Items {
+		if it != nil && (it.Mark == "fine" || it.Mark == "finenone") && it.Round != 0 && itemIn(it.X+it.W/2, it.Y+it.H/2, b) {
+			return it.W / 2
+		}
+	}
+	return 0
 }
 
 // headedPress is a press on headed selector i's small knob, which turns through
@@ -191,24 +206,28 @@ func (c *Canvas) headedDragTo(y float64) {
 func (c *Canvas) headedClick(i int, x, y float64) {
 	part := c.headedPartAt(i, x, y)
 	upper, _ := c.headedDisplays(i)
-	if part == headedLarge && !c.finger && !image.Pt(int(x), int(y)).In(upper) {
+	if !c.finger && (part == headedLarge || part == headedCap && !image.Pt(int(x), int(y)).In(upper)) {
 		return
 	}
 	c.listOpen(i, part.lists())
 }
 
-// knobStops is how many positions the knob of selector ctl has.
-func (c *Canvas) knobStops(ctl *racktui.Control) int {
-	if starts := headingStarts(c.optionHeadings(ctl.ID)); len(starts) > 1 {
+// knobStops is how many steps a turn the knob of selector ctl has, or its cap.
+func (c *Canvas) knobStops(ctl *racktui.Control, onCap bool) int {
+	starts := headingStarts(c.optionHeadings(ctl.ID))
+	switch {
+	case len(starts) < 2:
+		return len(ctl.Options)
+	case onCap:
 		return len(starts)
 	}
-	return len(ctl.Options)
+	return controlhand.ModelDetents
 }
 
-// knobStepped is selector ctl's knob a position on in dir from value, or for the
-// headings', round and round. was is where the turn began.
-func (c *Canvas) knobStepped(ctl *racktui.Control, was string, dir int) string {
-	if headings := c.optionHeadings(ctl.ID); len(headingStarts(headings)) > 1 {
+// knobStepped is selector ctl's knob, or its cap, a position on in dir from value, round
+// and round. was is where the turn began.
+func (c *Canvas) knobStepped(ctl *racktui.Control, was string, dir int, onCap bool) string {
+	if headings := c.optionHeadings(ctl.ID); onCap && len(headingStarts(headings)) > 1 {
 		return headingStepped(ctl, headings, was, dir)
 	}
 	return controlsurface.OptionStepped(ctl, dir, true)
@@ -218,8 +237,5 @@ func (c *Canvas) knobStepped(ctl *racktui.Control, was string, dir int) string {
 // arrow's on, up for notches above zero.
 func (c *Canvas) headedNudged(i int, x, y float64, notches int) string {
 	ctl, dir := &c.surf.Controls[i], controlhand.SelectorWheelStep(notches > 0)
-	if c.headedPartAt(i, x, y) == headedLarge {
-		return c.knobStepped(ctl, ctl.Value, dir)
-	}
-	return controlsurface.OptionStepped(ctl, dir, true)
+	return c.knobStepped(ctl, ctl.Value, dir, c.headedPartAt(i, x, y) == headedCap)
 }

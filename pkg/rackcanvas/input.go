@@ -47,6 +47,10 @@ type dragState struct {
 	stepAt [2]float64
 	// finger is a finger on a selector (fingerturn.go).
 	finger *fingerDrag
+	// held is a mouse on the large knob of a headed selector, or with onCap its cap.
+	held  *fingerDrag
+	onCap bool
+	last  [2]float64 // where the mouse on the cap was from the middle
 }
 
 // Pointer acts on a pointer event at device pixels of the image.
@@ -139,6 +143,8 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		}
 		if c.drag.finger != nil {
 			c.fingerLift(x, y)
+		} else if c.drag.held != nil && c.drag.moved {
+			c.set(c.drag.control, c.drag.held.value)
 		} else if c.dragTurning() && !c.drag.moved {
 			c.clicked(x, y)
 		}

@@ -28,22 +28,22 @@ Its picture is a copy out of the drawing buffer every frame; off, the glass goes
 
 <!-- key: bay-model-cell -->
 Model — the model playing: its category on the upper display and its name on the lower one.
-The large knob turns through the categories and the small one through the models of the category; past the last model it goes on into the next category.
-A press on the upper display lists the categories, and one on the lower, or on the name of the cell, every model of every category. By finger a tap on a knob does the same.
+The large knob and the small one turn through the models, and past the last of a category on into the next. The cap in the middle of the large knob turns through the categories, and the ring round it shows which one it is.
+A press on the upper display lists the categories, and one on the lower, or on the name of the cell, every model of every category. By finger a tap on either knob lists the models too.
 The name of the cell says which page of the bank is up, as pg 1/2, where the model has more knobs than there are places. The 0 button turns the page.
 At OFF, at the bottom of the large knob's ring, no model is drawn and the rest of the rack stays on. The Console's Power switch turns all of it off.
 
 <!-- key: bay-model -->
-Model — pick a model of any category from the list, or turn the small knob
+Model — pick a model of any category from the list, or turn either knob
 
 <!-- key: bay-model-knob -->
-Model — turn, or drag up and down, through the models of this category; past the last it goes on into the next
+Model — turn through the models; past the last of this category it goes on into the next
 
 <!-- key: bay-model-first -->
 Back to the first model of this category
 
 <!-- key: bay-category -->
-Category — which kind of model the small knob turns through, or OFF for no model
+Category — which kind of model, or OFF for no model: the cap in the middle of the large knob
 
 <!-- key: bay-model-all -->
 Model — every model, by category. The number beside each is how many of the bank's controls it has.
@@ -63,18 +63,18 @@ What the source does not use is dark, and stays in its place.
 
 <!-- key: bank-inside-cell -->
 Inside — the model that is the picture on the Video plane or under the Rutt-Etra: its category on the upper display and its name on the lower one.
-The large knob turns through the categories and the small one through the models. It turns KIND and TUNE of the Video bay, and MODEL of the Inside module follows.
+The large knob and the small one turn through the models, and the cap in the middle of the large one through the categories. It turns KIND and TUNE of the Video bay, and MODEL of the Inside module follows.
 The knobs of that model are after X, Y, Z, SIZE and FRAME, with values of their own, apart from those of the same model on the screen. Another model starts with its knobs where it has them at first.
 The Spectrogram has no knobs of its own there: the rack has one analysis, and its knobs in the bank turn it for the picture too
 
 <!-- key: bank-inside-category -->
-Category — which kind of model the small knob turns through
+Category — which kind of model: the cap in the middle of the large knob
 
 <!-- key: bank-inside-model -->
-Model — pick the model that is the picture from the list, or turn the small knob
+Model — pick the model that is the picture from the list, or turn either knob
 
 <!-- key: bank-inside-knob -->
-Model — turn, or drag up and down, through the models that can be the picture; past the last of the category it goes on into the next
+Model — turn through the models that can be the picture; past the last of the category it goes on into the next
 
 <!-- key: bank-inside-all -->
 Model — every model that can be the picture, by category
@@ -100,7 +100,7 @@ family's name.
 
 <!-- key: cat.Visual -->
 Visual — every model, in one bay: flows, maps, fractals, solids, geometry and sequences drawn in three dimensions, and the scope pictures, embeddings and audio displays drawn from a signal.
-The large knob of the MODEL cell picks which kind, the small one which model, and the bank beside it is reprogrammed to that model's constants
+The large knob of the MODEL cell picks the model, the cap in its middle which kind, and the bank beside it is reprogrammed to that model's constants
 
 <!-- key: cat.Classics -->
 Classics — the chaotic flows everyone knows and their near relatives: Lorenz, Rössler, Chen, Lü, Aizawa, Thomas, Halvorsen and the rest, and last the system you type in yourself
