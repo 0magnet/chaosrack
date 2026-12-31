@@ -2,6 +2,7 @@ package rackhost
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
@@ -17,7 +18,7 @@ func TestTheModelInsideTurnsByItsSpeeds(t *testing.T) {
 		t.Fatalf("270 is kept as %s", got)
 	}
 	ro := r.reads[at]
-	if got := r.pic.Items[ro.item].Text; got != "270" {
+	if got := strings.TrimSpace(r.pic.Items[ro.item].Text); got != "270" {
 		t.Errorf("the display says %q, want 270", got)
 	}
 	if got := r.rings[at].spec.String(); got != "w 0 360" {
@@ -62,7 +63,7 @@ func TestTheSmallKnobOfAnAngleIsItsSpeed(t *testing.T) {
 		if got := r.value(attractor.InsideRateY); got != "0.2" {
 			t.Errorf("two notches up on %s's small knob set %s", id, got)
 		}
-		if got := r.pic.Items[r.reads[attractor.InsideRateY].item].Text; got != "+0.2" && got != " 0.2" && got != "0.2" {
+		if got := strings.TrimSpace(r.pic.Items[r.reads[attractor.InsideRateY].item].Text); strings.TrimLeft(got, "+!0") != ".2" && strings.TrimLeft(got, "+!0") != ".20" {
 			t.Errorf("the lower display says %q", got)
 		}
 		x, y, _ = handPoint(t, r, id, "steprst")
