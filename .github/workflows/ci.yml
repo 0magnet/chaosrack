@@ -3,7 +3,8 @@ on:
   push:
     # The branch is main. This said master, so nothing below had ever run on a
     # push — only on pull requests, of which this repository has none.
-    branches: [main]
+    # A branch try/... is checked before it goes to main.
+    branches: [main, "try/**"]
   pull_request:
 
 jobs:
