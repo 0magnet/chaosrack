@@ -1,0 +1,76 @@
+package rackhost
+
+import (
+	"math"
+	"testing"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+)
+
+// The angles of the model inside go round, turn on by their speeds as the View's do, and
+// stop under a hand.
+func TestTheModelInsideTurnsByItsSpeeds(t *testing.T) {
+	r := sourcedRack(t, "video", "globe")
+	at := attractor.InsideX
+	set(t, r, at, "270")
+	if got := r.value(at); got != "-90" {
+		t.Fatalf("270 is kept as %s", got)
+	}
+	ro := r.reads[at]
+	if got := r.pic.Items[ro.item].Text; got != "270" {
+		t.Errorf("the display says %q, want 270", got)
+	}
+	if got := r.rings[at].spec.String(); got != "w 0 360" {
+		t.Errorf("the ring is %q", got)
+	}
+	for _, id := range []string{at, at + bankFaceMark} {
+		if got := r.AngleRate(id); got != attractor.InsideRateX {
+			t.Fatalf("the cap of %s turns %q", id, got)
+		}
+		set(t, r, attractor.InsideRateX, "0.5", at, "0")
+		r.mu.Lock()
+		r.insideAnglesTurn(1)
+		r.mu.Unlock()
+		if got, want := r.knob(at), attractor.AngleTurned(0, 0.5, 1); math.Abs(got-want) > 0.001 {
+			t.Errorf("a second at 0.5 went to %v, want %v", got, want)
+		}
+		if err := r.AngleGrab(id); err != nil {
+			t.Fatal(err)
+		}
+		if got := r.value(attractor.InsideRateX); got != "0" {
+			t.Errorf("a hand on %s leaves the speed at %s", id, got)
+		}
+	}
+}
+
+// The small knob and its ↺, in the cell of the Inside module and in its copy in the bank,
+// are the speed's.
+func TestTheSmallKnobOfAnAngleIsItsSpeed(t *testing.T) {
+	r := sourcedRack(t, "video", "globe")
+	for _, id := range []string{attractor.InsideY, attractor.InsideY + bankFaceMark} {
+		set(t, r, attractor.InsideRateY, "0")
+		x, y, _ := handPoint(t, r, id, "stepknob")
+		pic, err := r.Picture()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for range 2 {
+			if err := r.Act(pic.Gen, x, y, "wheel", -1); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got := r.value(attractor.InsideRateY); got != "0.2" {
+			t.Errorf("two notches up on %s's small knob set %s", id, got)
+		}
+		if got := r.pic.Items[r.reads[attractor.InsideRateY].item].Text; got != "+0.2" && got != " 0.2" && got != "0.2" {
+			t.Errorf("the lower display says %q", got)
+		}
+		x, y, _ = handPoint(t, r, id, "steprst")
+		if err := r.Act(pic.Gen, x, y, "click", 0); err != nil {
+			t.Fatal(err)
+		}
+		if got := r.value(attractor.InsideRateY); got != "0" {
+			t.Errorf("its reset leaves %s", got)
+		}
+	}
+}

@@ -317,6 +317,9 @@ func (c *Canvas) pagePress(e glterm.MouseEvent, x, y float64, panStart dragState
 		c.drag = panStart
 		return
 	}
+	if mark, _ := c.pageHandAt(x, y); mark == "fine" {
+		i = c.angleRateOf(i)
+	}
 	ctl := &c.surf.Controls[i]
 	c.infoBayFollow(ctl)
 	switch {

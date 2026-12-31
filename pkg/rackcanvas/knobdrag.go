@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/controlsurface"
 	"github.com/0magnet/chaosrack/pkg/racktui"
@@ -45,8 +46,38 @@ func (c *Canvas) knobNudge(i, notches int, fine bool) {
 		turner.AngleTurn(ctl.ID, float64(notches)*controlhand.AngleNotch)
 		return
 	}
+	if rate := c.angleRateOf(i); fine && rate != i {
+		i, ctl, fine = rate, &c.surf.Controls[rate], false
+	}
+	c.angleHeld(ctl)
 	k := c.knobHand(ctl)
 	c.set(i, controlsurface.SteppedPage(ctl, &k, notches, fine))
+}
+
+// AngleRater is a rack with angles whose knob has their speed on its cap, and which a
+// hand on the knob stops. *rackhost.Rack is one.
+type AngleRater interface {
+	AngleRate(id string) string
+	AngleGrab(id string) error
+}
+
+// angleRateOf is the speed that the cap of control i's knob turns, or i.
+func (c *Canvas) angleRateOf(i int) int {
+	if rack, ok := c.surf.Rack().(AngleRater); ok {
+		if k, found := c.surf.Index(rack.AngleRate(c.surf.Controls[i].ID)); found {
+			return k
+		}
+	}
+	return i
+}
+
+// angleHeld is a hand on the knob of ctl: an angle with a speed then stops.
+func (c *Canvas) angleHeld(ctl *racktui.Control) {
+	if rack, ok := c.surf.Rack().(AngleRater); ok && rack.AngleRate(ctl.ID) != "" {
+		if err := rack.AngleGrab(ctl.ID); err != nil {
+			c.errText = err.Error()
+		}
+	}
 }
 
 // AngleTurner is a rack with the model's angle on a knob round another's.
@@ -112,6 +143,10 @@ func (c *Canvas) knobDragStart(ctl *racktui.Control, x, y float64, fine bool) {
 		c.drag.onCap, c.drag.last = c.headedPartAt(i, x, y) == headedCap, [2]float64{x - cx, y - cy}
 		c.drag.held = &fingerDrag{value: ctl.Value, was: ctl.Value}
 	}
+	if fine && attractor.AngleRated(ctl.ID) {
+		fine = false // the cap is its whole knob
+	}
+	c.angleHeld(ctl)
 	if !ctl.IsSelect {
 		c.drag.knob = c.knobHand(ctl)
 		c.drag.turn = controlhand.KnobTurnStart(c.drag.knob, controlsurface.Number(ctl), fine)

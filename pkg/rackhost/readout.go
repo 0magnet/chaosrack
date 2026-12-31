@@ -38,6 +38,11 @@ func (ro readout) show(c *racktui.Control) string {
 	if c.IsSelect {
 		return labelOf(c, c.Value)
 	}
+	if attractor.AngleRate(bankFaceOf(c.ID)) != "" {
+		if v, err := strconv.ParseFloat(c.Value, 64); err == nil {
+			return attractor.AngleText(v)
+		}
+	}
 	if ro.dots {
 		return attractor.DotsReading(ro.written(c))
 	}

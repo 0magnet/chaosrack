@@ -189,22 +189,31 @@ Reset — rack
 ### Inside turn
 
 <!-- key: inside-x -->
-X — turns the model inside about the line across, in degrees from where it opens
+X — turns the model inside about the line across, in degrees from where it opens. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at X of the View
 
 <!-- key: rst-inside-x -->
-Reset — 0
+Reset — 0, and still
+
+<!-- key: inside-rate-x -->
+X speed — how fast the model inside goes on turning about the line across. A hand on the angle stops it
 
 <!-- key: inside-y -->
-Y — turns the model inside about the upright, in degrees from where it opens
+Y — turns the model inside about the upright, in degrees from where it opens. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at Y of the View
 
 <!-- key: rst-inside-y -->
-Reset — 0
+Reset — 0, and still
+
+<!-- key: inside-rate-y -->
+Y speed — how fast the model inside goes on turning about the upright. A hand on the angle stops it
 
 <!-- key: inside-z -->
-Z — turns the model inside about the line toward you, in degrees from where it opens
+Z — turns the model inside about the line toward you, in degrees from where it opens. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at Z of the View
 
 <!-- key: rst-inside-z -->
-Reset — 0
+Reset — 0, and still
+
+<!-- key: inside-rate-z -->
+Z speed — how fast the model inside goes on turning about the line toward you. A hand on the angle stops it
 
 ## Broadcast
 

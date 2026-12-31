@@ -369,7 +369,7 @@ var trialRules = []trialRule{
 	{"scope3-", trial{sets: scopeSets("scope3", "0")}},
 	{"scope4-", trial{sets: scopeSets("scope4", "0")}},
 	// The Video scopes, and the two of them that are models.
-	{"inside-model inside-size inside-frame inside-x inside-y inside-z", trial{model: "ruttetra", mute: true, sets: []string{"inside-model", "globe", "rotation-controls-y", "0.5"}, size: 20}},
+	{"inside-model inside-size inside-frame inside-x inside-y inside-z inside-rate-x inside-rate-y inside-rate-z", trial{model: "ruttetra", mute: true, sets: []string{"inside-model", "globe", "rotation-controls-y", "0.5"}, size: 20}},
 	{"vsc-level vsc-rate", trial{model: "ruttetra", mute: true, sets: []string{"video-band", "TEST", "video-power", "1", "vsc-rate", "0.5"}, size: 20}},
 	{"vsc-", trial{video: true, mute: true, size: 20}},
 	{"ccloud- wave3d-", trial{video: true, mute: true, size: 20}},

@@ -48,7 +48,9 @@ type insideFeed struct {
 	thick   int                   // Display's Line, in its pixels
 	last    float64               // when shown was made, in seconds
 	readAt  float64               // when it was last read
-	cost    float64               // how long that took
+	// turnedAt is when its angles last turned on unseen.
+	turnedAt float64
+	cost     float64 // how long that took
 }
 
 // insideUnread is for how long, in seconds, a flat picture is still drawn after it was
@@ -134,6 +136,8 @@ func (r *Rack) insideSync() bool {
 		n.readAt = now
 	}
 	if sheet := n.run.Sheet(); sheet != nil && r.powered() && now-n.readAt > insideUnread {
+		r.insideAnglesTurn(min(max(now-n.turnedAt, 0), 0.25))
+		n.turnedAt = now
 		n.framed(r, attractor.Turn{})
 		n.run.Set(n.knob(r))
 		n.run.Hear(&n.stages.frame)
@@ -146,6 +150,7 @@ func (r *Rack) insideSync() bool {
 	}
 	since := min(max(now-n.last, 1./60), 0.25)
 	n.last = now
+	r.insideAnglesTurn(since)
 	from := time.Now()
 	w, h := r.sceneWide, r.sceneHigh
 	n.thick = attractor.InsideLine(lineWidth(r.look().line, w), attractor.InsideHigh, h)

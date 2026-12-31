@@ -31,6 +31,12 @@ func (r *Rack) KnobHand(id string, k controlhand.Knob) controlhand.Knob {
 
 // held is v where control id over lo..hi can be: in its range, or where its laps go.
 func (r *Rack) held(id string, lo, hi, v float64) float64 {
+	if attractor.AngleRate(bankFaceOf(id)) != "" {
+		if v == hi {
+			return v // as an older link may have it
+		}
+		return controlhand.Circled(v, lo, hi)
+	}
 	if rg, ok := r.ringOf(id); ok {
 		if l, h, laps := rg.spec.Domain(); laps {
 			lo, hi = l, h
@@ -46,6 +52,9 @@ func (r *Rack) ReadoutAt(x, y float64) (id string, step float64, ok bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	x, y = r.stand.catalogPoint(x, y)
+	if id := r.angleRateFaceAt(x, y); id != "" {
+		return id, r.ctls[r.byID[id]].Step, true
+	}
 	for id, ro := range r.reads {
 		c := &r.ctls[r.byID[id]]
 		if c.IsSelect || c.IsSwitch || c.IsText || c.Max <= c.Min || ro.item >= len(r.pic.Items) {

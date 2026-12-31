@@ -222,14 +222,24 @@ func (p modulePage) standard(m *RackModule, mod js.Value) {
 			if d.OffApart {
 				switchPots[d.ID] = switchPot{off: d.Min, low: d.Lowest()}
 			}
-			cell.Call("appendChild", makeKnob(control, readout, true, false, true))
+			cell.Call("appendChild", makeKnob(control, readout, d.Inner == nil, false, true))
 		}
 		rst := moduleEl("button", "rst", docf("reset", "label", d.Label))
 		rst.Set("id", "rst-"+d.ID)
 		rst.Set("textContent", "↺")
 		cell.Call("appendChild", rst)
 		p.adopt(d, d.ID)
-		withStepField(cell)
+		if !d.IsSelect && d.Inner != nil {
+			angleCell(cell, control)
+			rate, shown := d.Inner.knobParts()
+			shown.Get("classList").Call("add", "u-step")
+			small := rateRow(cell, d.Inner, rate, shown)
+			small.Call("appendChild", rate)
+			small.Call("setAttribute", "data-ctl-part", "")
+			p.adopt(d.Inner, d.ID)
+		} else {
+			withStepField(cell)
+		}
 		if EffectLead(d.ID) {
 			trioPrograms[d.ID] = effectTrio(d)
 		} else if d.IsSelect {
@@ -238,7 +248,7 @@ func (p modulePage) standard(m *RackModule, mod js.Value) {
 			trioPrograms[d.ID] = trioNone
 		}
 		standardCell(cell)
-		if d.Inner != nil {
+		if d.Inner != nil && d.Inner.IsSelect {
 			small := smallSelectorOf(d.Inner)
 			knob := small.mount(cell)
 			knob.Call("appendChild", small.sel)

@@ -796,14 +796,16 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 		if sp, ok := switchPots[id]; ok {
 			k.Notch, k.Rest = sp.step, sp.snap
 		}
+		k.Circle = AngleRate(id) != ""
 		return k
 	}
 	grab := func(fineMode bool, el js.Value) js.Func {
 		return dom.FuncOf(func(this js.Value, args []js.Value) any {
 			e := args[0]
-			if !knobTakes(e, func() { controlHome(slider) }) {
+			if !knobTakes(e, func() { controlHome(slider); angleHeld(slider) }) {
 				return nil
 			}
+			angleHeld(slider)
 			e.Call("preventDefault")
 			e.Call("stopPropagation")
 			r := knob.Call("getBoundingClientRect")
@@ -841,6 +843,7 @@ func makeKnob(slider, mirror js.Value, withFine, register, valueDial bool) js.Va
 	nudge := func(fineMode bool) func(up bool) {
 		return func(up bool) {
 			k := hand()
+			angleHeld(slider)
 			slider.Set("value", strconv.FormatFloat(k.Nudged(dom.Num(slider), up, fineMode), 'g', -1, 64))
 			dom.Fire(slider, "input")
 		}

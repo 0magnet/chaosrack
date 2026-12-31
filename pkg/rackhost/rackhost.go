@@ -1062,7 +1062,10 @@ func (r *Rack) turn(c *racktui.Control) {
 	if rg, ok := r.rings[c.ID]; ok {
 		r.paintRing(rg, c)
 	}
-	if i, ok := r.smallKnobs[c.ID]; ok {
+	if i, ok := r.smallKnobs[c.ID]; ok && attractor.AngleRated(c.ID) {
+		v, _ := strconv.ParseFloat(c.Value, 64) //nolint:errcheck // it was settled
+		r.point(i, controlhand.SweepDeg(c.ID)*(controlhand.TurnOf(controlhand.Taper(c.ID), v, c.Min, c.Max)-0.5))
+	} else if ok {
 		r.point(i, controlhand.StopDeg(slices.Index(c.Options, c.Value), len(c.Options)))
 	}
 	p, ok := r.ptrs[c.ID]

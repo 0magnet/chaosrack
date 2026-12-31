@@ -15,6 +15,10 @@ func KnobHand(id string, ring RingSpec, k controlhand.Knob) controlhand.Knob {
 		k.Settings, k.Step, k.FineCap = int(math.Round(k.Hi-k.Lo))+1, 1, false
 		return k
 	}
+	if AngleRate(id) != "" {
+		k.Circle = true
+		return k
+	}
 	if ring.turn.kind != turnBounded {
 		k.Lap = ring.turn.clamp
 		if ring.turn == genFreqTurns {

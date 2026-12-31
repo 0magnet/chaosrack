@@ -54,9 +54,9 @@ var moduleInside = RackModule{
 		{ID: InsideFrame, Label: "frame", IsSelect: true, SelectDef: insideByRack, PermaKey: "ivf", Options: []ControlOption{
 			{Value: insideByRack, Text: "rack"}, {Value: insidePictured, Text: "picture"},
 		}},
-		{ID: InsideX, Label: "x", Min: -180, Max: 180, Step: 1, Signed: true, PermaKey: "ivx"},
-		{ID: InsideY, Label: "y", Min: -180, Max: 180, Step: 1, Signed: true, PermaKey: "ivy"},
-		{ID: InsideZ, Label: "z", Min: -180, Max: 180, Step: 1, Signed: true, PermaKey: "ivz"},
+		insideAngle(InsideX, "x", "ivx", "ivrx"),
+		insideAngle(InsideY, "y", "ivy", "ivry"),
+		insideAngle(InsideZ, "z", "ivz", "ivrz"),
 	},
 }
 

@@ -1937,6 +1937,8 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .swhidden{display:none;}
 .stepknob.stepnone{pointer-events:none;}
 .knob-fine.finenone{pointer-events:none;}
+/* Too small for a finger, whose tap opens the knob's list under it. */
+.fingers .shaftcap{pointer-events:none;}
 .dmdcell .twoway{display:none;}
 /* One strip height, one readout box: a setting's display is as tall as a
    number's LED, so the legend sits at the same height over every knob. */

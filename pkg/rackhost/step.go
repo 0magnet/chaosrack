@@ -62,6 +62,9 @@ func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool
 		return false, nil
 	}
 	c := &r.ctls[i]
+	if rate := r.angleRate(id); rate != nil && (word == "steprst" || word == "stepknob") {
+		return true, r.angleRateHand(rate, kind, delta < 0)
+	}
 	switch {
 	case word == "rstunder" && kind == "click":
 		return true, r.resetAlone(c)
@@ -151,7 +154,7 @@ func (r *Rack) resetAlone(c *racktui.Control) error {
 // stepped reports whether c has a step to set: a quantity, not a setting. The
 // place in a song has none on the page either (bankStepNone).
 func (r *Rack) stepped(c *racktui.Control) bool {
-	return c.ID != radioPos && !c.IsSelect && !c.IsSwitch && !c.IsText && c.Max > c.Min && c.Step > 0 && r.smallSelector(c) == nil
+	return c.ID != radioPos && !c.IsSelect && !c.IsSwitch && !c.IsText && c.Max > c.Min && c.Step > 0 && r.smallSelector(c) == nil && r.angleRate(c.ID) == nil
 }
 
 // smallSelector is the selector on the small knob of c's cell, in the place of a
@@ -166,7 +169,7 @@ func (r *Rack) smallSelector(c *racktui.Control) *racktui.Control {
 // smallKnobFind notes the pointer in box, among items lo to hi, of selector c that is
 // on a small knob: a selector's knob has no value to find its pointer by.
 func (r *Rack) smallKnobFind(c *racktui.Control, box [4]float64, lo, hi int) {
-	if !c.IsSelect || r.headed(c.ID) || box[2] >= stepKnobUnder {
+	if !(c.IsSelect || attractor.AngleRated(c.ID)) || r.headed(c.ID) || box[2] >= stepKnobUnder {
 		return
 	}
 	for _, i := range r.partsIn(box, lo, hi) {

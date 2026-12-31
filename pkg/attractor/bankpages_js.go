@@ -339,6 +339,43 @@ func (b *bankPager) knobFace(d *ControlDesc) js.Value {
 	readout.Set("inputmode", "decimal")
 	readout.Set("value", shown.Get("value"))
 	top.Call("appendChild", readout)
+	faceReads(slider, shown, readout)
+	wheelNudge(readout, slider, d.Step, d.Min, d.Max)
+
+	first := knobRefresh[d.ID]
+	cell.Call("appendChild", makeKnob(slider, js.Undefined(), d.Inner == nil, false, true))
+	second := knobRefresh[d.ID]
+	knobRefresh[d.ID] = func() {
+		if first != nil {
+			first()
+		}
+		second()
+	}
+	faceReset(cell, d.ID)
+	if d.Inner != nil {
+		angleCell(cell, slider)
+		rate, led := dom.Doc.Call("getElementById", d.Inner.ID), dom.Doc.Call("getElementById", d.Inner.ID+"-led")
+		said := moduleEl("input", "numin u-step", d.Inner.help())
+		said.Set("type", "text")
+		said.Set("inputmode", "decimal")
+		said.Set("value", led.Get("value"))
+		faceReads(rate, led, said)
+		wheelNudge(said, rate, d.Inner.Step, d.Inner.Min, d.Inner.Max)
+		rateRow(cell, d.Inner, rate, said)
+		angleFaces[d.ID] = append(angleFaces[d.ID], readout)
+		standardCell(cell)
+		return cell
+	}
+	cell.Call("appendChild", buildStepField(slider, d.Label))
+	if theirs := of.Call("querySelector", ".u-step"); theirs.Truthy() {
+		stepsJoin(theirs, cell.Call("querySelector", ".u-step"))
+	}
+	standardCell(cell)
+	return cell
+}
+
+// faceReads has readout say what shown does of slider, and take what is typed in it.
+func faceReads(slider, shown, readout js.Value) {
 	dom.On(slider, "input", func(js.Value, []js.Value) any {
 		readout.Set("value", shown.Get("value"))
 		return nil
@@ -348,24 +385,6 @@ func (b *bankPager) knobFace(d *ControlDesc) js.Value {
 		dom.Fire(shown, "change")
 		return nil
 	})
-	wheelNudge(readout, slider, d.Step, d.Min, d.Max)
-
-	first := knobRefresh[d.ID]
-	cell.Call("appendChild", makeKnob(slider, js.Undefined(), true, false, true))
-	second := knobRefresh[d.ID]
-	knobRefresh[d.ID] = func() {
-		if first != nil {
-			first()
-		}
-		second()
-	}
-	faceReset(cell, d.ID)
-	cell.Call("appendChild", buildStepField(slider, d.Label))
-	if theirs := of.Call("querySelector", ".u-step"); theirs.Truthy() {
-		stepsJoin(theirs, cell.Call("querySelector", ".u-step"))
-	}
-	standardCell(cell)
-	return cell
 }
 
 // stepsJoin has two step readouts of one knob say the same.
@@ -392,6 +411,7 @@ func stepsJoin(a, b js.Value) {
 type innerModelCell struct {
 	cell, category, sel, list js.Value
 	last                      map[string]string // each category's model that was on last
+	filled                    string            // the category whose models sel has
 	following                 bool
 }
 
@@ -508,7 +528,8 @@ func (c *innerModelCell) follow() {
 	defer func() { c.following = false }()
 	g := InsideCategory(model)
 	c.last[g] = model
-	if c.category.Get("value").String() != g || c.sel.Get("options").Length() == 0 {
+	if c.filled != g {
+		c.filled = g
 		c.sel.Set("innerHTML", "")
 		for _, m := range InsideModels(g) {
 			optionAdd(c.sel, m, modeLabel(m))

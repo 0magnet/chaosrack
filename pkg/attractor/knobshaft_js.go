@@ -45,6 +45,7 @@ func onKnobCap(knob, e js.Value) bool {
 func knobCapShow(cell js.Value, help string) {
 	c := cell.Call("querySelector", ".knob.knobb .knob-fine")
 	c.Get("classList").Call("remove", "finenone")
+	c.Get("classList").Call("add", "shaftcap")
 	c.Set("title", help)
 }
 

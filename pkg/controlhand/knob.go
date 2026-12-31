@@ -29,10 +29,21 @@ type Knob struct {
 	// rest when let go, both nil but for a knob with an OFF under its range.
 	Notch func(old, v float64) float64
 	Rest  func(v float64) float64
+	// Circle says that it is an angle in degrees, which goes round with the hand.
+	Circle bool
+}
+
+// Circled is v on the circle from lo to hi.
+func Circled(v, lo, hi float64) float64 {
+	w := hi - lo
+	return lo + math.Mod(math.Mod(v-lo, w)+w, w)
 }
 
 // Held is v kept where the knob can go.
 func (k *Knob) Held(v float64) float64 {
+	if k.Circle {
+		return Circled(v, k.Lo, k.Hi)
+	}
 	if k.Lap != nil {
 		return k.Lap(v)
 	}
@@ -44,6 +55,16 @@ func (k *Knob) Held(v float64) float64 {
 func (k *Knob) Nudged(v float64, up, fine bool) float64 {
 	if k.Settings > 0 {
 		return k.settingStepped(v, SelectorWheelStep(up), false)
+	}
+	if k.Circle {
+		by := AngleNotch * 180 / math.Pi
+		if fine {
+			by *= FineRatio
+		}
+		if !up {
+			by = -by
+		}
+		return k.Held(v + by)
 	}
 	to := Nudged(v, k.stepOf(fine), up)
 	if k.Lap == nil && k.Notch != nil {
@@ -116,6 +137,12 @@ func (t *KnobTurn) At(v float64) { t.turned = TurnOf(t.knob.Taper, v, t.knob.Lo,
 // whether that moved it: an encoder waits for a detent.
 func (t *KnobTurn) Turned(v, rad, nowMs float64, fine bool) (float64, bool) {
 	k := &t.knob
+	if k.Circle {
+		if fine || t.fine {
+			rad *= FineRatio
+		}
+		return k.Held(v + rad*180/math.Pi), true
+	}
 	if k.Settings > 0 {
 		t.setting.Add(rad * 180 / math.Pi)
 		to := v

@@ -68,9 +68,9 @@ func (d *dragsCheck) touchesModel(name string) {
 		of    string // the select whose options the list has
 	}{
 		{"upper display", upper, `__cat`}, {"under the upper display", dragsPoint{upper.x, upper.y + h/2 + 3}, `__cat`},
-		{"middle", middle, `__sel`}, {"edge of the knob", dragsPoint{middle.x, middle.y - r + 1.5}, `__sel`},
-		{"lower display", lower, `__sel`}, {"over the lower display", dragsPoint{lower.x, lower.y - h/2 - 3}, `__sel`},
-		{"small knob", small, `__sel`}, {"beside the small knob", dragsPoint{small.x - 2, small.y - sw/2 - 3}, `__sel`},
+		{"middle", middle, `__pick`}, {"edge of the knob", dragsPoint{middle.x, middle.y - r + 1.5}, `__pick`},
+		{"lower display", lower, `__pick`}, {"over the lower display", dragsPoint{lower.x, lower.y - h/2 - 3}, `__pick`},
+		{"small knob", small, `__pick`}, {"beside the small knob", dragsPoint{small.x - 2, small.y - sw/2 - 3}, `__pick`},
 		{"name", d.boxMiddle(`__name`), `__pick`},
 	} {
 		d.wobbleTap(tap.p)

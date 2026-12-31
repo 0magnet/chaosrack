@@ -26,17 +26,20 @@ type insideRack struct {
 	own   insideKnobSet // the model's own
 	frame string        // where FRAME stands
 
-	on      bool
-	model   string
-	quiet   bool // the module moves its own selector
-	stages  gridStages
-	stage   *gridStage
-	view    InsideView // as it was drawn last, and turn too
-	turn    Turn
-	depth   *InsideDepth          // of the picture depthOf, while something asks for it
-	bend    videochain.BendPlaces // of the magnet, for that
-	depthOf int
-	points  [][3]float64 // depthNow's, kept
+	on    bool
+	model string
+	quiet bool // the module moves its own selector
+	// rates are how fast its angles turn by themselves, last at the frame turnedAt.
+	rates    [3]float64
+	turnedAt float64
+	stages   gridStages
+	stage    *gridStage
+	view     InsideView // as it was drawn last, and turn too
+	turn     Turn
+	depth    *InsideDepth          // of the picture depthOf, while something asks for it
+	bend     videochain.BendPlaces // of the magnet, for that
+	depthOf  int
+	points   [][3]float64 // depthNow's, kept
 	// read is the count of the pictures when one was last read back, at readAt.
 	read    int
 	readAt  float64
@@ -85,6 +88,9 @@ func (n *insideRack) page() modulePage {
 	}}
 	for id, at := range n.knobs {
 		out.turned[id] = func(v float64) { *at = float32(v) }
+	}
+	for i, id := range InsideRates {
+		out.turned[id] = func(v float64) { n.rates[i] = v }
 	}
 	return out
 }
@@ -197,11 +203,13 @@ func (n *insideRack) advance() {
 	if !seen && frameNowMs-n.wantedAt > insideWantedMS {
 		if insideSheeted(n.model) && frameNowMs-n.scannedAt <= insideWantedMS {
 			n.at = frameNowMs
+			n.anglesTurn()
 			n.listen()
 		}
 		return
 	}
 	n.at = frameNowMs
+	n.anglesTurn()
 	wide, high := InsideWide, InsideHigh
 	if k := min(float64(gpu.width)/InsideWide, float64(gpu.height)/InsideHigh); k < 1 {
 		wide, high = max(int(InsideWide*k), 1), max(int(InsideHigh*k), 1)
