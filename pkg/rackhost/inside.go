@@ -201,6 +201,9 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	outer := attractor.Turn(poseOf([3]float64{}))
 	if attractor.InsideContains(r.model(), r.value("spect-fill") == "1", r.number) {
 		outer = attractor.Turn(poseOf(r.viewAngle))
+	} else if r.ruttBehindNow() && attractor.InsideContains("ruttetra", false, r.number) {
+		pose, _ := attractor.OpeningPose("ruttetra", false)
+		outer = attractor.TurnOf(pose)
 	}
 	turn := view.Turn(n.model, outer)
 	angles := eulerOf(mat3(turn))

@@ -604,7 +604,7 @@ func syncBankCells() {
 		h.Call("bankShow", parts, model, "Unassigned — "+modeLabel(model)+" has no control in this position.")
 		bankPaging.sync(model)
 	}
-	shaderBankBuild() // the shader BEHIND or on SKIN: its knobs are the rack's
+	backLayerBankBuild() // of what is BEHIND or on SKIN: its knobs are the rack's
 	// The head's switches and readouts follow the same model.
 	syncModelParts(editMode())
 	// What is showing in each position changed, so what each address is,

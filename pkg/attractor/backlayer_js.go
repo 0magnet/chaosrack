@@ -185,12 +185,12 @@ func editMode() string {
 // backLayerModel is BackLayerModel as the rack is set.
 func backLayerModel() string { return BackLayerModel(bgVisual, skin.source) }
 
-// shaderBankBuild builds the Shader model's cells while BEHIND or SKIN
-// shows the shader, so its knobs are controls of the rack (ctl, MIDI, an
-// agent) before a hand ever brings the bank to them.
-func shaderBankBuild() {
-	if bgVisual == "shader" || skin.source == "shader" {
-		bankMaterialize("shader")
+// backLayerBankBuild builds the cells of the Shader or the Rutt-Etra while BEHIND or
+// SKIN shows it, so its knobs are controls of the rack (ctl, MIDI, an agent) before a
+// hand ever brings the bank to them.
+func backLayerBankBuild() {
+	if len(BackLinkParams(bgVisual, skin.source)) > 0 {
+		bankMaterialize(backLayerModel())
 	}
 }
 
@@ -231,7 +231,7 @@ func (b *backLayer) setEditing(on bool) {
 // chooseBackdrop is the MODEL knob while the panel is on the backdrop: a
 // backdrop it can be becomes the backdrop, and anything else is refused.
 func chooseBackdrop(mode string) {
-	if (FlatBackdrop(mode) || mode == "shader") && mode != bgVisual {
+	if BackLayerModel(mode, "") != "" && mode != bgVisual {
 		if bv := dom.Doc.Call("getElementById", "bg-visual"); bv.Truthy() {
 			bv.Set("value", mode)
 			dom.Fire(bv, "change")
@@ -248,7 +248,7 @@ func chooseBackdrop(mode string) {
 // where nothing behind or on the model has controls of its own, and turns
 // off there.
 func onLayerChoice() {
-	shaderBankBuild()
+	backLayerBankBuild()
 	if backLayerModel() == "" {
 		back.setEditing(false)
 	} else if back.editing {

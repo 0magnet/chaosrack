@@ -11,7 +11,7 @@ import (
 
 // The Layers module's BEHIND, natively: a second picture filling the scene
 // behind a model — the spectrogram, the XY scope, the Terminal,
-// the animation, the desk or the camera — so the model floats over it, as
+// the animation, the desk, the camera or the Rutt-Etra — so the model floats over it, as
 // the page paints its backdrop before the model (backdrop_js.go). Water,
 // which the page draws through the finished frame rather than behind it, is
 // not here.
@@ -24,7 +24,7 @@ func fillsScene(key string) bool { return attractor.OnTube(key) || key == "spect
 // choice being the water, or a model that fills the scene itself. Called with r.mu held.
 func (r *Rack) backdrop(key string, w, h int) *image.RGBA {
 	kind := r.value("bg-visual")
-	if kind == "" || kind == "water" || fillsScene(key) {
+	if kind == "" || kind == "water" || fillsScene(key) || kind == "ruttetra" && !attractor.RuttBehindShown(kind, key) {
 		return nil
 	}
 	nowMs := float64(r.sound.now().UnixNano()) / 1e6
@@ -62,6 +62,8 @@ func (r *Rack) backdrop(key string, w, h int) *image.RGBA {
 		}
 	case "camera":
 		return r.camBehind(w, h)
+	case "ruttetra":
+		return r.ruttBehind(of)
 	}
 	return nil
 }

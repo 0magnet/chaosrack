@@ -37,6 +37,14 @@ func (n *insideRack) styleNow() (s traceStyle, shift float32, drift float64) {
 		baseColor: [3]float32{1, 0, 0}, midColor: [3]float32{0, 1, 0}, topColor: [3]float32{0, 0, 1},
 		gradientSource: src, gradientColors: many, gradientFreq: 1,
 	}
+	if insideColored() {
+		defer back.frontIn()()
+	} else if ruttBehindNow() {
+		if _, p := ruttBehindColors(); p != nil {
+			s.baseColor, s.midColor, s.topColor = p.Base, p.Mid, p.Top
+			s.gradientSource, s.gradientColors, s.gradientFreq, shift = p.Source, p.Colors, p.Freq, p.Shift
+		}
+	}
 	if insideColored() && InsideSourced(style.gradientSource) {
 		routed := pmod.applyViewModulation()
 		s.baseColor, s.midColor, s.topColor = style.baseColor, style.midColor, style.topColor

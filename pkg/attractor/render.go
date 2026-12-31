@@ -924,7 +924,7 @@ func setTraceUniforms(advance bool) {
 		if s := stageNow; s != nil {
 			acolor.lut = s.colorsFill()
 		} else {
-			acolor.updateAudioColorLUT(run.selectedMode)
+			acolor.updateAudioColorLUT(tracedModel())
 			kept = acolor.lut
 		}
 		glctx.GL.Call("uniform1fv", gpu.u.audioLUT, acolor.lutToTyped())
@@ -951,7 +951,7 @@ func setTraceUniforms(advance bool) {
 	// than the next one — the same ordering the rainbow period depends on.
 	gpu.u.paletteShift.set1f(float32(gradientShift))
 	// The palette turned with time at DRIFT's rate (palettemod_js.go).
-	advance = advance && !run.paused // a picture that stands still keeps its colors too
+	advance = advance && !run.paused && !rutt.behind // a picture that stands still keeps its colors too
 	if advance {
 		paletteDrift.step(frameNowMs)
 	}
@@ -975,7 +975,7 @@ func setTraceUniforms(advance bool) {
 	// while the spectrum only sometimes moves, the drift is what the eye
 	// picks up. It reads as "the rainbow is cycling", which is precisely
 	// the reading that hides the feature.
-	if run.selectedMode == modelRuttEtra.Key && stageNow == nil {
+	if (run.selectedMode == modelRuttEtra.Key || rutt.behind) && stageNow == nil {
 		rutt.colorsSet()
 	}
 	if advance && RainbowFlows(run.selectedMode, style.gradientSource) {
@@ -1005,6 +1005,14 @@ func setTraceUniforms(advance bool) {
 		gpu.u.gradientColors.set1i(passTint.Colors)
 		gradientEndsSet(passTint.Base, passTint.Mid, passTint.Top)
 	}
+}
+
+// tracedModel is the model whose trace is being drawn.
+func tracedModel() string {
+	if rutt.behind {
+		return modelRuttEtra.Key
+	}
+	return run.selectedMode
 }
 
 // gradientEndsSet puts the colors the two and three color palettes run between

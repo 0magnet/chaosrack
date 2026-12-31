@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/soundraster"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
@@ -206,8 +207,22 @@ func (r *Rack) cameraClose() {
 // frame, or the test picture while CAM is off, and the box they fit in.
 // Called with r.mu held.
 func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
-	c := &r.cam
-	src := int(r.number("gradient-source"))
+	return r.ruttColoredBy(ruttColors{
+		src: int(r.number("gradient-source")), gradient: func() rasterview.Gradient { return r.look().gradient }, inside: r.insideColored(),
+	})
+}
+
+// ruttColors is what the lines are colored by: SRC and its gradient, or with inside the
+// picture, of a model that has those colors.
+type ruttColors struct {
+	src      int
+	gradient func() rasterview.Gradient
+	inside   bool
+}
+
+// ruttColoredBy is ruttFigure in the colors given. Called with r.mu held.
+func (r *Rack) ruttColoredBy(colors ruttColors) (attractor.Figure, [][3]float64) {
+	c, src := &r.cam, colors.src
 	if attractor.RuttListens(r.number) {
 		if c.sound == nil {
 			c.sound = soundraster.New()
@@ -217,13 +232,13 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 		c.soundRead = next
 		c.sound.Hear(attractor.FoldChan(0, l, rt), sampleRate)
 		c.sound.Advance(float64(c.soundClock.frames(r.sound.now())) / 60)
-		scan := r.ruttScan(src, false)
+		scan := r.ruttScan(src, false, colors.gradient)
 		c.lines = *c.sound.Scan(scan, &c.lines)
 		return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, true)
 	}
-	src = attractor.RuttLineSource(src, r.insideColored())
+	src = attractor.RuttLineSource(src, colors.inside)
 	deep, sheet := attractor.RuttDeep(r.number), r.insideSheet()
-	scan := r.ruttScan(src, deep && sheet == nil)
+	scan := r.ruttScan(src, deep && sheet == nil, colors.gradient)
 	if sheet != nil {
 		c.lines = *sheet.Scan(scan, deep, &c.lines)
 	} else {
@@ -232,10 +247,9 @@ func (r *Rack) ruttFigure() (attractor.Figure, [][3]float64) {
 	return attractor.RuttEtraFigure(&c.lines, float64(scan.Displace), src, false)
 }
 
-// ruttScan is the scan the knobs and the Colors module, with SRC at src, ask for, deep one
-// of the depth of the model inside.
-// Called with r.mu held.
-func (r *Rack) ruttScan(src int, deep bool) videoin.RuttEtra {
+// ruttScan is the scan the knobs ask for with SRC at src and its gradient, deep one of the
+// depth of the model inside. Called with r.mu held.
+func (r *Rack) ruttScan(src int, deep bool, gradient func() rasterview.Gradient) videoin.RuttEtra {
 	scan := attractor.RuttEtraOf(r.number)
 	if !attractor.RuttColored(r.number, src) {
 		if n := &r.videoIn.inside; deep && n.on && n.shown != nil {
@@ -254,7 +268,7 @@ func (r *Rack) ruttScan(src int, deep bool) videoin.RuttEtra {
 		m.Left, m.Right = r.sound.window(attractor.RuttPastWindow)
 		c.past.Hear(m, r.number)
 	}
-	scan.Rise = attractor.RuttRise(r.number, src, r.look().gradient, &c.past)
+	scan.Rise = attractor.RuttRise(r.number, src, gradient(), &c.past)
 	return scan
 }
 

@@ -53,12 +53,12 @@ func (p LayerPalette) Map() colormap.Map {
 }
 
 // BackLayerModel is the model Back points the bank at: BEHIND's, where it
-// is a flat backdrop or the shader, else the shader where SKIN wears it,
+// is a flat backdrop, the shader or the Rutt-Etra, else the shader where SKIN wears it,
 // else "". The shader is one, wherever it shows, so its knobs are reached
 // from here whichever layer has it.
 func BackLayerModel(behind, skin string) string {
 	switch {
-	case FlatBackdrop(behind) || behind == "shader":
+	case FlatBackdrop(behind) || behind == "shader" || behind == modelRuttEtra.Key:
 		return behind
 	case skin == "shader":
 		return "shader"
