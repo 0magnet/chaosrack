@@ -76,6 +76,15 @@ while read -r a _; do
   [ -e "dist/$a" ] || gh release delete-asset rolling "$a" --yes
 done < "$old/assets"
 
+# GitHub answers an upload with a 500 now and then.
+upload() {
+  for wait in 10 30 60 0; do
+    ! gh release upload rolling "$@" --clobber || return 0
+    sleep $wait
+  done
+  return 1
+}
+
 # A file the release has already, byte for byte, is left alone. The checksums
 # go last, when every file they name is there.
 set --
@@ -85,5 +94,5 @@ for p in dist/*; do
   [ "$(digest_of "$f")" != "$(sha256sum "$p" | cut -d' ' -f1)" ] || continue
   set -- "$@" "$p"
 done
-[ $# = 0 ] || gh release upload rolling "$@" --clobber
-gh release upload rolling dist/checksums.txt --clobber
+[ $# = 0 ] || upload "$@"
+upload dist/checksums.txt
