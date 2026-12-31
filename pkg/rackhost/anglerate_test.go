@@ -4,6 +4,7 @@ import (
 	"math"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
 )
@@ -73,5 +74,32 @@ func TestTheSmallKnobOfAnAngleIsItsSpeed(t *testing.T) {
 		if got := r.value(attractor.InsideRateY); got != "0" {
 			t.Errorf("its reset leaves %s", got)
 		}
+	}
+}
+
+// However seldom the model inside is drawn, it turns as fast as its speed says.
+func TestTheModelInsideTurnsByTheClock(t *testing.T) {
+	r := newRack(t)
+	now := time.Unix(1000, 0)
+	r.sound.now = func() time.Time { return now }
+	if _, _, _, err := r.LinkLoad("#ruttetra&ivm=globe&ivx=0&ivrx=0.1", false); err != nil {
+		t.Fatal(err)
+	}
+	frame := func() {
+		if _, err := r.SceneFrame(64, 48); err != nil {
+			t.Fatal(err)
+		}
+		r.mu.Lock()
+		r.videoIn.inside.cost = 5 // so that the next picture is due in 20 seconds
+		r.mu.Unlock()
+	}
+	frame()
+	from := r.number("inside-x")
+	for range 60 {
+		now = now.Add(time.Second / 30)
+		frame()
+	}
+	if got, want := r.number("inside-x")-from, 2*0.1*attractor.SpinPerUnit*180/math.Pi; math.Abs(got-want) > 0.2 {
+		t.Errorf("in two seconds it turned %.2f degrees, want %.2f", got, want)
 	}
 }

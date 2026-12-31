@@ -48,7 +48,7 @@ type insideFeed struct {
 	thick   int                   // Display's Line, in its pixels
 	last    float64               // when shown was made, in seconds
 	readAt  float64               // when it was last read
-	// turnedAt is when its angles last turned on unseen.
+	// turnedAt is when its angles last turned on, 0 before they have.
 	turnedAt float64
 	cost     float64 // how long that took
 }
@@ -125,6 +125,7 @@ func (r *Rack) insideSet(id string) (more [][2]string) {
 func (r *Rack) insideSync() bool {
 	n := &r.videoIn.inside
 	if !n.on {
+		n.turnedAt = 0
 		return false
 	}
 	if r.videoIn.camera && r.powered() && r.value(CameraSwitch) == "0" {
@@ -132,12 +133,15 @@ func (r *Rack) insideSync() bool {
 		return false
 	}
 	now := float64(r.sound.now().UnixNano()) / 1e9
+	// By the time gone by, not by the pictures drawn, which may be few.
+	if r.powered() && n.turnedAt != 0 {
+		r.insideAnglesTurn(min(max(now-n.turnedAt, 0), 0.25))
+	}
+	n.turnedAt = now
 	if r.insideAsked() {
 		n.readAt = now
 	}
 	if sheet := n.run.Sheet(); sheet != nil && r.powered() && now-n.readAt > insideUnread {
-		r.insideAnglesTurn(min(max(now-n.turnedAt, 0), 0.25))
-		n.turnedAt = now
 		n.framed(r, attractor.Turn{})
 		n.run.Set(n.knob(r))
 		n.run.Hear(&n.stages.frame)
@@ -150,7 +154,6 @@ func (r *Rack) insideSync() bool {
 	}
 	since := min(max(now-n.last, 1./60), 0.25)
 	n.last = now
-	r.insideAnglesTurn(since)
 	from := time.Now()
 	w, h := r.sceneWide, r.sceneHigh
 	n.thick = attractor.InsideLine(lineWidth(r.look().line, w), attractor.InsideHigh, h)
