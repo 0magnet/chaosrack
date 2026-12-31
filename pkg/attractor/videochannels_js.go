@@ -1,0 +1,215 @@
+//go:build js && wasm && !canvasonly
+
+package attractor
+
+import (
+	"slices"
+	"syscall/js"
+
+	"github.com/0magnet/chaosrack/pkg/dom"
+	"github.com/0magnet/chaosrack/pkg/glctx"
+	"github.com/0magnet/chaosrack/pkg/videodeck"
+)
+
+// The Video bay's channels on the page. The bay's knobs, its monitor and the camera are
+// of one of them. What the others have on plays on here, unheard.
+
+// videoChannelKept is a channel while another is at the knobs.
+type videoChannelKept struct {
+	band, kind string
+	playing    videoPlaying
+	player     videoPlayer
+	media      js.Value // the picture, or undefined for none
+	stream     js.Value // the camera's
+	inside     *insideKept
+}
+
+// insideKept is the model inside of such a channel. It is drawn as the one at the knobs.
+type insideKept struct {
+	scene insideScene
+	model string
+	frame string
+	view  map[string]float32 // the Inside module's knobs
+	own   map[string]float32
+}
+
+type videoChannelRack struct {
+	at      int // the one at the knobs, from 0
+	kept    [VideoChannels]*videoChannelKept
+	canvas  js.Value // the six side by side, and its context
+	ctx     js.Value
+	texture js.Value
+	madeAt  float64
+}
+
+var videoChannels videoChannelRack
+
+// videoCubeChannelKnob is the place of VideoCubeChannel among the model's knobs.
+const videoCubeChannelKnob = 2
+
+// follow has the bay be of the channel that the Video Cube's knob stands at.
+func (r *videoChannelRack) follow() {
+	if run.selectedMode != modelVideoCube.Key || !video.face.Truthy() || !rackPowered() {
+		return
+	}
+	at := int(panelKnobValues(modelVideoCube.Key)[videoCubeChannelKnob]+0.5) - 1
+	if at == r.at || at < 0 || at >= VideoChannels || video.player.coming() {
+		return // one that is on its way has no picture to keep yet
+	}
+	r.kept[r.at] = r.leave()
+	r.at = at
+	if c := r.kept[at]; c != nil {
+		r.kept[at] = nil
+		r.take(c)
+	}
+}
+
+// leave takes what is on away from the knobs, and is it, or nil with nothing on.
+func (r *videoChannelRack) leave() *videoChannelKept {
+	b := &video
+	if b.playing.band == "" {
+		return nil
+	}
+	c := &videoChannelKept{band: b.band, kind: b.kind.Get("value").String(), playing: b.playing}
+	b.player.soundLeave()
+	switch {
+	case insides.on:
+		c.inside = insides.leave()
+		c.media = c.inside.scene.canvas
+	case videoTests.on:
+		c.media = dom.Doc.Call("createElement", "canvas") // as it stands
+		w, h := videoTests.canvas.Get("width"), videoTests.canvas.Get("height")
+		c.media.Set("width", w)
+		c.media.Set("height", h)
+		c.media.Call("getContext", "2d").Call("drawImage", videoTests.canvas, 0, 0)
+	case b.playing.band == videodeck.BandCamera:
+		c.media, c.stream = cam.media, cam.stream
+		cam.stream, cam.given = js.Undefined(), true // or it would be stopped
+	default:
+		c.player, c.media = b.player, b.player.el
+		if c.media.Truthy() && !c.player.still {
+			c.media.Set("muted", true)
+			c.media.Set("loop", b.playing.clip.about == "")
+		}
+		if !b.player.readable {
+			c.media = js.Undefined()
+		}
+		b.player = videoPlayer{opened: b.player.opened + 1, heard: b.player.heard}
+	}
+	b.dialed++
+	pictures.leave()
+	b.player.shut(b)
+	setSwitch(camSwitch, false)
+	b.offShow()
+	return c
+}
+
+// take puts what c has on at the knobs.
+func (r *videoChannelRack) take(c *videoChannelKept) {
+	b := &video
+	b.bandChoose(c.band)
+	if c.band != videodeck.BandTV && c.kind != b.kind.Get("value").String() {
+		b.setQuietly(b.kind, c.kind)
+	}
+	switch {
+	case c.inside != nil:
+		b.show()
+		at := slices.IndexFunc(b.clips(), func(v videoClip) bool { return v.url == c.playing.clip.url })
+		b.play(at)
+		insides.take(c.inside)
+		return
+	case c.playing.band == videodeck.BandTest:
+		b.show()
+		b.play(c.playing.at)
+		return
+	case c.stream.Truthy():
+		cam.on, cam.failed, cam.media, cam.stream = true, false, c.media, c.stream
+		setSwitch(camSwitch, true)
+		b.cameraShown(c.media, c.playing.clip.name)
+		return
+	}
+	heard := b.player.heard
+	b.player, b.playing = c.player, c.playing
+	b.player.heard = heard
+	b.show()
+	b.nameShow(c.playing.clip)
+	b.powerShow(true)
+	b.shown()
+}
+
+// forget lets go of what the others have: a link says what is on.
+func (r *videoChannelRack) forget() {
+	for i, c := range r.kept {
+		if c == nil {
+			continue
+		}
+		if c.stream.Truthy() {
+			camStreamStop(c.stream)
+		}
+		if c.player.el.Truthy() {
+			videoDrop(c.player.el)
+		}
+		c.player.streamStop()
+		if c.player.object != "" {
+			js.Global().Get("URL").Call("revokeObjectURL", c.player.object)
+		}
+		r.kept[i] = nil
+	}
+	r.at = 0
+}
+
+// drawn is the six pictures side by side as a texture, each on its face's part.
+func (r *videoChannelRack) drawn() js.Value {
+	if r.madeAt == frameNowMs && r.texture.Truthy() {
+		glctx.GL.Call("bindTexture", glctx.Types.Texture2D, r.texture)
+		return r.texture
+	}
+	r.madeAt = frameNowMs
+	if !r.canvas.Truthy() {
+		r.canvas = dom.Doc.Call("createElement", "canvas")
+		r.canvas.Set("width", videoChannelSide*3)
+		r.canvas.Set("height", videoChannelSide*2)
+		r.ctx = r.canvas.Call("getContext", "2d", map[string]any{"alpha": false})
+	}
+	r.ctx.Call("fillRect", 0, 0, videoChannelSide*3, videoChannelSide*2)
+	for i, c := range r.kept {
+		media := js.Undefined()
+		switch {
+		case i == r.at && cam.ready():
+			media = pictures.of(&cam)
+			insides.wantedAt = frameNowMs
+		case c != nil:
+			media = c.media
+		}
+		if media.Truthy() {
+			column, row := VideoCubeTile(i)
+			videoChannelPaint(r.ctx, media, column*videoChannelSide, row*videoChannelSide, videoChannelSide)
+		}
+	}
+	canvasTextureBind(&r.texture)
+	webcamUpload(glctx.GL, r.canvas, false)
+	return r.texture
+}
+
+// videoChannelSide is how many pixels across a face's part is.
+const videoChannelSide = 512
+
+// videoChannelPaint draws the middle of media in a square of the canvas: a face is one.
+var videoChannelPaint = videoJS("ctx, media, x, y, side", `
+const w = media.videoWidth || media.naturalWidth || media.width, h = media.videoHeight || media.naturalHeight || media.height;
+if (!w || !h) return;
+const s = Math.min(w, h);
+try { ctx.drawImage(media, (w - s) / 2, (h - s) / 2, s, s, x, y, side, side); } catch (e) {}`)
+
+// advance draws the models inside of the channels that are not at the knobs, for as long
+// as their pictures are on the faces.
+func (r *videoChannelRack) advance() {
+	if videoCubeShows() != VideoCubeChannels || !gpu.ready {
+		return
+	}
+	for i, c := range r.kept {
+		if c != nil && c.inside != nil {
+			insides.keptDraw(c.inside, GridMax+1+i)
+		}
+	}
+}

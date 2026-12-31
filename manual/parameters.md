@@ -142,8 +142,14 @@ Its rings and spokes are the torus's own grid, the rings polygons of as many sid
 
 <!-- key: p.videocube-faces -->
 faces — what the faces of the cube show, with a model as the SOURCE.
-same: the picture on each. cameras: one camera behind each face, all on the model in the middle. window: the model as it would be seen through the faces.
+same: the picture on each. cameras: one camera behind each face, all on the model in the middle. window: the model as it would be seen through the faces. channels: a channel of the Video bay on each, which CHAN picks.
 A video or a station has one side only, and is the same on each.
+
+### chan
+
+<!-- key: p.videocube-channel -->
+channel — which of the six channels of the Video bay SOURCE, KIND, TUNE and the bay's other controls are of. 1 is the front face, 2 the right, 3 the back, 4 the left, 5 the top and 6 the bottom.
+Put something on, turn to the next channel and put on something else: the first plays on. Only the channel you are at is heard, and has the picture's effects.
 
 ### open
 

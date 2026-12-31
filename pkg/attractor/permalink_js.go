@@ -757,6 +757,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 	defer framing.anewLinked()
 	defer effects.sourceHold()()
 	grid.cellsForget()
+	videoChannels.forget()
 	opening.off = !LinkOpens(h)
 	soundView.linked(h)
 	parts := strings.Split(h[1:], "&")

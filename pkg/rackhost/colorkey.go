@@ -68,7 +68,7 @@ func (r *Rack) colorKeyPicture(w, h int) *image.RGBA {
 	knob, table := r.number, &r.color.tables[0]
 	if r.insideColored() && attractor.InsideSourced(src) {
 		n := &r.videoIn.inside
-		model, knob, table = n.model, n.knob(r), &r.color.tables[insideStage]
+		model, knob, table = n.model, n.knob(r), &r.color.tables[n.colorStage()]
 		g.Phase = n.rainbow.turn(0, r.sound.now())
 	}
 	_, tube := r.tubePhosphor()

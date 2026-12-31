@@ -51,7 +51,7 @@ const (
 
 // gridPaths are the cells' own paths.
 type gridPaths struct {
-	cells [GridMax + 1]gridPath // the last is the Inside module's (inside_js.go)
+	cells [GridMax + 1 + VideoChannels]gridPath // the last are of the models inside (inside_js.go, videochannels_js.go)
 	// now is the path being drawn, nil for the shared one, and count how many
 	// of them this frame has.
 	now   *gridPath

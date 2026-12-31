@@ -113,14 +113,16 @@ type sound struct {
 	// stations is the Radio's other bands (tuner.go) and tv the Video bay's TV
 	// (television.go), a bank of one station each.
 	stations, tv songBank
-	air          *songBank  // which of the two was made last
-	loop         *loopBank  // the Looper (looper.go)
-	wander       wanderBank // Wander (wander.go)
-	games        games
-	fx           []float32       // the games' blips, a buffer's worth
-	slow         slowScanVoice   // the Slow scan's, on the same column (slowscan.go)
-	drawn        drawnSoundVoice // the Drawn sound, there too (drawnsound.go)
-	sweep        *roomSweep      // the Measure module's, past the effects (room.go)
+	// videoKept are those of the Video bay's other channels (videochannels.go).
+	videoKept []*songBank
+	air       *songBank  // which of the two was made last
+	loop      *loopBank  // the Looper (looper.go)
+	wander    wanderBank // Wander (wander.go)
+	games     games
+	fx        []float32       // the games' blips, a buffer's worth
+	slow      slowScanVoice   // the Slow scan's, on the same column (slowscan.go)
+	drawn     drawnSoundVoice // the Drawn sound, there too (drawnsound.go)
+	sweep     *roomSweep      // the Measure module's, past the effects (room.go)
 	// touched is a hand having been on the rack, which lets the ball's
 	// blips be heard, as a gesture lets the page's audio start.
 	touched bool

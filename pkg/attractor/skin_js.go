@@ -70,6 +70,8 @@ type skinMeshKey struct {
 	shape string // the Custom model's (ShapeKey)
 	shows int    // what is on the Video Cube's faces, and the turn that depends on
 	turn  Turn
+	// aspect is the shape of the picture there.
+	aspect float64
 }
 
 // skinMeshInputs is what model mode's skin mesh is built from. The skinned
@@ -82,6 +84,10 @@ func skinMeshInputs(mode string) skinMeshKey {
 		k.knobs[1] = float32(panelKnobValues(mode)[1])
 		if k.shows = videoCubeShows(); k.shows == VideoCubeWindow {
 			k.turn = insides.outer()
+		}
+		k.aspect = 1
+		if w, h := cam.size(); h > 0 {
+			k.aspect = float64(w) / float64(h)
 		}
 	case mode == modelTorus.Key:
 		k.knobs = [6]float32{torus.major, torus.minor, torus.stacksF, torus.slicesF, torus.rollPhi}
@@ -162,6 +168,9 @@ func (s *skinSurface) texture(mode string, nowMs float64) (js.Value, float32, bo
 		t, ok := deskModelCanvas()
 		return t, 0, ok
 	case "camera":
+		if mode == modelVideoCube.Key && videoCubeShows() == VideoCubeChannels {
+			return videoChannels.drawn(), 0, true
+		}
 		t, ok := cam.texture()
 		if !ok {
 			if mode == modelVideoCube.Key {
@@ -193,7 +202,7 @@ func (s *skinSurface) buildSkinMesh(mode string) {
 	switch m := ModelOf(mode); {
 	case mode == modelVideoCube.Key:
 		k := skinMeshInputs(mode)
-		mesh := VideoCubeSkin(float64(k.knobs[1]), k.shows, k.turn)
+		mesh := VideoCubeSkin(float64(k.knobs[1]), k.shows, k.turn, k.aspect)
 		verts, idx = mesh.Vertices, mesh.Triangles
 	case mode == modelTorus.Key:
 		verts, idx = torusSkinMesh(torus.major, torus.minor, int(torus.stacksF), int(torus.slicesF), float64(torus.rollPhi))

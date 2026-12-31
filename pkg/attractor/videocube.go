@@ -14,14 +14,20 @@ import (
 const (
 	VideoCubeFaces = "videocube-faces"
 	VideoCubeOpen  = "videocube-open"
+	// VideoCubeChannel is which channel the Video bay's knobs are of.
+	VideoCubeChannel = "videocube-channel"
 )
 
 // The positions of VideoCubeFaces.
 const (
-	VideoCubeSame    = iota // the picture on each face
-	VideoCubeCameras        // a camera behind each, all six on the model inside
-	VideoCubeWindow         // the model inside where it would be seen through them
+	VideoCubeSame     = iota // the picture on each face
+	VideoCubeCameras         // a camera behind each, all six on the model inside
+	VideoCubeWindow          // the model inside where it would be seen through them
+	VideoCubeChannels        // a channel of the Video bay on each
 )
+
+// VideoChannels is how many the Video bay has: one for each face.
+const VideoChannels = VideoCubeSides
 
 // VideoCubeModel is its key.
 const VideoCubeModel = "videocube"
@@ -29,10 +35,11 @@ const VideoCubeModel = "videocube"
 var modelVideoCube = Model{
 	Key: VideoCubeModel, Label: "Video Cube", Class: ClassGeometry, Opens: opens(-25, 35, 0, 1, 0), Skin: true, Solid: true,
 	Lines:   linesVideoCube,
-	Skinned: func(k []float64) geom.Skin { return VideoCubeSkin(k[1], VideoCubeSame, turnIdentity) },
+	Skinned: func(k []float64) geom.Skin { return VideoCubeSkin(k[1], VideoCubeSame, turnIdentity, 1) },
 	Knobs: []ModelKnob{
-		modelDial(VideoCubeFaces, "faces", VideoCubeCameras, []string{"same", "cameras", "window"}, []string{"same", "cams", "wind"}),
+		modelDial(VideoCubeFaces, "faces", VideoCubeCameras, []string{"same", "cameras", "window", "channels"}, []string{"same", "cams", "wind", "chan"}),
 		modelKnob(VideoCubeOpen, "open", 0, 0, 1, 0.01),
+		{ID: VideoCubeChannel, Label: "chan", Min: 1, Max: VideoChannels, Step: 1, Def: 1, Quiet: true, Unlinked: true, Unswept: true},
 	},
 }
 
@@ -121,15 +128,29 @@ func VideoCubeFit(fit GridModelFit) GridModelFit {
 // VideoCubeShows is what the faces of model have: the position of its knob, or the same
 // on each where there is no model inside to look at.
 func VideoCubeShows(model string, inside bool, knob func(id string) float64) int {
-	if model != modelVideoCube.Key || !inside {
+	if model != modelVideoCube.Key {
 		return VideoCubeSame
 	}
-	return knobInt(knob(VideoCubeFaces))
+	shows := knobInt(knob(VideoCubeFaces))
+	if !inside && shows != VideoCubeChannels {
+		return VideoCubeSame
+	}
+	return shows
+}
+
+// VideoCubeLine is how many times as wide a model inside has its lines for shows: a
+// face has the whole picture at less than half its size, where thin ones fade.
+func VideoCubeLine(model string, shows int) int {
+	if model == modelVideoCube.Key && shows != VideoCubeCameras {
+		return 2
+	}
+	return 1
 }
 
 // VideoCubeSkin is the faces with the cube opened by open and shows on them. turn is how
-// the cube is seen, which only VideoCubeWindow is of.
-func VideoCubeSkin(open float64, shows int, turn Turn) (out geom.Skin) {
+// the cube is seen, which only VideoCubeWindow is of. aspect is the picture's shape: a
+// face has the middle of one that is the same on each.
+func VideoCubeSkin(open float64, shows int, turn Turn, aspect float64) (out geom.Skin) {
 	cube, parts := videoCubeOpened(open), 1
 	if shows == VideoCubeWindow {
 		parts = 12 // a picture is straight on a triangle only as it is seen
@@ -141,7 +162,10 @@ func VideoCubeSkin(open float64, shows int, turn Turn) (out geom.Skin) {
 				u, v := float64(i)/float64(parts), float64(j)/float64(parts)
 				p := cube.place(face, 2*u-1, 2*v-1)
 				switch shows {
-				case VideoCubeCameras:
+				case VideoCubeSame:
+					u = 0.5 + (u-0.5)*min(1, 1/aspect)
+					v = 0.5 + (v-0.5)*min(1, aspect)
+				case VideoCubeCameras, VideoCubeChannels:
 					// Half a pixel in, or the next camera's is seen along the edge.
 					const insetU, insetV = 1.5 / InsideWide, 1. / InsideHigh
 					column, row := VideoCubeTile(face)

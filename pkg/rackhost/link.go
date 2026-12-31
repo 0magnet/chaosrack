@@ -50,6 +50,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 	r.backLinkBegin(part, merge)
 	if !merge && part != attractor.LookPartSound {
 		r.insideKnobsReset()
+		r.videoChannelsForget()
 	}
 	r.mu.Unlock()
 	byKey, defaults := r.linkKeys()

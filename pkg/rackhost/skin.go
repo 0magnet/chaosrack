@@ -87,6 +87,9 @@ func (r *Rack) skinCamera(key string) *videoin.Frame {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.videoChannelsShown() {
+		return r.videoChannelsSheet(r.camFrame())
+	}
 	return r.camPicture()
 }
 

@@ -56,7 +56,7 @@ func (r *Rack) LinkNow() string {
 		say(attractor.LinkMixer, v)
 	}
 	for _, id := range r.lookParams(model) {
-		if _, keyed := byKey["p."+id]; keyed {
+		if _, keyed := byKey["p."+id]; keyed || id == attractor.VideoCubeChannel {
 			continue
 		}
 		if c, ok := r.byID[id]; ok && !linkSame(r.ctls[c].Value, r.calib[id]) {

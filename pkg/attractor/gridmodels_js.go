@@ -46,6 +46,7 @@ type gridStages struct {
 	at      float64 // the frame the sound was last taken in
 	cursor  int
 	strikes int
+	seconds float64 // how long that frame is
 	fresh   [4][]float32
 	// inside has them be what the picture can have (NewInsideModel).
 	inside bool
@@ -57,6 +58,14 @@ var stages = gridStages{cursor: tapUnjoined}
 // starts from what is heard now.
 const gridStagesRestMS = 1000
 
+// secondsNow is how long the frame is, for each of the models inside that are drawn in it.
+func (g *gridStages) secondsNow() float64 {
+	if run.paused {
+		return 0
+	}
+	return g.seconds
+}
+
 // frameBegin takes the frame's sound and keys, once for every cell.
 func (g *gridStages) frameBegin() {
 	f := &g.frame
@@ -67,6 +76,7 @@ func (g *gridStages) frameBegin() {
 			seconds = 1.0 / 60
 		}
 		g.at = frameNowMs
+		g.seconds = seconds
 		f.Seconds, f.Now, f.Rate = seconds, clockNow(), takensSourceRate()
 		if g.fresh[0] == nil {
 			for c := range g.fresh {

@@ -27,27 +27,28 @@ type insideRack struct {
 	own   insideKnobSet // the model's own
 	frame string        // where FRAME stands
 
+	insideScene
+
 	on    bool
 	model string
 	quiet bool // the module moves its own selector
+	path  int  // the place of its path (gridPaths.cells)
+	// kept are where the model's own knobs stand while it is not the one at the knobs.
+	kept map[string]float32
 	// rates are how fast its angles turn by themselves, last at the frame turnedAt.
 	rates    [3]float64
 	turnedAt float64
 	clock    TurtleCycle
 	stages   gridStages
-	stage    *gridStage
-	view     InsideView // as it was drawn last, and turn too
-	turn     Turn
 	depth    *InsideDepth          // of the picture depthOf, while something asks for it
 	bend     videochain.BendPlaces // of the magnet, for that
 	depthOf  int
 	points   [][3]float64 // depthNow's, kept
 	// read is the count of the pictures when one was last read back, at readAt.
-	read    int
-	readAt  float64
-	at      float64 // the frame of the page the picture is of
-	rainbow float32
-	made    int // counts the pictures
+	read   int
+	readAt float64
+	at     float64 // the frame of the page the picture is of
+	made   int     // counts the pictures
 	// wantedAt is the frame in which something last read the picture.
 	wantedAt float64
 	// scannedAt is the frame in which the Rutt-Etra last had its lines from the levels.
@@ -56,15 +57,24 @@ type insideRack struct {
 	pixelsAt, reliefAt float64
 	pixels             insidePixels
 
-	canvas, ctx js.Value
-	under       insideCorner // what was in the corner
-	glow        insideCorner // the last picture, while the XY Scope's GLOW is up
+	under insideCorner // what was in the corner
 
 	kinds, kind string // KIND as the other bands have it
 	kindsKept   bool
 }
 
+// insideScene is a model inside as it runs, and the canvas that has its picture.
+type insideScene struct {
+	stage       *gridStage
+	view        InsideView // as it was drawn last, and turn too
+	turn        Turn
+	rainbow     float32
+	canvas, ctx js.Value
+	glow        insideCorner // the last picture, while the XY Scope's GLOW is up
+}
+
 var insides = insideRack{
+	path:   GridMax,
 	stages: gridStages{cursor: tapUnjoined, inside: true}, frame: insideByRack,
 	knobs: func() map[string]*float32 {
 		out := map[string]*float32{}
@@ -218,6 +228,14 @@ func (n *insideRack) advance() {
 		wide, high = max(int(InsideWide*k), 1), max(int(InsideHigh*k), 1)
 	}
 	n.under.keep(wide, high)
+	n.paint(wide, high)
+	n.made++
+	n.pixels.ask(n, wide, high)
+	n.underBack(wide, high)
+}
+
+// paint draws the model in the corner and copies that to its canvas.
+func (n *insideRack) paint(wide, high int) {
 	n.draw(wide, high)
 	if n.glowKeep() > 0 {
 		n.glow.keep(wide, high)
@@ -225,9 +243,65 @@ func (n *insideRack) advance() {
 		n.glow.wide = 0
 	}
 	n.ctx.Call("drawImage", glctx.Canvas, 0, gpu.height-high, wide, high, 0, 0, InsideWide, InsideHigh)
-	n.made++
-	n.pixels.ask(n, wide, high)
+}
+
+// leave takes the model away from the module, to be drawn by keptDraw.
+func (n *insideRack) leave() *insideKept {
+	k := &insideKept{scene: n.insideScene, model: n.model, frame: n.frame, view: map[string]float32{}, own: map[string]float32{}}
+	for id, at := range n.knobs {
+		k.view[id] = *at
+	}
+	if n.own.model == n.model {
+		k.own = n.own.now()
+	}
+	n.insideScene = insideScene{}
+	return k
+}
+
+// take puts a model that was taken away at the module's knobs again.
+func (n *insideRack) take(k *insideKept) {
+	n.insideScene = k.scene
+	video.faceShow(n.canvas)
+	cam.givePattern(n.canvas)
+	for id, v := range k.view {
+		setParamSlider(id, float64(v))
+	}
+	setSelect(InsideFrame, k.frame)
+	for id, v := range k.own {
+		setParamSlider(InsideKnobPrefix+id, float64(v))
+	}
+}
+
+// keptDraw draws k's picture for this frame, its path at place path.
+func (n *insideRack) keptDraw(k *insideKept, path int) {
+	was := *n
+	n.insideScene, n.model, n.frame, n.path, n.kept = k.scene, k.model, k.frame, path, k.own
+	n.knobs = map[string]*float32{}
+	for id, v := range k.view {
+		n.knobs[id] = &v
+	}
+	wide, high := InsideWide, InsideHigh
+	if s := min(float64(gpu.width)/InsideWide, float64(gpu.height)/InsideHigh); s < 1 {
+		wide, high = max(int(InsideWide*s), 1), max(int(InsideHigh*s), 1)
+	}
+	n.under.keep(wide, high)
+	n.paint(wide, high)
 	n.underBack(wide, high)
+	k.scene = n.insideScene
+	stages, under := n.stages, n.under
+	*n = was
+	n.stages, n.under = stages, under
+}
+
+// knobsNow is where the model's own knobs stand, or nil while they are another's.
+func (n *insideRack) knobsNow() map[string]float32 {
+	switch {
+	case n.kept != nil:
+		return n.kept
+	case n.own.model == n.model:
+		return n.own.now()
+	}
+	return nil
 }
 
 // turtleCycle is the CYCLE of a Turtle inside, which turns that Turtle's MOD.
@@ -301,8 +375,7 @@ func (n *insideRack) viewNow() InsideView {
 		}
 		return float64(*n.knobs[id])
 	}, n.frame)
-	if n.own.model == n.model {
-		knobs := n.own.now()
+	if knobs := n.knobsNow(); knobs != nil {
 		v.Knob = func(id string) float64 { return float64(knobs[id]) }
 	}
 	return v
@@ -375,7 +448,7 @@ func (n *insideRack) draw(wide, high int) {
 	}()
 
 	gpu.drawMode = t.LineStrip
-	gpu.lineWidthSet(InsideLine(lineWas, high, gpu.height))
+	gpu.lineWidthSet(InsideLine(lineWas, high, gpu.height) * VideoCubeLine(run.selectedMode, videoCubeShows()))
 	uploadSwatches()
 	setViewport([4]int{0, 0, wide, high})
 	view.initDist, view.snug, view.defaultDist, view.panX, view.panY, view.cellScale = insidePerspective, 0, insidePerspective, 0, 0, 0
@@ -397,11 +470,12 @@ func (n *insideRack) draw(wide, high int) {
 
 	n.stages.frameBegin()
 	n.stages.frame.Picture, n.stages.frame.Cells = InsideNoPicture, 1
+	n.stages.frame.Seconds = n.stages.secondsNow()
 	n.stage.modelSet(n.model)
 	if sheet := n.stage.run.Sheet(); sheet != nil {
 		sheet.ColorsSet(colors)
 	}
-	pass := gridStagePass{path: GridMax, aspect: float64(wide) / float64(high), turned: true, sized: n.view.Fit}
+	pass := gridStagePass{path: n.path, aspect: float64(wide) / float64(high), turned: true, sized: n.view.Fit}
 	switch shows {
 	case VideoCubeCameras:
 		n.camerasDraw(pass, wide, high)
@@ -479,12 +553,10 @@ func (n *insideRack) knobsApply() (undo func()) {
 		v  float32
 	}
 	var was []kept
-	if n.own.model == n.model {
-		for id, v := range n.own.now() {
-			if at := cellParam(n.model, id); at != nil {
-				was = append(was, kept{at, *at})
-				*at = v
-			}
+	for id, v := range n.knobsNow() {
+		if at := cellParam(n.model, id); at != nil {
+			was = append(was, kept{at, *at})
+			*at = v
 		}
 	}
 	return func() {

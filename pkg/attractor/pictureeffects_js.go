@@ -128,9 +128,11 @@ func (p *pictureRack) keyed() bool { return p.media.Truthy() && p.as.Keyed() }
 // frame has a test pattern go on, and keeps the monitor's picture up while an effect
 // is on, whoever reads it. With the monitor off it is made only for who does.
 func (p *pictureRack) frame() {
+	videoChannels.follow()
 	videoTests.advance()
 	colorsModelFollow()
 	insides.advance()
+	videoChannels.advance()
 	switch {
 	case !cam.ready():
 		p.leave()

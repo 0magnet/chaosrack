@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"cmp"
 	"image"
 	"image/draw"
 	"slices"
@@ -39,6 +40,7 @@ type insideFeed struct {
 	made  uint64
 	asked bool // something has read shown since the last frame
 
+	stage   int // the place of its colors, 0 for insideStage
 	stages  gridStages
 	run     *attractor.GridModel
 	path    gridPath
@@ -55,6 +57,9 @@ type insideFeed struct {
 	cost     float64 // how long that took
 	clock    attractor.TurtleCycle
 }
+
+// colorStage is the place of the model's colors.
+func (n *insideFeed) colorStage() int { return cmp.Or(n.stage, insideStage) }
 
 // insideUnread is for how long, in seconds, a flat picture is still drawn after it was
 // last read. Then it is only listened for, and the Rutt-Etra has its lines from that.
@@ -161,9 +166,7 @@ func (r *Rack) insideSync() bool {
 	since := min(max(now-n.last, 1./60), 0.25)
 	n.last = now
 	from := time.Now()
-	w, h := r.sceneWide, r.sceneHigh
-	// The rack over the view leaves a strip of it, whose height says nothing of the lines.
-	n.thick = attractor.InsideLine(lineWidth(r.look().line, w), attractor.InsideHigh, max(h, w/2))
+	n.thick = r.insideThick()
 	f := n.draw(r, since)
 	n.cost = time.Since(from).Seconds()
 	if f == nil {
@@ -176,6 +179,14 @@ func (r *Rack) insideSync() bool {
 	f.Seq = insideSeqs + n.made
 	n.shown = f
 	return true
+}
+
+// insideThick is how many pixels across a model inside has Display's Line.
+func (r *Rack) insideThick() int {
+	w, h := r.sceneWide, r.sceneHigh
+	// The rack over the view leaves a strip of it, whose height says nothing of the lines.
+	return attractor.InsideLine(lineWidth(r.look().line, w), attractor.InsideHigh, max(h, w/2)) *
+		attractor.VideoCubeLine(r.model(), attractor.VideoCubeShows(r.model(), true, r.number))
 }
 
 // insideAsked reports whether the picture has been read since it was last asked.
@@ -262,7 +273,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	c := &r.color
 	model, w, left, right := c.model, c.w, c.l, c.r
 	c.model, c.w, c.l, c.r = n.model, sound[0], sound[1], sound[2]
-	fig = r.audioColored(fig, &o.Gradient, src, insideStage)
+	fig = r.audioColored(fig, &o.Gradient, src, n.colorStage())
 	c.model, c.w, c.l, c.r = model, w, left, right
 	look := sceneLook{line: float64(n.thick)}
 	fig, o = look.dotted(fig, o, figureEachFrame(n.model), false)
@@ -337,7 +348,7 @@ func (n *insideFeed) figure(r *Rack, knob func(id string) float64, turn attracto
 	}
 	if n.run == nil {
 		n.run = attractor.NewInsideModel(n.model)
-		r.color.tables[insideStage] = attractor.NewAudioColor()
+		r.color.tables[n.colorStage()] = attractor.NewAudioColor()
 	}
 	n.framed(r, turn)
 	n.run.Set(knob)

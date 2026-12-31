@@ -257,6 +257,13 @@ func (b *videoBay) arrived() {
 		}
 		b.playing.from = 0
 	}
+	b.shown()
+}
+
+// shown gives the picture on the monitor to the models, and its sound to the air.
+func (b *videoBay) shown() {
+	p := &b.player
+	b.faceShow(p.el)
 	// Brave 156 lets the picture of an HLS stream like that be read, but gives no sound.
 	p.readable = !(p.bare && b.playing.clip.address) && videoReadable(p.el).Bool()
 	switch {

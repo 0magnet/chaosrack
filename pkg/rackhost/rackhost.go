@@ -246,16 +246,18 @@ type Rack struct {
 	rainbow paletteDriftClock
 	// cam is CAM's camera (camera.go).
 	cam         camFeed
-	pictureCalm videochain.Calm  // how fast its levels swing (pictureeffects.go)
-	videoIn     videoFeed        // the Video bay's picture (video.go)
-	tuner       radioTuner       // the Radio's stations (tuner.go)
-	television  television       // the Video bay's (television.go)
-	loader      loader           // LOAD (load.go)
-	dropping    sync.Mutex       // held while dropped files are taken (drop.go)
-	midi        midiInput        // MIDI (midi.go)
-	videoScopes videoScopeBank   // the scopes on it (videoscopes.go)
-	slow        slowScanReceiver // what the Slow scan receives (slowscan.go)
-	scanimate   scanimateView
+	pictureCalm videochain.Calm // how fast its levels swing (pictureeffects.go)
+	videoIn     videoFeed       // the Video bay's picture (video.go)
+	// videoChannels are what its other channels have on (videochannels.go).
+	videoChannels videoChannelRack
+	tuner         radioTuner       // the Radio's stations (tuner.go)
+	television    television       // the Video bay's (television.go)
+	loader        loader           // LOAD (load.go)
+	dropping      sync.Mutex       // held while dropped files are taken (drop.go)
+	midi          midiInput        // MIDI (midi.go)
+	videoScopes   videoScopeBank   // the scopes on it (videoscopes.go)
+	slow          slowScanReceiver // what the Slow scan receives (slowscan.go)
+	scanimate     scanimateView
 	// turtleAim is what the Turtle's VIEW last turned the scene for, and
 	// poseTo the pose it asks for, taken by the next Scene (turtleview.go).
 	turtleAim turtleAim

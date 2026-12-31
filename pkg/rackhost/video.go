@@ -290,6 +290,12 @@ func (s *sound) airTake(n int) bool {
 	if s.stations.playing() {
 		s.air = &s.stations
 	}
+	for _, b := range s.videoKept {
+		b.rest(s.nowMS())
+		if b.on {
+			b.pass(s.nowMS(), n)
+		}
+	}
 	for _, b := range []*songBank{&s.video, &s.tv} {
 		switch {
 		case b.playing() && !b.mute && !b.pictureOn():
@@ -319,7 +325,9 @@ func (b *songBank) pass(now float64, n int) {
 // one before. Its picture is the camera's, so CAM is on with it, and a hand that
 // turns CAM off turns the video off. Called with r.mu held, once a frame.
 func (r *Rack) videoSync() {
+	r.videoChannelsFollow()
 	r.colorsModelFollow()
+	r.videoChannelsAdvance()
 	test := r.videoTestSync() || r.insideSync()
 	test = r.televisionSync() || test
 	test = r.screenSync() || test
@@ -330,16 +338,7 @@ func (r *Rack) videoSync() {
 	if v.camera && b.on && r.value(CameraSwitch) == "0" {
 		b.stop()
 	}
-	on, starts, name := b.on && b.failed == nil, b.starts, ""
-	at := 0.0
-	if on {
-		name = b.names[b.at]
-		if length, start := b.song.Length(); length > 0 {
-			at = start + float64(b.taken)/sampleRate
-		} else if b.from > 0 {
-			on = false // until its length says where that is
-		}
-	}
+	on, starts, name, at := b.pictureWanted()
 	playing := b.on || test
 	s.mu.Unlock()
 
@@ -369,6 +368,26 @@ func (r *Rack) videoSync() {
 	if !on || v.on && v.starts == starts || v.open == nil {
 		return
 	}
+	c.pictureOpen(v, starts, name, at)
+}
+
+// pictureWanted is the video whose picture goes with the sound on, the start it is of,
+// and where it begins, in seconds. Called with the sound's lock held.
+func (b *songBank) pictureWanted() (on bool, starts int, name string, at float64) {
+	if on = b.on && b.failed == nil; !on {
+		return on, b.starts, "", 0
+	}
+	if length, start := b.song.Length(); length > 0 {
+		at = start + float64(b.taken)/sampleRate
+	} else if b.from > 0 {
+		on = false // until its length says where that is
+	}
+	return on, b.starts, b.names[b.at], at
+}
+
+// pictureOpen opens the picture of name for v, at seconds into it. Called with the
+// camera's lock held.
+func (c *camFeed) pictureOpen(v *videoFeed, starts int, name string, at float64) {
 	v.on, v.starts = true, starts
 	open := v.open
 	go func() { // ffmpeg takes a moment to say what the picture is

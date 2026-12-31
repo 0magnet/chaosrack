@@ -52,7 +52,7 @@ func TestTheVideoCubeFoldsAndOpens(t *testing.T) {
 // it goes through, whichever way the cube is turned.
 func TestTheVideoCubeAsAWindow(t *testing.T) {
 	turn := TurnOf([3]float64{-0.4, 0.6, 0.1})
-	skin := VideoCubeSkin(0, VideoCubeWindow, turn)
+	skin := VideoCubeSkin(0, VideoCubeWindow, turn, 1)
 	eye := InsideEye * videoCubeSpan
 	for i := 0; i+4 < len(skin.Vertices); i += 5 {
 		v := skin.Vertices[i : i+5]
