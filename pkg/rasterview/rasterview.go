@@ -9,7 +9,6 @@ package rasterview
 
 import (
 	"image"
-	"image/color"
 	"math"
 	"slices"
 	"sync"
@@ -223,22 +222,8 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 
 	// A line LineWidth across is a square brush that wide, centered on it.
 	brush := max(v.LineWidth, 1)
-	off := (brush - 1) / 2
-	set := func(x, y int, c [3]float32) {
-		px := color.RGBA{
-			uint8(clamp01(c[0]) * 255),
-			uint8(clamp01(c[1]) * 255),
-			uint8(clamp01(c[2]) * 255),
-			255,
-		}
-		for by := y - off; by < y-off+brush; by++ {
-			for bx := x - off; bx < x-off+brush; bx++ {
-				if bx >= b.Min.X && by >= b.Min.Y && bx < b.Max.X && by < b.Max.Y {
-					dst.SetRGBA(bx, by, px)
-				}
-			}
-		}
-	}
+	pen := brushOf(dst, brush)
+	defer pen.lift()
 
 	// DDA over each segment, color interpolated between endpoints.
 	for i := 0; i+1 < len(indices); i += 2 {
@@ -262,13 +247,13 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 			for k := range 3 {
 				c[k] = cr[a][k] + float32(t)*(cr[bIdx][k]-cr[a][k])
 			}
-			set(int(px[a]+dx*t), int(py[a]+dy*t), c)
+			pen.put(int(px[a]+dx*t), int(py[a]+dy*t), c)
 		}
 	}
 	if indices == nil {
 		for i := max(v.Points[0], 0); i < min(v.Points[1], n); i++ {
 			if p.v.Cut.Keeps(placed.depth[i]) {
-				set(int(px[i]), int(py[i]), cr[i])
+				pen.put(int(px[i]), int(py[i]), cr[i])
 			}
 		}
 	}
