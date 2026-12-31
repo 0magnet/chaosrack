@@ -17,7 +17,8 @@ The Player module leads the bay after the Matrix, in the generators.
 - **POS** shows where the file is, as minutes and seconds.
 - **Stop** stops it and puts it back at the start.
 - **Load**, on the page, opens a file picker, and dropping a `.mid` file anywhere
-  on the page loads and plays it too. The native rack loads with `--midi`.
+  on the page, or on the Gio window on X11, loads and plays it too. The native rack also
+  loads with `--midi`.
 
 Natively, `--midi FILE` loads a file and plays it as the rack starts:
 

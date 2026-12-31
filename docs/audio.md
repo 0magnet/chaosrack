@@ -102,8 +102,8 @@ so. WAV songs play without it.
   marks as adult is out whatever ALL says ([camera.md](camera.md#the-video-bay)).
 - `--page-links` has FIND play web pages, as it does for `chaosrack serve`.
 - LOAD opens the desktop's own file chooser, through xdg-desktop-portal on Linux. Where
-  there is none, `--music` and `--videos` name folders. Files cannot be dropped on the
-  window.
+  there is none, `--music` and `--videos` name folders. On X11, files and folders dropped
+  on the Gio window load as ones dropped on the page do. A file is known by its ending there.
 
 A rack that draws its own panel in a browser (`/canvas/`, `/gio/`) has no ffmpeg. Its
 dial shows the stations and says that they play on the page.

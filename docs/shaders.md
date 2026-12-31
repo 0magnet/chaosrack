@@ -21,8 +21,8 @@ and the Gio window draw it alike.
 To load a shader:
 
 - drop a `.fs`, `.frag`, `.glsl`, `.isf`, a Shadertoy `.json` export or a
-  Synesthesia scene (below) on the page (a `.json` is taken as a key sheet while a
-  scene plays);
+  Synesthesia scene (below) on the page, or on the Gio window on X11 (a page takes a
+  `.json` as a key sheet while a scene plays);
 - link one: `?shader=https://…/thing.fs`, or `?shader=plasma` for a carried one;
 - `chaosrack serve --shader thing.fs` serves it and prints the link;
 - `chaosrack gio start --shader thing.fs` opens the Gio window on it, and
@@ -278,7 +278,7 @@ reads it from the public SSF documentation
 
 To load one:
 
-- drop the folder, or a `.zip` of it, on the page, or drop its `main.glsl`
+- drop the folder, or a `.zip` of it, on the page or, on X11, on the Gio window, or drop its `main.glsl`
   together with `scene.json` (and `script.js`);
 - `chaosrack serve --shader NAME.synScene` serves the folder and prints the
   link, which ends in `/main.glsl`; `?shader=https://…/NAME.synScene/`
