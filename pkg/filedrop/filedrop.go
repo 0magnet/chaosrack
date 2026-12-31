@@ -237,8 +237,15 @@ func refusal(name string) error {
 	return fmt.Errorf("%s: %s", filepath.Base(name), why)
 }
 
-// cause is err without the path in it, which is too long for the status line.
+// cause is err in a few words, the same on every system, and without the path in it,
+// which is too long for the status line.
 func cause(err error) error {
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return errors.New("no such file")
+	case errors.Is(err, fs.ErrPermission):
+		return fs.ErrPermission
+	}
 	var at *fs.PathError
 	if errors.As(err, &at) {
 		return at.Err
