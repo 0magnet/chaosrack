@@ -160,6 +160,11 @@ type LoudnessResult struct {
 	OK         bool    // enough audio for the integrated number to mean anything
 }
 
+// LoudnessSilent is the reading of a meter that has heard nothing.
+func LoudnessSilent() LoudnessResult {
+	return LoudnessResult{Momentary: LoudnessFloor, ShortTerm: LoudnessFloor, Integrated: LoudnessFloor, TruePeak: LoudnessFloor}
+}
+
 // LoudnessMeter accumulates the blocks the four numbers are made of.
 //
 // It keeps the mean square of the last 3 s of 100 ms blocks, which the short

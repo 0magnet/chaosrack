@@ -97,10 +97,7 @@ func NewLoudnessReadout() *LoudnessReadout {
 	return l
 }
 
-func (l *LoudnessReadout) clear() {
-	f := meters.LoudnessFloor
-	l.res = meters.LoudnessResult{Momentary: f, ShortTerm: f, Integrated: f, TruePeak: f}
-}
+func (l *LoudnessReadout) clear() { l.res = meters.LoudnessSilent() }
 
 // Add takes in a stereo stretch at sample rate sr, newest last.
 func (l *LoudnessReadout) Add(left, right []float32, sr int) {

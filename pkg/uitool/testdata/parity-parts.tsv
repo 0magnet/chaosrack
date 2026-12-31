@@ -1,2 +1,5 @@
 # The words and tiles that may differ more than parityPartLimit (parityparts.go):
 # the part as parts.tsv has it, its limit and why, tab separated.
+panel tile	1.0	the Console's BUILD switch, which is the page's alone: it turns to the TinyGo build
+panel word "off"	0.9	the Video bay says that ffmpeg is missing where it is, as on GitHub's machines
+panel word "-----.-"	0.8	the Counter has dashes until sound comes, and 0 once silence was counted

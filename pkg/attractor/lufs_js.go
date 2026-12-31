@@ -46,6 +46,7 @@ var lufs = loudness{
 	periodMs: 200,
 	cursor:   tapUnjoined,
 	target:   -23,
+	res:      meters.LoudnessSilent(),
 }
 
 // tick drains the tap into the meter and updates the readouts on its own
@@ -116,10 +117,7 @@ func (l *loudness) wireLoudnessModule() {
 			if l.meter != nil {
 				l.meter.Reset(l.meter.SampleRate())
 			}
-			l.res = meters.LoudnessResult{
-				Momentary: meters.LoudnessFloor, ShortTerm: meters.LoudnessFloor,
-				Integrated: meters.LoudnessFloor, TruePeak: meters.LoudnessFloor,
-			}
+			l.res = meters.LoudnessSilent()
 			l.showLoudness()
 			return nil
 		})
