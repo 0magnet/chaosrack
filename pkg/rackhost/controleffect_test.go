@@ -198,6 +198,8 @@ var unfelt = []struct {
 	{"radio-pos radio-loop radio-shuffle", "plays the songs of --music, and there are none", false},
 	{"video-pos video-loop video-sound video-power", "plays the videos of --videos, and there are none", false},
 	{"video-monitor", "shows what the Video has on, and nothing is", false},
+	{"inside-mouse", "says which model a hand on the scene has (insidehand_test.go)", false},
+	{"videocube-channel", "says which channel the Video bay is at, and the faces keep theirs (videochannels_test.go)", false},
 	{"video-all", "chooses among the TV stations, whose list is not asked for here (stations_test.go)", false},
 	{"rec-region-sw rec-sw", "waits for a drag on the scene, or starts a take, which writes a file (recordregion_test.go)", false},
 	{"room-level room-cal room-do-load", "is for a press of MEASURE and its microphone (room_test.go)", false},
@@ -369,7 +371,7 @@ var trialRules = []trialRule{
 	{"scope3-", trial{sets: scopeSets("scope3", "0")}},
 	{"scope4-", trial{sets: scopeSets("scope4", "0")}},
 	// The Video scopes, and the two of them that are models.
-	{"inside-model inside-size inside-frame inside-x inside-y inside-z inside-rate-x inside-rate-y inside-rate-z", trial{model: "ruttetra", mute: true, sets: []string{"inside-model", "globe", "rotation-controls-y", "0.5"}, size: 20}},
+	{"inside-model inside-size inside-frame inside-pos-x inside-pos-y inside-x inside-y inside-z inside-rate-x inside-rate-y inside-rate-z", trial{model: "ruttetra", mute: true, sets: []string{"inside-model", "globe", "rotation-controls-y", "0.5"}, size: 20}},
 	{"vsc-level vsc-rate", trial{model: "ruttetra", mute: true, sets: []string{"video-band", "TEST", "video-power", "1", "vsc-rate", "0.5"}, size: 20}},
 	{"vsc-", trial{video: true, mute: true, size: 20}},
 	{"ccloud- wave3d-", trial{video: true, mute: true, size: 20}},
