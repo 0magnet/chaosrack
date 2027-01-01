@@ -122,6 +122,10 @@ Audio-reactive visuals and VJ tools:
 
 - [Synesthesia](https://synesthesia.live/) — audio-reactive shader scenes (SSF);
   chaosrack's shader sound inputs follow its measures
+- [VS](https://www.imaginando.pt/products/vs-visual-synthesizer) by Imaginando
+  — a visual synthesizer played like a polyphonic one: eight layers of shaders,
+  particles, video and text, a copy of a layer for each MIDI note held, and for
+  every layer a matrix of LFOs, envelopes and sound
 - [ISF](https://isf.video/) and [Shadertoy](https://www.shadertoy.com/) — the
   shader formats chaosrack reads
 - [modV](https://github.com/vcync/modV) — modules of ISF and GLSL shaders,
