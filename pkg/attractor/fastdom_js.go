@@ -179,11 +179,11 @@ const fastSource = `(function () {
       return out.join(",");
     },
     // The rack's bays, as it shows them: its units in order, bay 1 first
-    // (the number on each one's left ear). In either home of the panel: its
+    // (the number on each one's left ear), which one put away has none of. In either home of the panel: its
     // own, or the terminal it is laid over (.cp-ctx), where a page first
     // shows it — looked for in the first alone, the manual found no bays.
     bays: function () {
-      return [].filter.call(doc.querySelectorAll(":is(#controls-panel,.cp-ctx) .runit"), function (u) { return u.offsetParent; });
+      return [].filter.call(doc.querySelectorAll(":is(#controls-panel,.cp-ctx) .runit"), function (u) { return u.offsetParent && !u.classList.contains("bay-away"); });
     },
     // bayOf is the bay el is in, counting from 1, or 0 for none.
     bayOf: function (el) {

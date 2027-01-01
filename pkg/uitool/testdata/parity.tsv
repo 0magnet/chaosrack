@@ -12,6 +12,7 @@ air-snow	4.7
 air-tint	4.1	
 air-vhold	4.7	
 auto-rotate	16.0	switch thumb drop shadow
+back-negative-sw	8.1	P-unit button letter
 bay-visual-0-mon-on	7.3	switch thumb drop shadow
 bay-visual-0-sel-all	3.7	
 beam-rest	9.1	P-unit button letter
@@ -163,8 +164,8 @@ grid-log	8.4	P-unit button letter
 grid-ovl	3.0	
 handles-on	14.0	switch thumb drop shadow
 inside-frame	3.7	
-inside-model	3.3	
 inside-layer	5.0	
+inside-model	3.3	
 inside-pos-x	4.9	
 inside-pos-y	5.1	
 inside-rate-x	8.8	a small knob alone: its pointer and edge

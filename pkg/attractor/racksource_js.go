@@ -108,8 +108,8 @@ func rackModulesNow() (keys, cats []string, slots []int) {
 	for i := range els.Get("length").Int() {
 		m := els.Index(i)
 		// A hidden module takes no slot on the page, and must take none here
-		// (rackcable's readRack says why).
-		if !m.Call("querySelector", ".sect-hdr").Truthy() || m.Get("offsetWidth").Float() <= 0 {
+		// (rackcable's readRack says why). Nor does one of a bay that is put away.
+		if !m.Call("querySelector", ".sect-hdr").Truthy() || m.Get("offsetWidth").Float() <= 0 || m.Call("closest", "."+bayAwayCls).Truthy() {
 			continue
 		}
 		keys = append(keys, moduleKeyOf(m))

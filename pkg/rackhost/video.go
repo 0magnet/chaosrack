@@ -191,6 +191,7 @@ func (r *Rack) videoSet(id string) (more [][2]string) {
 		b.stop()
 		r.videoTestStop()
 		r.insideStop()
+		r.videoIn.camera = false // what is next on is not put out by CAM, which goes off here
 		return [][2]string{{CameraSwitch, "0"}}
 	case id == videoPower && r.sound.unpowered:
 	case id == videoPower:

@@ -8,6 +8,7 @@ air-snow
 air-tint
 air-vhold
 auto-rotate
+back-negative-sw
 bay-visual-0-mon-on
 beam-rest
 bg-visual
@@ -174,9 +175,9 @@ grid-log
 grid-ovl
 grid-page
 inside-frame
+inside-model
 inside-pos-x
 inside-pos-y
-inside-model
 inside-rate-x
 inside-rate-y
 inside-rate-z
@@ -341,9 +342,11 @@ modmx-src
 mp-loop
 mp-play
 mp-rate
+mutate-amount
 mutate-back
 mutate-near
 mutate-random
+mutate-sheet
 mutate-take
 palette-drift
 palette-shift

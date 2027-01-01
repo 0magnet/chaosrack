@@ -59,6 +59,8 @@ func TestTheRuttEtraBehindLeavesTheModelInFrontAlone(t *testing.T) {
 	defer func() {
 		run.selectedMode, bgVisual, back.pal, rutt.srcF, rutt.heightF = modeWas, behindWas, palWas, listenWas, 0
 	}()
+	defer func(sw js.Value) { backNegative.sw = sw }(backNegative.sw)
+	backNegative.sw = js.ValueOf(map[string]any{"checked": false})
 	defer func(failed bool) { cam.failed = failed }(cam.failed)
 	cam.failed = true // or it says that there is no picture
 	var program js.Value
