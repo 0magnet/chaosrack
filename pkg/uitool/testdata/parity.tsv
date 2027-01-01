@@ -164,6 +164,9 @@ grid-ovl	3.0
 handles-on	14.0	switch thumb drop shadow
 inside-frame	3.7	
 inside-model	3.3	
+inside-mouse	4.0	
+inside-pos-x	4.9	
+inside-pos-y	5.1	
 inside-rate-x	8.8	a small knob alone: its pointer and edge
 inside-rate-y	9.2	a small knob alone: its pointer and edge
 inside-rate-z	11.4	a small knob alone: its pointer and edge
