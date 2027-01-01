@@ -549,8 +549,15 @@ func funcContains(v, x any) any {
 			return true
 		},
 		func(l, r any) any {
-			if l == r {
-				return true
+			switch l := l.(type) {
+			case nil:
+				if r == nil {
+					return true
+				}
+			case bool:
+				if r, ok := r.(bool); ok {
+					return l == r
+				}
 			}
 			return &func1TypeError{"contains", l, r}
 		},
@@ -779,7 +786,7 @@ func funcImplode(v any) any {
 		if f, ok := v.(float64); ok && math.IsNaN(f) {
 			return &func0TypeError{"implode", vs}
 		}
-		if r, ok := ToInt(v); ok {
+		if r, ok := toIntFloor(v); ok {
 			if 0 <= r && r <= utf8.MaxRune {
 				sb.WriteRune(rune(r))
 			} else {
@@ -849,12 +856,7 @@ func funcASCIIDowncase(v any) any {
 	if !ok {
 		return &func0TypeError{"ascii_downcase", v}
 	}
-	return strings.Map(func(r rune) rune {
-		if 'A' <= r && r <= 'Z' {
-			return r + ('a' - 'A')
-		}
-		return r
-	}, s)
+	return asciiCase(s, 'A', 'Z')
 }
 
 func funcASCIIUpcase(v any) any {
@@ -862,12 +864,30 @@ func funcASCIIUpcase(v any) any {
 	if !ok {
 		return &func0TypeError{"ascii_upcase", v}
 	}
-	return strings.Map(func(r rune) rune {
-		if 'a' <= r && r <= 'z' {
-			return r - ('a' - 'A')
+	return asciiCase(s, 'a', 'z')
+}
+
+// Convert only ASCII letters, preserving arbitrary bytes in binary strings.
+func asciiCase(s string, lo, hi byte) string {
+	var sb strings.Builder
+	var start int
+	for i := range len(s) {
+		if c := s[i]; lo <= c && c <= hi {
+			if start == 0 {
+				sb.Grow(len(s))
+			}
+			if start < i {
+				sb.WriteString(s[start:i])
+			}
+			sb.WriteByte(c ^ ('a' - 'A'))
+			start = i + 1
 		}
-		return r
-	}, s)
+	}
+	if start == 0 {
+		return s
+	}
+	sb.WriteString(s[start:])
+	return sb.String()
 }
 
 func funcToJSON(v any) any {
@@ -897,11 +917,11 @@ func funcFormat(v, x any) any {
 		return &func0TypeError{"format", x}
 	}
 	format := "@" + s
-	f := formatToFunc(format)
-	if f == nil {
+	name := formatToFunc(format)
+	if name == "" {
 		return &formatNotFoundError{format}
 	}
-	return internalFuncs[f.Name].callback(v, nil)
+	return internalFuncs[name].callback(v, nil)
 }
 
 var htmlEscaper = strings.NewReplacer(
@@ -910,6 +930,7 @@ var htmlEscaper = strings.NewReplacer(
 	`&`, "&amp;",
 	`'`, "&apos;",
 	`"`, "&quot;",
+	"\x00", `\0`,
 )
 
 func funcToHTML(v any) any {
@@ -921,7 +942,7 @@ func funcToURI(v any) any {
 }
 
 func funcToURId(v any) any {
-	x, err := url.QueryUnescape(strings.ReplaceAll(toString(v), "+", "%2B"))
+	x, err := url.PathUnescape(toString(v))
 	if err != nil {
 		return &func0WrapError{"@urid", v, err}
 	}
@@ -1065,13 +1086,24 @@ func index(vs []any, i int) any {
 }
 
 func indexString(s string, i int) any {
-	l := len([]rune(s))
-	i = clampIndex(i, -1, l)
-	if 0 <= i && i < l {
-		for _, r := range s {
-			if i--; i < 0 {
-				return string(r)
+	if i >= len(s) || i < -len(s) {
+		return nil
+	}
+	if i < 0 {
+		for len(s) > 0 {
+			_, size := utf8.DecodeLastRuneInString(s)
+			if i++; i == 0 {
+				return s[len(s)-size:]
 			}
+			s = s[:len(s)-size]
+		}
+	} else {
+		for len(s) > 0 {
+			_, size := utf8.DecodeRuneInString(s)
+			if i--; i < 0 {
+				return s[:size]
+			}
+			s = s[size:]
 		}
 	}
 	return nil
@@ -1618,17 +1650,27 @@ func delpaths(v, p any, a allocator) any {
 	// in each loop because array indices should not change. For example,
 	//   jq -n "[0, 1, 2, 3] | delpaths([[1], [2]])" #=> [0, 3].
 	var empty struct{}
-	var err error
 	u := v
 	for _, q := range paths {
 		path, ok := q.([]any)
 		if !ok {
 			return &func1WrapError{"delpaths", v, p, &expectedArrayError{q}}
 		}
-		u, err = update(u, path, empty, a)
+		w, err := update(u, path, empty, a)
 		if err != nil {
+			// The error may refer to the values filled by the preceding paths, so
+			// retry with the original value unless it was updated in place.
+			switch v.(type) {
+			case map[string]any, []any:
+				if a.allocated(v) {
+					deleteEmpty(u, a)
+				} else {
+					_, err = update(v, path, empty, allocator{})
+				}
+			}
 			return &func1WrapError{"delpaths", v, p, err}
 		}
+		u = w
 	}
 	return deleteEmpty(u, a)
 }
@@ -1636,6 +1678,9 @@ func delpaths(v, p any, a allocator) any {
 func update(v any, path []any, n any, a allocator) (any, error) {
 	if len(path) == 0 {
 		return n, nil
+	}
+	if v == nil && n == struct{}{} {
+		return nil, nil
 	}
 	switch p := path[0].(type) {
 	case string:
@@ -1685,9 +1730,6 @@ func update(v any, path []any, n any, a allocator) (any, error) {
 func updateObject(v map[string]any, k string, path []any, n any, a allocator) (any, error) {
 	x, ok := v[k]
 	if !ok && n == struct{}{} {
-		if v == nil {
-			return nil, nil
-		}
 		return v, nil
 	}
 	u, err := update(x, path, n, a)
@@ -1708,9 +1750,6 @@ func updateArrayIndex(v []any, i int, path []any, n any, a allocator) (any, erro
 	var x any
 	if j := clampIndex(i, -1, len(v)); j < 0 {
 		if n == struct{}{} {
-			if v == nil {
-				return nil, nil
-			}
 			return v, nil
 		}
 		return nil, &arrayIndexNegativeError{i}
@@ -1719,9 +1758,6 @@ func updateArrayIndex(v []any, i int, path []any, n any, a allocator) (any, erro
 		x = v[i]
 	} else {
 		if n == struct{}{} {
-			if v == nil {
-				return nil, nil
-			}
 			return v, nil
 		}
 		if i >= 0x20000000 {
@@ -1779,9 +1815,6 @@ func updateArraySlice(v []any, m map[string]any, path []any, n any, a allocator)
 		end = len(v)
 	}
 	if start == end && n == struct{}{} {
-		if v == nil {
-			return nil, nil
-		}
 		return v, nil
 	}
 	// Limit the capacity to the slice so that extending it does not overwrite

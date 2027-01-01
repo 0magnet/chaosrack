@@ -305,6 +305,11 @@ func funcOpNegate(v any) any {
 }
 
 func funcOpAdd(_, l, r any) any {
+	if l == nil {
+		return r
+	} else if r == nil {
+		return l
+	}
 	return binopTypeSwitch(l, r,
 		func(l, r int) any {
 			if v := l + r; (v >= l) == (r >= 0) {
@@ -340,15 +345,7 @@ func funcOpAdd(_, l, r any) any {
 			maps.Copy(m, r)
 			return m
 		},
-		func(l, r any) any {
-			if l == nil {
-				return r
-			}
-			if r == nil {
-				return l
-			}
-			return &binopTypeError{"add", l, r}
-		},
+		func(l, r any) any { return &binopTypeError{"add", l, r} },
 	)
 }
 
@@ -471,7 +468,13 @@ func funcOpDiv(_, l, r any) any {
 			if m.Sign() == 0 {
 				return d
 			}
-			return bigToFloat(l) / bigToFloat(r)
+			x, y := bigToFloat(l), bigToFloat(r)
+			if math.IsInf(x, 0) || math.IsInf(y, 0) {
+				// The quotient can be finite even when an operand overflows.
+				f, _ := new(big.Rat).SetFrac(l, r).Float64()
+				return f
+			}
+			return x / y
 		},
 		func(l, r string) any { return splitString(l, r) },
 		func(l, r []any) any { return &binopTypeError{"divide", l, r} },

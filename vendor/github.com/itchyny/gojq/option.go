@@ -1,6 +1,9 @@
 package gojq
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // CompilerOption is a compiler option.
 type CompilerOption func(*compiler)
@@ -33,6 +36,8 @@ func WithVariables(variables []string) CompilerOption {
 // WithFunction is a compiler option for adding a custom internal function.
 // Specify the minimum and maximum count of the function arguments. These
 // values should satisfy 0 <= minarity <= maxarity <= 30, otherwise panics.
+// The function receives its own argument slice, so it can return or retain
+// the slice. The argument values themselves are not copied.
 // On handling numbers, take account of int, float64, *big.Int, and json.Number.
 // These are the number types you are allowed to return, so do not return int64.
 // Use [ToInt] or [ToFloat64] to convert number arguments to int or float64.
@@ -41,7 +46,11 @@ func WithVariables(variables []string) CompilerOption {
 // accept a filter for its argument, or call another built-in function, then
 // use LoadInitModules of the module loader.
 func WithFunction(name string, minarity, maxarity int, f func(any, []any) any) CompilerOption {
-	return withFunction(name, minarity, maxarity, false, f)
+	return withFunction(name, minarity, maxarity, false,
+		func(v any, args []any) any {
+			return f(v, slices.Clone(args))
+		},
+	)
 }
 
 // WithIterFunction is a compiler option for adding a custom iterator function.
@@ -52,7 +61,7 @@ func WithFunction(name string, minarity, maxarity int, f func(any, []any) any) C
 func WithIterFunction(name string, minarity, maxarity int, f func(any, []any) Iter) CompilerOption {
 	return withFunction(name, minarity, maxarity, true,
 		func(v any, args []any) any {
-			return f(v, args)
+			return f(v, slices.Clone(args))
 		},
 	)
 }
