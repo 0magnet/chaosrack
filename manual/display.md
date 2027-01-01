@@ -155,7 +155,10 @@ Source — what decides the color at each place of the figure, such as its heigh
   Set MAP to HUE SWEEP and PERIOD to 1 to give each of the twelve its own hue. PITCH beside it follows how bright the sound is; this follows the period it repeats at.
   A chord takes one color, and noise keeps the color of the last note. Along the trail on Takens, Stereo and Polar, and line by line on Rutt-Etra drawing the sound; other models have no time along them and take one tint from the brightness
 - <!-- key: gradient-source=14 --> VIDEO — what the Video bay has on, or the camera (CAM, on the Console): each line takes the color of the picture where it lands on the screen, the picture cut to the stage as BEHIND's video is. With CAM off the lines are colored by Z.
-  Rutt-Etra's lines take the color of the place each point was scanned from, and of its test picture with nothing on
+  Rutt-Etra's lines take the color of the place each point was scanned from, and of its test picture with nothing on.
+  A model inside another takes the picture of the next of the Video bay's channels that has one on
+- <!-- key: gradient-source=17 --> WRAP — the same picture over the model's front, where it turns with the model. PERIOD is its size and SHIFT its place.
+  Rutt-Etra and Scanimate have it as on VIDEO
 
 With a model of the rack as the picture of the Video bay, this module colors that model while Video shows it, and while Rutt-Etra does with its COLOR on model.
 
@@ -208,6 +211,7 @@ Palette period value — type or scroll
 
 <!-- key: rainbow-freq -->
 Palette period — how many times the colors run through across what SRC follows, such as from one end of the line to the other.
+With SRC on WRAP, or on VIDEO with a model inside, it is the size of the picture: below 1 larger, above 1 smaller.
 In palette crossings.
 
 <!-- key: rst-rfreq -->

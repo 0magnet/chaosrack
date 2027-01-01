@@ -65,6 +65,9 @@ func (r *Rack) colorCellUsed(id string) bool {
 	if model == r.model() {
 		model = r.colorsModel()
 	}
+	if id == "rainbow-freq" && r.videoChannelsColoring() != nil && r.insideColored() {
+		return true // the size of the picture on the model inside
+	}
 	return attractor.ColorCellUsed(id, model, int(r.number("gradient-source")), int(r.number("gradient-colors")))
 }
 

@@ -63,9 +63,6 @@ var moduleInside = RackModule{
 		insideAngle(InsideX, "x", "ivx", "ivrx"),
 		insideAngle(InsideY, "y", "ivy", "ivry"),
 		insideAngle(InsideZ, "z", "ivz", "ivrz"),
-		{ID: InsideLayer, Label: "layer", IsSelect: true, SelectDef: InsideLayerOuter, PermaKey: "ivh", Options: []ControlOption{
-			{Value: InsideLayerOuter, Text: "1 outer"}, {Value: InsideLayerInner, Text: "2 inner"},
-		}},
 		{ID: InsidePosX, Label: "pos x", Min: -insidePlaceMost, Max: insidePlaceMost, Step: 1, Signed: true, PermaKey: "ivpx"},
 		{ID: InsidePosY, Label: "pos y", Min: -insidePlaceMost, Max: insidePlaceMost, Step: 1, Signed: true, PermaKey: "ivpy"},
 	},
@@ -81,8 +78,8 @@ var insideRouting = func() EffectRoutes {
 	return out
 }()
 
-// InsideControl reports whether id is one of the module's controls.
-func InsideControl(id string) bool { return moduleInside.Has(id) }
+// InsideControl reports whether id is one of the module's controls, or LAYER.
+func InsideControl(id string) bool { return id == InsideLayer || moduleInside.Has(id) }
 
 // InsideStands reports whether model can be the picture: those that a Grid cell can
 // have for its own and the flat analyzers (insidesheet.go), but not one that is drawn

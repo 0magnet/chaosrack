@@ -42,7 +42,7 @@ func (s *scanimatePage) generate() {
 	s.Draw(ScanimateFrame{Words: ftext.str, Picture: s.picture, Sound: stages.window, Rate: takensSourceRate(), Source: source}, s.knob)
 	sim.centerOffset, sim.centerReady = [3]float32{}, true
 	gpu.setGradientRange(-VideoPlaneHalfW, VideoPlaneHalfW, -VideoPlaneHalfH, VideoPlaneHalfH, -1, 1)
-	gpu.ownColorsNext = source == linedraw.CameraSource
+	gpu.ownColorsNext = SourcePictured(source) == linedraw.CameraSource
 	gpu.uploadPath(s.Vertices, s.Lights)
 	if !s.fitted {
 		s.fitted = true

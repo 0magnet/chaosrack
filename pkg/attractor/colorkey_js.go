@@ -56,7 +56,7 @@ func (k *colorKeyView) tick() {
 		}
 	}
 	model, table := run.selectedMode, &acolor.AudioColor
-	if insideColored() && insides.stage != nil && insides.view.Knob != nil && InsideSourced(style.gradientSource) {
+	if insideColored() && insides.stage != nil && insides.view.Knob != nil && InsideSourced(style.gradientSource, videoChannels.colors() != nil) {
 		model, table = insides.model, &insides.stage.color
 		axes = ColorKeyAxes(model, insides.view.Knob)
 		co.phase = insides.rainbow

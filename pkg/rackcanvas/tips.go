@@ -37,8 +37,10 @@ func (c *Canvas) tipNow() Tip {
 		return t
 	}
 	switch {
-	case c.list != nil || c.editor != nil:
+	case c.list != nil || c.menu != nil:
 		return Tip{}
+	case c.editor != nil && c.pointerAt.In(c.editor.area):
+		return c.editorTip()
 	case c.edit != nil:
 		r := c.editRect()
 		if r.Empty() {

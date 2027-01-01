@@ -45,7 +45,7 @@ func (n *insideRack) styleNow() (s traceStyle, shift float32, drift float64) {
 			s.gradientSource, s.gradientColors, s.gradientFreq, shift = p.Source, p.Colors, p.Freq, p.Shift
 		}
 	}
-	if insideColored() && InsideSourced(style.gradientSource) {
+	if insideColored() && InsideSourced(style.gradientSource, videoChannels.colors() != nil) {
 		routed := pmod.applyViewModulation()
 		s.baseColor, s.midColor, s.topColor = style.baseColor, style.midColor, style.topColor
 		s.gradientSource, s.gradientColors = style.gradientSource, style.gradientColors

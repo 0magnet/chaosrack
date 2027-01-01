@@ -330,8 +330,9 @@ Drag to resize the control panel
 Dock the controls to an edge of the window, or detach as a floating panel
 
 <!-- key: rack-editor -->
-The rack editor — all the bays at once, drawn small: drag one to its place, put it away or back, and keep the setup under a name.
-A press of the right button on the rack opens it, or a long touch on bare panel. Shift and the right button have the browser's own menu.
+The rack editor — a small window with the rack in it, its bays one above the other: drag one to its place, put it away or back, and keep the setup under a name.
+The right button on the rack opens it, or a long touch on bare panel. On the model they open a menu that has it too. Shift and the right button have the browser's own menu.
+A click on a bay shows it on the rack. The copy button adds the same knobs for one layer.
 A bay that is put away goes on working. STANDARD RACK has every bay back in its place. The setups are kept in this browser, and in the window with the window's settings.
 
 <!-- key: dock-search -->

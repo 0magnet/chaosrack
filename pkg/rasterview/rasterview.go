@@ -49,9 +49,46 @@ type Gradient struct {
 	// its color from where it lands on the screen, the picture cut to the
 	// frame's shape; nil, and Z colors it.
 	Camera *image.RGBA
+	// CameraFit has the picture fitted to the figure instead.
+	CameraFit *CameraFit
 	// Drift is how far the palette has turned with time, in crossings
 	// (colormap.DriftStep): taken from every map's index but mono's.
 	Drift float32
+}
+
+// CameraFit is a picture over the front of a figure, fixed to it: how much of the picture
+// goes by in the figure's width, across and up, and what of it is at the figure's middle.
+// It repeats. With Screen it stands still behind the figure, Scale being of what fills the
+// frame. linedraw.Uniforms.CameraMap at 2 and 3 is the same.
+type CameraFit struct {
+	Scale, Middle [2]float32
+	Screen        bool
+}
+
+// at is the color of pic at x, y of a figure from lo to hi.
+func (f *CameraFit) at(pic *image.RGBA, x, y float32, lo, hi [3]float32) [3]float32 {
+	wide := max(hi[0]-lo[0], hi[1]-lo[1], 0.001)
+	part := func(v, lo, hi float32, k int) float64 {
+		p := float64((v-(lo+hi)/2)/wide*f.Scale[k] + f.Middle[k])
+		return p - math.Floor(p)
+	}
+	u, v := part(x, lo[0], hi[0], 0), 1-part(y, lo[1], hi[1], 1)
+	w, h := pic.Rect.Dx(), pic.Rect.Dy()
+	c := pic.RGBAAt(pic.Rect.Min.X+min(int(u*float64(w)), w-1), pic.Rect.Min.Y+min(int(v*float64(h)), h-1))
+	return [3]float32{float32(c.R) / 255, float32(c.G) / 255, float32(c.B) / 255}
+}
+
+// behind is the color of pic behind x, y of a frame w by h.
+func (f *CameraFit) behind(pic *image.RGBA, x, y float64, w, h int) [3]float32 {
+	part := func(v float64, size, k int, middle float32) float64 {
+		p := (v/float64(size)-0.5)*float64(f.Scale[k]) + 0.5
+		if middle != 0.5 || p < 0 || p > 1 {
+			p += float64(middle) - 0.5
+			p -= math.Floor(p)
+		}
+		return p * float64(size)
+	}
+	return cameraAt(pic, part(x, w, 0, f.Middle[0]), part(y, h, 1, f.Middle[1]), w, h)
 }
 
 // DefaultGradient is the look the attractor starts with on the web: a
@@ -195,7 +232,11 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 			age = float32(i) / float32(n-1)
 		}
 		var c [3]float32
-		if camera {
+		if camera && g.CameraFit != nil && g.CameraFit.Screen {
+			c = g.CameraFit.behind(g.Camera, px[i], py[i], pw, ph)
+		} else if camera && g.CameraFit != nil {
+			c = g.CameraFit.at(g.Camera, vertices[i*3], vertices[i*3+1], lo, hi)
+		} else if camera {
 			c = cameraAt(g.Camera, px[i], py[i], pw, ph)
 		} else if i < len(colors) {
 			c = colors[i]

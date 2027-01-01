@@ -4,6 +4,8 @@ import (
 	"image"
 	"strings"
 
+	"github.com/0magnet/progterm/glterm"
+
 	"github.com/0magnet/chaosrack/pkg/panelsearch"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
@@ -55,6 +57,8 @@ type ChromeEvent struct {
 	SearchPicked *panelsearch.Entry
 	// Dropped is the list of files dropped on the window (filedrop.ListType), if some were.
 	Dropped string
+	// Pointer is the pointer on a picture that the chrome shows (Floated), if it was that.
+	Pointer *glterm.MouseEvent
 }
 
 // EquationLine is one of the custom equations: its control and its text.

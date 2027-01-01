@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/attractor"
+	"github.com/0magnet/chaosrack/pkg/rasterview"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
 	"github.com/0magnet/chaosrack/pkg/videoin"
 )
@@ -183,7 +184,7 @@ func (r *Rack) videoChannelsLinked(text string) bool {
 
 // videoChannelsSay is what a link says of them, or "" where that is what they start with.
 func (r *Rack) videoChannelsSay() string {
-	if !r.videoChannelsShown() {
+	if !r.videoChannelsShown() && r.videoChannelsColoring() == nil {
 		return ""
 	}
 	v, on := &r.videoChannels, attractor.VideoChannelSources{}
@@ -311,11 +312,12 @@ func (r *Rack) videoChannelsForget() {
 // videoChannelsAdvance draws the models inside of the kept, and opens the picture of a
 // video that began anew. Called with r.mu held, once a frame.
 func (r *Rack) videoChannelsAdvance() {
-	if !r.powered() || !r.videoChannelsShown() {
+	if !r.powered() {
 		return
 	}
+	faces, color := r.videoChannelsShown(), r.videoChannelsColoring()
 	for i, k := range r.videoChannels.kept {
-		if k == nil {
+		if k == nil || !faces && k != color {
 			continue
 		}
 		if t := &k.feed.test; t.on && t.shown == nil {
@@ -389,6 +391,30 @@ func (k *videoChannelKept) frame() *videoin.Frame {
 		return k.camera.Frame()
 	}
 	return nil
+}
+
+// videoChannelsColoring is the channel whose picture colors the model inside where SRC is
+// on VIDEO, or nil. Called with r.mu held.
+func (r *Rack) videoChannelsColoring() *videoChannelKept {
+	v := &r.videoChannels
+	at := attractor.VideoChannelNext(v.at, func(i int) bool { return v.kept[i] != nil })
+	if at < 0 || !r.videoIn.inside.on || attractor.SourcePictured(int(r.number("gradient-source"))) != rasterview.SourceCamera {
+		return nil
+	}
+	return v.kept[at]
+}
+
+// videoChannelColors is that picture, or nil.
+func (r *Rack) videoChannelColors() *videoin.Frame {
+	k := r.videoChannelsColoring()
+	if k == nil {
+		return nil
+	}
+	r.sound.mu.Lock()
+	defer r.sound.mu.Unlock()
+	r.cam.mu.Lock()
+	defer r.cam.mu.Unlock()
+	return k.frame()
 }
 
 // videoChannelsSheet is the six pictures side by side, each on its face's part, live

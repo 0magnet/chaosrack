@@ -25,7 +25,7 @@ func ColorCellUsed(id, model string, src, colors int) bool {
 		return !off && (colors == 2 || colors == 3)
 	case "rainbow-freq":
 		// The width of the window on a map: the hue sweep and the colormaps have one.
-		return colors == 4 || colors >= colormap.First
+		return colors == 4 || colors >= colormap.First || SourceWraps(src)
 	case "palette-shift":
 		return !off
 	}

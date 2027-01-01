@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"image"
 	"io"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -36,6 +37,9 @@ type Options struct {
 	// each time it moves or resizes, for a front end drawing the model
 	// itself over it.
 	ScenePaneSet func(pane image.Rectangle)
+	// SceneCoversSet, when set, is told the parts of the tab where such a front end is to
+	// leave the panel's picture on top, each time they are others.
+	SceneCoversSet func(covers []image.Rectangle)
 	// SceneTick, when set, has the model drawn once for each value received
 	// in place of every sceneGap: a front end that shows the model on the
 	// GPU sends one each display frame, so the model moves every frame.
@@ -139,7 +143,7 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 		last     time.Time
 		dirty    = true
 		armed    = true
-		paneTold image.Rectangle
+		told     sceneTold
 	)
 	defer func() {
 		if opt.StatsOutput != nil && frames > 0 {
@@ -228,13 +232,27 @@ func Run(ctx context.Context, ts Surface, rack controlsurface.Rack, opt Options)
 		}
 		shown.look(start, len(changed) > 0)
 		want.set(c.SceneSize())
-		if opt.ScenePaneSet != nil && c.scenePane != paneTold {
-			paneTold = c.scenePane
-			opt.ScenePaneSet(paneTold)
-		}
+		told.tell(c, opt)
 		screensWanted.set(surf.Picture.Gen, c.ScreenWants())
 		dirty = c.nextFrameArm(next)
 		armed = dirty
+	}
+}
+
+// sceneTold is what the front end that draws the model was last told of its place.
+type sceneTold struct {
+	pane   image.Rectangle
+	covers []image.Rectangle
+}
+
+func (t *sceneTold) tell(c *Canvas, opt Options) {
+	if opt.ScenePaneSet != nil && c.scenePane != t.pane {
+		t.pane = c.scenePane
+		opt.ScenePaneSet(t.pane)
+	}
+	if now := c.sceneCovers(); opt.SceneCoversSet != nil && !slices.Equal(now, t.covers) {
+		t.covers = now
+		opt.SceneCoversSet(now)
 	}
 }
 

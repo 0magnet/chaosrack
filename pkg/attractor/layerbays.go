@@ -45,7 +45,7 @@ func LayerBayPlaces(layer string, cells []LayerBayCell) (out []BankSpot) {
 	if layer == InsideLayerOuter {
 		for _, c := range cells {
 			s := BankSpot{c.Page, c.At}
-			if LayerBayLeaves(c.ID) || c.At < 0 || c.At >= LayerBayPositions {
+			if c.At < 0 || c.At >= LayerBayPositions {
 				s = BankSpot{BankNoPage, 0}
 			}
 			out = append(out, s)
@@ -57,7 +57,7 @@ func LayerBayPlaces(layer string, cells []LayerBayCell) (out []BankSpot) {
 		switch {
 		case c.ID == BankInside:
 			out = append(out, BankSpot{0, 0})
-		case c.At == 0 || c.Idle || layerBayOutput(c.ID) || c.ID == BankSource || c.ID == RuttColor || LayerBayLeaves(c.ID) || next == LayerBayPositions:
+		case c.At == 0 || c.Idle || layerBayOutput(c.ID) || c.ID == BankSource || c.ID == RuttColor || next == LayerBayPositions:
 			out = append(out, BankSpot{BankNoPage, 0})
 		default:
 			out = append(out, BankSpot{0, next})
@@ -70,14 +70,4 @@ func LayerBayPlaces(layer string, cells []LayerBayCell) (out []BankSpot) {
 // layerBayOutput reports whether the control id is of what the whole rack puts out.
 func layerBayOutput(id string) bool {
 	return id == "mo-spd" || id == "mo-lvl" || id == MeasureControl
-}
-
-// LayerBayLeaves reports whether such a bay has no cell for the control id, which bay 1
-// has: LAYER, and what its View has.
-func LayerBayLeaves(id string) bool {
-	switch id {
-	case InsideLayer, InsideX, InsideY, InsideZ, InsideSize, InsidePosX, InsidePosY:
-		return true
-	}
-	return false
 }

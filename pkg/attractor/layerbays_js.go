@@ -501,3 +501,13 @@ func (b *layerBay) modelFace(of js.Value) js.Value {
 	everyModelListMount(cell, l)
 	return cell
 }
+
+// layerBayAway is the first such bay that e has put away, or "".
+func layerBayAway(e BayEdit) string {
+	for _, b := range slices.Backward(LayerBays) {
+		if key := b.Section + "#0"; e.Away[key] {
+			return key
+		}
+	}
+	return ""
+}

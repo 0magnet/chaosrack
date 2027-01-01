@@ -119,7 +119,7 @@ func gridEdges(total, n int) ([][2]int, bool) { return GridEdges(total, n, viewG
 // rect last.
 func setViewport(r [4]int) {
 	glctx.GL.Call("viewport", r[0], r[1], r[2], r[3])
-	gpu.vpW, gpu.vpH = r[2], r[3]
+	gpu.vpX, gpu.vpY, gpu.vpW, gpu.vpH = r[0], r[1], r[2], r[3]
 	h := max(r[3], 1)
 	if r == [4]int{0, 0, gpu.width, gpu.height} {
 		gpu.proj = stageProjection(gpu.width, gpu.height)

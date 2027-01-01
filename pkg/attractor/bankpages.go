@@ -99,16 +99,13 @@ const (
 const BankInside = "bank-inside-cat"
 
 // BankSourceControls stand in this order. While SOURCE is on MODEL, InsideModel is in
-// KIND's place and nothing in TUNE's. BankPoseControls are the Inside module's, and
-// the Rutt-Etra's COLOR, which no other model has.
+// KIND's place and nothing in TUNE's. BankPoseControls are the Inside module's FRAME, as the
+// View has the turn, the place and the zoom of the model inside, and the Rutt-Etra's COLOR,
+// which no other model has.
 var (
 	BankSourceControls = []string{BankSource, BankKind, BankTune}
-	BankPoseControls   = []string{InsideX, InsideY, InsideZ, InsideLayer, InsideSize, InsideFrame, InsidePosX, InsidePosY, RuttColor}
+	BankPoseControls   = []string{InsideFrame, RuttColor}
 )
-
-// bankPlaceKnobs is how many of those place the model inside, ZOOM to POS. The four
-// before them are in the last positions.
-const bankPlaceKnobs = 4
 
 // BankPosed is how many of model's own knobs stand among those of the model inside.
 func BankPosed(model string) int {
@@ -137,28 +134,20 @@ func BankSourceUses(source, id string) bool {
 	return source == videodeck.BandModel
 }
 
-// bankTurnColumn is the position from which the bank's last column of positions is, kept
-// for the turn of the model inside.
-const bankTurnColumn = BankPagePositions - bankRows
-
-// bankLayerAt is the position of LAYER, the last before them.
-const bankLayerAt = bankTurnColumn - 1
-
-// Pages lays the plan out. A model that shows the TV's picture has SOURCE, KIND and TUNE,
-// LAYER and the turn of the model inside in one place on every page. The positions between
-// are the model's own knobs, or with LAYER on inner those of the model inside: how it
-// stands on every page, and then its knobs, which alone change with the page. The knobs
-// of any other model fill one page after another.
+// Pages lays the plan out. A model that shows the TV's picture has SOURCE, KIND and TUNE in
+// one place on every page. The other positions are the model's own knobs, or with LAYER on
+// inner those of the model inside: FRAME on every page, and then its knobs, which alone
+// change with the page. The knobs of any other model fill one page after another.
 func (p BankPlan) Pages() (out BankPages) {
 	if !p.Sourced {
 		return p.pagesPlain()
 	}
 	inner := p.InsideLive && p.InsideLayer
-	taken := make([]bool, bankLayerAt)
+	taken := make([]bool, BankPagePositions)
 	keep := func(from, n int) (spots []BankSpot) {
 		for at := from; at < from+n; at++ {
 			spots = append(spots, BankSpot{BankEveryPage, at})
-			if at >= 0 && at < bankLayerAt {
+			if at >= 0 {
 				taken[at] = true
 			}
 		}
@@ -183,9 +172,8 @@ func (p BankPlan) Pages() (out BankPages) {
 	}
 	out.Source = keep(p.Own+p.Posed, sources)
 	out.Source = append(out.Source, off(p.Own+p.Posed+sources, len(BankSourceControls)-sources)...)
-	out.Pose = append(keep(bankTurnColumn, bankRows), keep(bankLayerAt, 1)...)
 	if !inner {
-		out.Pose = append(append(out.Pose, off(0, bankPlaceKnobs)...), posed...)
+		out.Pose = append(off(0, 1), posed...)
 		out.Inside = off(0, p.Inside)
 		for _, r := range p.Runs {
 			out.Runs = append(out.Runs, off(0, r.Size))
@@ -202,11 +190,8 @@ func (p BankPlan) Pages() (out BankPages) {
 			free = append(free, BankHeadSpot)
 		}
 	}
-	for _, at := range free[:bankPlaceKnobs] {
-		out.Pose = append(out.Pose, keep(at, 1)...)
-	}
-	out.Pose = append(out.Pose, posed...)
-	free = free[bankPlaceKnobs:]
+	out.Pose = append(keep(free[0], 1), posed...)
+	free = free[1:]
 
 	next := 0
 	take := func(n int, inPlay bool) (spots []BankSpot) {

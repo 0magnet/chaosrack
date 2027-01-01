@@ -17,50 +17,49 @@ import (
 // canvas wheel zoom, and the wheel-on-control bindings. Extracted from Run()
 // verbatim — every referenced name is package state.
 
-// wireModelInput binds drag-rotation and wheel zoom.
-func wireModelInput() {
-	// isInteractiveDragTarget returns true when the mousedown/touchstart
-	// target is something the user is clicking deliberately (button,
-	// link, form input, the controls panel itself) — in those cases we
-	// must NOT hijack the click to start a drag.
-	isInteractiveDragTarget := func(target js.Value) bool {
-		if !target.Truthy() {
-			return false
-		}
-		if closest := target.Get("closest"); closest.Type() == js.TypeFunction {
-			// A module's header is dragged to move the module.
-			if target.Call("closest", "a, button, input, label, select, textarea, [data-no-drag], .sect-hdr").Truthy() {
-				return true
-			}
-			// The manual is a page to read: a press on it selects its text, and
-			// one in a window of its modules works them. Only the model's own
-			// window turns the model.
-			if target.Call("closest", "#rack-manual, .mwin-body:not(.mwin-model)").Truthy() {
-				return true
-			}
-			// A terminal's cells are the terminal's: a press there is the
-			// program's in it, and its own drag, not the model's. Except where
-			// the page's own element is laid over them and given the mouse
-			// (websh's page placements): the model's canvas, in the
-			// instrument's cells, turns the model.
-			if target.Call("closest", ".xterm").Truthy() && !target.Call("closest", "[data-websh-page]").Truthy() {
-				return true
-			}
-			// The rest of the rack is its surface, and with the model drawn in
-			// front of it (the Fore knob anywhere but its far end, and the
-			// panel not raised back over it) that surface is behind the
-			// model: pressing there is pressing on the model, and turns it.
-			// The front canvas lets every press through to the rack so the
-			// controls under it still work, which is why this has to be
-			// decided here rather than by what is on top.
-			if splitFrac > -1+splitEpsilon && !dom.Body.Get("classList").Call("contains", "panel-raised").Bool() {
-				return false
-			}
-			return target.Call("closest", ":is(#controls-panel,.cp-ctx)").Truthy()
-		}
+// interactiveDragTarget reports whether the target of a press is something the user is
+// clicking deliberately (a button, a link, an input, the controls panel itself), so that
+// the press is not to start a drag of the model.
+func interactiveDragTarget(target js.Value) bool {
+	if !target.Truthy() {
 		return false
 	}
+	if closest := target.Get("closest"); closest.Type() == js.TypeFunction {
+		// A module's header is dragged to move the module.
+		if target.Call("closest", "a, button, input, label, select, textarea, [data-no-drag], .sect-hdr, #rack-editor, .rack-menu").Truthy() {
+			return true
+		}
+		// The manual is a page to read: a press on it selects its text, and
+		// one in a window of its modules works them. Only the model's own
+		// window turns the model.
+		if target.Call("closest", "#rack-manual, .mwin-body:not(.mwin-model)").Truthy() {
+			return true
+		}
+		// A terminal's cells are the terminal's: a press there is the
+		// program's in it, and its own drag, not the model's. Except where
+		// the page's own element is laid over them and given the mouse
+		// (websh's page placements): the model's canvas, in the
+		// instrument's cells, turns the model.
+		if target.Call("closest", ".xterm").Truthy() && !target.Call("closest", "[data-websh-page]").Truthy() {
+			return true
+		}
+		// The rest of the rack is its surface, and with the model drawn in
+		// front of it (the Fore knob anywhere but its far end, and the
+		// panel not raised back over it) that surface is behind the
+		// model: pressing there is pressing on the model, and turns it.
+		// The front canvas lets every press through to the rack so the
+		// controls under it still work, which is why this has to be
+		// decided here rather than by what is on top.
+		if splitFrac > -1+splitEpsilon && !dom.Body.Get("classList").Call("contains", "panel-raised").Bool() {
+			return false
+		}
+		return target.Call("closest", ":is(#controls-panel,.cp-ctx)").Truthy()
+	}
+	return false
+}
 
+// wireModelInput binds drag-rotation and wheel zoom.
+func wireModelInput() {
 	// Scope Pong: dragging on the game screen drives the paddles (side by
 	// pointer half), not the camera — mouse on desktop, finger(s) on touch.
 	pongPointer := false
@@ -71,7 +70,7 @@ func wireModelInput() {
 	// filter above lets clicks on links/buttons/inputs through.
 	dom.On(dom.Doc, "mousedown", func(this js.Value, args []js.Value) any {
 		e := args[0]
-		if isInteractiveDragTarget(e.Get("target")) {
+		if interactiveDragTarget(e.Get("target")) {
 			return nil
 		}
 		// TURNING THE MODEL MUST NOT TAKE THE KEYBOARD AWAY FROM IT.
@@ -161,7 +160,7 @@ func wireModelInput() {
 	// breaks tap+drag on host-page links/buttons. Only preventDefault when
 	// we're actually starting a gesture (target isn't interactive).
 	fingers := modelFingers{}
-	pinching := false
+	pinching = false
 	pinchDist := 0.0
 	touchDist := func(touches js.Value) float64 {
 		a, b := touches.Index(0), touches.Index(1)
@@ -175,7 +174,7 @@ func wireModelInput() {
 	}
 	dom.On(dom.Doc, "touchstart", func(this js.Value, args []js.Value) any {
 		e := args[0]
-		if isInteractiveDragTarget(e.Get("target")) {
+		if interactiveDragTarget(e.Get("target")) {
 			return nil
 		}
 		e.Call("preventDefault")
@@ -216,7 +215,7 @@ func wireModelInput() {
 		if touches.Length() == 0 {
 			return nil
 		}
-		if run.selectedMode == "pong" && !isInteractiveDragTarget(e.Get("target")) {
+		if run.selectedMode == "pong" && !interactiveDragTarget(e.Get("target")) {
 			e.Call("preventDefault")
 			for i := range touches.Get("length").Int() {
 				t := touches.Index(i)

@@ -72,7 +72,7 @@ const controlsBody = `
     <option value="0" data-doc="gradient-source=0">X</option>
     <option value="1" data-doc="gradient-source=1">Y</option>
     <option value="2" selected data-doc="gradient-source=2">Z</option>
-    <option value="3" data-doc="gradient-source=3">trail</option><option value="4" data-doc="gradient-source=4">audio</option><option value="6" data-doc="gradient-source=6">level</option><option value="11" data-doc="gradient-source=11">dB</option><option value="7" data-doc="gradient-source=7">corr</option><option value="8" data-doc="gradient-source=8">side</option><option value="9" data-doc="gradient-source=9">bal</option><option value="13" data-doc="gradient-source=13">pos</option><option value="10" data-doc="gradient-source=10">flux</option><option value="12" data-doc="gradient-source=12">pitch</option><option value="15" data-doc="gradient-source=15">note</option><option value="14" data-doc="gradient-source=14">video</option>
+    <option value="3" data-doc="gradient-source=3">trail</option><option value="4" data-doc="gradient-source=4">audio</option><option value="6" data-doc="gradient-source=6">level</option><option value="11" data-doc="gradient-source=11">dB</option><option value="7" data-doc="gradient-source=7">corr</option><option value="8" data-doc="gradient-source=8">side</option><option value="9" data-doc="gradient-source=9">bal</option><option value="13" data-doc="gradient-source=13">pos</option><option value="10" data-doc="gradient-source=10">flux</option><option value="12" data-doc="gradient-source=12">pitch</option><option value="15" data-doc="gradient-source=15">note</option><option value="14" data-doc="gradient-source=14">video</option><option value="17" data-doc="gradient-source=17">wrap</option>
   </select><button class="rst" id="rst-gradient-source" data-doc="rst-gradient-source">↺</button></div>
   <div class="punit" id="map-cell" data-param="gradient-colors" data-doc="map-cell" style="grid-row:2;grid-column:3"><span class="punit-top"><span class="plabel">map</span></span><select id="gradient-colors" data-doc="gradient-colors" style="display:none">
     <!-- By kind, as ColorMapKinds has them. -->
@@ -163,15 +163,17 @@ const controlsBody = `
 </div>
 <div class="sect" id="monitor-module"><div class="sect-hdr" data-doc="view-monitor">Monitor</div>
 <!-- The picture beside the knobs that turn and move it (viewmonitor_js.go):
-     the screen of bay 1's monitor, two rows high, and under it AMOUNT and the
-     buttons of mutate_js.go. -->
+     the screen of bay 1's monitor, two rows high, and under it LAYER
+     (layerview_js.go). AMOUNT and the buttons of mutate_js.go are off the panel for
+     now: links and scripts have them still. -->
 <div class="recgrid">
   <div class="rec-screen-unit" data-no-drag>
     <span class="monbezel" data-doc="view-preview-cell"><canvas id="view-preview" width="232" height="250"></canvas></span>
   <label class="grp" style="cursor:pointer;" data-doc="view-mon-on-cell"><input type="checkbox" class="sw" id="view-mon-on" checked> Monitor</label>
   </div>
 </div>
-<div class="punit-grid catgrid" id="mutate-bank">
+<div class="punit-grid catgrid" id="layer-bank"></div>
+<div class="punit-grid catgrid" id="mutate-bank" hidden>
   <div class="punit" id="mutate-amount-cell" data-param="mutate-amount" data-stops data-doc="mutate-amount" style="grid-row:1;grid-column:1"><span class="punit-top"><span class="u-lbl">amount</span><input type="text" inputmode="decimal" id="mutate-amount-led" class="numin u-val" data-doc="mutate-amount" value="10"></span><input type="range" id="mutate-amount" min="1" max="50" value="10" step="1" data-doc="mutate-amount"><button class="rst" id="rst-mutate-amount" data-doc="rst-mutate-amount">↺</button></div>
   <div class="mutate-btns" id="mutate-btns" style="grid-row:1;grid-column:2"></div>
 </div>

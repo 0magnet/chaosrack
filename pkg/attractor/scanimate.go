@@ -120,7 +120,7 @@ func (s *Scanimate) Draw(f ScanimateFrame, knob func(id string) float64) {
 		sound.Left, sound.Right = f.Sound(n)
 	}
 	tint := scanimate.TintField
-	switch f.Source {
+	switch SourcePictured(f.Source) {
 	case linedraw.CameraSource:
 		tint = scanimate.TintPicture
 	case gradientSourceTrail:
@@ -139,7 +139,7 @@ func (s *Scanimate) Draw(f ScanimateFrame, knob func(id string) float64) {
 func (s *Scanimate) Figure(source int) Figure {
 	n := len(s.Lights)
 	f := Figure{Kind: FigurePath, Points: make([][3]float64, n), Lights: append([]float32(nil), s.Lights...), Outline: ScanimateOutline}
-	own := source == linedraw.CameraSource
+	own := SourcePictured(source) == linedraw.CameraSource
 	if own {
 		f.Colors = make([][3]float32, n)
 	} else {

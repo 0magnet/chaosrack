@@ -643,7 +643,7 @@ func gridCellColorListed(id string, v int) bool {
 	if id == gridCellMap {
 		return slices.Contains(SweepColorMaps, v)
 	}
-	return v >= 0 && v <= gradientSourceMax
+	return v >= 0 && v <= gradientSourceMax || SourceWraps(v)
 }
 
 // gridCellOldColor is the source and the map of a cell nobody had colored

@@ -55,18 +55,19 @@ type dragState struct {
 	last  [2]float64 // where the mouse on the cap was from the middle
 }
 
-// overPointer gives a pointer event to what is over the panel, a list or the rack's editor,
-// and opens the editor's menu. It reports whether the panel has no part in it.
+// overPointer gives a pointer event to what is over the panel, a list, a menu or the rack's
+// editor, and opens the menus. It reports whether the panel has no part in it.
 func (c *Canvas) overPointer(e glterm.MouseEvent) bool {
 	switch {
 	case c.list != nil:
 		c.listPointer(e)
-	case c.editor != nil:
+	case c.menu != nil:
+		c.pointerOver, c.hoverControl = false, -1
+		c.menuPointer(e)
+	case c.editorTakes(e):
 		c.pointerOver, c.hoverControl = false, -1
 		c.editorPointer(e)
-	case e.Button == glterm.ButtonRight && e.Action == glterm.Press && c.pointerAt.In(c.rack) && c.editorMenu(float64(e.X), float64(e.Y)):
-		c.editClose()
-		c.touched, c.held[int(e.Button)] = true, true
+	case c.menuPress(e):
 	default:
 		return false
 	}
@@ -93,6 +94,7 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 		c.touchMove(x, y)
 		switch {
 		case c.drag.scene:
+			c.menuStray(x, y)
 			c.sceneAct(x, y, shiftedKind("move", e.Mods), 0)
 		case c.keyDown >= 0:
 			c.act(&c.parts[c.keyDown], x, y, "drag")
@@ -111,7 +113,7 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			c.editClose()
 		}
 		if e.Button == glterm.ButtonLeft && c.onScene(x, y) {
-			c.drag = dragState{active: true, scene: true}
+			c.drag = dragState{active: true, scene: true, start: [2]float64{x, y}, pressed: c.now()}
 			c.sceneAct(x, y, "down", 0)
 			break
 		}
@@ -490,7 +492,11 @@ func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 		c.listKey(e)
 		return false
 	}
-	if c.editor != nil {
+	if c.menu != nil && e.Key == glterm.KeyEscape {
+		c.menuClose()
+		return false
+	}
+	if c.editor != nil && (c.editor.typing || e.Key == glterm.KeyEscape) {
 		c.editorKey(e)
 		return false
 	}

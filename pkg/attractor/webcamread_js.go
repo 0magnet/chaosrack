@@ -189,12 +189,24 @@ func (c *webcam) traceBind() bool {
 // stage's shape as BEHIND's is. With no camera the trace is colored by Z
 // and the page says how to turn the camera on.
 func (c *webcam) traceScreen() {
+	if insideDrawing {
+		videoChannels.traceFit()
+		return
+	}
+	if run.selectedMode == modelVideoCube.Key && insideColored() {
+		gpu.u.gradientSource.set1i(2) // the picture is the model's, not the edges'
+		return
+	}
 	if !c.traceBind() {
 		c.offSay("SRC video")
 		gpu.u.gradientSource.set1i(2)
 		return
 	}
 	cw, ch := c.size()
+	if SourceWraps(style.gradientSource) && cw > 0 && ch > 0 {
+		tracePicture(cw, ch, true)
+		return
+	}
 	w, h := float64(gpu.width), float64(gpu.height)
 	ox, oy := stage.x0*w, (1-stage.y1)*h
 	sw, sh := (stage.x1-stage.x0)*w, (stage.y1-stage.y0)*h

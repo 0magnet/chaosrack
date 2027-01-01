@@ -10,6 +10,7 @@ package scenelayer
 import (
 	"context"
 	"image"
+	"slices"
 	"sync"
 	"time"
 
@@ -61,6 +62,7 @@ type Scene struct {
 	shown  bool
 	last   *sceneframe.Frame // the frame shown, and where
 	at     [2]image.Rectangle
+	covers []image.Rectangle // what the rack has over the model
 }
 
 // New is the model src draws, for layer to draw over ts.
@@ -72,6 +74,13 @@ func New(ts *glterm.TabSurface, layer Layer, src Source) *Scene {
 func (s *Scene) ScenePaneSet(pane image.Rectangle) {
 	s.mu.Lock()
 	s.pane = pane
+	s.mu.Unlock()
+}
+
+// SceneCoversSet is for rackcanvas.Options.SceneCoversSet.
+func (s *Scene) SceneCoversSet(covers []image.Rectangle) {
+	s.mu.Lock()
+	s.covers, s.last = slices.Clone(covers), nil // so that the next frame is shown anew
 	s.mu.Unlock()
 }
 
@@ -108,7 +117,8 @@ func (s *Scene) CanvasScene(w, h int) (*rackpic.Image, error) {
 		return nil, err
 	}
 	s.mu.Lock()
-	still := s.shown && s.at == [2]image.Rectangle{pane, panel} && f.Still(s.last)
+	covers := slices.Clone(s.covers)
+	still := s.shown && s.last != nil && s.at == [2]image.Rectangle{pane, panel} && f.Still(s.last)
 	s.last, s.at = f, [2]image.Rectangle{pane, panel}
 	s.mu.Unlock()
 	if still {
@@ -124,8 +134,9 @@ func (s *Scene) CanvasScene(w, h int) (*rackpic.Image, error) {
 	}
 	img := glterm.TabSurfaceImage{At: pane, Image: s.layer}
 	if !panel.Empty() {
-		img.Covers = []image.Rectangle{panel}
+		covers = append(covers, panel)
 	}
+	img.Covers = covers
 	s.mu.Lock()
 	s.shown = true
 	s.ts.ImageSet(img)

@@ -64,7 +64,7 @@ func TabRack(ctx context.Context) (bool, error) {
 	if SceneLayerNew != nil {
 		// The window draws the model on the GPU, at the pane's full size.
 		sl := scenelayer.New(ts, SceneLayerNew(), r)
-		opt.Scene, opt.ScenePaneSet = sl.CanvasScene, sl.ScenePaneSet
+		opt.Scene, opt.ScenePaneSet, opt.SceneCoversSet = sl.CanvasScene, sl.ScenePaneSet, sl.SceneCoversSet
 		return true, sl.RunBeside(ctx, func() error { return rackcanvas.Run(ctx, ts, r, opt) })
 	}
 	return true, rackcanvas.Run(ctx, ts, r, opt)

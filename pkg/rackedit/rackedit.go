@@ -23,8 +23,19 @@ type Bay struct {
 	Title   string   `json:"title"`
 	Modules []string `json:"modules"`
 	Away    bool     `json:"away,omitempty"`
+	// Copy is a bay that is away and has this one's knobs for one layer, or "".
+	Copy string `json:"copy,omitempty"`
 	// Plates are where its modules are in the editor's picture, for one that paints them.
 	Plates [][4]float64 `json:"-"`
+}
+
+// Layer is a layer of the model on the screen, for its menu: what LAYER chooses it by, its
+// name, whether it is chosen, and whether it is Dead, with nothing there to choose.
+type Layer struct {
+	Layer string `json:"layer"`
+	Text  string `json:"text"`
+	On    bool   `json:"on"`
+	Dead  bool   `json:"dead,omitempty"`
 }
 
 // State is all that the editor shows.

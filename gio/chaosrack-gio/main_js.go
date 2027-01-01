@@ -110,7 +110,7 @@ func rackInTab(ctx context.Context, t *glterm.TabStream, sets []string) error {
 	return sl.RunBeside(ctx, func() error {
 		return rackcanvas.Run(ctx, ts, r, rackcanvas.Options{
 			Scene:        sl.CanvasScene,
-			ScenePaneSet: sl.ScenePaneSet,
+			ScenePaneSet: sl.ScenePaneSet, SceneCoversSet: sl.SceneCoversSet,
 			RefreshEvery: r.RefreshEvery(),
 			Probe:        probeServe(),
 		})

@@ -97,6 +97,32 @@ func (r *Rack) RackEditPicture() *rackpic.Picture {
 	return &p
 }
 
+// RackBayPlace is where the bay key stands on the picture, and how high it is.
+func (r *Rack) RackBayPlace(key string) (y, h float64, ok bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	b := slices.Index(r.stand.now.Keys, key)
+	if b < 0 || len(r.stand.modules) == 0 {
+		return 0, 0, false
+	}
+	f := r.bayFrame(b)
+	return f.y, f.h, true
+}
+
+// SceneLayers are the layers of the model on the screen (pkg/rackcanvas rackmenu.go).
+func (r *Rack) SceneLayers() []rackedit.Layer {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	inside := ""
+	if r.videoIn.inside.on {
+		inside = r.insideModel()
+	}
+	return attractor.LayerChoices(r.model(), inside, r.value(attractor.InsideLayer))
+}
+
+// SceneLayerSet has the hand and the knobs be of layer.
+func (r *Rack) SceneLayerSet(layer string) error { return r.Set(attractor.InsideLayer, layer) }
+
 // RackBayAt is the bay that stands at x, y of the picture, or "".
 func (r *Rack) RackBayAt(x, y float64) string {
 	r.mu.Lock()

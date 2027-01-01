@@ -53,3 +53,27 @@ func TestTheRingsFollowTheModelInside(t *testing.T) {
 		t.Errorf("the link %s does not say where COLOR is", link)
 	}
 }
+
+// SRC on VIDEO colors the model inside by the next channel's picture, which PERIOD sizes,
+// and a link has both.
+func TestAnotherChannelsPictureColorsTheModelInside(t *testing.T) {
+	r := insideRack(t, "globe", "mode-select", attractor.VideoCubeModel, attractor.VideoCubeFaces, "2")
+	insidePicture(t, r)
+	set(t, r, "gradient-source", "14")
+	alone := insideDrawn(r)
+	r.mu.Lock()
+	r.videoChannelsFill(attractor.VideoChannelSources{1: "TEST1"})
+	r.mu.Unlock()
+	insidePicture(t, r)
+	barred := insideDrawn(r)
+	if bytes.Equal(alone, barred) {
+		t.Error("the color bars on channel 2 do not color the globe on channel 1")
+	}
+	set(t, r, "rainbow-freq", "3")
+	if bytes.Equal(barred, insideDrawn(r)) {
+		t.Error("PERIOD does not size the picture on it")
+	}
+	if link := r.LinkNow(); !strings.Contains(link, "globe,TEST1") {
+		t.Errorf("the link %s does not say what is on the channels", link)
+	}
+}

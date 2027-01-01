@@ -923,8 +923,8 @@ func renderLoop(this js.Value, args []js.Value) any {
 // frame another cell drew (drawViewPasses) sets its own colors and leaves
 // the rainbow where it is.
 func setTraceUniforms(advance bool) {
-	gpu.u.gradientSource.set1i(style.gradientSource)
-	if style.gradientSource == linedraw.CameraSource {
+	gpu.u.gradientSource.set1i(SourcePictured(style.gradientSource))
+	if SourcePictured(style.gradientSource) == linedraw.CameraSource {
 		cam.traceScreen()
 	}
 	// Only when it is being used: the fill runs a short FFT per table slot,

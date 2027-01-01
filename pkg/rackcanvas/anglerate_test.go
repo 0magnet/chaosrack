@@ -8,8 +8,8 @@ import (
 	"github.com/0magnet/progterm/glterm"
 )
 
-// A mouse turns the angles of the model inside round and round as the page's, in the bank
-// and in their own module, and their speed by the cap, the small knob and the lower display.
+// A mouse turns the angles of the model inside round and round as the page's, in
+// their own module, and their speed by the cap, the small knob and the lower display.
 func TestAMouseTurnsTheAnglesOfTheModelInsideAndTheirSpeeds(t *testing.T) {
 	b := fingerBenchNew(t)
 	set := func(id, v string) {
@@ -33,7 +33,7 @@ func TestAMouseTurnsTheAnglesOfTheModelInsideAndTheirSpeeds(t *testing.T) {
 	set("video-band", "MODEL")
 	set(modelSelector, "ruttetra")
 	b.draw()
-	for _, face := range []string{"@bank", ""} {
+	for _, face := range []string{""} {
 		const angle, rate = "inside-x", "inside-rate-x"
 		set(angle, "0")
 		set(rate, "0")

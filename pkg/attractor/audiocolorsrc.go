@@ -45,7 +45,19 @@ const (
 	gradientSourceCamera   = 14 // the camera's picture, which is not sound
 	gradientSourceNote     = 15 // the note heard, folded to the octave
 	gradientSourceMax      = gradientSourceNote
+	gradientSourceWrap     = 17 // the picture again, over the model and turning with it
 )
+
+// SourcePictured is SRC at src with the picture's two positions as one, VIDEO.
+func SourcePictured(src int) int {
+	if src == gradientSourceWrap {
+		return gradientSourceCamera
+	}
+	return src
+}
+
+// SourceWraps reports whether SRC, at src, has the picture go round with the model.
+func SourceWraps(src int) bool { return src == gradientSourceWrap }
 
 // gradientSourceIsAudio reports whether a source is filled from the audio
 // trail table rather than from a coordinate of the figure.

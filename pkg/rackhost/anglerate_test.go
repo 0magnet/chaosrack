@@ -25,7 +25,7 @@ func TestTheModelInsideTurnsByItsSpeeds(t *testing.T) {
 	if got := r.rings[at].spec.String(); got != "w 0 360" {
 		t.Errorf("the ring is %q", got)
 	}
-	for _, id := range []string{at, at + bankFaceMark} {
+	for _, id := range []string{at} {
 		if got := r.AngleRate(id); got != attractor.InsideRateX {
 			t.Fatalf("the cap of %s turns %q", id, got)
 		}
@@ -45,11 +45,11 @@ func TestTheModelInsideTurnsByItsSpeeds(t *testing.T) {
 	}
 }
 
-// The small knob and its ↺, in the cell of the Inside module and in its copy in the bank,
-// are the speed's.
+// The small knob and its ↺ in the cell of the Inside module
+// are the speed's. The View's, which have them with LAYER on inner, are in layerview_test.go.
 func TestTheSmallKnobOfAnAngleIsItsSpeed(t *testing.T) {
 	r := sourcedRack(t, "video", "globe")
-	for _, id := range []string{attractor.InsideY, attractor.InsideY + bankFaceMark} {
+	for _, id := range []string{attractor.InsideY} {
 		set(t, r, attractor.InsideRateY, "0")
 		x, y, _ := handPoint(t, r, id, "stepknob")
 		pic, err := r.Picture()

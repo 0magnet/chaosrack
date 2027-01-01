@@ -29,6 +29,18 @@ var layerView struct {
 // layerFollow is LAYER turned.
 func layerFollow() { bankPaging.follow() }
 
+// layerKnobMount puts LAYER under the Monitor's screen.
+func layerKnobMount() {
+	grid := dom.Doc.Call("getElementById", "layer-bank")
+	if !grid.Truthy() {
+		return
+	}
+	insides.page().standardCell(grid, &layerSelect)
+	grid.Call("appendChild", moduleEl("div", unitPlaceCls, doc("empty-place-control")))
+	wireTrios()
+	syncTriosIn(grid, ".trio")
+}
+
 // layerViewShow shows the knobs of the layer that is chosen.
 func layerViewShow() {
 	inner := insides.handed()
@@ -362,3 +374,9 @@ func layerEnds(axis int, layer string) js.Value {
 	}
 	return ends
 }
+
+// layerSelect is LAYER, which stands under the Monitor's screen: what it turns over, the View
+// and the bank, is on either side of it.
+var layerSelect = ControlDesc{ID: InsideLayer, Label: "layer", IsSelect: true, SelectDef: InsideLayerOuter, PermaKey: "ivh", Options: []ControlOption{
+	{Value: InsideLayerOuter, Text: "1 outer"}, {Value: InsideLayerInner, Text: "2 inner"},
+}}

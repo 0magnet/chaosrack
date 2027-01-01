@@ -14,7 +14,7 @@ import (
 )
 
 // The rack editor: a press of the right button on the rack, or a long touch on bare
-// panel, opens a view of all the bays at once, to put them in order, put some away and
+// panel, opens a small window with the whole rack in it, to put them in order, put some away and
 // keep the setup by a name. What a setup is, is racksetup.go's.
 
 //go:embed rackeditor.js
@@ -100,6 +100,9 @@ func rackEditorNow() string {
 			n++
 			b.Number = n
 		}
+		if isCategorySection(baySection(key)) {
+			b.Copy = layerBayAway(bayOrderNow)
+		}
 		st.Bays = append(st.Bays, b)
 	}
 	out, err := json.Marshal(st)
@@ -158,7 +161,21 @@ func rackEditorBoot() {
 			}
 			return ""
 		}),
-		"title": doc("rack-editor"),
+		"layers": js.FuncOf(func(js.Value, []js.Value) any {
+			inside := ""
+			if insides.on {
+				inside = insides.model
+			}
+			out, err := json.Marshal(LayerChoices(run.selectedMode, inside, insides.layer))
+			if err != nil {
+				return "[]"
+			}
+			return string(out)
+		}),
+		"layer":   js.FuncOf(func(_ js.Value, a []js.Value) any { setSelect(InsideLayer, a[0].String()); return nil }),
+		"onModel": js.FuncOf(func(_ js.Value, a []js.Value) any { return !interactiveDragTarget(a[0]) }),
+		"letGo":   js.FuncOf(func(js.Value, []js.Value) any { dragging, pinching = false, false; return nil }),
+		"title":   doc("rack-editor"),
 	})
 	js.Global().Set("__rackEditor", js.Global().Get("Function").New("rack", rackEditorSource).Invoke(rack))
 }

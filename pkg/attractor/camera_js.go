@@ -173,6 +173,9 @@ var run runState
 
 var dragging bool
 
+// pinching is that two fingers are on the model.
+var pinching bool
+
 // ── Selection ────────────────────────────────────────────────────────────────
 
 // viewState is ONE view of a model: the camera fitted to it, how far the

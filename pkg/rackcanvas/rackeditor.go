@@ -4,21 +4,20 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/0magnet/progterm/glterm"
 
-	"github.com/0magnet/chaosrack/pkg/controlhand"
 	"github.com/0magnet/chaosrack/pkg/rackedit"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
 )
 
-// The rack editor of the window: the right button on the rack, or a finger that rests on
-// bare panel, opens a menu, and that the view of all the bays at once, to put them in
-// order, put some away and keep the setup by a name. The page's is pkg/attractor
-// rackeditor.js, and this looks and works as it does.
+// The rack editor of the window: a small window over the rack and the model with the whole
+// rack in it, to put the bays in order, put some away and keep the setup by a name. The
+// page's is pkg/attractor rackeditor.js, and this looks and works as it does. The menu
+// that opens it is in rackmenu.go.
 
 // RackEdited is a rack whose bays can be put otherwise. *rackhost.Rack is one.
 type RackEdited interface {
@@ -28,31 +27,36 @@ type RackEdited interface {
 	RackEditPicture() *rackpic.Picture
 	// RackBayAt is the bay at x, y of the panel's picture, or "".
 	RackBayAt(x, y float64) string
+	// RackBayPlace is where the bay key stands there, and how high it is.
+	RackBayPlace(key string) (y, h float64, ok bool)
 }
 
-// The view's measures, in screen pixels, the page's.
+// The editor's measures, in screen pixels, the page's.
 const (
-	editorBar      = 46
-	editorGap      = 14
-	editorCaption  = 24
-	editorLeast    = 0.14 // of a bay's size: smaller than this they scroll
-	editorAway     = 0.16
+	editorHead     = 36
+	editorBar      = 42 // with the setups in one row
+	editorPad      = 10
+	editorNames    = 150 // beside the bays
+	editorRack     = 130 // the rack's least width as it opens, and its most
+	editorRackMost = 420
+	editorWide     = 260 // the window's least size
+	editorHigh     = 180
 	editorAwayHead = 30
-	editorButton   = 28
+	editorButton   = 26
+	editorSmall    = 18 // a bay's buttons
 	editorText     = 12
-	editorNameWide = 170
+	editorNameWide = 110
 	editorNameMost = 32
 	editorDragFrom = 5
-	editorMenuRow  = 30
-	editorMenuWide = 190
-	// editorHold is how long a finger rests on bare panel for the menu.
-	editorHold = 600 * time.Millisecond
+	editorGrip     = 14
+	editorEdge     = 34 // from the top or the end, where a bay that is carried scrolls
 )
 
-// The view's colors, the page's (rackeditor.js CSS).
+// The editor's colors, the page's (rackeditor.js CSS).
 var (
 	colorEditorGround = color.RGBA{R: 0x12, G: 0x17, B: 0x1c, A: 255}
-	colorEditorBar    = color.RGBA{R: 0x12, G: 0x16, B: 0x19, A: 255}
+	colorEditorHead   = color.RGBA{R: 0x1a, G: 0x21, B: 0x27, A: 255}
+	colorEditorFrame  = color.RGBA{R: 0x4a, G: 0x58, B: 0x64, A: 255}
 	colorEditorLine   = color.RGBA{R: 0x3b, G: 0x47, B: 0x51, A: 255}
 	colorEditorButton = color.RGBA{R: 0x20, G: 0x27, B: 0x2d, A: 255}
 	colorEditorHover  = color.RGBA{R: 0x2b, G: 0x35, B: 0x3d, A: 255}
@@ -64,39 +68,47 @@ var (
 	colorEditorField  = color.RGBA{R: 0x0b, G: 0x0f, B: 0x12, A: 255}
 )
 
-// editorDone closes the view.
+// editorDone closes the editor.
 const editorDone = "done"
 
-// editorButtonAt is something to press in the view: a button, or a bay's ✕ or ＋.
+// editorButtonAt is something to press in the editor: a button, or one of a bay's.
 type editorButtonAt struct {
 	rect      image.Rectangle
-	text      string
+	text, tip string
 	what, key string
 	on, main  bool
-	fixed     bool // in the bar, which does not scroll
+	fixed     bool // over the bays, where nothing scrolls
 }
 
-// editorTile is a bay in the view.
+// editorCopy is the text of the button that is two sheets, one over the other.
+const editorCopy = "copy"
+
+// editorTile is a bay in the editor: its picture and what is said beside it.
 type editorTile struct {
-	bay      rackedit.Bay
-	rect     image.Rectangle // its caption and its picture
-	pic      image.Rectangle
-	caption  image.Rectangle
-	pressing image.Rectangle // of its ✕ or ＋
+	bay     rackedit.Bay
+	rect    image.Rectangle
+	pic     image.Rectangle
+	caption image.Rectangle
 }
 
-// rackEditor is the view while it is open, or the menu before it.
-type rackEditor struct {
-	rack  RackEdited
-	state rackedit.State
-	menu  bool
-	at    image.Point // where the menu was asked for
-	bay   string      // and over which bay
+// editorHand is what a press in the editor holds.
+type editorHand int
 
-	area    image.Rectangle // what it covers, in Image
-	scale   float64
-	img     *image.RGBA // area as last painted
-	stale   bool
+const (
+	editorHandNone editorHand = iota
+	editorHandButton
+	editorHandBay
+	editorHandPan
+	editorHandMove
+	editorHandSize
+)
+
+// rackEditor is the editor while it is open.
+type rackEditor struct {
+	overlay
+	rack    RackEdited
+	state   rackedit.State
+	view    image.Rectangle // where the bays are, of area
 	buttons []editorButtonAt
 	tiles   []editorTile
 	shelf   image.Rectangle // where a bay let go is put away
@@ -104,6 +116,7 @@ type rackEditor struct {
 	scroll  int
 	total   int // how high the bays are
 	name    []rune
+	typing  bool // the keys are the name's
 
 	sheet      *Sheet
 	sheetScale float64
@@ -111,10 +124,12 @@ type rackEditor struct {
 	pics       map[string]*image.RGBA // and at the size of its tile
 
 	pointer  image.Point
+	hand     editorHand
 	pressed  string // the bay held
+	button   int
 	pressAt  image.Point
 	scrollAt int
-	panning  bool
+	areaAt   image.Rectangle
 	dragging bool
 }
 
@@ -124,56 +139,33 @@ func (c *Canvas) rackEdited() (RackEdited, bool) {
 	return e, ok && c.pageOn()
 }
 
-// editorMenu opens the menu at x, y of the image, and reports whether there is one.
-func (c *Canvas) editorMenu(x, y float64) bool {
-	rack, ok := c.rackEdited()
-	if !ok {
-		return false
-	}
-	st := rack.RackEdit(rackedit.Look, "", "")
-	if len(st.Bays) == 0 {
-		return false
-	}
-	e := &rackEditor{rack: rack, state: st, menu: true, at: image.Pt(int(x), int(y)), stale: true}
-	if !c.phone.on {
-		e.bay = rack.RackBayAt(c.deviceToPage(x, y))
-	}
-	c.editor = e
-	c.drag = dragState{}
-	return true
-}
-
-// RackEditorOpen opens the view, and reports whether this rack has one.
+// RackEditorOpen opens the editor, and reports whether this rack has one.
 func (c *Canvas) RackEditorOpen() bool {
 	rack, ok := c.rackEdited()
 	if !ok {
 		return false
 	}
+	if c.editor != nil {
+		return true
+	}
 	st := rack.RackEdit(rackedit.Open, "", "")
 	if len(st.Bays) == 0 {
 		return false
 	}
-	c.editor = &rackEditor{rack: rack, state: st, stale: true, plates: map[string]*image.RGBA{}, pics: map[string]*image.RGBA{}}
+	c.editor = &rackEditor{rack: rack, state: st, typing: true, plates: map[string]*image.RGBA{}, pics: map[string]*image.RGBA{}}
 	c.drag = dragState{}
 	return true
 }
 
 func (c *Canvas) editorClose() {
 	c.editor = nil
-	c.drawnView = viewKey{} // the panel shows there again
+	c.overlayGone()
 }
 
 // editorAct does what to key, as the button that says so.
 func (c *Canvas) editorAct(what, key, to string) {
 	e := c.editor
-	menu := e.menu
-	if menu {
-		c.editorClose()
-	}
 	switch what {
-	case rackedit.Open:
-		c.RackEditorOpen()
-		return
 	case editorDone:
 		c.editorClose()
 		return
@@ -183,12 +175,14 @@ func (c *Canvas) editorAct(what, key, to string) {
 		}
 		e.name = nil
 	}
-	st := e.rack.RackEdit(what, key, to)
-	if menu {
-		return
-	}
+	c.editorTake(e.rack.RackEdit(what, key, to))
+}
+
+// editorTake is how the rack stands now.
+func (c *Canvas) editorTake(st rackedit.State) {
+	e := c.editor
 	for _, b := range st.Bays {
-		if was, ok := e.state.Bay(b.Key); !ok || strings.Join(was.Modules, "|") != strings.Join(b.Modules, "|") {
+		if was, ok := e.state.Bay(b.Key); !ok || !slices.Equal(was.Modules, b.Modules) {
 			delete(e.plates, b.Key)
 			delete(e.pics, b.Key)
 		}
@@ -196,59 +190,153 @@ func (c *Canvas) editorAct(what, key, to string) {
 	e.state, e.stale = st, true
 }
 
-// editorPointer is the pointer while the menu or the view is open.
+// editorTakes reports whether the editor has a pointer event, and not what is under it.
+func (c *Canvas) editorTakes(ev glterm.MouseEvent) bool {
+	e := c.editor
+	if e == nil {
+		return false
+	}
+	if e.hand != editorHandNone || c.pointerAt.In(e.area) && len(c.held) == 0 {
+		return true
+	}
+	e.stale = e.stale || e.pointer.In(e.area) || e.typing && ev.Action == glterm.Press
+	e.pointer = c.pointerAt
+	if ev.Action == glterm.Press && ev.Button != glterm.WheelUp && ev.Button != glterm.WheelDown {
+		e.typing = false
+	}
+	return false
+}
+
+// editorPointer is the pointer on the editor.
 func (c *Canvas) editorPointer(ev glterm.MouseEvent) {
 	e := c.editor
 	p := image.Pt(int(ev.X), int(ev.Y))
 	e.pointer, e.stale = p, true
 	switch {
 	case ev.Button == glterm.WheelUp || ev.Button == glterm.WheelDown:
-		d := float64(ev.Scroll)
-		if d == 0 {
-			d = wheelNotch * c.baseScale
-			if ev.Button == glterm.WheelUp {
-				d = -d
-			}
-		}
-		e.scroll += int(math.Round(d))
+		e.scroll += wheelDistance(ev, c.baseScale)
 	case ev.Action == glterm.Press:
+		c.touched = true
 		c.held[int(ev.Button)] = true
-		if e.menu && !p.In(e.area) {
-			c.editorClose()
-			return
-		}
-		if ev.Button != glterm.ButtonLeft || e.buttonAt(p) >= 0 {
-			return
-		}
-		e.pressAt, e.scrollAt = p, e.scroll
-		if i := e.tileAt(p); i >= 0 && (!c.finger || p.In(e.tiles[i].caption)) {
-			e.pressed = e.tiles[i].bay.Key
-		} else {
-			e.panning = !e.menu
+		if ev.Button == glterm.ButtonLeft {
+			c.editorPress(p)
 		}
 	case ev.Action == glterm.Move:
-		d := p.Sub(e.pressAt)
-		switch {
-		case e.panning:
-			e.scroll = e.scrollAt - d.Y
-		case e.pressed != "" && !e.dragging:
-			e.dragging = math.Hypot(float64(d.X), float64(d.Y)) >= editorDragFrom*c.baseScale
-		}
+		c.editorMove(p)
 	case ev.Action == glterm.Release:
 		delete(c.held, int(ev.Button))
-		if ev.Button != glterm.ButtonLeft {
-			return
-		}
-		key, dragged, panned := e.pressed, e.dragging, e.panning
-		e.pressed, e.dragging, e.panning = "", false, false
-		if dragged {
-			c.editorDrop(key, p)
-			return
-		}
-		if i := e.buttonAt(p); i >= 0 && key == "" && !panned {
-			c.editorAct(e.buttons[i].what, e.buttons[i].key, "")
+		if ev.Button == glterm.ButtonLeft {
+			c.editorLift(p)
 		}
 	}
+}
+
+// wheelDistance is how far a turn of the wheel scrolls, down.
+func wheelDistance(ev glterm.MouseEvent, scale float64) int {
+	d := float64(ev.Scroll)
+	if d == 0 {
+		d = wheelNotch * scale
+		if ev.Button == glterm.WheelUp {
+			d = -d
+		}
+	}
+	return int(math.Round(d))
+}
+
+func (c *Canvas) editorPress(p image.Point) {
+	e := c.editor
+	e.pressAt, e.scrollAt, e.areaAt = p, e.scroll, e.area
+	e.typing = p.In(e.field)
+	grip := int(editorGrip * e.scale)
+	i := e.tileAt(p)
+	switch {
+	case e.buttonAt(p) >= 0:
+		e.hand, e.button = editorHandButton, e.buttonAt(p)
+	case p.X >= e.area.Max.X-grip && p.Y >= e.area.Max.Y-grip:
+		e.hand = editorHandSize
+	case p.Y < e.area.Min.Y+int(editorHead*e.scale):
+		e.hand = editorHandMove
+	case i >= 0 && (!c.finger || p.In(e.tiles[i].caption)):
+		e.hand, e.pressed = editorHandBay, e.tiles[i].bay.Key
+	default:
+		e.hand = editorHandPan
+	}
+}
+
+func (c *Canvas) editorMove(p image.Point) {
+	e := c.editor
+	d := p.Sub(e.pressAt)
+	switch e.hand {
+	case editorHandPan:
+		e.scroll = e.scrollAt - d.Y
+	case editorHandBay:
+		e.dragging = e.dragging || math.Hypot(float64(d.X), float64(d.Y)) >= editorDragFrom*c.baseScale
+	case editorHandMove:
+		c.editorPlaceAt(e.areaAt.Add(d))
+	case editorHandSize:
+		r := e.areaAt
+		r.Max = r.Max.Add(d)
+		c.editorPlaceAt(r)
+	}
+}
+
+func (c *Canvas) editorLift(p image.Point) {
+	e := c.editor
+	hand, key, dragged := e.hand, e.pressed, e.dragging
+	e.hand, e.pressed, e.dragging = editorHandNone, "", false
+	switch {
+	case hand == editorHandButton && e.buttonAt(p) == e.button:
+		b := e.buttons[e.button]
+		c.editorAct(b.what, b.key, "")
+	case hand == editorHandBay && dragged:
+		c.editorDrop(key, p)
+	case hand == editorHandBay:
+		c.editorShow(key)
+	}
+}
+
+// editorShow has the rack behind show the bay key.
+func (c *Canvas) editorShow(key string) {
+	if y, h, ok := c.editor.rack.RackBayPlace(key); ok && !c.phone.on {
+		at := c.pageToDevice(0, y, 1, h)
+		c.offset[1] += float64((at.Min.Y+at.Max.Y)/2 - (c.rack.Min.Y+c.rack.Max.Y)/2)
+	}
+}
+
+// editorPlaceAt puts the editor at r, no smaller than can be used and with its title in
+// the window.
+func (c *Canvas) editorPlaceAt(r image.Rectangle) {
+	e, in := c.editor, c.Image.Rect
+	px := func(v float64) int { return int(v * c.baseScale) }
+	w := min(max(r.Dx(), px(editorWide)), in.Dx())
+	h := min(max(r.Dy(), px(editorHigh)), in.Dy())
+	at := image.Pt(min(max(r.Min.X, px(60)-w), in.Max.X-px(60)), min(max(r.Min.Y, 0), in.Max.Y-px(editorHead)))
+	if r = (image.Rectangle{Min: at, Max: at.Add(image.Pt(w, h))}); r != e.area {
+		if !e.area.Empty() {
+			c.overlayGone()
+		}
+		e.area, e.stale = r, true
+	}
+}
+
+// editorPlaceFirst puts it where it opens: at the right, as wide as shows the whole rack
+// if that can be read.
+func (c *Canvas) editorPlaceFirst() {
+	e, in, bs := c.editor, c.Image.Rect, c.baseScale
+	unitW, unitH := e.baySize()
+	n := float64(max(1, len(e.state.Shown())))
+	high := float64(in.Dy())*0.96/bs - editorHead - editorBar - 2*editorPad
+	rack := min(max(unitW*(high/n-1)/unitH, editorRack), editorRackMost)
+	w := rack + editorNames + 2*editorPad
+	h := editorHead + editorBar + 2*editorPad + n*(rack*unitH/unitW+1) + 2
+	if len(e.state.Gone()) > 0 {
+		h += editorAwayHead + float64(len(e.state.Gone()))*(rack*unitH/unitW+6)
+	}
+	h = min(h, float64(in.Dy())*0.96/bs)
+	size := image.Pt(int(w*bs), int(h*bs))
+	room := in.Dx() - size.X
+	x := room - min(int(24*bs), room/2)
+	c.editorPlaceAt(image.Rectangle{Min: image.Pt(x, (in.Dy()-size.Y)/2), Max: image.Pt(x+size.X, (in.Dy()-size.Y)/2+size.Y)})
 }
 
 // editorDrop lets the bay key go at p.
@@ -277,32 +365,19 @@ func (e *rackEditor) dropAt(key string, p image.Point) (away bool, before string
 	if !e.shelf.Empty() && p.Y >= e.shelf.Min.Y {
 		return true, "", e.shelf, true
 	}
-	shown := e.state.Shown()
-	least := math.Inf(1)
-	for i, b := range shown {
+	thick := max(1, int(2*e.scale))
+	line := func(r image.Rectangle, y int) image.Rectangle { return image.Rect(r.Min.X, y-thick, r.Max.X, y+thick) }
+	for _, b := range e.state.Shown() {
 		t := e.tileOf(b.Key)
 		if b.Key == key || t == nil {
 			continue
 		}
-		dx := p.X - min(max(p.X, t.rect.Min.X), t.rect.Max.X)
-		dy := p.Y - min(max(p.Y, t.rect.Min.Y), t.rect.Max.Y)
-		d := math.Hypot(float64(dx), float64(dy))
-		if d >= least {
-			continue
+		if p.Y < (t.pic.Min.Y+t.pic.Max.Y)/2 {
+			return false, b.Key, line(t.pic, t.pic.Min.Y), true
 		}
-		least, ok, before = d, true, b.Key
-		half := int(editorGap * e.scale / 2)
-		y := t.rect.Min.Y - half
-		if p.Y > (t.rect.Min.Y+t.rect.Max.Y)/2 {
-			y, before = t.rect.Max.Y+half, ""
-			if i+1 < len(shown) {
-				before = shown[i+1].Key
-			}
-		}
-		thick := max(1, int(2*e.scale))
-		mark = image.Rect(t.rect.Min.X, y-thick, t.rect.Max.X, y+thick)
+		mark, ok = line(t.pic, t.pic.Max.Y), true
 	}
-	return false, before, mark, ok
+	return false, "", mark, ok
 }
 
 func (e *rackEditor) tileOf(key string) *editorTile {
@@ -315,40 +390,26 @@ func (e *rackEditor) tileOf(key string) *editorTile {
 }
 
 func (e *rackEditor) tileAt(p image.Point) int {
-	if p.Y < e.area.Min.Y+int(editorBar*e.scale) {
+	if !p.In(e.view) {
 		return -1
 	}
-	for i := range e.tiles {
-		if p.In(e.tiles[i].rect) {
-			return i
-		}
-	}
-	return -1
+	return slices.IndexFunc(e.tiles, func(t editorTile) bool { return p.In(t.rect) })
 }
 
 func (e *rackEditor) buttonAt(p image.Point) int {
-	barred := p.Y < e.area.Min.Y+int(editorBar*e.scale)
-	for i := range e.buttons {
-		if b := &e.buttons[i]; p.In(b.rect) && (e.menu || b.fixed == barred) {
-			return i
-		}
-	}
-	return -1
+	return slices.IndexFunc(e.buttons, func(b editorButtonAt) bool { return p.In(b.rect) && b.fixed != p.In(e.view) })
 }
 
-// editorKey is a key while the menu or the view is open: what is typed is the name of the
-// setup, which Enter saves.
+// editorKey is a key while the name of a setup is typed, which Enter keeps the rack under.
 func (c *Canvas) editorKey(k glterm.KeyEvent) {
 	e := c.editor
 	e.stale = true
-	page := int(float64(e.area.Dy()) * 0.8)
+	page := int(float64(e.view.Dy()) * 0.8)
 	switch k.Key {
 	case glterm.KeyEscape:
 		c.editorClose()
 	case glterm.KeyEnter:
-		if !e.menu {
-			c.editorAct(rackedit.Save, "", "")
-		}
+		c.editorAct(rackedit.Save, "", "")
 	case glterm.KeyBackspace:
 		e.name = e.name[:max(0, len(e.name)-1)]
 	case glterm.KeyPageUp:
@@ -362,84 +423,42 @@ func (c *Canvas) editorKey(k glterm.KeyEvent) {
 	}
 }
 
-// editorHoldRun opens the menu under a finger that has rested on bare panel.
-func (c *Canvas) editorHoldRun(now time.Time) {
-	if c.editorHolds() && now.Sub(c.drag.pressed) >= editorHold {
-		at := c.drag.start
-		if !c.editorMenu(at[0], at[1]) {
-			c.drag.pressed = time.Time{}
-		}
-	}
-}
-
-// editorHolds reports whether a finger rests where that may open the menu.
-func (c *Canvas) editorHolds() bool {
-	return c.editor == nil && c.finger && c.drag.active && c.drag.pan && !c.drag.moved && !c.drag.pressed.IsZero()
-}
-
-// editorDraw draws the menu or the view over what was drawn, of which changed was new.
-func (c *Canvas) editorDraw(changed []image.Rectangle) []image.Rectangle {
+// editorDraw brings the editor's picture up to date.
+func (c *Canvas) editorDraw() {
 	e := c.editor
-	if e == nil {
-		return changed
+	if e.area.Empty() || e.scale != c.baseScale {
+		e.scale = c.baseScale
+		c.editorPlaceFirst()
+	} else {
+		c.editorPlaceAt(e.area) // the window may be smaller now
 	}
-	over := c.panelCover
-	if over.Empty() {
-		over = c.Image.Rect
+	if c.editorPlatePaint() {
+		e.stale = true
 	}
-	if e.menu {
-		over = c.editorMenuPlace(over)
+	if c.editor == nil {
+		return
 	}
-	if e.img == nil || e.area != over || e.scale != c.baseScale {
-		if !e.area.Empty() && e.area != over {
-			c.drawnView = viewKey{}
+	if e.dragging { // at an end of the bays they move on
+		switch y := e.pointer.Y; {
+		case y < e.view.Min.Y+int(editorEdge*e.scale):
+			e.scroll, e.stale = e.scroll-int(8*e.scale), true
+		case y > e.view.Max.Y-int(editorEdge*e.scale):
+			e.scroll, e.stale = e.scroll+int(8*e.scale), true
 		}
-		e.area, e.scale, e.stale = over, c.baseScale, true
-		e.img = image.NewRGBA(over)
 	}
-	painted := c.editorPlatePaint()
-	if e.stale || painted {
-		e.stale = false
-		img := c.Image
-		c.Image = e.img
-		if e.menu {
-			c.editorMenuPaint()
-		} else {
-			c.editorPaint()
-		}
-		c.Image = img
-		changed = append(changed, e.area)
-	}
-	for _, r := range changed {
-		imageCopy(c.Image, e.img, r.Intersect(e.area))
-	}
-	return changed
+	c.overlayPaint(&e.overlay, c.editorPaint)
 }
 
-// imageCopy puts r of src in dst.
-func imageCopy(dst, src *image.RGBA, r image.Rectangle) {
-	r = r.Intersect(dst.Rect).Intersect(src.Rect)
-	for y := r.Min.Y; y < r.Max.Y; y++ {
-		copy(dst.Pix[dst.PixOffset(r.Min.X, y):dst.PixOffset(r.Max.X, y)], src.Pix[src.PixOffset(r.Min.X, y):])
-	}
-}
-
-// editorWaits reports whether a bay is still to be painted.
+// editorWaits reports whether a bay is still to be painted, or is carried at an end.
 func (c *Canvas) editorWaits() bool {
 	e := c.editor
-	if e == nil || e.menu {
-		return false
-	}
-	return e.sheet == nil || len(e.plates) < len(e.state.Bays)
+	return e != nil && (e.sheet == nil || len(e.plates) < len(e.state.Bays) || e.dragging)
 }
 
 // editorPlatePaint paints the next bay that has no picture, one to a frame, so that the
-// view is up at once.
+// editor is up at once.
 func (c *Canvas) editorPlatePaint() bool {
 	e := c.editor
-	if !c.editorWaits() {
-		return false
-	}
 	if e.sheet == nil {
 		sheet, err := SheetNew(e.rack.RackEditPicture())
 		if err != nil {
@@ -499,184 +518,204 @@ func (e *rackEditor) baySize() (w, h float64) {
 	return max(w, 1), max(h, 1)
 }
 
-// editorPlace gives the bays the size at which all of them are seen, in as many columns
-// as that takes, and no smaller than can be read.
+// editorPlace gives the bays the width that the window has for them, one under another as
+// on the rack.
 func (c *Canvas) editorPlace() {
-	e := c.editor
-	bs := e.scale
+	e, bs := c.editor, c.baseScale
+	px := func(v float64) int { return int(math.Round(v * bs)) }
 	unitW, unitH := e.baySize()
-	unitW, unitH = unitW*bs, unitH*bs
-	gap, caption := editorGap*bs, editorCaption*bs
+	wide := max(px(60), e.view.Dx()-px(editorNames+2*editorPad))
+	high := int(math.Round(float64(wide) * unitH / unitW))
 	shown, gone := e.state.Shown(), e.state.Gone()
-	n := max(1, len(shown))
-	w := float64(e.area.Dx()) - 2*gap
-	h := float64(e.area.Dy()) - editorBar*bs - 2*gap
-	small := min(editorAway, (w-gap)/2/unitW)
-	across := max(1, int((w+gap)/(unitW*small+gap)))
+	e.total = len(shown)*(high+px(1)) + 2*px(editorPad)
 	if len(gone) > 0 {
-		rows := (len(gone) + across - 1) / across
-		h -= editorAwayHead*bs + gap + float64(rows)*(unitH*small+caption+gap)
+		e.total += px(editorAwayHead) + len(gone)*(high+px(6))
 	}
-	k, cols, rows := 0.0, 1, n
-	for cs := 1; cs <= n; cs++ {
-		rs := (n + cs - 1) / cs
-		fit := min(1, ((w+gap)/float64(cs)-gap)/unitW, ((h+gap)/float64(rs)-gap-caption)/unitH)
-		if fit > k+1e-3 {
-			k, cols, rows = fit, cs, rs
-		}
-	}
-	if k < editorLeast { // not all of them fit: they scroll
-		cols = min(n, max(1, int((w+gap)/(unitW*editorLeast+gap))))
-		k, rows = min(editorLeast, w/unitW), (n+cols-1)/cols
-	}
-	top := float64(e.area.Min.Y) + editorBar*bs + gap
-	tileH := unitH*k + caption
-	body := float64(rows)*(tileH+gap) - gap
-	if len(gone) > 0 {
-		body += gap + editorAwayHead*bs + float64((len(gone)+across-1)/across)*(unitH*small+caption+gap)
-	}
-	e.total = int(body)
-	e.scroll = max(0, min(e.scroll, e.total-(e.area.Dy()-int(editorBar*bs+2*gap))))
-	top -= float64(e.scroll)
+	e.scroll = max(0, min(e.scroll, e.total-e.view.Dy()))
+	y := e.view.Min.Y + px(editorPad) - e.scroll
 	e.tiles = e.tiles[:0]
-	put := func(b rackedit.Bay, x, y, k float64) {
-		px := func(v float64) int { return int(math.Round(v)) }
-		t := editorTile{bay: b, rect: image.Rect(px(x), px(y), px(x+unitW*k), px(y+caption+unitH*k))}
-		t.caption, t.pic = t.rect, t.rect
-		t.caption.Max.Y = px(y + caption - 2*bs)
-		t.pic.Min.Y = px(y + caption)
-		t.pressing = image.Rect(t.caption.Max.X-px(22*bs), t.caption.Min.Y+px(bs), t.caption.Max.X, t.caption.Max.Y-px(bs))
+	put := func(b rackedit.Bay) {
+		t := editorTile{bay: b, rect: image.Rect(e.view.Min.X+px(editorPad), y, e.view.Max.X-px(editorPad), y+high)}
+		t.pic, t.caption = t.rect, t.rect
+		t.pic.Max.X = t.pic.Min.X + wide
+		t.caption.Min.X = t.pic.Max.X + px(8)
 		e.tiles = append(e.tiles, t)
 	}
-	left := float64(e.area.Min.X) + gap + max(0, (w+gap-float64(cols)*(unitW*k+gap))/2)
-	for i, b := range shown {
-		put(b, left+float64(i/rows)*(unitW*k+gap), top+float64(i%rows)*(tileH+gap), k)
+	for _, b := range shown {
+		put(b)
+		y += high + px(1)
 	}
 	e.shelf = image.Rectangle{}
 	if len(gone) > 0 {
-		y := top + float64(rows)*(tileH+gap)
-		e.shelf = image.Rect(e.area.Min.X, int(y-gap/2), e.area.Max.X, e.area.Max.Y)
-		for i, b := range gone {
-			put(b, float64(e.area.Min.X)+gap+float64(i%across)*(unitW*small+gap),
-				y+editorAwayHead*bs+float64(i/across)*(unitH*small+caption+gap), small)
+		e.shelf = image.Rect(e.view.Min.X, y+px(editorPad/2), e.view.Max.X, max(e.view.Max.Y, e.view.Min.Y+e.total-e.scroll))
+		y += px(editorAwayHead) + px(editorPad/2)
+		for _, b := range gone {
+			put(b)
+			y += high + px(6)
 		}
 	}
 }
 
-// editorBarPlace lays the bar out: the standard rack, the named ones, the name to type,
-// and what ends it.
-func (c *Canvas) editorBarPlace() {
+// editorTops are the buttons over the bays: what ends it, the setups, and the name to
+// type. They take as many rows as they need, and the bays the rest.
+func (c *Canvas) editorTops() {
 	e, bs := c.editor, c.baseScale
 	px := func(v float64) int { return int(math.Round(v * bs)) }
 	face := c.faces.faceOf("chakra", editorText*bs, true)
 	e.buttons = e.buttons[:0]
-	top := e.area.Min.Y + px((editorBar-editorButton)/2)
-	box := func(x, wide int) image.Rectangle { return image.Rect(x, top, x+wide, top+px(editorButton)) }
-	right := e.area.Max.X - px(editorGap)
-	for _, b := range []editorButtonAt{{text: "DONE", what: editorDone, main: true}, {text: "UNDO", what: rackedit.Undo}, {text: "SAVE", what: rackedit.Save}} {
-		wide := face.width(b.text) + px(22)
-		b.rect, b.fixed = box(right-wide, wide), true
-		right -= wide + px(8)
+	left, right, high := e.area.Min.X+px(editorPad), e.area.Max.X-px(editorPad), px(editorButton)
+	add := func(x, y, wide int, b editorButtonAt) {
+		b.rect, b.fixed = image.Rect(x, y, x+wide, y+high), true
 		e.buttons = append(e.buttons, b)
 	}
-	e.field = box(right-px(editorNameWide), px(editorNameWide))
-	right = e.field.Min.X - px(8)
-	x := e.area.Min.X + px(editorGap)
-	add := func(b editorButtonAt, pad float64) {
-		wide := face.width(b.text) + px(pad)
-		if x+wide > right { // no room: the menu of the right button has them all
-			return
+	x, y := right, e.area.Min.Y+(px(editorHead)-high)/2
+	for _, b := range []editorButtonAt{
+		{text: "DONE", what: editorDone, main: true, tip: "Close this window (Escape)"},
+		{text: "UNDO", what: rackedit.Undo, tip: "The rack as it was when this window was opened"},
+	} {
+		wide := face.width(b.text) + px(20)
+		add(x-wide, y, wide, b)
+		x -= wide + px(8)
+	}
+	x, y = left, e.area.Min.Y+px(editorHead+(editorBar-editorButton)/2)
+	room := func(wide int) {
+		if x > left && x+wide > right {
+			x, y = left, y+high+px(6)
 		}
-		b.rect, b.fixed = box(x, wide), true
-		x += wide
-		e.buttons = append(e.buttons, b)
 	}
-	add(editorButtonAt{text: "STANDARD RACK", what: rackedit.Standard, on: e.state.Standard}, 22)
+	setup := func(b editorButtonAt, more int) {
+		wide := min(face.width(b.text)+px(20), right-left-more)
+		room(wide + more)
+		add(x, y, wide, b)
+		x += wide
+	}
+	setup(editorButtonAt{text: "STANDARD", what: rackedit.Standard, on: e.state.Standard, tip: "Every bay, in the order the rack is made in"}, 0)
+	x += px(6)
 	for _, s := range e.state.Setups {
-		x += px(8)
-		add(editorButtonAt{text: s, what: rackedit.Load, key: s, on: s == e.state.Name && !e.state.Standard}, 22)
-		add(editorButtonAt{text: "×", what: rackedit.Forget, key: s}, 14)
+		setup(editorButtonAt{text: s, what: rackedit.Load, key: s, on: s == e.state.Name && !e.state.Standard, tip: "Stand the rack as “" + s + "”"}, px(22))
+		add(x, y, px(22), editorButtonAt{text: "×", what: rackedit.Forget, key: s, tip: "Forget the setup “" + s + "”"})
+		x += px(28)
+	}
+	save := face.width("SAVE") + px(20)
+	room(px(editorNameWide) + px(6) + save)
+	e.field = image.Rect(x, y, right-save-px(6), y+high)
+	add(right-save, y, save, editorButtonAt{text: "SAVE", what: rackedit.Save, tip: "Keep the rack as it stands under this name"})
+	e.view = e.area.Inset(max(1, int(bs)))
+	e.view.Min.Y = y + high + px((editorBar-editorButton)/2)
+}
+
+// editorBayButtons are those beside each bay.
+func (c *Canvas) editorBayButtons() {
+	e := c.editor
+	px := func(v float64) int { return int(math.Round(v * c.baseScale)) }
+	size := px(editorSmall)
+	if c.finger {
+		size = px(editorSmall + 8)
 	}
 	for i := range e.tiles {
-		b := editorButtonAt{rect: e.tiles[i].pressing, text: "×", what: rackedit.Away, key: e.tiles[i].bay.Key}
-		if e.tiles[i].bay.Away {
-			b.text, b.what = "+", rackedit.Back
+		t := &e.tiles[i]
+		x := t.caption.Max.X
+		add := func(text, what, key, tip string) {
+			x -= size
+			e.buttons = append(e.buttons, editorButtonAt{rect: image.Rect(x, t.caption.Min.Y+px(2), x+size, t.caption.Min.Y+px(2)+size),
+				text: text, what: what, key: key, tip: tip})
+			x -= px(4)
 		}
-		e.buttons = append(e.buttons, b)
+		if t.bay.Away {
+			add("+", rackedit.Back, t.bay.Key, "Put this bay on the rack")
+			continue
+		}
+		add("×", rackedit.Away, t.bay.Key, "Put this bay away. It goes on working")
+		if t.bay.Copy != "" {
+			add(editorCopy, rackedit.Back, t.bay.Copy, "Another bay with these knobs, which stays on one layer")
+		}
 	}
 }
 
-// editorPaint paints the view into its image.
+// editorPaint paints the editor into its picture.
 func (c *Canvas) editorPaint() {
 	e, bs := c.editor, c.baseScale
+	px := func(v float64) int { return int(math.Round(v * bs)) }
+	c.editorTops()
 	c.editorPlace()
-	c.editorBarPlace()
-	fill(c.Image, e.area, colorEditorGround)
-	bar := e.area
-	bar.Max.Y = bar.Min.Y + int(editorBar*bs)
-	view := e.area
-	view.Min.Y = bar.Max.Y
+	c.editorBayButtons()
 	line := max(1, int(bs))
 	small := c.faces.faceOf("chakra", editorText*bs, true)
 	plain := c.faces.faceOf("chakra", (editorText-1)*bs, false)
+	fill(c.Image, e.area, colorEditorGround)
 	if !e.shelf.Empty() {
-		fill(c.Image, image.Rect(e.shelf.Min.X, e.shelf.Min.Y, e.shelf.Max.X, e.shelf.Min.Y+line).Intersect(view), colorEditorLine)
-		small.drawSpaced(c.Image, image.Pt(e.shelf.Min.X+int(editorGap*bs), e.shelf.Min.Y+int(10*bs)), colorEditorFaint, "PUT AWAY", view, 1.5*bs)
+		fill(c.Image, image.Rect(e.shelf.Min.X, e.shelf.Min.Y, e.shelf.Max.X, e.shelf.Min.Y+line).Intersect(e.view), colorEditorLine)
+		small.drawSpaced(c.Image, e.shelf.Min.Add(image.Pt(px(editorPad), px(9))), colorEditorFaint, "NOT ON THE RACK", e.view, 1.5*bs)
 	}
+	held := e.tileOf(e.pressed)
 	for i := range e.tiles {
-		if t := &e.tiles[i]; !e.dragging || t.bay.Key != e.pressed {
-			c.editorTilePaint(t, image.Point{}, view, small, plain)
+		if t := &e.tiles[i]; !e.dragging || t != held {
+			c.editorTilePaint(t, image.Point{}, small, plain)
 		}
 	}
-	if e.dragging {
-		if away, _, mark, ok := e.dropAt(e.pressed, e.pointer); ok && away {
-			blend(c.Image, e.shelf.Intersect(view), color.RGBA{R: 0xff, G: 0xb4, A: 26})
-		} else if ok {
-			fill(c.Image, mark.Intersect(view), colorEditorMark)
+	if e.dragging && held != nil {
+		away, _, mark, ok := e.dropAt(e.pressed, e.pointer)
+		if ok && away {
+			blend(c.Image, e.shelf.Intersect(e.view), color.RGBA{R: 0xff, G: 0xb4, A: 36})
+		}
+		c.editorTilePaint(held, e.pointer.Sub(e.pressAt).Add(image.Pt(0, e.scroll-e.scrollAt)), small, plain)
+		if ok && !away {
+			fill(c.Image, mark.Intersect(e.view), colorEditorMark)
 		}
 	}
-	fill(c.Image, bar, colorEditorBar)
-	fill(c.Image, image.Rect(bar.Min.X, bar.Max.Y-line, bar.Max.X, bar.Max.Y), colorEditorLine)
+	top := e.area
+	top.Max.Y = e.view.Min.Y
+	fill(c.Image, top, colorEditorGround)
+	fill(c.Image, image.Rect(top.Min.X, top.Max.Y-line, top.Max.X, top.Max.Y), colorEditorLine)
+	head := top
+	head.Max.Y = head.Min.Y + px(editorHead)
+	fill(c.Image, head, colorEditorHead)
+	title := c.faces.faceOf("chakra", 15*bs, true)
+	title.drawSpaced(c.Image, image.Pt(head.Min.X+px(editorPad), head.Min.Y+(head.Dy()-title.height())/2), colorTitle, "RACK", head, 2*bs)
 	for i := range e.buttons {
 		if b := &e.buttons[i]; b.fixed {
-			c.editorButtonPaint(b, bar, small)
+			c.editorButtonPaint(b, top, small)
 		}
 	}
-	c.editorFieldPaint(bar, plain)
-	if t := e.tileOf(e.pressed); e.dragging && t != nil {
-		c.editorTilePaint(t, e.pointer.Sub(e.pressAt), view, small, plain)
+	c.editorFieldPaint(top, plain)
+	if e.total > e.view.Dy() {
+		pos, length := barOf(e.scroll, e.view.Dy(), e.total, e.view.Dy())
+		fill(c.Image, image.Rect(e.view.Max.X-px(5), e.view.Min.Y+pos, e.view.Max.X, e.view.Min.Y+pos+length), colorEditorLine)
 	}
-	if room := view.Dy() - int(2*editorGap*bs); e.total > room {
-		pos, length := barOf(e.scroll, view.Dy(), e.total, room)
-		fill(c.Image, image.Rect(view.Max.X-int(5*bs), view.Min.Y+pos, view.Max.X, view.Min.Y+pos+length), colorEditorLine)
+	for i := range 3 { // the corner that sizes it
+		for d := range px(float64(4 + 3*i)) {
+			at := image.Pt(e.area.Max.X-px(float64(6+3*i))+d, e.area.Max.Y-px(2)-d)
+			fill(c.Image, image.Rectangle{Min: at, Max: at.Add(image.Pt(line, line))}, colorEditorFaint)
+		}
 	}
+	frame(c.Image, e.area, line, colorEditorFrame, e.area)
 }
 
 // editorTilePaint paints a bay, moved by as much as a hand carries it.
-func (c *Canvas) editorTilePaint(t *editorTile, by image.Point, clip image.Rectangle, bold, plain *textFace) {
+func (c *Canvas) editorTilePaint(t *editorTile, by image.Point, bold, plain *textFace) {
 	e, bs := c.editor, c.baseScale
-	pic, caption := t.pic.Add(by), t.caption.Add(by)
+	pic, caption, clip := t.pic.Add(by), t.caption.Add(by), e.view
 	if !t.rect.Add(by).Overlaps(clip) {
 		return
 	}
-	x, y := caption.Min.X, caption.Min.Y+(caption.Dy()-bold.height())/2
-	word := func(f *textFace, text string, ink color.RGBA, most int) {
-		r := caption
-		r.Max.X = most
-		f.draw(c.Image, image.Pt(x, y), ink, text, r.Intersect(clip))
-		x += f.width(text) + int(7*bs)
+	first := caption.Max.X
+	for i := range e.buttons {
+		if b := e.buttons[i]; !b.fixed && b.rect.In(t.caption) {
+			b.rect = b.rect.Add(by)
+			first = min(first, b.rect.Min.X)
+			c.editorButtonPaint(&b, clip, bold)
+		}
 	}
-	most := t.pressing.Min.X + by.X - int(4*bs)
+	x, y := caption.Min.X, caption.Min.Y+int(4*bs)
+	word := func(text string, ink color.RGBA) {
+		bold.draw(c.Image, image.Pt(x, y), ink, text, image.Rect(caption.Min.X, caption.Min.Y, first-int(4*bs), caption.Max.Y).Intersect(clip))
+		x += bold.width(text) + int(5*bs)
+	}
 	if !t.bay.Away {
-		word(bold, strconv.Itoa(t.bay.Number), colorEditorMark, most)
+		word(strconv.Itoa(t.bay.Number), colorEditorMark)
 	}
-	word(bold, t.bay.Title, colorEditorInk, most)
-	word(plain, strings.Join(t.bay.Modules, " · "), colorEditorFaint, most)
-	b := editorButtonAt{rect: t.pressing.Add(by), text: "×"}
-	if t.bay.Away {
-		b.text = "+"
-	}
-	c.editorButtonPaint(&b, clip, bold)
+	word(t.bay.Title, colorEditorInk)
+	plain.draw(c.Image, image.Pt(caption.Min.X, y+int(17*bs)), colorEditorFaint, strings.Join(t.bay.Modules, " · "), caption.Intersect(clip))
 	if img := e.picOf(t); img != nil {
 		for py := range img.Rect.Dy() {
 			row := image.Rect(pic.Min.X, pic.Min.Y+py, pic.Min.X+img.Rect.Dx(), pic.Min.Y+py+1).Intersect(clip)
@@ -690,11 +729,9 @@ func (c *Canvas) editorTilePaint(t *editorTile, by image.Point, clip image.Recta
 	if t.bay.Away {
 		blend(c.Image, pic.Intersect(clip), colorEditorGone)
 	}
-	edge := colorEditorLine
-	if e.pointer.In(t.rect) || e.pressed == t.bay.Key {
-		edge = colorEditorMark
+	if e.pressed == t.bay.Key || e.pressed == "" && e.pointer.In(t.rect) {
+		frame(c.Image, pic, max(1, int(bs)), colorEditorMark, clip)
 	}
-	frame(c.Image, pic, max(1, int(bs)), edge, clip)
 }
 
 // picOf is the tile's picture at its size, once it is painted.
@@ -750,6 +787,16 @@ func (c *Canvas) editorButtonPaint(b *editorButtonAt, clip image.Rectangle, face
 	r := b.rect.Intersect(clip)
 	fill(c.Image, r, ground)
 	frame(c.Image, b.rect, max(1, int(c.baseScale)), edge, clip)
+	if b.text == editorCopy {
+		s := int(7 * c.baseScale)
+		for i := range 2 {
+			at := b.rect.Min.Add(image.Pt((b.rect.Dx()-s)/2+(2*i-1)*s/4, (b.rect.Dy()-s)/2+(2*i-1)*s/4))
+			sheet := image.Rectangle{Min: at, Max: at.Add(image.Pt(s, s))}
+			fill(c.Image, sheet.Intersect(r), ground)
+			frame(c.Image, sheet, max(1, int(c.baseScale)), ink, r)
+		}
+		return
+	}
 	at := image.Pt(b.rect.Min.X+(b.rect.Dx()-face.width(b.text))/2, b.rect.Min.Y+(b.rect.Dy()-face.height())/2)
 	face.draw(c.Image, at, ink, b.text, r)
 }
@@ -757,7 +804,7 @@ func (c *Canvas) editorButtonPaint(b *editorButtonAt, clip image.Rectangle, face
 func (c *Canvas) editorFieldPaint(clip image.Rectangle, face *textFace) {
 	e, bs := c.editor, c.baseScale
 	edge, ink, text := colorEditorLine, colorEditorInk, string(e.name)
-	if len(e.name) > 0 {
+	if e.typing {
 		edge = colorEditorMark
 	}
 	fill(c.Image, e.field, colorEditorField)
@@ -765,56 +812,24 @@ func (c *Canvas) editorFieldPaint(clip image.Rectangle, face *textFace) {
 	in := e.field.Inset(int(7 * bs))
 	in.Min.Y, in.Max.Y = e.field.Min.Y, e.field.Max.Y
 	at := image.Pt(in.Min.X, e.field.Min.Y+(e.field.Dy()-face.height())/2)
-	if text == "" {
-		face.draw(c.Image, at, colorEditorFaint, "type a name for this setup", in)
+	if text == "" && !e.typing {
+		face.draw(c.Image, at, colorEditorFaint, "name this setup", in)
 		return
 	}
 	at.X -= max(0, face.width(text)-in.Dx()+int(2*bs))
 	face.draw(c.Image, at, ink, text, in)
 	x := at.X + face.width(text) + max(1, int(bs))
+	if !e.typing {
+		return
+	}
 	fill(c.Image, image.Rect(x, in.Min.Y+int(6*bs), x+max(1, int(bs)), in.Max.Y-int(6*bs)).Intersect(clip), colorEditorMark)
 }
 
-// editorMenuPlace is where the menu is, inside within, with its entries laid out.
-func (c *Canvas) editorMenuPlace(within image.Rectangle) image.Rectangle {
-	e, bs := c.editor, c.baseScale
-	face := c.faces.faceOf("chakra", (editorText+1)*bs, false)
-	e.buttons = append(e.buttons[:0], editorButtonAt{text: "Edit the rack…", what: rackedit.Open})
-	if b, ok := e.state.Bay(e.bay); ok && !b.Away && len(e.state.Shown()) > 1 {
-		e.buttons = append(e.buttons, editorButtonAt{text: "Put bay " + strconv.Itoa(b.Number) + " away", what: rackedit.Away, key: b.Key})
+// editorTip is the tooltip of what the pointer is over in the editor.
+func (c *Canvas) editorTip() Tip {
+	e := c.editor
+	if i := e.buttonAt(c.pointerAt); i >= 0 && e.hand == editorHandNone {
+		return Tip{Text: e.buttons[i].tip, At: c.pointerAt}
 	}
-	if !e.state.Standard {
-		e.buttons = append(e.buttons, editorButtonAt{text: "Standard rack", what: rackedit.Standard})
-	}
-	for _, s := range e.state.Setups {
-		if s != e.state.Name {
-			e.buttons = append(e.buttons, editorButtonAt{text: "Setup: " + s, what: rackedit.Load, key: s})
-		}
-	}
-	row, pad, wide := int(editorMenuRow*bs), int(4*bs), int(editorMenuWide*bs)
-	if c.finger {
-		row = int(controlhand.FingerRowHeight * bs)
-	}
-	for _, b := range e.buttons {
-		wide = max(wide, face.width(b.text)+int(24*bs))
-	}
-	size := image.Pt(wide+2*pad, row*len(e.buttons)+2*pad)
-	at := image.Pt(max(within.Min.X, min(e.at.X, within.Max.X-size.X)), max(within.Min.Y, min(e.at.Y, within.Max.Y-size.Y)))
-	for i := range e.buttons {
-		e.buttons[i].rect = image.Rect(at.X+pad, at.Y+pad+i*row, at.X+pad+wide, at.Y+pad+(i+1)*row)
-	}
-	return image.Rectangle{Min: at, Max: at.Add(size)}
-}
-
-func (c *Canvas) editorMenuPaint() {
-	e, bs := c.editor, c.baseScale
-	face := c.faces.faceOf("chakra", (editorText+1)*bs, false)
-	fill(c.Image, e.area, colorEditorGround)
-	frame(c.Image, e.area, max(1, int(bs)), colorEditorLine, e.area)
-	for _, b := range e.buttons {
-		if e.pointer.In(b.rect) {
-			fill(c.Image, b.rect, colorEditorMain)
-		}
-		face.draw(c.Image, image.Pt(b.rect.Min.X+int(10*bs), b.rect.Min.Y+(b.rect.Dy()-face.height())/2), colorEditorInk, b.text, b.rect)
-	}
+	return Tip{}
 }

@@ -513,5 +513,5 @@ func (c *Canvas) listStatus() string {
 // list, or a turn about to be taken up.
 func (c *Canvas) Moving() bool {
 	return c.list != nil && !c.list.held && c.list.speed != 0 || c.fingerWaits() || !c.found.until.IsZero() ||
-		c.editorWaits() || c.editorHolds()
+		c.editorWaits() || c.menuHolds()
 }

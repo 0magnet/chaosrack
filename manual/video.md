@@ -150,7 +150,9 @@ It moves only as the model itself does, as these knobs and their routes on the M
 The bay's SOURCE on MODEL has the same models on TUNE, and KIND picks their category.
 The Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are there as flat pictures of the rack's sound, seen straight on: at SIZE 100 the first fills the picture to its edges, time across and pitch up.
 The Colors module colors the model inside, as it would by itself, while the Video model shows it, and while the Rutt-Etra does with its COLOR on model. SRC and MAP then follow that model until they are turned.
-SRC on VIDEO would be its own picture, and it has the colors it opens with. It has those too with any other model on the screen, with COLOR on lines, and in a grid of several views. What is behind it is always black.
+SRC on VIDEO colors it by the picture of the next of the six channels that has one on: put the globe on channel 1, turn CHAN to 2, put a station or a test picture on, and turn CHAN back to 1. The picture stands still behind the model, whose lines are what it is seen through. On WRAP it is over the model's front, turns with it and is on all the faces the same.
+PERIOD is then the size of the picture: below 1 it is larger, above 1 smaller and repeated. SHIFT moves it sideways. The edges of the Video Cube keep a color of their own.
+With nothing on the other channels the model has the colors it opens with. It has those too with any other model on the screen, with COLOR on lines, and in a grid of several views. What is behind it is always black.
 MAP colors the flat pictures by level, with FREQ, SHIFT and REV, and what is on them already too. SRC does not change them. The spectrogram opens on heat, and the others are in one color until MAP is on a colormap.
 The Rutt-Etra lifts its lines by the level itself, so the relief is the same on every MAP. Each point has the loudest level in its part of the picture, and on the spectrogram it keeps its height all the way across.
 When the flat picture is turned or sized, or an effect or the magnet is on, the lines are lifted by how bright the colors are, as with any other picture. The spectrogram has the settings of the rack's own (AXIS, MIN, MAX and the rest).
@@ -189,7 +191,8 @@ Reset — rack
 ### Layer
 
 <!-- key: inside-layer -->
-Layer — which model the knobs and the mouse have while the one on the screen shows a model inside it. It turns this bank's knobs, the View module and the hand in the scene over together, and changes nothing in the picture
+Layer — which model the knobs and the mouse have while the one on the screen shows a model inside it. It stands under the Monitor, beside the View, and turns the View, the model's knobs in bay 1 and the hand in the scene over together. It changes nothing in the picture.
+The right button on the model, or a finger that rests on it, has the same two to choose from
 
 - <!-- key: inside-layer=outer --> 1 outer — the model on the screen, the plane, the cube or the relief
 - <!-- key: inside-layer=inner --> 2 inner — the model inside: a drag turns it, the wheel or a pinch zooms it, and a drag with Shift or with two fingers moves it

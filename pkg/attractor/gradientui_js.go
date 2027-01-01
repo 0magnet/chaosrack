@@ -90,7 +90,8 @@ func updateGradientUI() {
 		"grp-cstart": "color-base", "grp-cmid": "color-mid", "grp-cend": "color-top", "src-cell": "gradient-source",
 		"map-cell": "gradient-colors", "grp-rainbow": "rainbow-freq", "grp-pshift": "palette-shift",
 	} {
-		dim(cell, !ColorCellUsed(id, model, style.gradientSource, style.gradientColors))
+		sized := id == "rainbow-freq" && insideColored() && SourcePictured(style.gradientSource) == gradientSourceCamera
+		dim(cell, !sized && !ColorCellUsed(id, model, style.gradientSource, style.gradientColors))
 	}
 	dim("grp-foam", !waterActive()) // foam floats on the water, and only there
 	if lbl := dom.Doc.Call("getElementById", "lbl-cstart"); lbl.Truthy() {

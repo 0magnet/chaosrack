@@ -37,8 +37,12 @@ func (n *insideFeed) gradient(r *Rack) (g rasterview.Gradient, src int) {
 	if many >= 2 && g.Colors != 1 {
 		g.Colors = many
 	}
-	if at := int(r.number("gradient-source")); r.insideColored() && attractor.InsideSourced(at) {
+	if at, colors := int(r.number("gradient-source")), r.videoChannelColors(); r.insideColored() && attractor.InsideSourced(at, colors != nil) {
 		g, src = r.look().gradient, at
+		if attractor.SourcePictured(src) == rasterview.SourceCamera {
+			g.Source, g.Camera = rasterview.SourceCamera, colors.RGBA()
+			g.CameraFit = cameraFit(g.Camera.Rect.Size(), &g, attractor.SourceWraps(src))
+		}
 	} else if _, p := r.ruttBehindColors(); p != nil {
 		g, src = p.Gradient(), p.Source
 		setSource(&g, src)
@@ -56,7 +60,7 @@ func (n *insideFeed) gradient(r *Rack) (g rasterview.Gradient, src int) {
 func (n *insideFeed) sheetGradient(r *Rack) rasterview.Gradient {
 	g, _ := n.gradient(r)
 	_, g.Colors = attractor.InsideColors(n.model)
-	if r.insideColored() && attractor.InsideSourced(int(r.number("gradient-source"))) {
+	if r.insideColored() && attractor.InsideSourced(int(r.number("gradient-source")), r.videoChannelColors() != nil) {
 		g.Colors = int(r.number("gradient-colors"))
 	} else if _, p := r.ruttBehindColors(); p != nil {
 		g.Colors = p.Colors

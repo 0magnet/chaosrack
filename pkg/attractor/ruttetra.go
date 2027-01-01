@@ -41,7 +41,9 @@ func RuttRasterSet(s *soundraster.Raster, knob func(id string) float64) {
 
 // RuttPictured reports whether the Colors module's SRC, at src, gives each point
 // the color the scanned picture has there: at video, with the picture scanned.
-func RuttPictured(src int, listens bool) bool { return !listens && src == gradientSourceCamera }
+func RuttPictured(src int, listens bool) bool {
+	return !listens && SourcePictured(src) == gradientSourceCamera
+}
 
 // RuttNoted reports whether SRC gives each of the sound's lines the color of
 // its own lowest note: at note, with the sound drawn.

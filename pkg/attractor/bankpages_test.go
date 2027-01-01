@@ -26,8 +26,8 @@ func TestBankPagesOfAModelThatFitsAreOneInItsOwnOrder(t *testing.T) {
 	}
 }
 
-// A model that shows the TV's picture has SOURCE, the MODEL inside, LAYER and the turn in
-// one place on both layers, and between them the knobs of the layer that is chosen.
+// A model that shows the TV's picture has SOURCE and the MODEL inside in one place on both
+// layers, and round them the knobs of the layer that is chosen.
 func TestBankPagesHaveTheKnobsOfTheLayer(t *testing.T) {
 	kept := func(at int) BankSpot { return BankSpot{BankEveryPage, at} }
 	plan := BankPlan{Own: 7, Posed: 1, Sourced: true, Inside: 18, InsideLive: true}
@@ -38,23 +38,15 @@ func TestBankPagesHaveTheKnobsOfTheLayer(t *testing.T) {
 		if p.Source[0] != kept(8) || p.Source[1] != kept(9) || p.Source[2].Page != BankNoPage {
 			t.Errorf("%s: SOURCE, MODEL and TUNE at %v", name, p.Source)
 		}
-		if want := []BankSpot{kept(22), kept(23), kept(24), kept(21)}; !slices.Equal(p.Pose[:4], want) {
-			t.Errorf("%s: the turn and LAYER at %v, want %v", name, p.Pose[:4], want)
-		}
 	}
-	for _, at := range []int{22, 24} { // 1.11, the first being the MODEL cell's
-		if _, c := BankSpotPlace(at); c != 9 {
-			t.Errorf("position %d is in column %d, want 9", at, c)
-		}
-	}
-	if outer.Own[6] != kept(6) || outer.Pose[8] != kept(7) || outer.Pose[4].Page != BankNoPage || outer.Inside[0].Page != BankNoPage || outer.Count != 1 {
+	if outer.Own[6] != kept(6) || outer.Pose[1] != kept(7) || outer.Pose[0].Page != BankNoPage || outer.Inside[0].Page != BankNoPage || outer.Count != 1 {
 		t.Errorf("outer: %+v", outer)
 	}
-	if want := []BankSpot{kept(0), kept(BankHeadSpot), kept(1), kept(2)}; !slices.Equal(inner.Pose[4:8], want) {
-		t.Errorf("inner: ZOOM to POS at %v, want %v", inner.Pose[4:8], want)
+	if inner.Pose[0] != kept(0) {
+		t.Errorf("inner: FRAME at %v", inner.Pose[0])
 	}
-	if inner.Own[0].Page != BankNoPage || inner.Pose[8].Page != BankNoPage || inner.Inside[0] != (BankSpot{0, 3}) ||
-		inner.Inside[5] != (BankSpot{0, 10}) || inner.Inside[15] != (BankSpot{0, 20}) || inner.Inside[16] != (BankSpot{1, 3}) || inner.Count != 2 {
+	if inner.Own[0].Page != BankNoPage || inner.Pose[1].Page != BankNoPage || inner.Inside[0] != (BankSpot{0, BankHeadSpot}) ||
+		inner.Inside[8] != (BankSpot{0, 10}) || inner.Inside[17] != (BankSpot{0, 19}) || inner.Count != 1 {
 		t.Errorf("inner: %+v", inner)
 	}
 }
@@ -66,7 +58,7 @@ func TestBankPagesAreNoMoreThanAreNeeded(t *testing.T) {
 		for inside := range 40 {
 			for _, layer := range []bool{false, true} {
 				p := BankPlan{Own: own, Posed: min(own, 1), Sourced: true, Inside: inside, InsideLive: true, InsideLayer: layer, Runs: []BankRun{{At: 18, Size: 7}}}.Pages()
-				room, want := bankLayerAt+1-2-bankPlaceKnobs, 1
+				room, want := BankPagePositions+1-2-1, 1
 				if layer {
 					want = max((inside+room-1)/room, 1)
 				}
@@ -126,7 +118,7 @@ func TestBankPagesPutARunWhereItIsFree(t *testing.T) {
 		t.Errorf("beside 12 knobs: %+v", p)
 	}
 	p = BankPlan{Sourced: true, Inside: 2, InsideLive: true, InsideLayer: true, Runs: runs}.Pages()
-	if p.Runs[1][0] != (BankSpot{0, 7}) || p.Runs[0][0] != (BankSpot{0, 15}) || p.Count != 1 {
+	if p.Runs[1][0] != (BankSpot{0, 4}) || p.Runs[0][0] != (BankSpot{0, 12}) || p.Count != 1 {
 		t.Errorf("after a model inside with 2 knobs: %+v", p)
 	}
 }

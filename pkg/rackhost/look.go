@@ -1,6 +1,7 @@
 package rackhost
 
 import (
+	"image"
 	"math"
 	"strconv"
 	"strings"
@@ -35,9 +36,12 @@ type sceneLook struct {
 // order.
 func (r *Rack) look() sceneLook {
 	g := rasterview.DefaultGradient()
-	setSource(&g, int(r.number("gradient-source")))
+	src := int(r.number("gradient-source"))
+	setSource(&g, attractor.SourcePictured(src))
 	if g.Source == rasterview.SourceCamera {
-		if cf := r.camFrame(); cf != nil {
+		if r.model() == attractor.VideoCubeModel && r.insideColored() {
+			g.Source = 2 // the picture is the model's, not the edges'
+		} else if cf := r.camFrame(); cf != nil {
 			g.Camera = cf.RGBA()
 		}
 	}
@@ -51,6 +55,9 @@ func (r *Rack) look() sceneLook {
 		g.Freq = float32(f)
 	}
 	g.Shift = float32(r.number("palette-shift"))
+	if g.Camera != nil && attractor.SourceWraps(src) {
+		g.CameraFit = cameraFit(g.Camera.Rect.Size(), &g, true)
+	}
 	g.Drift = r.drift.turn(r.number("palette-drift"), r.sound.now())
 	flow := 0.0
 	if r.value("pause-sw") != "1" && attractor.RainbowFlows(r.model(), int(r.number("gradient-source"))) {
@@ -188,6 +195,16 @@ func setSource(g *rasterview.Gradient, src int) {
 	default:
 		g.Source = 2
 	}
+}
+
+// cameraFit is how a picture of size colors a model under g, over it or as if seen through it.
+func cameraFit(size image.Point, g *rasterview.Gradient, wraps bool) *rasterview.CameraFit {
+	f := &rasterview.CameraFit{Screen: !wraps}
+	f.Scale, f.Middle = attractor.InsideVideo(size.X, size.Y, g.Freq, g.Shift)
+	if f.Screen {
+		f.Scale = [2]float32{g.Freq, g.Freq}
+	}
+	return f
 }
 
 // paletteDriftClock is how far DRIFT has turned the palette, as the page's

@@ -11,6 +11,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/glctx"
 	"github.com/0magnet/chaosrack/pkg/testpattern"
 	"github.com/0magnet/chaosrack/pkg/videodeck"
+	"github.com/0magnet/chaosrack/pkg/videoin"
 )
 
 // The Video bay's channels on the page. The bay's knobs, its monitor and the camera are
@@ -44,6 +45,9 @@ type videoChannelRack struct {
 	texture js.Value
 	unseen  js.Value // has the elements of the kept, which pause outside the page
 	madeAt  float64
+	// color is the picture that colors the model inside, of the frame colorAt.
+	color   js.Value
+	colorAt float64
 }
 
 var videoChannels videoChannelRack
@@ -228,7 +232,7 @@ func videoChannelOf(source string) *videoChannelKept {
 
 // linkText is what a link says of them, or "" where that is what they start with.
 func (r *videoChannelRack) linkText() string {
-	if videoCubeShows() != VideoCubeChannels {
+	if videoCubeShows() != VideoCubeChannels && !(r.colors() != nil && SourcePictured(style.gradientSource) == gradientSourceCamera) {
 		return ""
 	}
 	on := VideoChannelSources{}
@@ -265,6 +269,57 @@ func (r *videoChannelRack) linked(text string) {
 	}
 	r.fill(on)
 }
+
+// colors is the channel whose picture colors the model inside where SRC is on VIDEO, or nil.
+func (r *videoChannelRack) colors() *videoChannelKept {
+	at := VideoChannelNext(r.at, func(i int) bool { return r.kept[i] != nil && r.kept[i].media.Truthy() })
+	if at < 0 || !insides.on {
+		return nil
+	}
+	return r.kept[at]
+}
+
+// traceFit gives the trace that picture: over the model, or behind it as the eye has it.
+func (r *videoChannelRack) traceFit() {
+	c, gl := r.colors(), glctx.GL
+	wide, high := 0, 0
+	if c != nil {
+		size := videoChannelSize(c.media)
+		wide, high = size.Index(0).Int(), size.Index(1).Int()
+	}
+	if wide == 0 || high == 0 {
+		gpu.u.gradientSource.set1i(2)
+		return
+	}
+	gl.Call("activeTexture", glctx.Types.Texture0.Int()+camUnit)
+	canvasTextureBind(&r.color)
+	if r.colorAt != frameNowMs {
+		r.colorAt = frameNowMs
+		webcamUpload(gl, c.media, true)
+	}
+	gl.Call("activeTexture", glctx.Types.Texture0)
+	tracePicture(wide, high, SourceWraps(style.gradientSource))
+}
+
+// tracePicture has the trace read a picture wide by high as large as PERIOD says: over the
+// model, or with it as a window on the picture, which fills the viewport at 1.
+func tracePicture(wide, high int, wraps bool) {
+	gl := glctx.GL
+	scale, middle := InsideVideo(wide, high, style.gradientFreq, gradientShift)
+	if wraps {
+		gl.Call("uniform3f", gpu.u.cameraMap, scale[0], scale[1], 2)
+		gl.Call("uniform3f", gpu.u.cameraShift, middle[0], middle[1], 0)
+		return
+	}
+	w, h := float32(max(gpu.vpW, 1)), float32(max(gpu.vpH, 1))
+	sx, sy := videoin.CoverScale(float32(wide)/float32(high), w/h)
+	ax, ay := sx*style.gradientFreq/w, sy*style.gradientFreq/h
+	gl.Call("uniform3f", gpu.u.cameraMap, ax, ay, 3)
+	gl.Call("uniform3f", gpu.u.cameraShift, middle[0]-(float32(gpu.vpX)+w/2)*ax, middle[1]-(float32(gpu.vpY)+h/2)*ay, 0)
+}
+
+// videoChannelSize is how large a picture is now, 0 by 0 until it has come.
+var videoChannelSize = videoJS("media", "return [media.videoWidth || media.naturalWidth || (media.tagName === 'VIDEO' ? 0 : media.width) || 0, media.videoHeight || media.naturalHeight || (media.tagName === 'VIDEO' ? 0 : media.height) || 0]")
 
 // drawn is the six pictures side by side as a texture, each on its face's part.
 func (r *videoChannelRack) drawn() js.Value {
@@ -312,11 +367,15 @@ try { ctx.drawImage(media, (w - s) / 2, (h - s) / 2, s, s, x, y, side, side); } 
 // advance draws the models inside of the channels that are not at the knobs, for as long
 // as their pictures are on the faces.
 func (r *videoChannelRack) advance() {
-	if videoCubeShows() != VideoCubeChannels || !gpu.ready {
+	if !gpu.ready {
 		return
 	}
+	faces, color := videoCubeShows() == VideoCubeChannels, (*videoChannelKept)(nil)
+	if SourcePictured(style.gradientSource) == gradientSourceCamera && insideColored() {
+		color = r.colors()
+	}
 	for i, c := range r.kept {
-		if c != nil && c.inside != nil {
+		if c != nil && c.inside != nil && (faces || c == color) {
 			insides.keptDraw(c.inside, GridMax+1+i)
 		}
 	}

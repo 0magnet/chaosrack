@@ -193,67 +193,12 @@ func (p modulePage) standard(m *RackModule, mod js.Value) {
 		place.Call("appendChild", screen)
 	}
 	for i := range m.Cells {
-		d := &m.Cells[i]
-		cell := moduleEl("div", "punit", d.help())
+		cell := p.standardCell(grid, &m.Cells[i])
 		if len(m.Screens) > 0 {
 			cell.Get("style").Set("gridArea", strconv.Itoa(moduleRows)+" / "+strconv.Itoa(1+i))
 		}
-		for _, edge := range m.cellEdges(i) {
-			cell.Call("appendChild", moduleEl("i", "cell-edge "+edge, ""))
-		}
-		cell.Call("setAttribute", "data-param", d.ID)
-		cell.Call("setAttribute", "data-stops", "") // the effects take no more than the range
-		top := moduleAppend(cell, "punit-top")
-		label := moduleEl("span", "u-lbl", "")
-		label.Set("textContent", d.Label)
-		top.Call("appendChild", label)
-		grid.Call("appendChild", cell)
-		var control js.Value
-		if d.IsSelect {
-			control, _ = d.selectorParts()
-			control.Set("value", d.SelectDef)
-			cell.Call("appendChild", control)
-		} else {
-			var readout js.Value
-			control, readout = d.knobParts()
-			readout.Get("classList").Call("add", "u-val")
-			top.Call("appendChild", readout)
-			cell.Call("appendChild", control)
-			if d.OffApart {
-				switchPots[d.ID] = switchPot{off: d.Min, low: d.Lowest()}
-			}
-			cell.Call("appendChild", makeKnob(control, readout, AngleRate(d.ID) == "", false, true))
-		}
-		rst := moduleEl("button", "rst", docf("reset", "label", d.Label))
-		rst.Set("id", "rst-"+d.ID)
-		rst.Set("textContent", "↺")
-		cell.Call("appendChild", rst)
-		p.adopt(d, d.ID)
-		if AngleRate(d.ID) != "" {
-			angleCell(cell, control)
-			rate, shown := d.Inner.knobParts()
-			shown.Get("classList").Call("add", "u-step")
-			small := rateRow(cell, d.Inner, rate, shown)
-			small.Call("appendChild", rate)
-			small.Call("setAttribute", "data-ctl-part", "")
-			p.adopt(d.Inner, d.ID)
-		} else {
-			withStepField(cell)
-		}
-		if EffectLead(d.ID) {
-			trioPrograms[d.ID] = effectTrio(d)
-		} else if d.IsSelect {
-			trioPrograms[d.ID] = selectorTrio(d.ID, "trio.effect-list")
-		} else {
-			trioPrograms[d.ID] = trioNone
-		}
-		standardCell(cell)
-		if d.Inner != nil && d.Inner.IsSelect {
-			small := smallSelectorOf(d.Inner)
-			knob := small.mount(cell)
-			knob.Call("appendChild", small.sel)
-			knob.Call("setAttribute", "data-ctl-part", "")
-			p.adopt(d.Inner, d.Inner.ID)
+		for n, edge := range m.cellEdges(i) {
+			cell.Call("insertBefore", moduleEl("i", "cell-edge "+edge, ""), cell.Get("children").Index(n))
 		}
 	}
 	holder := moduleHolder(mod)
@@ -273,6 +218,66 @@ func (p modulePage) standard(m *RackModule, mod js.Value) {
 	p.switchesWire(m)
 	wireTrios()
 	syncTriosIn(grid, ".trio")
+}
+
+// standardCell puts the standard cell for d in grid.
+func (p modulePage) standardCell(grid js.Value, d *ControlDesc) (cell js.Value) {
+	cell = moduleEl("div", "punit", d.help())
+	cell.Call("setAttribute", "data-param", d.ID)
+	cell.Call("setAttribute", "data-stops", "") // the effects take no more than the range
+	top := moduleAppend(cell, "punit-top")
+	label := moduleEl("span", "u-lbl", "")
+	label.Set("textContent", d.Label)
+	top.Call("appendChild", label)
+	grid.Call("appendChild", cell)
+	var control js.Value
+	if d.IsSelect {
+		control, _ = d.selectorParts()
+		control.Set("value", d.SelectDef)
+		cell.Call("appendChild", control)
+	} else {
+		var readout js.Value
+		control, readout = d.knobParts()
+		readout.Get("classList").Call("add", "u-val")
+		top.Call("appendChild", readout)
+		cell.Call("appendChild", control)
+		if d.OffApart {
+			switchPots[d.ID] = switchPot{off: d.Min, low: d.Lowest()}
+		}
+		cell.Call("appendChild", makeKnob(control, readout, AngleRate(d.ID) == "", false, true))
+	}
+	rst := moduleEl("button", "rst", docf("reset", "label", d.Label))
+	rst.Set("id", "rst-"+d.ID)
+	rst.Set("textContent", "↺")
+	cell.Call("appendChild", rst)
+	p.adopt(d, d.ID)
+	if AngleRate(d.ID) != "" {
+		angleCell(cell, control)
+		rate, shown := d.Inner.knobParts()
+		shown.Get("classList").Call("add", "u-step")
+		small := rateRow(cell, d.Inner, rate, shown)
+		small.Call("appendChild", rate)
+		small.Call("setAttribute", "data-ctl-part", "")
+		p.adopt(d.Inner, d.ID)
+	} else {
+		withStepField(cell)
+	}
+	if EffectLead(d.ID) {
+		trioPrograms[d.ID] = effectTrio(d)
+	} else if d.IsSelect {
+		trioPrograms[d.ID] = selectorTrio(d.ID, "trio.effect-list")
+	} else {
+		trioPrograms[d.ID] = trioNone
+	}
+	standardCell(cell)
+	if d.Inner != nil && d.Inner.IsSelect {
+		small := smallSelectorOf(d.Inner)
+		knob := small.mount(cell)
+		knob.Call("appendChild", small.sel)
+		knob.Call("setAttribute", "data-ctl-part", "")
+		p.adopt(d.Inner, d.Inner.ID)
+	}
+	return cell
 }
 
 // switchesWire has m's switches do what they do.

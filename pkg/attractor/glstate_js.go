@@ -37,6 +37,7 @@ type renderer struct {
 	lgl       *linedraw.WebGL
 	lineWidth int
 	vpW, vpH  int
+	vpX, vpY  int
 	vbuf      js.Value // vertex buffer
 	ibuf      js.Value // index buffer, for the indexed geometry path
 

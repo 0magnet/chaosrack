@@ -66,7 +66,7 @@ func (r *Rack) colorKeyPicture(w, h int) *image.RGBA {
 	defer r.mu.Unlock()
 	model, src := r.model(), int(r.number("gradient-source"))
 	knob, table := r.number, &r.color.tables[0]
-	if r.insideColored() && attractor.InsideSourced(src) {
+	if r.insideColored() && attractor.InsideSourced(src, r.videoChannelColors() != nil) {
 		n := &r.videoIn.inside
 		model, knob, table = n.model, n.knob(r), &r.color.tables[n.colorStage()]
 		g.Phase = n.rainbow.turn(0, r.sound.now())

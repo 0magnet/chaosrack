@@ -40,6 +40,7 @@ var (
 	_ rackcanvas.SearchField   = chromeClosing{}
 	_ rackcanvas.ReactionStrip = chromeClosing{}
 	_ rackcanvas.Fronted       = chromeClosing{}
+	_ rackcanvas.Floated       = chromeClosing{}
 )
 
 // SearchTake is rackcanvas.SearchField's.
@@ -60,6 +61,13 @@ func (c chromeClosing) ReactionsShow(on bool) {
 func (c chromeClosing) FrontShown() bool {
 	f, ok := c.Chrome.(rackcanvas.Fronted)
 	return ok && f.FrontShown()
+}
+
+// FloatSet is rackcanvas.Floated's.
+func (c chromeClosing) FloatSet(floats []rackcanvas.Float) {
+	if f, ok := c.Chrome.(rackcanvas.Floated); ok {
+		f.FloatSet(floats)
+	}
 }
 
 func (c chromeClosing) Close() {

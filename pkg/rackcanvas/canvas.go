@@ -142,6 +142,9 @@ type Canvas struct {
 	phone phoneState
 	// editor is the rack's editor or its menu, while one is open (rackeditor.go).
 	editor *rackEditor
+	menu   *rackMenu
+	// floating is how many of the two the chrome shows (Floated).
+	floating int
 	// found is what the search went to, while it is marked (panelsearch.go).
 	found foundState
 }
@@ -330,8 +333,8 @@ func (c *Canvas) Draw(size image.Point, scale float64) []image.Rectangle {
 	now := c.now()
 	c.fingerSettle(now)
 	c.listRun(now)
-	c.editorHoldRun(now)
-	return c.editorDraw(c.listDraw(c.panelDraw(size, scale)))
+	c.menuHoldRun(now)
+	return c.overlaysDraw(c.listDraw(c.panelDraw(size, scale)))
 }
 
 // panelDraw is Draw without the list over it.

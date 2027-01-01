@@ -7,24 +7,23 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racksurface"
 )
 
-// The bay of layer 1 has the knobs where bay 1 has them, without LAYER and the turn of the
-// model inside, which its View has no part in. That of layer 2 has the model inside first
+// The bay of layer 1 has the knobs where bay 1 has them. That of layer 2 has the model inside first
 // and its knobs after it.
 func TestTheBaysOfTheLayersHaveTheirKnobs(t *testing.T) {
 	var cells []LayerBayCell
-	for _, c := range []BankSpot{{0, 0}, {0, 1}, {0, 10}, {0, 11}, {0, 23}, {0, 24}, {0, 27}, {1, 0}, {1, 1}} {
-		id := map[int]string{0: "bay-cat", 1: "cube-open", 10: BankSource, 11: BankInside, 23: InsideLayer, 24: InsideX, 27: "mo-spd"}[c.At]
+	for _, c := range []BankSpot{{0, 0}, {0, 1}, {0, 10}, {0, 11}, {0, 27}, {1, 0}, {1, 1}} {
+		id := map[int]string{0: "bay-cat", 1: "cube-open", 10: BankSource, 11: BankInside, 27: "mo-spd"}[c.At]
 		cells = append(cells, LayerBayCell{ID: id, Page: c.Page, At: c.At})
 	}
 	none := BankSpot{BankNoPage, 0}
-	if got, want := LayerBayPlaces(InsideLayerOuter, cells), []BankSpot{{0, 0}, {0, 1}, {0, 10}, {0, 11}, none, none, {0, 27}, {1, 0}, {1, 1}}; !slices.Equal(got, want) {
+	if got, want := LayerBayPlaces(InsideLayerOuter, cells), []BankSpot{{0, 0}, {0, 1}, {0, 10}, {0, 11}, {0, 27}, {1, 0}, {1, 1}}; !slices.Equal(got, want) {
 		t.Errorf("layer 1 has them at %v, want %v", got, want)
 	}
 	var inner []LayerBayCell
-	for i, id := range []string{"bay-cat", InsideSize, InsideFrame, BankSource, BankInside, "inside-globe-lat", InsidePosX, "water-rain", "mo-lvl", "spect-win"} {
+	for i, id := range []string{"bay-cat", InsideFrame, BankSource, BankInside, "inside-globe-lat", "water-rain", "mo-lvl", "spect-win"} {
 		inner = append(inner, LayerBayCell{ID: id, At: i, Idle: id == "water-rain"})
 	}
-	if got, want := LayerBayPlaces(InsideLayerInner, inner), []BankSpot{none, none, {0, 1}, none, {0, 0}, {0, 2}, none, none, none, {0, 3}}; !slices.Equal(got, want) {
+	if got, want := LayerBayPlaces(InsideLayerInner, inner), []BankSpot{none, {0, 1}, none, {0, 0}, {0, 2}, none, none, {0, 3}}; !slices.Equal(got, want) {
 		t.Errorf("layer 2 has them at %v, want %v", got, want)
 	}
 	for _, m := range InsideModels("") {

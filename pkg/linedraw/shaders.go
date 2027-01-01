@@ -51,7 +51,9 @@ const FragmentShader = `#version 300 es
 	uniform int uSplitSide;
 	// The camera, for source 14 (CameraSource), read at uv = p * uCameraMap.xy
 	// + uCameraShift.xy: p the fragment's place on the screen while
-	// uCameraMap.z is 0, or the model's own x and y while it is 1.
+	// uCameraMap.z is 0, or the model's own x and y while it is 1. At 2 it is fitted to
+	// the model: p is from the model's middle, in its widths. From 2 on the picture repeats,
+	// and at 3 p is the place on the screen.
 	uniform sampler2D uCamera;
 	uniform vec3 uCameraMap;
 	uniform vec3 uCameraShift;
@@ -100,8 +102,13 @@ const FragmentShader = `#version 300 es
 			return;
 		}
 		if (uGradientSource == 14) {
-			vec2 cp = uCameraMap.z > 0.5 ? vPosition.xy : gl_FragCoord.xy;
+			vec2 cp = uCameraMap.z > 0.5 && uCameraMap.z < 2.5 ? vPosition.xy : gl_FragCoord.xy;
+			if (uCameraMap.z > 1.5 && uCameraMap.z < 2.5) {
+				vec2 low = vec2(uMinX, uMinY), high = vec2(uMaxX, uMaxY);
+				cp = (cp - 0.5 * (low + high)) / max(max(high.x - low.x, high.y - low.y), 0.001);
+			}
 			vec2 cuv = cp * uCameraMap.xy + uCameraShift.xy;
+			if (uCameraMap.z > 1.5) { cuv = fract(cuv); }
 			fragColor = vec4(texture(uCamera, cuv).rgb * vDwell, 1.0);
 			return;
 		}

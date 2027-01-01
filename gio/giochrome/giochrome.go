@@ -124,6 +124,7 @@ type Chrome struct {
 	// search is the search for the panel's controls (search.go).
 	search panelSearch
 	drop   dropTarget
+	floats floatPictures
 	// phoneDepth is the panel's body depth, in Dp, the phone layout asked
 	// for (PhoneSet), 0 when it is not on.
 	phoneDepth float64
@@ -484,6 +485,7 @@ func (c *Chrome) layout(gtx layout.Context, keys event.Tag) {
 	c.stripLayout(gtx)
 	c.panelToggleLayout(gtx)
 	c.searchLayout(gtx)
+	c.floatsLayout(gtx, keys)
 	c.tipLayout(gtx)
 	c.dropLayout(gtx)
 

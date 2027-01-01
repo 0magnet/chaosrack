@@ -206,6 +206,31 @@ func (d *Drawer) rowsPacked(img *image.RGBA, c image.Rectangle) []byte {
 	return px
 }
 
+// panelDraw draws the panel in the viewport that is set, if it is of size.
+func (d *Drawer) panelDraw(size image.Point) {
+	if d.panelSize != size {
+		return
+	}
+	g := d.gl
+	g.ProgramUse(d.panel.Prog)
+	g.Uniform3f(d.panel.Uniforms["uSize"], float32(size.X), float32(size.Y), 0)
+	g.TextureBind(0, d.panelTex)
+	g.VertexArrayBind(d.emptyArray)
+	g.DrawArrays(Triangles, 0, 3)
+}
+
+// PanelOver draws the part at of the panel once more, over the model that Compose drew.
+func (d *Drawer) PanelOver(size image.Point, at image.Rectangle) {
+	g := d.gl
+	at = at.Intersect(image.Rectangle{Max: size})
+	g.FramebufferBind(d.target)
+	g.BlendAdd(false)
+	g.Viewport(at.Min.X, size.Y-at.Max.Y, at.Dx(), at.Dy())
+	d.panelDraw(size)
+	g.VertexArrayBind(nil)
+	g.Viewport(0, 0, size.X, size.Y)
+}
+
 // Compose draws the canvas, size device pixels: the panel, then the model
 // over its pane. fresh says f was not drawn before: the frame's passes
 // (frame.go) take a step for it, and show an old one as it was.
@@ -215,13 +240,7 @@ func (d *Drawer) Compose(size image.Point, pane image.Rectangle, f *sceneframe.F
 	g.BlendAdd(false)
 	g.Viewport(0, 0, size.X, size.Y)
 	g.Clear(0, 0, 0, 1)
-	if d.panelSize == size {
-		g.ProgramUse(d.panel.Prog)
-		g.Uniform3f(d.panel.Uniforms["uSize"], float32(size.X), float32(size.Y), 0)
-		g.TextureBind(0, d.panelTex)
-		g.VertexArrayBind(d.emptyArray)
-		g.DrawArrays(Triangles, 0, 3)
-	}
+	d.panelDraw(size)
 	defer g.VertexArrayBind(nil)
 	if f == nil || pane.Empty() {
 		return

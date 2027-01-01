@@ -72,7 +72,7 @@ func RuttBehindColors(p LayerPalette, inside string, knob func(id string) float6
 	}
 	if inside != "" && ColorsModel(modelRuttEtra.Key, inside, knob) == inside {
 		lines.Source = gradientSourceCamera
-		if p.Source != GradientSourceOff && InsideSourced(p.Source) {
+		if p.Source != GradientSourceOff && InsideSourced(p.Source, false) {
 			within = &p
 		}
 	}

@@ -52,6 +52,8 @@ type Rack struct {
 	size  image.Point
 	scale float32
 	pane  image.Rectangle // the model's pane in the panel, device pixels
+	// covers are the parts of it that the panel has something over.
+	covers []image.Rectangle
 
 	// The GL side, under glMu: what Present and Frame share.
 	glMu       sync.Mutex
@@ -131,6 +133,11 @@ func (r *Rack) Run(ctx context.Context) error {
 		err := rackcanvas.Run(ctx, s, r.rack, rackcanvas.Options{
 			Scene:        r.sceneDraw,
 			ScenePaneSet: r.panePlace,
+			SceneCoversSet: func(covers []image.Rectangle) {
+				r.mu.Lock()
+				r.covers = slices.Clone(covers)
+				r.mu.Unlock()
+			},
 			SceneTick:    r.sceneTick,
 			RefreshEvery: r.rack.RefreshEvery(),
 		})
@@ -285,7 +292,7 @@ func (r *Rack) Frame() bool {
 	default:
 	}
 	r.mu.Lock()
-	size, pane := r.size, r.pane
+	size, pane, covers := r.size, r.pane, r.covers
 	r.mu.Unlock()
 	r.glMu.Lock()
 	defer r.glMu.Unlock()
@@ -294,6 +301,9 @@ func (r *Rack) Frame() bool {
 	}
 	began := time.Now()
 	r.draw.Compose(size, pane, r.scene, r.sceneNew)
+	for _, at := range covers {
+		r.draw.PanelOver(size, at)
+	}
 	if r.sceneNew && r.scene != nil {
 		r.modelFrames.Frame(began)
 	}

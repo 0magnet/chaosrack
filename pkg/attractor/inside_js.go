@@ -417,6 +417,9 @@ func viewTurn() (out Turn) {
 	return out
 }
 
+// insideDrawing is that what is traced now is the model inside, colored by a picture.
+var insideDrawing bool
+
 // draw draws the model in the corner, with nothing of the rack's own look on it.
 func (n *insideRack) draw(wide, high int) {
 	gl, t := glctx.GL, &glctx.Types
@@ -464,6 +467,9 @@ func (n *insideRack) draw(wide, high int) {
 	gpu.drawMode = t.LineStrip
 	gpu.lineWidthSet(InsideLine(lineWas, high, gpu.height) * VideoCubeLine(run.selectedMode, videoCubeShows()))
 	uploadSwatches()
+	if insideDrawing = SourcePictured(style.gradientSource) == gradientSourceCamera; insideDrawing {
+		defer func() { insideDrawing = false }()
+	}
 	setViewport([4]int{0, 0, wide, high})
 	view.initDist, view.snug, view.defaultDist, view.panX, view.panY, view.cellScale = insidePerspective, 0, insidePerspective, 0, 0, 0
 	n.turnedBy(n.turn)

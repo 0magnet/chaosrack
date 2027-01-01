@@ -37,6 +37,10 @@ func (c *Canvas) chromeEventTake(e ChromeEvent, rack controlsurface.Rack) {
 		}
 		return
 	}
+	if e.Pointer != nil {
+		c.Pointer(*e.Pointer)
+		return
+	}
 	if e.Dropped != "" {
 		c.dropTake(e.Dropped, rack)
 		return
