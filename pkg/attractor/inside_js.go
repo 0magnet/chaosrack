@@ -62,7 +62,7 @@ type insideRack struct {
 	kinds, kind string // KIND as the other bands have it
 	kindsKept   bool
 
-	mouse string // MOUSE
+	layer string // LAYER
 	hand  InsideHand
 }
 
@@ -99,7 +99,7 @@ func (n *insideRack) page() modulePage {
 	out := modulePage{turned: map[string]func(float64){}, picked: map[string]func(string){
 		InsideModel: n.picked,
 		InsideFrame: func(v string) { n.frame = v },
-		InsideMouse: func(v string) { n.mouse = v },
+		InsideLayer: func(v string) { n.layer = v; layerFollow() },
 	}}
 	for id, at := range n.knobs {
 		out.turned[id] = func(v float64) { *at = float32(v) }

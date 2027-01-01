@@ -198,7 +198,7 @@ var unfelt = []struct {
 	{"radio-pos radio-loop radio-shuffle", "plays the songs of --music, and there are none", false},
 	{"video-pos video-loop video-sound video-power", "plays the videos of --videos, and there are none", false},
 	{"video-monitor", "shows what the Video has on, and nothing is", false},
-	{"inside-mouse", "says which model a hand on the scene has (insidehand_test.go)", false},
+	{"inside-layer", "says which model a hand on the scene has (insidehand_test.go)", false},
 	{"videocube-channel", "says which channel the Video bay is at, and the faces keep theirs (videochannels_test.go)", false},
 	{"video-all", "chooses among the TV stations, whose list is not asked for here (stations_test.go)", false},
 	{"rec-region-sw rec-sw", "waits for a drag on the scene, or starts a take, which writes a file (recordregion_test.go)", false},

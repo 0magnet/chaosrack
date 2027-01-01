@@ -78,7 +78,7 @@ func bankSays(r *Rack) string {
 func TestTheBankOfVideoHasTheSourceControls(t *testing.T) {
 	r := sourcedRack(t, "video", "lorenz")
 	want := []string{videoBand + bankFaceMark, bankInside, attractor.InsideSize + bankFaceMark, attractor.InsideFrame + bankFaceMark,
-		attractor.InsideMouse + bankFaceMark, attractor.InsidePosX + bankFaceMark, attractor.InsidePosY + bankFaceMark,
+		attractor.InsideLayer + bankFaceMark, attractor.InsidePosX + bankFaceMark, attractor.InsidePosY + bankFaceMark,
 		"inside-lorenz-dt", "inside-lorenz-s", "inside-lorenz-r", "inside-lorenz-b", "inside-lorenz-intg"}
 	turn := faces(attractor.InsideX, attractor.InsideY, attractor.InsideZ)
 	if got := bankHas(r, bankLook(t, r)); !slices.Equal(got[:len(want)], want) {
@@ -133,7 +133,7 @@ func TestTheBankOfRuttEtraTurnsTheInnerKnobsAlone(t *testing.T) {
 	first := bankHas(r, bankLook(t, r))
 	at := slices.Index(first, knobs[0])
 	head := []string{attractor.RuttColor, videoBand + bankFaceMark, bankInside, attractor.InsideSize + bankFaceMark, attractor.InsideFrame + bankFaceMark,
-		attractor.InsideMouse + bankFaceMark, attractor.InsidePosX + bankFaceMark, attractor.InsidePosY + bankFaceMark}
+		attractor.InsideLayer + bankFaceMark, attractor.InsidePosX + bankFaceMark, attractor.InsidePosY + bankFaceMark}
 	if at < len(head) || !slices.Equal(first[at-len(head):at], head) || !strings.HasPrefix(first[at-len(head)-1], "rutt-") {
 		t.Fatalf("the first page is %q", first)
 	}

@@ -19,7 +19,10 @@ const FineRatio = 0.1
 // the View module's position knobs, which sit beside the angle knobs and
 // wear the same degree dial. One turn, not endless: the middle is the
 // default, and either end is half a turn away, at the bottom.
-var oneTurn = map[string]bool{"pan-x": true, "pan-y": true, "camera-zoom": true}
+var oneTurn = map[string]bool{
+	"pan-x": true, "pan-y": true, "camera-zoom": true,
+	"layer-pan-x": true, "layer-pan-y": true, "layer-zoom": true, // those of the layer inside
+}
 
 // SweepDeg is how many degrees the knob for control id turns across its
 // range.

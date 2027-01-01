@@ -393,6 +393,8 @@ func (p trioProgram) do(i int) {
 		id, v, _ := strings.Cut(kv, "=")
 		if f, err := strconv.ParseFloat(v, 64); err == nil {
 			setParamSlider(id, f)
+		} else {
+			setSelect(id, v)
 		}
 	}
 }

@@ -7,7 +7,7 @@ import (
 )
 
 // handed reports whether the hand on the scene has the model inside (insidehand.go).
-func (n *insideRack) handed() bool { return InsideHanded(run.selectedMode, n.on, n.mouse) }
+func (n *insideRack) handed() bool { return InsideHanded(run.selectedMode, n.on, n.layer) }
 
 // handAt is where a page's x, y is on the scene, and the scene's size.
 func handAt(x, y float64) (sx, sy, w, h float64) {

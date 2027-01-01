@@ -170,7 +170,7 @@ Reset — off
 ### Inside zoom
 
 <!-- key: inside-size -->
-Zoom — how large the model is in the picture, in percent. At 100 all of it fits. The wheel or a pinch turns it too, with MOUSE on inner
+Zoom — how large the model is in the picture, in percent. At 100 all of it fits. The wheel or a pinch turns it too, with LAYER on inner
 
 <!-- key: rst-inside-size -->
 Reset — 100
@@ -186,15 +186,15 @@ Frame — what the model inside is turned against, while the Video plane or the 
 <!-- key: rst-inside-frame -->
 Reset — rack
 
-### Mouse
+### Layer
 
-<!-- key: inside-mouse -->
-Mouse — which model the mouse or a finger has in the scene, while the one on the screen shows a model inside it
+<!-- key: inside-layer -->
+Layer — which model the knobs and the mouse have while the one on the screen shows a model inside it. It turns this bank's knobs, the View module and the hand in the scene over together, and changes nothing in the picture
 
-- <!-- key: inside-mouse=outer --> outer — the model on the screen, the plane, the cube or the relief: a drag turns it and the wheel or a pinch zooms the view
-- <!-- key: inside-mouse=inner --> inner — the model inside: a drag turns it, the wheel or a pinch zooms it, and a drag with Shift or with two fingers moves it
+- <!-- key: inside-layer=outer --> 1 outer — the model on the screen, the plane, the cube or the relief
+- <!-- key: inside-layer=inner --> 2 inner — the model inside: a drag turns it, the wheel or a pinch zooms it, and a drag with Shift or with two fingers moves it
 
-<!-- key: rst-inside-mouse -->
+<!-- key: rst-inside-layer -->
 Reset — outer
 
 ### Pos

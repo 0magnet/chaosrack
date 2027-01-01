@@ -592,6 +592,12 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
    primary/MOD/EQ triad lines up row-for-row (control centered in every cell). */
 .axcol.axrot,.vmcell{height:var(--krow);width:var(--kcol);position:relative;justify-content:center;box-sizing:border-box;}
 .vmcell>.punit-top{position:absolute;top:2px;left:0;right:0;width:auto;margin:0;}
+/* The View's cells for the model inside stand in place of its own (layerview_js.go). */
+.vmaxrow>.on-layer,.vmaxrow.on-inner>.pcell:not(.on-layer){display:none;}
+.vmaxrow.on-inner>.on-layer{display:flex;}
+.sect:has(>.layer-pick){position:relative;}
+.layer-pick{position:absolute;top:2px;right:4px;z-index:6;}
+.layer-pick>.trio{display:flex;flex-direction:row;gap:calc(3px*var(--kscale,1));}
 /* SWEPT: the value of this control comes from where each cell sits in the
    grid, not from the knob. A knob that keeps its normal look while a sweep
    overrides it is a panel that has stopped describing what is on screen —

@@ -17,8 +17,12 @@ import (
 // column's, which stay as they are on every page.
 const BankPagePositions = 25
 
-// BankEveryPage is the Page of a position that has the same cell on every page.
-const BankEveryPage = -1
+// The Page of a position whose cell is on every page, and of one whose cell is on none, as
+// it is of the other layer.
+const (
+	BankEveryPage = -1
+	BankNoPage    = -2
+)
 
 // BankSpot is a position on a page of the bank, both counted from 0.
 type BankSpot struct{ Page, At int }
@@ -33,11 +37,19 @@ const (
 	bankRows      = 3
 )
 
+// BankHeadSpot is the position under the first: a knob of the model's own that no page
+// turns, but the other layer does.
+const BankHeadSpot = -1
+
 // BankSpotPlace is the row and the column of the bank that position at has, from 1: the
-// first is under the MODEL cell, and the rest go down each further column.
+// first is under the MODEL cell, with the head's under it, and the rest go down each
+// further column.
 func BankSpotPlace(at int) (row, column int) {
-	if at == 0 {
+	switch at {
+	case 0:
 		return 2, 1
+	case BankHeadSpot:
+		return 3, 1
 	}
 	at += bankHeadCells
 	return 1 + at%bankRows, 1 + at/bankRows
@@ -62,7 +74,9 @@ type BankPlan struct {
 	Inside  int
 	// InsideLive is that SOURCE is on MODEL, so that those are in play.
 	InsideLive bool
-	Runs       []BankRun
+	// InsideLayer is that LAYER is on inner.
+	InsideLayer bool
+	Runs        []BankRun
 }
 
 // BankPages is where they stand.
@@ -82,16 +96,16 @@ const (
 )
 
 // BankSourceControls stand in this order. While SOURCE is on MODEL, InsideModel is in
-// KIND's place and InsideSize in TUNE's. BankPoseControls are the Inside module's, and
+// KIND's place and nothing in TUNE's. BankPoseControls are the Inside module's, and
 // the Rutt-Etra's COLOR, which no other model has.
 var (
 	BankSourceControls = []string{BankSource, BankKind, BankTune}
-	BankPoseControls   = []string{InsideX, InsideY, InsideZ, InsideSize, InsideFrame, InsideMouse, InsidePosX, InsidePosY, RuttColor}
+	BankPoseControls   = []string{InsideX, InsideY, InsideZ, InsideLayer, InsideSize, InsideFrame, InsidePosX, InsidePosY, RuttColor}
 )
 
-// bankPoseKept is how many of those stand from TUNE's place on, SIZE to POS. The three
-// before them, which turn the model inside, are in the last column.
-const bankPoseKept = 5
+// bankPlaceKnobs is how many of those place the model inside, ZOOM to POS. The four
+// before them are in the last positions.
+const bankPlaceKnobs = 4
 
 // BankPosed is how many of model's own knobs stand among those of the model inside.
 func BankPosed(model string) int {
@@ -124,44 +138,85 @@ func BankSourceUses(source, id string) bool {
 // for the turn of the model inside.
 const bankTurnColumn = BankPagePositions - bankRows
 
-// Pages lays the plan out. A model that shows the TV's picture keeps its own knobs,
-// SOURCE, KIND and TUNE, and how the model inside stands on every page, its turn in the
-// last column. Between them are the knobs of the model inside, and only those change with
-// the page. The knobs of any other model fill one page after another.
+// bankLayerAt is the position of LAYER, the last before them.
+const bankLayerAt = bankTurnColumn - 1
+
+// Pages lays the plan out. A model that shows the TV's picture has SOURCE, KIND and TUNE,
+// LAYER and the turn of the model inside in one place on every page. The positions between
+// are the model's own knobs, or with LAYER on inner those of the model inside: how it
+// stands on every page, and then its knobs, which alone change with the page. The knobs
+// of any other model fill one page after another.
 func (p BankPlan) Pages() (out BankPages) {
 	if !p.Sourced {
 		return p.pagesPlain()
 	}
-	next := 0
-	keep := func(n int) (spots []BankSpot) {
-		for range n {
-			spots = append(spots, BankSpot{BankEveryPage, next})
-			next++
+	inner := p.InsideLive && p.InsideLayer
+	taken := make([]bool, bankLayerAt)
+	keep := func(from, n int) (spots []BankSpot) {
+		for at := from; at < from+n; at++ {
+			spots = append(spots, BankSpot{BankEveryPage, at})
+			if at >= 0 && at < bankLayerAt {
+				taken[at] = true
+			}
 		}
 		return spots
 	}
-	out.Own = keep(p.Own)
-	posed := keep(p.Posed)
-	out.Source = keep(len(BankSourceControls))
-	for i := range bankRows {
-		out.Pose = append(out.Pose, BankSpot{BankEveryPage, bankTurnColumn + i})
+	off := func(from, n int) (spots []BankSpot) {
+		for i := range n {
+			spots = append(spots, BankSpot{BankNoPage, from + i})
+		}
+		return spots
 	}
-	next--
-	out.Pose = append(append(out.Pose, keep(bankPoseKept)...), posed...)
+	outer := keep
+	if inner {
+		outer = off
+	}
+	out.Count = 1
+	out.Own = outer(0, p.Own)
+	posed := outer(p.Own, p.Posed)
+	sources := len(BankSourceControls)
+	if p.InsideLive { // nothing stands in TUNE's place
+		sources--
+	}
+	out.Source = keep(p.Own+p.Posed, sources)
+	out.Source = append(out.Source, off(p.Own+p.Posed+sources, len(BankSourceControls)-sources)...)
+	out.Pose = append(keep(bankTurnColumn, bankRows), keep(bankLayerAt, 1)...)
+	if !inner {
+		out.Pose = append(append(out.Pose, off(0, bankPlaceKnobs)...), posed...)
+		out.Inside = off(0, p.Inside)
+		for _, r := range p.Runs {
+			out.Runs = append(out.Runs, off(0, r.Size))
+		}
+		return out
+	}
 
-	from, taken := next, 0
+	var free []int
+	for at := range taken {
+		if !taken[at] {
+			free = append(free, at)
+		}
+		if at == 0 {
+			free = append(free, BankHeadSpot)
+		}
+	}
+	for _, at := range free[:bankPlaceKnobs] {
+		out.Pose = append(out.Pose, keep(at, 1)...)
+	}
+	out.Pose = append(out.Pose, posed...)
+	free = free[bankPlaceKnobs:]
+
+	next := 0
 	take := func(n int, inPlay bool) (spots []BankSpot) {
 		for range n {
-			spots = append(spots, BankSpot{taken / (bankTurnColumn - from), from + taken%(bankTurnColumn-from)})
-			taken++
+			spots = append(spots, BankSpot{next / len(free), free[next%len(free)]})
+			next++
 		}
 		if inPlay && n > 0 {
 			out.Count = max(out.Count, spots[n-1].Page+1)
 		}
 		return spots
 	}
-	out.Count = 1
-	out.Inside = take(p.Inside, p.InsideLive)
+	out.Inside = take(p.Inside, true)
 	out.Runs = make([][]BankSpot, len(p.Runs))
 	for _, inPlay := range []bool{true, false} {
 		for i, r := range p.Runs {

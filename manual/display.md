@@ -474,6 +474,14 @@ View — orientation: per-axis angle knobs and continuous spin rates
 <!-- key: knob-x-cell -->
 X axis — the angle knob and its spin rate (ω)
 
+### Layer buttons
+
+<!-- key: layer-pick=outer -->
+Layer 1 — the View and bay 1's knobs have the model on the screen, as LAYER on outer
+
+<!-- key: layer-pick=inner -->
+Layer 2 — the View and bay 1's knobs have the model inside it, as LAYER on inner. Dead with no model inside
+
 ### X rotation angle
 
 <!-- key: knob-x -->

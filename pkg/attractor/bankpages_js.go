@@ -55,7 +55,7 @@ func (b *bankPager) spotted(cell js.Value, s BankSpot) {
 // plan is what model has on its pages now.
 func (b *bankPager) plan(model string) (p BankPlan, runs []string) {
 	posed := BankPosed(model)
-	p = BankPlan{Own: max(b.own[model]-posed, 0), Posed: posed, Sourced: BankSourced(model), InsideLive: video.band == videodeck.BandModel}
+	p = BankPlan{Own: max(b.own[model]-posed, 0), Posed: posed, Sourced: BankSourced(model), InsideLive: video.band == videodeck.BandModel, InsideLayer: insides.layer == InsideLayerInner}
 	if p.Sourced {
 		p.Inside = len(insides.own.placed)
 	}
@@ -73,18 +73,13 @@ func (b *bankPager) sync(model string) {
 	if !b.grid.Truthy() {
 		return
 	}
+	layerViewShow()
 	sourced := BankSourced(model)
 	if sourced && !b.built && video.face.Truthy() {
 		b.build()
 	}
 	if model != b.model {
 		b.model, b.page = model, 0
-		if sourced { // its own knobs stay as the pages of the model inside turn
-			own := b.grid.Call("querySelectorAll", `.bankcell[data-bank="`+model+`"]:not([data-bank-spot])`)
-			for i := range own.Length() {
-				own.Index(i).Call("setAttribute", "data-bank-page", BankEveryPage)
-			}
-		}
 	}
 	plan, runs := b.plan(model)
 	pages := plan.Pages()
@@ -93,6 +88,12 @@ func (b *bankPager) sync(model string) {
 
 	extra := js.Global().Get("Array").New()
 	if sourced && b.built {
+		if len(pages.Own) > 0 { // all of them are of one layer
+			own := b.grid.Call("querySelectorAll", `.bankcell[data-bank="`+model+`"]:not([data-bank-spot])`)
+			for i := range own.Length() {
+				own.Index(i).Call("setAttribute", "data-bank-page", pages.Own[0].Page)
+			}
+		}
 		for i, s := range pages.Source {
 			b.spotted(b.source[i], s)
 			if BankSourceControls[i] == BankKind {
@@ -114,9 +115,7 @@ func (b *bankPager) sync(model string) {
 			}
 			b.spotted(cell, s)
 			cell.Get("classList").Call("toggle", "dormant", !plan.InsideLive)
-			if plan.InsideLive || BankPoseControls[i] != InsideSize { // TUNE stands there then
-				extra.Call("push", cell)
-			}
+			extra.Call("push", cell)
 		}
 		for i, s := range pages.Inside {
 			b.spotted(insides.own.placed[i], s)
@@ -135,10 +134,14 @@ func (b *bankPager) sync(model string) {
 			}
 		}
 	}
-	spots := make([]any, BankPagePositions)
-	for i := range spots {
-		row, col := bankCell(i)
-		spots[i] = row*100 + col
+	spots := make([]any, 0, BankPagePositions+1)
+	for at := range BankPagePositions {
+		row, col := bankCell(at)
+		spots = append(spots, row*100+col)
+	}
+	if sourced { // the knob there is the outer layer's
+		row, col := bankCell(BankHeadSpot)
+		spots = append(spots, row*100+col)
 	}
 	fastDOM().Call("bankPage", b.grid, b.page, spots, extra, sourced || b.count > 1,
 		"Unassigned — "+modeLabel(model)+" has no control in this position.")
@@ -182,17 +185,33 @@ func (b *bankPager) show(id string) (address string) {
 	if !cell.Truthy() || !b.grid.Call("contains", cell).Bool() {
 		return ""
 	}
+	if cell.Call("getAttribute", "data-bank-page").String() == strconv.Itoa(BankNoPage) { // of the other layer
+		if !insides.on {
+			return ""
+		}
+		layer := InsideLayerInner
+		if insides.handed() {
+			layer = InsideLayerOuter
+		}
+		setSelect(InsideLayer, layer)
+		address = b.addressOf(el)
+	}
 	page, err := strconv.Atoi(cell.Call("getAttribute", "data-bank-page").String())
 	if err != nil || page == b.page || page < 0 || page >= b.count {
-		return ""
+		return address
 	}
 	b.page = page
 	syncBankCells()
+	return b.addressOf(el)
+}
+
+// addressOf is the address of the cell that has el, as the rack now stands.
+func (b *bankPager) addressOf(el js.Value) string {
 	designate()
 	if at := el.Call("closest", "[data-loc]"); at.Truthy() {
-		address = at.Call("getAttribute", "data-loc").String()
+		return at.Call("getAttribute", "data-loc").String()
 	}
-	return address
+	return ""
 }
 
 // pageTurn is the program of the 0 button of a MODEL cell: it turns the page, is lit

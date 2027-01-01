@@ -21,7 +21,7 @@ const (
 	InsideX     = "inside-x"
 	InsideY     = "inside-y"
 	InsideZ     = "inside-z"
-	InsideMouse = "inside-mouse"
+	InsideLayer = "inside-layer"
 	InsidePosX  = "inside-pos-x"
 	InsidePosY  = "inside-pos-y"
 )
@@ -63,8 +63,8 @@ var moduleInside = RackModule{
 		insideAngle(InsideX, "x", "ivx", "ivrx"),
 		insideAngle(InsideY, "y", "ivy", "ivry"),
 		insideAngle(InsideZ, "z", "ivz", "ivrz"),
-		{ID: InsideMouse, Label: "mouse", IsSelect: true, SelectDef: "outer", PermaKey: "ivh", Options: []ControlOption{
-			{Value: "outer", Text: "outer"}, {Value: InsideMouseInner, Text: "inner"},
+		{ID: InsideLayer, Label: "layer", IsSelect: true, SelectDef: InsideLayerOuter, PermaKey: "ivh", Options: []ControlOption{
+			{Value: InsideLayerOuter, Text: "1 outer"}, {Value: InsideLayerInner, Text: "2 inner"},
 		}},
 		{ID: InsidePosX, Label: "pos x", Min: -insidePlaceMost, Max: insidePlaceMost, Step: 1, Signed: true, PermaKey: "ivpx"},
 		{ID: InsidePosY, Label: "pos y", Min: -insidePlaceMost, Max: insidePlaceMost, Step: 1, Signed: true, PermaKey: "ivpy"},

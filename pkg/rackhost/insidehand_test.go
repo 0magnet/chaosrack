@@ -6,7 +6,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
-// With MOUSE on inner a drag, the wheel and two fingers are the model inside's, and on
+// With LAYER on inner a drag, the wheel and two fingers are the model inside's, and on
 // outer the view's.
 func TestTheHandHasTheModelThatMouseSays(t *testing.T) {
 	r := sourcedRack(t, "video", "globe")
@@ -36,7 +36,7 @@ func TestTheHandHasTheModelThatMouseSays(t *testing.T) {
 	if view() == outer || inner() != was {
 		t.Errorf("on outer the view went from %v to %v and the model inside from %v to %v", outer, view(), was, inner())
 	}
-	set(t, r, attractor.InsideMouse, attractor.InsideMouseInner)
+	set(t, r, attractor.InsideLayer, attractor.InsideLayerInner)
 	outer = view()
 	hand()
 	if now := inner(); view() != outer || now[0] == was[0] || now[1] <= was[1] || now[2] <= 0 || now[3] <= 0 {

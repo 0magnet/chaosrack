@@ -6,11 +6,15 @@ import (
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 )
 
-// A hand on the scene that has the model inside: with the Inside module's MOUSE on inner,
+// A hand on the scene that has the model inside: with the Inside module's LAYER on inner,
 // what turns, zooms and moves the model on the screen does so to that one instead.
 
-// InsideMouseInner is the position of InsideMouse that gives the hand the model inside.
-const InsideMouseInner = "inner"
+// The positions of InsideLayer: the knobs and the hand have the model on the screen, or
+// the one inside it.
+const (
+	InsideLayerOuter = "outer"
+	InsideLayerInner = "inner"
+)
 
 const (
 	insidePerUnit  = 0.01 // radians a CSS pixel, as the view's own drag
@@ -19,9 +23,9 @@ const (
 )
 
 // InsideHanded reports whether the hand has the model inside: model shows the Video bay's
-// picture, one is on there, and MOUSE stands at mouse.
-func InsideHanded(model string, inside bool, mouse string) bool {
-	return inside && mouse == InsideMouseInner && BankSourced(model)
+// picture, one is on there, and LAYER stands at layer.
+func InsideHanded(model string, inside bool, layer string) bool {
+	return inside && layer == InsideLayerInner && BankSourced(model)
 }
 
 // InsideHand is one drag, and the zoom, with what the knobs' steps would round away.

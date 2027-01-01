@@ -6,13 +6,13 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
-// insideHanded does kind at x, y of a scene w by h to the model inside, where MOUSE gives
+// insideHanded does kind at x, y of a scene w by h to the model inside, where LAYER gives
 // it the hand, and reports whether it did.
 func (r *Rack) insideHanded(w, h int, x, y float64, kind string, delta float64) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	n := &r.videoIn.inside
-	if w <= 0 || h <= 0 || !attractor.InsideHanded(r.model(), n.on, r.value(attractor.InsideMouse)) {
+	if w <= 0 || h <= 0 || !attractor.InsideHanded(r.model(), n.on, r.value(attractor.InsideLayer)) {
 		return false
 	}
 	knob := func(id string) float64 {
