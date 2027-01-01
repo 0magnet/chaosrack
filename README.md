@@ -1,6 +1,6 @@
 # chaosrack
 
-A rack of synthesizers, oscilloscopes and video gear that runs in your web browser.
+An audiovisual synthesizer studio in your browser, built as a virtual hybrid computer: digital controls over emulated analog computers, oscilloscopes and video gear.
 It draws the sound it hears and plays the shapes it draws, with **448 models** to choose from, from chaotic attractors to live video.
 
 **[Open chaosrack](https://chaosrack.magnetosphere.net/)**. There is nothing to install.
