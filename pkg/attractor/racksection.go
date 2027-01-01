@@ -75,7 +75,9 @@ const (
 // VIDEO, the Video and the Radio as one receiver, at the foot of the visual half.
 //
 // MEASURE, last, so that no other bay moves for it.
-var bayOpeningSections = map[string]bool{secLooks: true, secGen: true, secConsole: true, secMod: true, secEffects: true, secVideo: true, secRoom: true}
+//
+// The two LAYERS, each a bay of its own under the model's, where they are on the rack.
+var bayOpeningSections = map[string]bool{secLooks: true, secGen: true, secConsole: true, secMod: true, secEffects: true, secVideo: true, secRoom: true, secLayerOuter: true, secLayerInner: true}
 
 // sectionOrder is every bay in the order the rack reads, top to bottom, until
 // somebody moves one by its screws (bayorder.go):
@@ -100,6 +102,7 @@ func buildSectionOrder() []string {
 	for _, c := range rackRows() {
 		out = append(out, categorySection(c))
 	}
+	out = append(out, secLayerOuter, secLayerInner)
 	return append(out, secModel, secDisplay, secLooks, secConsole, secVideo, secEffects, secGen, secMod, secRoom, secInside, secUtility)
 }
 
@@ -138,6 +141,10 @@ var sectionTitle = map[string]string{
 	secLooks:   "LOOKS",
 	secRoom:    "MEASURE",
 	secInside:  "INSIDE",
+
+	secLayerOuter: "LAYER 1",
+	secLayerInner: "LAYER 2",
+
 	secGen:     "GENERATORS",
 	secUtility: "UTILITY",
 

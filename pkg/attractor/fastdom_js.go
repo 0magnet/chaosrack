@@ -73,6 +73,13 @@ const fastSource = `(function () {
         }
       });
     },
+    // faceReads has the number of each cell say what that of the one before it does.
+    faceReads: function (pairs) {
+      for (var i = 0; i < pairs.length; i += 2) {
+        var a = pairs[i].querySelector(".u-val"), b = pairs[i + 1].querySelector(".u-val");
+        if (a && b && a.value !== b.value && doc.activeElement !== b) b.value = a.value;
+      }
+    },
     // panelHiddenMark keeps body.panel-hidden while any of els is hidden by
     // its own style, whoever hid it, for the button that brings it back.
     panelHiddenMark: function (els) {

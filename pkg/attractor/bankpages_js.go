@@ -27,6 +27,8 @@ type bankPager struct {
 	arena       []js.Func
 	// source are the cells of SOURCE, KIND and TUNE, and pose the Inside module's.
 	source, pose []js.Value
+	// ask is the layer whose cells the bay of it asks for, and nil for the one chosen.
+	ask *struct{ inner bool }
 	// inner is the second MODEL cell, in KIND's place.
 	inner innerModelCell
 }
@@ -56,6 +58,9 @@ func (b *bankPager) spotted(cell js.Value, s BankSpot) {
 func (b *bankPager) plan(model string) (p BankPlan, runs []string) {
 	posed := BankPosed(model)
 	p = BankPlan{Own: max(b.own[model]-posed, 0), Posed: posed, Sourced: BankSourced(model), InsideLive: video.band == videodeck.BandModel, InsideLayer: insides.layer == InsideLayerInner}
+	if b.ask != nil {
+		p.InsideLayer = b.ask.inner
+	}
 	if p.Sourced {
 		p.Inside = len(insides.own.placed)
 	}
@@ -145,9 +150,20 @@ func (b *bankPager) sync(model string) {
 	}
 	fastDOM().Call("bankPage", b.grid, b.page, spots, extra, sourced || b.count > 1,
 		"Unassigned — "+modeLabel(model)+" has no control in this position.")
-	if b.name.Truthy() {
+	if b.name.Truthy() && b.ask == nil {
 		setDotText(b.name, BankPageName(b.page, b.count))
 	}
+}
+
+// asked has show put page of a layer's cells up, for its own bay (layerbays_js.go), and
+// says how many pages it has. The page that is up is as it was after.
+func (b *bankPager) asked(inner bool, page int, show func()) (pages int) {
+	was := b.page
+	b.ask, b.page = &struct{ inner bool }{inner}, page
+	show()
+	pages = b.count
+	b.ask, b.page = nil, was
+	return pages
 }
 
 // ownCell is the cell of model's own knob id, or null where model has no such.
@@ -437,7 +453,7 @@ type innerModelCell struct {
 // The ids of its selectors, which are no controls of the rack: KIND and TUNE are.
 const (
 	innerModelID     = "bank-inside"
-	innerCategoryID  = innerModelID + "-cat"
+	innerCategoryID  = BankInside
 	innerModelListID = innerModelID + "-all"
 )
 

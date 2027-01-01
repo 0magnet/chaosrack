@@ -51,7 +51,8 @@ func TestTheViewHasTheLayerThatIsChosen(t *testing.T) {
 	if got := r.knob(attractor.InsideX); math.Abs(got-30) > 0.1 || r.knob(attractor.InsideRateX) != 0 {
 		t.Errorf("the ring turned 30° puts X at %v with the speed at %v", got, r.knob(attractor.InsideRateX))
 	}
-	if bankLook(t, r); math.Abs(angle(0)-30) > 0.1 {
+	bankLook(t, r)
+	if math.Abs(angle(0)-30) > 0.1 {
 		t.Errorf("the ring points to %v°, want 30", angle(0))
 	}
 	r.mu.Lock()

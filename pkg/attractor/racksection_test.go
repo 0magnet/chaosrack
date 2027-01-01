@@ -105,7 +105,8 @@ func TestAnUnplacedModuleGoesToTheEnd(t *testing.T) {
 	}
 }
 
-// The rack reads top to bottom from the instrument out: the model rows and
+// The rack reads top to bottom from the instrument out: the model rows, the two bays of
+// the layers and
 // the running model's panels first, then how the picture is drawn (DISPLAY),
 // the LOOKS that hold a whole rack,
 // the console and the Video: the visual half. Then the auditory half, headed by
@@ -119,11 +120,11 @@ func TestTheBaysAreStackedFromTheInstrumentOut(t *testing.T) {
 			fixed = append(fixed, s)
 		}
 	}
-	want := []string{secModel, secDisplay, secLooks, secConsole, secVideo, secEffects, secGen, secMod, secRoom, secInside, secUtility}
+	want := []string{secLayerOuter, secLayerInner, secModel, secDisplay, secLooks, secConsole, secVideo, secEffects, secGen, secMod, secRoom, secInside, secUtility}
 	if !slices.Equal(fixed, want) {
 		t.Fatalf("fixed bays are %v, want %v", fixed, want)
 	}
-	for _, s := range sectionOrder[:sectionRank(secModel)] {
+	for _, s := range sectionOrder[:sectionRank(secLayerOuter)] {
 		if !isCategorySection(s) {
 			t.Errorf("%q comes before the model rows, which open the rack: %v", s, sectionOrder)
 		}

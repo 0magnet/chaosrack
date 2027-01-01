@@ -110,6 +110,7 @@ func buildCategoryModules() {
 			parent.Call("insertBefore", mod, host)
 		}
 	}
+	layerBaysMount(parent, host)
 	syncCategoryRotaries()
 	buildHomedModules()
 }

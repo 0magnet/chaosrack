@@ -147,6 +147,17 @@ func (e *BayEdit) Shown() (n int) {
 	return n
 }
 
+// AsMade reports whether the bays that are put away are those that a rack as it is made
+// has away.
+func (e *BayEdit) AsMade() bool {
+	for _, k := range e.Keys {
+		if e.Away[k] != bayAwayAtFirst(k) {
+			return false
+		}
+	}
+	return true
+}
+
 // Turned is e with the bay key moved by a screw: a place up for dir < 0 and down for
 // dir > 0, past any that are put away.
 func (e BayEdit) Turned(key string, dir int) BayEdit {

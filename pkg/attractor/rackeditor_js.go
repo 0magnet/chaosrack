@@ -63,7 +63,7 @@ func rackSetupNow() RackSetup {
 	if slices.Equal(readRackLayout().Order, rackFactoryOrder) {
 		modules = ""
 	}
-	if bayOrderNow.Shown() == len(bayOrderNow.Keys) && slices.IsSorted(bayPacked) {
+	if bayOrderNow.AsMade() && slices.IsSorted(bayPacked) {
 		return RackSetup{Modules: modules}
 	}
 	return RackSetup{Bays: bayOrderNow.Record(), Modules: modules}
@@ -82,6 +82,7 @@ func rackSetupPut(s RackSetup) {
 		rackSetOrder(order)
 	}
 	relayoutUnits()
+	layerBaysReady(layerBaysOn(bayOrderNow))
 	layoutRackHandles()
 	lastRack.sig = fastDOM().Call("rackSig").String()
 }
@@ -174,8 +175,12 @@ func rackEditorBoot() {
 	// js.FuncOf, not dom.FuncOf: they live as long as the page.
 	rack := js.ValueOf(map[string]any{
 		"frame": f,
-		"open":  js.FuncOf(func(js.Value, []js.Value) any { rackEditorAsOpened = rackSetupNow(); return rackEditorNow() }),
-		"undo":  js.FuncOf(func(js.Value, []js.Value) any { rackSetupPut(rackEditorAsOpened); return rackEditorNow() }),
+		"open": js.FuncOf(func(js.Value, []js.Value) any {
+			layerBaysReady(func(string) bool { return true }) // to be seen where they are put away
+			rackEditorAsOpened = rackSetupNow()
+			return rackEditorNow()
+		}),
+		"undo": js.FuncOf(func(js.Value, []js.Value) any { rackSetupPut(rackEditorAsOpened); return rackEditorNow() }),
 		"do": js.FuncOf(func(_ js.Value, a []js.Value) any {
 			return rackEditorDo(a[0].String(), a[1].String(), a[2].String())
 		}),

@@ -482,6 +482,23 @@ Layer 1 — the View and bay 1's knobs have the model on the screen, as LAYER on
 <!-- key: layer-pick=inner -->
 Layer 2 — the View and bay 1's knobs have the model inside it, as LAYER on inner. Dead with no model inside
 
+### Layer bays
+
+<!-- key: layer-bay-view -->
+The View of one layer, whatever LAYER is on: its angles, its place and its size.
+Layer 1 is the model on the screen and layer 2 the one inside it. The standard rack has both bays put away: the right button on the rack opens the editor, which puts them on it.
+
+### Layer bay's model
+
+<!-- key: layer-bay-model -->
+The knobs of the model of one layer, whatever LAYER is on. They are bay 1's: a knob turned in either place turns in both.
+Layer 2 is dark with no model inside.
+
+### Layer bay's empty place
+
+<!-- key: layer-bay-blank -->
+Unassigned — the model of this layer has no control here
+
 ### X rotation angle
 
 <!-- key: knob-x -->

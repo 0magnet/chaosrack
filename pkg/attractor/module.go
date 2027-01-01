@@ -224,6 +224,12 @@ var rackModules = []RackModule{
 	moduleFeedback,
 	moduleMagnet,
 	moduleLevels,
+
+	// The bays of the layers, which the rack editor puts on it.
+	{Title: LayerBays[0].View, Section: secLayerOuter, Page: "play"},
+	{Title: LayerBays[0].Model, Section: secLayerOuter, Page: "play"},
+	{Title: LayerBays[1].View, Section: secLayerInner, Page: "play"},
+	{Title: LayerBays[1].Model, Section: secLayerInner, Page: "play"},
 }
 
 // modulePlaces are the modules' places in rackModules, by key.

@@ -95,6 +95,9 @@ const (
 	BankTune   = "video-list"
 )
 
+// BankInside is the param of the second MODEL cell.
+const BankInside = "bank-inside-cat"
+
 // BankSourceControls stand in this order. While SOURCE is on MODEL, InsideModel is in
 // KIND's place and nothing in TUNE's. BankPoseControls are the Inside module's, and
 // the Rutt-Etra's COLOR, which no other model has.

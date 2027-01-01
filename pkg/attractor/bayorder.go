@@ -121,6 +121,9 @@ func bayUnitsArrange(items []packItem, units [][]int, saved []string) (arranged 
 	asked := bayEditOf(saved)
 	edit = BayEdit{Keys: arrangeBays(keys, bayOrderOwn(keys, asked.Keys)), Away: asked.Away}
 	for _, k := range edit.Keys {
+		if bayAwayAtFirst(k) && !slices.Contains(asked.Keys, k) {
+			edit.Away[k] = true
+		}
 		at := slices.Index(keys, k)
 		arranged, packed = append(arranged, units[at]), append(packed, at)
 	}

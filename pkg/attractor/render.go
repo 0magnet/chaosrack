@@ -215,6 +215,7 @@ func (r *rotationKnobs) update() {
 			}
 			r.led[i].Set("textContent", s+"°")
 		}
+		viewTurnFollow(i)
 	}
 }
 

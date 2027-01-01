@@ -72,6 +72,7 @@ func Run() {
 		wireStyleKnobs()
 		bootMark("knobs-done")
 		wireControlsAndRestoreLink()
+		layerBaysReady(layerBaysSaved())
 		dom.Doc.Get("documentElement").Get("classList").Call("remove", "panel-building")
 	})
 	done := make(chan struct{})

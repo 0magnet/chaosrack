@@ -5,6 +5,7 @@ package attractor
 import (
 	"math"
 	"strconv"
+	"strings"
 	"syscall/js"
 
 	"github.com/0magnet/chaosrack/pkg/dom"
@@ -93,27 +94,132 @@ func layerViewBuild() {
 		return
 	}
 	layerView.row, layerView.built = knob.Call("closest", ".row"), true
-	dom.RebuildInto(&layerView.arena, func() {
-		for axis, id := range InsideAngles {
-			d := moduleInside.control(id)
-			rate := layerPartOf(d.Inner.Label, d.Inner)
-			said := layerCell(layerPartOf(string("XYZ"[axis]), d), &rate, axis)
-			angleFaces[id] = append(angleFaces[id], said)
-		}
-		for _, k := range LayerKnobs {
-			var fore *layerPart
-			if k.Of == InsideSize { // the rack's on both layers
-				s := dom.Doc.Call("getElementById", "model-fore")
-				fore = &layerPart{"fore", s.Get("title").String(), s, dom.Doc.Call("getElementById", "slider-value-fore"), 0.05, -1, 1,
-					func() { controlHome(s) }}
-			}
-			layerCell(layerKnobPart(k), fore, -1)
-		}
-	})
+	dom.RebuildInto(&layerView.arena, func() { layerCells(layerView.row, InsideLayerInner) })
 }
+
+// layerCells puts the View's cells for layer in row, in the order of its own.
+func layerCells(row js.Value, layer string) {
+	if layer == InsideLayerOuter {
+		for axis, id := range layerTurnIDs {
+			p := viewTurnPart(axis, id)
+			rate := viewPart("ω", viewRates[axis], "slider-value-"+string("xyz"[axis]))
+			viewTurns[axis].faces = append(viewTurns[axis].faces, layerCell(row, p, &rate, axis, layer))
+		}
+		layerCell(row, viewPart("X", "pan-x", "slider-value-panx"), nil, -1, layer)
+		layerCell(row, viewPart("Y", "pan-y", "slider-value-pany"), nil, -1, layer)
+		for axis := range viewTurns {
+			viewTurnFollow(axis)
+		}
+		fore := forePart()
+		layerCell(row, viewPart("Zoom", "camera-zoom", "slider-value-zoom"), &fore, -1, layer)
+		return
+	}
+	for axis, id := range InsideAngles {
+		d := moduleInside.control(id)
+		rate := layerPartOf(d.Inner.Label, d.Inner)
+		said := layerCell(row, layerPartOf(string("XYZ"[axis]), d), &rate, axis, layer)
+		angleFaces[id] = append(angleFaces[id], said)
+	}
+	for _, k := range LayerKnobs {
+		var fore *layerPart
+		if k.Of == InsideSize { // the rack's on both layers
+			p := forePart()
+			fore = &p
+		}
+		layerCell(row, layerKnobPart(k), fore, -1, layer)
+	}
+}
+
+// viewPart is the knob of the View's own control id, whose display is shown.
+func viewPart(label, id, shown string) layerPart {
+	s := dom.Doc.Call("getElementById", id)
+	spec := specOf(s)
+	return layerPart{label, s.Get("title").String(), s, dom.Doc.Call("getElementById", shown), spec.step, spec.lo, spec.hi,
+		func() { controlHome(s) }}
+}
+
+// forePart is the View's FORE.
+func forePart() layerPart {
+	return viewPart("fore", "model-fore", "slider-value-fore")
+}
+
+// viewTurns are the View's angles as controls of their own, which its ring, no slider,
+// is not: each stands where the view does, in degrees either way.
+var viewTurns [3]struct {
+	slider, shown js.Value
+	faces         []js.Value
+	turning       bool
+}
+
+var layerTurnIDs = [3]string{"layer-turn-x", "layer-turn-y", "layer-turn-z"}
+
+// viewTurnPart is the knob of the view's angle on axis.
+func viewTurnPart(axis int, id string) layerPart {
+	t := &viewTurns[axis]
+	t.slider, t.shown = moduleEl("input", "", doc("knob-"+string("xyz"[axis]))), moduleEl("input", "numin", "")
+	t.slider.Set("type", "range")
+	t.slider.Set("id", id)
+	for at, v := range map[string]any{"min": -layerTurn, "max": layerTurn, "step": 0.001} {
+		t.slider.Set(at, v)
+	}
+	t.shown.Set("type", "text")
+	for _, e := range []js.Value{t.slider, t.shown} {
+		e.Get("style").Set("display", "none")
+	}
+	turnSpecs[id] = angleRing
+	to := func(deg float64) {
+		rate := dom.Doc.Call("getElementById", viewRates[axis])
+		if dom.Num(rate) != 0 {
+			rate.Set("value", "0")
+			dom.Fire(rate, "input")
+		}
+		if axis == 1 {
+			clearAutoRotateFlag()
+		}
+		at := [3]float32{view.angleX, view.angleY, view.angleZ}[axis]
+		t.turning = true
+		addAngleAxis(axis, float32(deg*math.Pi/layerTurn)-at)
+		t.turning = false
+		viewTurnFollow(axis)
+	}
+	dom.On(t.slider, "input", func(js.Value, []js.Value) any { to(dom.Num(t.slider)); return nil })
+	dom.On(t.shown, "change", func(js.Value, []js.Value) any {
+		if v, err := strconv.ParseFloat(strings.TrimRight(strings.TrimSpace(t.shown.Get("value").String()), "°"), 64); err == nil {
+			to(v)
+		}
+		return nil
+	})
+	rate := viewRates[axis]
+	return layerPart{string("XYZ"[axis]), t.slider.Get("title").String(), t.slider, t.shown, 1, -layerTurn, layerTurn,
+		func() { controlHome(dom.Doc.Call("getElementById", rate)); to(0) }}
+}
+
+// viewTurnFollow has the further ring of axis, if there is one, stand where the view does.
+func viewTurnFollow(axis int) {
+	t := &viewTurns[axis]
+	if !t.slider.Truthy() || t.turning {
+		return
+	}
+	deg := math.Remainder(float64([3]float32{view.angleX, view.angleY, view.angleZ}[axis])*layerTurn/math.Pi, 2*layerTurn)
+	t.slider.Set("value", strconv.FormatFloat(deg, 'f', 3, 64))
+	text := rotKnobs.led[axis].Get("textContent")
+	t.shown.Set("value", text)
+	for _, f := range t.faces {
+		f.Set("value", text)
+	}
+	if f := knobRefresh[layerTurnIDs[axis]]; f != nil {
+		f()
+	}
+}
+
+// viewRates are the speeds of the view's angles.
+var viewRates = [3]string{"rotation-controls-x", "rotation-controls-y", "rotation-controls-z"}
 
 // layerKnobPart is the knob k, whose slider and display are here alone.
 func layerKnobPart(k LayerKnob) layerPart {
+	if p, made := layerKnobParts[k.ID]; made {
+		return p
+	}
 	of := dom.Doc.Call("getElementById", k.Of)
 	p := layerPart{label: k.Label, help: moduleInside.control(k.Of).help(), step: 1, lo: -layerTurn, hi: layerTurn, home: func() { controlHome(of) }}
 	p.slider, p.shown = moduleEl("input", "", p.help), moduleEl("input", "numin", "")
@@ -151,13 +257,18 @@ func layerKnobPart(k LayerKnob) layerPart {
 	dom.On(of, "input", func(js.Value, []js.Value) any { follow(); return nil })
 	p.slider.Set("value", k.Turned(dom.Num(of)))
 	say()
+	layerKnobParts[k.ID] = p
 	return p
 }
 
-// layerCell is such a cell: outer's knob, with inner's on its shaft if there is one, and
-// the buttons that put the end of axis to the viewer. It is outer's display.
-func layerCell(outer layerPart, inner *layerPart, axis int) js.Value {
+var layerKnobParts = map[string]layerPart{}
+
+// layerCell is such a cell in row: outer's knob, with inner's on its shaft if there is
+// one, and the buttons that put the end of axis of layer to the viewer. It is outer's
+// display.
+func layerCell(row js.Value, outer layerPart, inner *layerPart, axis int, layer string) js.Value {
 	cell := moduleEl("span", "pcell axcol vmcell on-layer", outer.help)
+	cell.Call("setAttribute", "data-layer", layer)
 	cell.Call("setAttribute", "data-no-drag", "")
 	cell.Call("setAttribute", "data-face", outer.slider.Get("id"))
 	if outer.slider.Get("parentNode").IsNull() {
@@ -178,7 +289,7 @@ func layerCell(outer layerPart, inner *layerPart, axis int) js.Value {
 	box.Call("appendChild", stack)
 	if axis >= 0 {
 		cell.Get("classList").Call("add", "axrot")
-		box.Call("appendChild", layerEnds(axis))
+		box.Call("appendChild", layerEnds(axis, layer))
 	}
 
 	col, top := moduleEl("span", "grp axstack", ""), moduleEl("span", "grp axrow toprow", "")
@@ -190,7 +301,7 @@ func layerCell(outer layerPart, inner *layerPart, axis int) js.Value {
 		col.Call("appendChild", under)
 	}
 	cell.Call("appendChild", col)
-	layerView.row.Call("appendChild", cell)
+	row.Call("appendChild", cell)
 	return said
 }
 
@@ -228,7 +339,7 @@ func layerKnob(p layerPart, fine bool) js.Value {
 
 // layerEnds are the + and − that put the model inside with the front or the back end of
 // axis to the viewer, and still.
-func layerEnds(axis int) js.Value {
+func layerEnds(axis int, layer string) js.Value {
 	ends := moduleEl("span", "axnorm", "")
 	of := [3][2]string{{"normalize-x-btn", "normalize-x-back-btn"}, {"normalize-y-btn", "normalize-y-back-btn"}, {"normalize-btn", "normalize-z-back-btn"}}[axis]
 	for end, id := range of {
@@ -237,6 +348,10 @@ func layerEnds(axis int) js.Value {
 		lamp.Set("textContent", []string{"+", "−"}[end])
 		b.Call("appendChild", lamp)
 		dom.On(b, "click", func(js.Value, []js.Value) any {
+			if layer == InsideLayerOuter {
+				dom.Doc.Call("getElementById", id).Call("click")
+				return nil
+			}
 			for i, rad := range NormalPose(axis, end == 1) {
 				setParamSlider(InsideRates[i], 0)
 				setParamSlider(InsideAngles[i], math.Remainder(float64(rad)*180/math.Pi, 360))
