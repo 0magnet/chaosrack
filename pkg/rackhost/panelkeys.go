@@ -135,6 +135,13 @@ func (r *Rack) keyMorph(next func(float64) float64) {
 // poseSquare turns the model's axis straight to the viewer and stops any spin.
 func (r *Rack) poseSquare(axis int, back bool) {
 	pose := attractor.NormalPose(axis, back)
+	if r.layerInner() {
+		for i, rad := range pose {
+			r.keySet(attractor.InsideRates[i], "0")
+			r.keySet(attractor.InsideAngles[i], strconv.FormatFloat(math.Remainder(float64(rad)*180/math.Pi, 360), 'f', -1, 64))
+		}
+		return
+	}
 	r.poseTo = &[3]float64{float64(pose[0]), float64(pose[1]), float64(pose[2])}
 	for _, id := range []string{"rotation-controls-x", "rotation-controls-y", "rotation-controls-z", "auto-rotate"} {
 		r.keySet(id, "0")

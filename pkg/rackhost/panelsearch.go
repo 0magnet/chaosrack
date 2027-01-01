@@ -4,6 +4,7 @@ import (
 	"github.com/0magnet/chaosrack/manual"
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/panelsearch"
+	"slices"
 )
 
 // PanelSearchEntries are what the search for the panel's controls looks through.
@@ -29,8 +30,8 @@ func (r *Rack) PanelSearchEntries() ([]panelsearch.Entry, error) {
 // PanelSearchModelSet puts the model key on the rack.
 func (r *Rack) PanelSearchModelSet(key string) error { return r.Set(r.selector, key) }
 
-// PanelSearchShow turns the model bank to the page that has the control id, and says
-// at which address it then is, or "" where the bank did not have to be turned.
+// PanelSearchShow turns the model bank to the layer and the page that have the control id,
+// and says at which address it then is, or "" where the bank did not have to be turned.
 func (r *Rack) PanelSearchShow(id string) (address string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -39,12 +40,26 @@ func (r *Rack) PanelSearchShow(id string) (address string) {
 	if b == nil {
 		return ""
 	}
+	inner, turned := r.insideModel(), false
 	plan, _ := r.bankPlan(r.paging.model, b)
+	if _, own := b.Ctls[id]; plan.InsideLive && id != r.selector {
+		layer := attractor.InsideLayerOuter
+		if slices.Contains(r.paging.insideOf[id], inner) {
+			layer = attractor.InsideLayerInner
+		} else if !own {
+			return ""
+		}
+		if turned = r.value(attractor.InsideLayer) != layer; turned {
+			if err := r.set(attractor.InsideLayer, layer); err != nil {
+				return ""
+			}
+			r.bankFollow()
+			plan, _ = r.bankPlan(r.paging.model, b)
+		}
+	}
 	pages := plan.Pages()
 	page := -1
-	switch inner := r.insideModel(); {
-	case !plan.InsideLive:
-	case r.paging.insideOf[id] == inner:
+	if plan.InsideLive && slices.Contains(r.paging.insideOf[id], inner) {
 		at := 0
 		for _, k := range attractor.InsideKnobs(inner) {
 			if k.ID == id && attractor.InsideKnobPlaced(id) {
@@ -55,11 +70,13 @@ func (r *Rack) PanelSearchShow(id string) (address string) {
 			}
 		}
 	}
-	if page < 0 || page == r.paging.page {
+	if (page < 0 || page == r.paging.page) && !turned {
 		return ""
 	}
-	r.paging.page = page
-	r.useBank(r.paging.model)
+	if page >= 0 && page != r.paging.page {
+		r.paging.page = page
+		r.useBank(r.paging.model)
+	}
 	loc := r.ctls[r.byID[id]].Loc
 	if r.stand.moved {
 		loc = r.stand.address(loc)

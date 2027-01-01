@@ -63,7 +63,10 @@ func (r *Rack) ReadoutAt(x, y float64) (id string, step float64, ok bool) {
 			continue
 		}
 		if _, shown := r.pic.Ctls[id]; !shown {
-			continue
+			if _, shown = r.pic.Ctls[id+layerFaceMark]; !shown {
+				continue
+			}
+			id += layerFaceMark
 		}
 		it := r.pic.Items[ro.item]
 		if it == nil || x < it.X || x > it.X+it.W || y < it.Y || y > it.Y+it.H {

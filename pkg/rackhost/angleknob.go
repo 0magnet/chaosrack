@@ -14,7 +14,10 @@ import (
 // the model's angle about that axis (pkg/attractor buildPanelKnobs).
 
 // AngleKnob reports whether control id's knob has the model's angle round it.
-func (r *Rack) AngleKnob(id string) bool { return isRotationKnob(id) }
+func (r *Rack) AngleKnob(id string) bool {
+	own, _ := layerFaceOf(id)
+	return isRotationKnob(own)
+}
 
 // AngleGrab is a hand on the angle knob round id's: it holds the model, so the
 // axis stops turning by itself.
@@ -24,6 +27,9 @@ func (r *Rack) AngleGrab(id string) error {
 			return nil
 		}
 		return r.Set(rate, "0")
+	}
+	if f := layerFaceAt(id); f != nil {
+		return r.Set(f.of, "0")
 	}
 	if !isRotationKnob(id) {
 		return nil
@@ -38,8 +44,18 @@ func (r *Rack) AngleGrab(id string) error {
 
 // AngleTurn turns the model by rad about the axis of the angle knob round id's.
 func (r *Rack) AngleTurn(id string, rad float64) {
-	axis := slices.Index(rotationKnobs[:], id)
+	own, inner := layerFaceOf(id)
+	axis := slices.Index(rotationKnobs[:], own)
 	if axis < 0 || !r.poweredNow() {
+		return
+	}
+	if inner {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		angle := attractor.InsideAngles[axis]
+		at := controlhand.Circled(r.knob(angle)+rad/degree, -180, 180)
+		_ = r.set(angle, strconv.FormatFloat(at, 'f', -1, 64)) //nolint:errcheck // within its range
+		r.layerShow()
 		return
 	}
 	s := &r.scene

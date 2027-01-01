@@ -138,7 +138,7 @@ func TestControlsAreFelt(t *testing.T) {
 	}
 	var ctls []racktui.Control
 	for i, c := range r.ctls {
-		if bankOnly(c.ID) || r.paging.insideOf[c.ID] != "" {
+		if bankOnly(c.ID) || len(r.paging.insideOf[c.ID]) > 0 {
 			continue // as the control or the model's knob that it stands for (bankpages_test.go)
 		}
 		share := controlShare

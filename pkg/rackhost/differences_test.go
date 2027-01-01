@@ -149,7 +149,7 @@ func TestEveryControlIsAccountedFor(t *testing.T) {
 	inBank := controlOwners(t)
 	var accounted []string
 	for _, c := range r.ctls {
-		if _, model := inBank[c.ID]; model || bankOnly(c.ID) || r.paging.insideOf[c.ID] != "" || unfeltReason(c.ID) != "" {
+		if _, model := inBank[c.ID]; model || bankOnly(c.ID) || len(r.paging.insideOf[c.ID]) > 0 || unfeltReason(c.ID) != "" {
 			delete(felt, c.ID)
 			continue
 		}

@@ -21,6 +21,14 @@ func sourcedRack(t *testing.T, model, inner string) *Rack {
 	return r
 }
 
+// innerLayer turns LAYER of r to the model inside.
+func innerLayer(t *testing.T, r *Rack) *Rack {
+	t.Helper()
+	set(t, r, attractor.InsideLayer, attractor.InsideLayerInner)
+	bankLook(t, r)
+	return r
+}
+
 // bankLook reads the panel, which brings the bank up to now.
 func bankLook(t *testing.T, r *Rack) *rackpic.Picture {
 	t.Helper()
@@ -73,19 +81,31 @@ func bankSays(r *Rack) string {
 }
 
 // The bank with Video on the screen has the TV's SOURCE first, then KIND and TUNE where
-// SOURCE has them, and with it on MODEL a second MODEL cell in KIND's place, SIZE in TUNE's,
-// FRAME and the model's knobs, and its turn in the last column.
+// SOURCE has them. With it on MODEL a second MODEL cell is in KIND's place, LAYER and the
+// turn of that model stand last, and on its layer are its place in the picture and its knobs.
 func TestTheBankOfVideoHasTheSourceControls(t *testing.T) {
 	r := sourcedRack(t, "video", "lorenz")
-	want := []string{videoBand + bankFaceMark, bankInside, attractor.InsideSize + bankFaceMark, attractor.InsideFrame + bankFaceMark,
-		attractor.InsideLayer + bankFaceMark, attractor.InsidePosX + bankFaceMark, attractor.InsidePosY + bankFaceMark,
-		"inside-lorenz-dt", "inside-lorenz-s", "inside-lorenz-r", "inside-lorenz-b", "inside-lorenz-intg"}
-	turn := faces(attractor.InsideX, attractor.InsideY, attractor.InsideZ)
-	if got := bankHas(r, bankLook(t, r)); !slices.Equal(got[:len(want)], want) {
-		t.Errorf("with SOURCE on MODEL the bank has\n%q, want\n%q", got[:len(want)], want)
+	head := []string{videoBand + bankFaceMark, bankInside}
+	last := faces(attractor.InsideLayer, attractor.InsideX, attractor.InsideY, attractor.InsideZ)
+	knobs := append(faces(attractor.InsideFrame, attractor.InsidePosX, attractor.InsidePosY),
+		"inside-lorenz-dt", "inside-lorenz-s", "inside-lorenz-r", "inside-lorenz-b", "inside-lorenz-intg")
+	for layer, want := range map[string][]string{
+		attractor.InsideLayerOuter: append(slices.Clone(head), "-", "-"),
+		attractor.InsideLayerInner: append(slices.Clone(head), knobs...),
+	} {
+		set(t, r, attractor.InsideLayer, layer)
+		got := bankHas(r, bankLook(t, r))
+		if !slices.Equal(got[:len(want)], want) {
+			t.Errorf("on %s the bank has\n%q, want\n%q", layer, got[:len(want)], want)
+		}
+		if end := got[len(got)-len(last):]; !slices.Equal(end, last) {
+			t.Errorf("on %s the last positions are %q, want %q", layer, end, last)
+		}
 	}
-	if got := bankHas(r, bankLook(t, r)); !slices.Equal(got[len(got)-len(turn):], turn) {
-		t.Errorf("the last column is %q, want %q", got[len(got)-len(turn):], turn)
+	innerLayer(t, r)
+	zoom, _ := r.bankSpot(attractor.BankHeadSpot)
+	if box := r.pic.Ctls[attractor.InsideSize+bankFaceMark]; !boxesSame(box, zoom) {
+		t.Errorf("ZOOM stands at %v, want %v", box, zoom)
 	}
 	if says := bankSays(r); says != "model" {
 		t.Errorf("a bank of one page is named %q", says)
@@ -122,9 +142,9 @@ func TestTheBankOfVideoHasTheStationsKnobs(t *testing.T) {
 // The 0 button turns the knobs of the model inside alone, from either MODEL cell, and
 // again brings the first page back.
 func TestTheBankOfRuttEtraTurnsTheInnerKnobsAlone(t *testing.T) {
-	r := sourcedRack(t, "ruttetra", "escape")
+	r := innerLayer(t, sourcedRack(t, "ruttetra", "stereo"))
 	var knobs []string
-	for _, k := range attractor.InsideKnobs("escape") {
+	for _, k := range attractor.InsideKnobs("stereo") {
 		if attractor.InsideKnobPlaced(k.ID) {
 			knobs = append(knobs, k.ID)
 		}
@@ -132,9 +152,7 @@ func TestTheBankOfRuttEtraTurnsTheInnerKnobsAlone(t *testing.T) {
 	turned := func(id string) bool { return id == "-" || slices.Contains(knobs, id) }
 	first := bankHas(r, bankLook(t, r))
 	at := slices.Index(first, knobs[0])
-	head := []string{attractor.RuttColor, videoBand + bankFaceMark, bankInside, attractor.InsideSize + bankFaceMark, attractor.InsideFrame + bankFaceMark,
-		attractor.InsideLayer + bankFaceMark, attractor.InsidePosX + bankFaceMark, attractor.InsidePosY + bankFaceMark}
-	if at < len(head) || !slices.Equal(first[at-len(head):at], head) || !strings.HasPrefix(first[at-len(head)-1], "rutt-") {
+	if want := faces(attractor.InsideSize, attractor.InsidePosX, attractor.InsidePosY); at != len(want) || !slices.Equal(first[:at], want) || slices.ContainsFunc(first, func(id string) bool { return strings.HasPrefix(id, "rutt-") }) {
 		t.Fatalf("the first page is %q", first)
 	}
 	if says := bankSays(r); says != "pg 1/2" {
@@ -172,6 +190,7 @@ func TestTheBankOfRuttEtraTurnsTheInnerKnobsAlone(t *testing.T) {
 			t.Errorf("back on the first page the bank has\n%q, had\n%q", again, first)
 		}
 	}
+	set(t, r, attractor.InsideLayer, attractor.InsideLayerOuter)
 	for at, want := range map[string]string{"0": "model", "1": "lines"} {
 		set(t, r, attractor.RuttColor, at)
 		bankLook(t, r)
@@ -180,7 +199,7 @@ func TestTheBankOfRuttEtraTurnsTheInnerKnobsAlone(t *testing.T) {
 		}
 	}
 	set(t, r, attractor.InsideModel, "lorenz")
-	bankLook(t, r)
+	innerLayer(t, r)
 	if says := bankSays(r); says != "model" {
 		t.Errorf("with a model whose knobs fit the bank is named %q", says)
 	}
@@ -213,7 +232,7 @@ func TestABankOfOnePageIsAsItWas(t *testing.T) {
 // A face and the control it is of are one: each follows the other, on its displays, its
 // ring and its pointer.
 func TestAFaceIsTheControlItIsOf(t *testing.T) {
-	r := sourcedRack(t, "video", "globe")
+	r := innerLayer(t, sourcedRack(t, "video", "globe"))
 	texts := func(id string) (out []string) {
 		box := r.pic.Ctls[id]
 		for _, i := range cellItems(r.pic.Items, box) {
@@ -357,7 +376,7 @@ func TestARouteTurnsAKnobInside(t *testing.T) {
 // Every model that can be inside has a cell for each knob of its own, that says where the
 // knob stands and turns it.
 func TestEveryModelInsideHasItsKnobs(t *testing.T) {
-	r, alone := sourcedRack(t, "video", "globe"), newRack(t)
+	r, alone := innerLayer(t, sourcedRack(t, "video", "globe")), newRack(t)
 	for _, model := range attractor.InsideModels("") {
 		set(t, r, attractor.InsideModel, model)
 		shown := map[string]bool{}
@@ -391,10 +410,40 @@ func TestEveryModelInsideHasItsKnobs(t *testing.T) {
 	}
 }
 
+// A knob that several models have turns with each of them inside, and has one default.
+func TestAKnobOfSeveralModelsInsideTurnsWithEach(t *testing.T) {
+	r := insideRack(t, "stereo")
+	def := map[string]float32{}
+	for _, model := range attractor.InsideModels("") {
+		for _, k := range attractor.InsideKnobs(model) {
+			if was, has := def[k.ID]; has && was != k.Def {
+				t.Errorf("%s of %s is %v as it opens, and %v elsewhere", k.ID, model, k.Def, was)
+			}
+			def[k.ID] = k.Def
+		}
+	}
+	shared := 0
+	for id, of := range r.paging.insideOf {
+		if len(of) < 2 || shared > 20 {
+			continue
+		}
+		shared++
+		for _, model := range of {
+			set(t, r, attractor.InsideModel, model)
+			if r.insideKnobRefused(id) {
+				t.Errorf("%s is refused with %s inside", id, model)
+			}
+		}
+	}
+	if shared == 0 {
+		t.Error("no two models share a knob")
+	}
+}
+
 // With the spectrogram inside the rack's own knobs of it are in the bank, as the page has
 // them lit there.
 func TestTheSpectrogramInsideHasTheRacksKnobs(t *testing.T) {
-	r := sourcedRack(t, "video", "spectrogram")
+	r := innerLayer(t, sourcedRack(t, "video", "spectrogram"))
 	if _, shown := bankLook(t, r).Ctls["spect-win"]; !shown {
 		t.Error("the spectrogram's window is not in the bank")
 	}

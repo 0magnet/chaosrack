@@ -51,11 +51,11 @@ func (r *Rack) handAt(x, y float64) string {
 func (r *Rack) hand(mark string, x, y float64, kind string, delta float64) (bool, error) {
 	word, rest, _ := strings.Cut(mark, " ")
 	if word == "rst" && rest != "" && kind == "click" {
-		return r.resetAll(strings.Fields(rest))
+		return r.resetAll(r.layerIDs(strings.Fields(rest)...))
 	}
 	id := r.controlAt(x, y)
 	if word == "rstunder" {
-		id = rest // whatever box the two knobs of the cell share
+		id = r.layerIDs(rest)[0] // whatever box the two knobs of the cell share
 	}
 	i, ok := r.byID[id]
 	if !ok {
@@ -134,6 +134,9 @@ func (r *Rack) resetAll(ids []string) (bool, error) {
 // reset puts c back to its default. Zoom's reset frames the view anew, and a View
 // rate's has its axis at 0 again too.
 func (r *Rack) reset(c *racktui.Control) error {
+	if handled, err := r.layerReset(c.ID); handled {
+		return err
+	}
 	if c.ID == "camera-zoom" {
 		r.frameAnew()
 	}

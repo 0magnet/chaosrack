@@ -34,7 +34,7 @@ type bankPager struct {
 	made        string // what the bank was last put together for
 	routed      string // insideRouted as the Mod matrix last had it
 	mirrors     []bankMirror
-	insideOf    map[string]string // the model of each knob of the models inside
+	insideOf    map[string][]string // the models that have each knob of those inside
 }
 
 // bankMirror is an item of a face, which looks as the item of that it copies.
@@ -50,12 +50,14 @@ func bankFaceOf(id string) string { return strings.TrimSuffix(id, bankFaceMark) 
 
 // bankOnly reports whether id is no control of the rack but a cell of the bank that
 // turns others.
-func bankOnly(id string) bool { return id == bankInside || strings.HasSuffix(id, bankFaceMark) }
+func bankOnly(id string) bool {
+	return id == bankInside || strings.HasSuffix(id, bankFaceMark) || strings.HasSuffix(id, layerFaceMark)
+}
 
 // knobKind is the control whose way of turning and reading knob id has: of a knob of the
 // model inside, the rack's of that model.
 func knobKind(id string) string {
-	id = bankFaceOf(id)
+	id, _ = layerFaceOf(bankFaceOf(id))
 	if of := attractor.InsideKnobOf(id); of != "" {
 		return of
 	}
@@ -68,9 +70,9 @@ func (r *Rack) ringOf(id string) (ledRing, bool) {
 	if rg, ok := r.rings[id]; ok {
 		return rg, true
 	}
-	model, one := r.paging.insideOf[id]
-	if !one {
-		model = r.paging.model
+	model := r.paging.model
+	if of := r.paging.insideOf[id]; len(of) > 0 {
+		model = of[0]
 	}
 	b := r.cat.Banks[model]
 	if b == nil {
@@ -93,7 +95,7 @@ func (r *Rack) headed(id string) bool { return id != "" && (id == r.selector || 
 // bankControls adds the faces and the knobs of every model that can be inside. Called
 // once, as the rack is made.
 func (r *Rack) bankControls() {
-	r.paging = bankPager{count: 1, insideOf: map[string]string{}}
+	r.paging = bankPager{count: 1, insideOf: map[string][]string{}}
 	if _, ok := r.byID[attractor.InsideModel]; !ok {
 		return
 	}
@@ -121,7 +123,7 @@ func (r *Rack) bankControls() {
 			}
 			r.addControl(c)
 			r.calib[k.ID] = c.Value
-			r.paging.insideOf[k.ID] = m
+			r.paging.insideOf[k.ID] = append(r.paging.insideOf[k.ID], m)
 		}
 	}
 	r.addControl(all)
@@ -208,8 +210,8 @@ func (r *Rack) insideModel() string {
 
 // insideKnobRefused reports whether id is a knob of a model that is not inside now.
 func (r *Rack) insideKnobRefused(id string) bool {
-	of, one := r.paging.insideOf[id]
-	return one && of != r.insideModel()
+	of := r.paging.insideOf[id]
+	return len(of) > 0 && !slices.Contains(of, r.insideModel())
 }
 
 // insideKnobsReset puts every knob of the model inside back. Called with r.mu held.
@@ -246,6 +248,7 @@ func (r *Rack) bankPlan(model string, b *rackcatalog.Bank) (p attractor.BankPlan
 		return attractor.BankPlan{}, nil
 	}
 	p.InsideLive = r.value(videoBand) == videodeck.BandModel
+	p.InsideLayer = r.value(attractor.InsideLayer) == attractor.InsideLayerInner
 	p.Posed = attractor.BankPosed(model)
 	for at := range attractor.BankPagePositions {
 		if box, ok := r.bankSpot(at); ok && bankOwn(b, box) {
@@ -397,7 +400,7 @@ func (r *Rack) copied(m *bankMade, items []*rackpic.Item, from [4]float64, at in
 	}
 	if id != "" {
 		m.ctls[id] = box
-		if i, ok := r.byID[id]; ok && (bankOnly(id) || r.paging.insideOf[id] != "" || id == attractor.RuttColor) {
+		if i, ok := r.byID[id]; ok && (bankOnly(id) || len(r.paging.insideOf[id]) > 0 || id == attractor.RuttColor) {
 			r.ctls[i].Loc = place
 		}
 	}
@@ -445,8 +448,9 @@ func (r *Rack) bankPaged(model string, b *rackcatalog.Bank) *rackcatalog.Bank {
 	}
 	m := &bankMade{items: slices.Clone(b.Items), ctls: maps.Clone(b.Ctls)}
 	blank := r.bankBlank(b)
-	for at := range attractor.BankPagePositions {
-		if at < plan.Own {
+	inner := plan.InsideLive && plan.InsideLayer
+	for at := attractor.BankHeadSpot; at < attractor.BankPagePositions; at++ {
+		if at < plan.Own && !inner {
 			continue
 		}
 		box, _ := r.bankSpot(at)
@@ -665,7 +669,7 @@ func (r *Rack) bankWanted(model string) string {
 	want := model + "|" + strconv.Itoa(r.paging.page)
 	if attractor.BankSourced(model) {
 		_, tuned := r.outsideBox[videoTune] // made once the rack is given a player
-		want += "|" + r.value(videoBand) + "|" + r.insideModel() + "|" + strconv.FormatBool(tuned)
+		want += "|" + r.value(videoBand) + "|" + r.insideModel() + "|" + strconv.FormatBool(tuned) + "|" + strconv.FormatBool(r.layerInner())
 	}
 	return want
 }
@@ -699,6 +703,9 @@ func (r *Rack) bankFollow() {
 		}
 	}
 	r.bankFacesTake()
+	if r.layerShown {
+		r.layerShow()
+	}
 }
 
 // bankFacesTake gives the faces what the controls they are of hold.

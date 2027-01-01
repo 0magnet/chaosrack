@@ -216,7 +216,7 @@ var halfTurn = map[string]float64{"camera-zoom": 95, "pan-x": 8, "pan-y": 8}
 // not the value itself: a generator's frequency knob counts semitones and
 // its LED says hertz.
 func shown(id, value string) string {
-	if half := halfTurn[id]; half > 0 {
+	if half := halfTurn[knobKind(id)]; half > 0 {
 		if v, err := strconv.ParseFloat(value, 64); err == nil {
 			return strconv.FormatFloat(v*180/half, 'f', -1, 64)
 		}

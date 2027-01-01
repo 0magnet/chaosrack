@@ -103,7 +103,9 @@ type Rack struct {
 	recorded   []*rackpic.Item // those as the catalog has them, whatever the rack writes on them
 	outsideBox map[string][4]float64
 	inBank     map[string]bool
-	calib      map[string]string
+	// layerShown is that the View's cells are of the layer inside (layerview.go).
+	layerShown, layerDrawing bool
+	calib                    map[string]string
 	// flatTurning is the model auto-rotate was turned on for by hand or by a
 	// link. A plane figure turns only then, as the page switches it off when
 	// one is chosen.
@@ -375,6 +377,7 @@ func NewOf(cat *rackcatalog.Catalog) (*Rack, error) {
 	r.findLegends()
 	r.panelKeys = panelKeysAll()
 	r.bankControls()
+	r.layerControls()
 	r.useBank(r.model())
 	r.scene.start()
 	r.sound = newSound(c)
@@ -411,6 +414,7 @@ func (r *Rack) useBank(model string) {
 	if b == nil {
 		return
 	}
+	r.layerBoxes()
 	b = r.bankPaged(model, b)
 	for id := range r.inBank {
 		delete(r.ptrs, id)
@@ -475,6 +479,7 @@ func (r *Rack) useBank(model string) {
 	r.modRetarget(model)
 	r.placeSweptMarks()
 	r.panelKeysMark(r.outside, len(r.pic.Items))
+	r.layerShow()
 }
 
 var (
@@ -507,7 +512,7 @@ func (r *Rack) ControlsInto(into []racktui.Control) ([]racktui.Control, error) {
 	defer r.mu.Unlock()
 	into = into[:0]
 	for i := range r.ctls {
-		if id := r.ctls[i].ID; !r.insideKnobRefused(id) && (!bankOnly(id) || r.inBank[id]) {
+		if id := r.ctls[i].ID; !r.insideKnobRefused(id) && (!bankOnly(id) || r.inBank[id] || r.layerShown && layerFaceAt(id) != nil) {
 			into = append(into, r.ctls[i])
 		}
 	}
@@ -623,8 +628,11 @@ func (r *Rack) setElsewhere(id, value string) (handled bool, err error) {
 	if id == bankInside {
 		return true, r.set(attractor.InsideModel, value)
 	}
+	if handled, err = r.layerSet(id, value); handled {
+		return true, err
+	}
 	if r.insideKnobRefused(id) {
-		return true, fmt.Errorf("%q is a knob of %s, and the model inside is %s", id, r.paging.insideOf[id], r.insideModel())
+		return true, fmt.Errorf("%q is a knob of %s, and the model inside is %s", id, strings.Join(r.paging.insideOf[id], " and "), r.insideModel())
 	}
 	if i, ok := attractor.LooksPadOf(id); ok {
 		if value == "0" {
@@ -1044,6 +1052,9 @@ func isRotationKnob(id string) bool {
 
 // turn shows a control's new value in the picture.
 func (r *Rack) turn(c *racktui.Control) {
+	if r.layerHides(c.ID) {
+		return
+	}
 	r.colorKnobFollow(c)
 	if l, ok := r.lamps[c.ID]; ok {
 		r.light(l, c)
@@ -1126,6 +1137,7 @@ func (r *Rack) point(item int, a float64) {
 // showAngles turns the rotation knobs' pointers to the model's angles.
 func (r *Rack) showAngles(angle [3]float64) {
 	r.viewAngle = angle
+	angle = r.layerAngles(angle)
 	for i, id := range rotationKnobs {
 		if p, ok := r.ptrs[id]; ok {
 			turn := math.Mod(angle[i]*180/math.Pi+360*8, 360)
@@ -1140,7 +1152,10 @@ func (r *Rack) showAngles(angle [3]float64) {
 // angleDisplay is the item of the degrees over a View knob's rate, which the page
 // has right after the knob's pointer, or -1.
 func (r *Rack) angleDisplay(id string, pointer int) int {
-	box := r.pic.Ctls[id]
+	box, own := r.pic.Ctls[id]
+	if !own {
+		box = r.pic.Ctls[id+layerFaceMark]
+	}
 	for i := max(pointer-40, 0); i < min(pointer+40, len(r.pic.Items)); i++ {
 		if it := r.pic.Items[i]; it != nil && strings.HasSuffix(it.Text, "°") && it.FontFace == "dseg" && inside(it, box) {
 			return i
