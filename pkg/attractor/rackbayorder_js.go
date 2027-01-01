@@ -17,10 +17,10 @@ import (
 	"syscall/js"
 )
 
-// bayOrderNow is the bays as packing last laid them out, by key, top first, and
+// bayOrderNow is the bays as packing last laid them out, and
 // bayPacked where each was packed before the screws' order was applied.
 var (
-	bayOrderNow []string
+	bayOrderNow BayEdit
 	bayPacked   []int
 )
 
@@ -89,16 +89,16 @@ func wireBayScrews(f js.Value) {
 		}
 		open := t.Call("closest", "."+unitClass).Call("querySelector", "."+unitOpenCls)
 		i := slices.IndexFunc(unitOpenings(), func(o js.Value) bool { return o.Equal(open) })
-		if i < 0 || i >= len(bayOrderNow) {
+		if i < 0 || i >= len(bayOrderNow.Keys) {
 			return nil
 		}
-		moved := bayOrderNow[i]
-		lsSet(BayOrderKey, BayOrderMoved(bayOrderNow, i, dir))
+		moved := bayOrderNow.Keys[i]
+		lsSet(BayOrderKey, bayOrderNow.Turned(moved, dir).Record())
 		relayoutUnits()
 		layoutRackHandles()
 		lastRack.sig = fastDOM().Call("rackSig").String()
 		// The bay that moved, kept in view: it is where the hand is.
-		if at := slices.Index(bayOrderNow, moved); at >= 0 {
+		if at := slices.Index(bayOrderNow.Keys, moved); at >= 0 {
 			if opens := unitOpenings(); at < len(opens) {
 				opens[at].Call("closest", "."+unitClass).Call("scrollIntoView", map[string]any{"block": "nearest"})
 			}

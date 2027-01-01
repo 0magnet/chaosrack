@@ -352,6 +352,7 @@ func relayoutUnits() {
 	for ui, idx := range units {
 		open := opens[ui]
 		numberBay(open, ui+1)
+		bayAwayShow(open, bayOrderNow.Away[bayOrderNow.Keys[ui]])
 		for _, mi := range idx {
 			m := mods[mi]
 			// Appended even when it is already here: appending moves it to the end,
@@ -380,8 +381,12 @@ func numberUnits(f js.Value) {
 		if !u.Get("classList").Call("contains", unitClass).Bool() || u.Get("style").Get("display").String() == "none" {
 			continue
 		}
-		n++
 		ear := u.Get("firstElementChild")
+		if u.Get("classList").Call("contains", bayAwayCls).Bool() {
+			ear.Call("removeAttribute", "data-bay")
+			continue
+		}
+		n++
 		if !ear.Truthy() || !ear.Get("classList").Call("contains", unitEarCls).Bool() {
 			continue
 		}

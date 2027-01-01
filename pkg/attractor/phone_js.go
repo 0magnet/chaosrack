@@ -183,7 +183,7 @@ func phoneModules() []js.Value {
 	var out []js.Value
 	for i := range els.Get("length").Int() {
 		m := els.Index(i)
-		if m.Get("offsetWidth").Float() > 0 && moduleKeyOf(m) != "" {
+		if m.Get("offsetWidth").Float() > 0 && moduleKeyOf(m) != "" && !m.Call("closest", "."+bayAwayCls).Truthy() {
 			out = append(out, m)
 		}
 	}

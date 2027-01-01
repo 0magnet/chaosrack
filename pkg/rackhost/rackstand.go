@@ -36,10 +36,14 @@ type moduleStand struct {
 	dx, dy    float64
 	bayNow    int
 	slotNow   int
+	away      bool // its bay is put away
 }
 
 func (m *moduleStand) holds(x, y float64) bool { return inRect(m.plate, x, y) }
 func (m *moduleStand) plateNow() [4]float64 {
+	if m.away {
+		return [4]float64{-1e6, -1e6}
+	}
 	return [4]float64{m.plate[0] + m.dx, m.plate[1] + m.dy, m.plate[2], m.plate[3]}
 }
 
@@ -108,14 +112,17 @@ func (r *Rack) standSet(order []string, bays string) {
 	for i := range s.modules {
 		at[s.modules[i].key] = &s.modules[i]
 	}
-	s.moved, s.locs = false, map[string]string{}
+	s.moved, s.locs = len(s.now.Gone) > 0, map[string]string{}
+	for i := range s.modules {
+		s.modules[i].away = true
+	}
 	left, widths := s.modules[0].plate[0], 0.0
 	for b, bay := range s.now.Bays {
 		slot := 0
 		widths = 0
 		for _, it := range bay {
 			m := at[it.Key]
-			m.bayNow, m.slotNow = b, slot
+			m.away, m.bayNow, m.slotNow = false, b, slot
 			m.dx, m.dy = 0, s.bayTop(b)-m.plate[1]
 			if slot != m.slot {
 				m.dx = left + widths - m.plate[0]
@@ -176,14 +183,17 @@ func (s *rackStand) catalogPoint(x, y float64) (float64, float64) {
 	return -1e6, -1e6
 }
 
-// box is box b of the catalog's picture as it stands.
-func (s *rackStand) box(b [4]float64) [4]float64 {
+// box is box b of the catalog's picture as it stands, and whether it is on the rack.
+func (s *rackStand) box(b [4]float64) ([4]float64, bool) {
 	if s.moved {
 		if m := s.moduleAt(b[0]+b[2]/2, b[1]+b[3]/2); m != nil {
+			if m.away {
+				return [4]float64{}, false
+			}
 			b[0], b[1] = b[0]+m.dx, b[1]+m.dy
 		}
 	}
-	return b
+	return b, true
 }
 
 // item is item it of the catalog's picture as it stands.
@@ -192,7 +202,7 @@ func (s *rackStand) item(it *rackpic.Item) *rackpic.Item {
 		return it
 	}
 	m := s.moduleAt(it.X+it.W/2, it.Y+it.H/2)
-	if m == nil {
+	if m == nil || m.away {
 		return nil // an empty place, and the empty places are elsewhere now
 	}
 	cp := *it
@@ -206,7 +216,7 @@ func (s *rackStand) item(it *rackpic.Item) *rackpic.Item {
 }
 
 // address is where the part at address at of the catalog is now: bay, column and what
-// follows them. What is no address stays as it is.
+// follows them, or nothing for one that is put away. What is no address stays as it is.
 func (s *rackStand) address(at string) string {
 	if !s.moved || at == "" || at[0] < '0' || at[0] > '9' {
 		return at
@@ -221,6 +231,10 @@ func (s *rackStand) address(at string) string {
 		for i := range s.modules {
 			m := &s.modules[i]
 			if errBay == nil && errColumn == nil && m.bay == bay-1 && column > m.slot && column <= m.slot+m.slots {
+				if m.away {
+					now = ""
+					break
+				}
 				parts[0], parts[1] = strconv.Itoa(m.bayNow+1), strconv.Itoa(column-m.slot+m.slotNow)
 				now = strings.Join(parts, ".")
 			}
@@ -319,7 +333,7 @@ func (r *Rack) standAct(x, y float64, kind string) bool {
 		return s.held != ""
 	case "click":
 		if bay, dir := r.screwAt(x, y); bay >= 0 {
-			record := attractor.BayOrderMoved(s.now.Keys, bay, dir)
+			record := s.now.Edit.Turned(s.now.Keys[bay], dir).Record()
 			r.standSet(s.now.Flat, record)
 			r.standKeep(attractor.BayOrderKey, record)
 			return true

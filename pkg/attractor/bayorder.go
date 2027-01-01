@@ -110,32 +110,30 @@ func bayOrderDecode(record string) []string {
 	return strings.Split(record, ",")
 }
 
-// BayOrderMoved is the record of the bays keys with the one at i moved a place, up for
-// dir < 0 and down for dir > 0.
-func BayOrderMoved(keys []string, i, dir int) string {
-	return bayOrderMark + "," + strings.Join(moveBay(keys, i, dir), ",")
-}
-
 // bayUnitsArrange puts the packed bays of items, units, in the order saved, and says each
-// one's name and where it was packed.
-func bayUnitsArrange(items []packItem, units [][]int, saved []string) (arranged [][]int, names []string, packed []int) {
+// one's name, where it was packed and whether it is put away.
+func bayUnitsArrange(items []packItem, units [][]int, saved []string) (arranged [][]int, edit BayEdit, packed []int) {
 	secs := make([]string, len(units))
 	for i, idx := range units {
 		secs[i] = racksurface.SectionOf(items, idx)
 	}
 	keys := bayKeys(secs)
-	names = arrangeBays(keys, bayOrderOwn(keys, saved))
-	for _, k := range names {
+	asked := bayEditOf(saved)
+	edit = BayEdit{Keys: arrangeBays(keys, bayOrderOwn(keys, asked.Keys)), Away: asked.Away}
+	for _, k := range edit.Keys {
 		at := slices.Index(keys, k)
 		arranged, packed = append(arranged, units[at]), append(packed, at)
 	}
-	return arranged, names, packed
+	return arranged, edit, packed
 }
 
-// RackBays is the rack's modules as they stand in its bays, the top one first.
+// RackBays is the rack's modules as they stand in its bays, the top one first, without
+// the bays that are put away.
 type RackBays struct {
 	Bays [][]racksurface.Item
 	Keys []string // each bay's, as a saved order names it
+	Edit BayEdit  // all of them, those that are away too
+	Gone [][]racksurface.Item
 	Flat []string // the modules' keys as they were dragged, before the bays were moved
 }
 
@@ -159,14 +157,18 @@ func RackArrange(items []racksurface.Item, order []string, bays string) RackBays
 		out.Flat = append(out.Flat, taken[i].Key)
 	}
 	units := packBySection(sorted, racksurface.UnitCapacity(), bayMonitorSlots)
-	units, out.Keys, _ = bayUnitsArrange(sorted, units, bayOrderDecode(bays))
-	for _, idx := range units {
+	units, out.Edit, _ = bayUnitsArrange(sorted, units, bayOrderDecode(bays))
+	for b, idx := range units {
 		bay := make([]racksurface.Item, len(idx))
 		for i, k := range idx {
 			bay[i] = sorted[k]
 			bay[i].Break, bay[i].Lead = i == 0, false // so packing again gives these bays
 		}
-		out.Bays = append(out.Bays, bay)
+		if key := out.Edit.Keys[b]; out.Edit.Away[key] {
+			out.Gone = append(out.Gone, bay)
+		} else {
+			out.Bays, out.Keys = append(out.Bays, bay), append(out.Keys, key)
+		}
 	}
 	return out
 }

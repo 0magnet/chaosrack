@@ -329,6 +329,11 @@ Drag to resize the control panel
 <!-- key: dock-controls -->
 Dock the controls to an edge of the window, or detach as a floating panel
 
+<!-- key: rack-editor -->
+The rack editor — all the bays at once, drawn small: drag one to its place, put it away or back, and keep the setup under a name.
+A press of the right button on the rack opens it, or a long touch on bare panel. Shift and the right button have the browser's own menu.
+A bay that is put away goes on working. STANDARD RACK has every bay back in its place. The setups are kept in this browser.
+
 <!-- key: dock-search -->
 Find a control — the magnifying glass opens a text field over the title. Type an address as 9.4.3, a label, a module or words of the manual, and the best matches are listed by it.
 Up and Down choose, Enter or a press goes there: the panel scrolls to the control and frames it for two seconds.

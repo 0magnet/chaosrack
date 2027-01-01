@@ -8,6 +8,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 	"github.com/0magnet/chaosrack/pkg/racklayout"
 	"github.com/0magnet/chaosrack/pkg/rackpic"
+	"github.com/0magnet/chaosrack/pkg/racksurface"
 	"github.com/0magnet/chaosrack/pkg/racktui"
 )
 
@@ -19,6 +20,58 @@ func standOf(t *testing.T, r *Rack, key string) *moduleStand {
 		t.Fatalf("no module %q is in the catalog's picture", key)
 	}
 	return m
+}
+
+// A bay that is put away is off the rack with its controls' places and addresses, the ones
+// below it move up, and it goes on working. Back again, all is as it was.
+func TestABayPutAwayGoesOnWorking(t *testing.T) {
+	r := newRack(t)
+	const id = "fx-cru-bits"
+	was, err := r.Picture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	crush := standOf(t, r, "crush")
+	bay := crush.bay
+	below := r.stand.now.Bays[bay+1][0].Key
+	r.mu.Lock()
+	e := r.stand.now.Edit
+	e.PutAway(r.stand.now.Keys[bay], true)
+	r.standSet(r.stand.now.Flat, e.Record())
+	r.mu.Unlock()
+	now, err := r.Picture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, there := now.Ctls[id]; there || now.H >= was.H || len(r.stand.now.Bays) != len(r.stand.bayTops)-1 {
+		t.Errorf("the bay is still there, the panel is %g high and was %g", now.H, was.H)
+	}
+	if at := standOf(t, r, below).bayNow; at != bay {
+		t.Errorf("%s stands in bay %d, want %d", below, at, bay)
+	}
+	set(t, r, id, "5")
+	all, err := r.Controls()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range all {
+		if c.ID == id && (c.Value != "5" || c.Loc != "") {
+			t.Errorf("%s says %s at %q", id, c.Value, c.Loc)
+		}
+	}
+	if items, _, _ := r.Modules(); slices.ContainsFunc(items, func(i racksurface.Item) bool { return i.Key == "crush" }) { //nolint:errcheck // it has none
+		t.Error("the modules have crush")
+	}
+	r.mu.Lock()
+	r.standSet(r.stand.now.Flat, "")
+	r.mu.Unlock()
+	back, err := r.Picture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if back.Ctls[id] != was.Ctls[id] || r.stand.moved || len(back.Ctls) != len(was.Ctls) {
+		t.Error("the bay did not come back as it was")
+	}
 }
 
 // carry drags module key by its header to a share across module over.

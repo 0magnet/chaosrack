@@ -197,7 +197,11 @@ func panelSearchPick(i int) string {
 		panelSearch.found = []panelsearch.Entry{PanelSearchOwner(e)}
 		return panelSearchJSON(panelSearchAnswer{Say: say, Rows: panelSearchRowsOf(panelSearch.found, false)})
 	case e.Address == "":
-		return panelSearchJSON(panelSearchAnswer{Say: PanelSearchAwaySays(e)})
+		say := PanelSearchAwaySays(e)
+		if bayOrderNow.Shown() < len(bayOrderNow.Keys) {
+			say += " A bay is put away: the right button on the rack opens the editor that has it back."
+		}
+		return panelSearchJSON(panelSearchAnswer{Say: say})
 	}
 	a := panelSearchAnswer{Address: e.Address}
 	if e.Kind == panelsearch.Control {

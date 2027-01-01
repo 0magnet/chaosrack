@@ -168,7 +168,7 @@ function pick(i) {
   if (a.loc || a.id) go(a);
 }
 
-function shown(e) { return !!(e && e.getClientRects().length && e.getBoundingClientRect().width); }
+function shown(e) { return !!(e && !e.closest('.bay-away') && e.getClientRects().length && e.getBoundingClientRect().width); }
 
 // part is where a control stands: its cell by its address, or the control itself
 // where the cell is a whole matrix of them.

@@ -84,8 +84,10 @@ func (r *Rack) ReadoutAt(x, y float64) (id string, step float64, ok bool) {
 func (r *Rack) SelectorDisplay(id string) (box [4]float64, ok bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	box, ok = r.selectorDisplay(id)
-	return r.stand.box(box), ok
+	if box, ok = r.selectorDisplay(id); !ok {
+		return box, false
+	}
+	return r.stand.box(box)
 }
 
 // SelectorDisplayAt is the selector whose display is at x, y of the picture.

@@ -10,6 +10,9 @@ import (
 	"github.com/0magnet/chaosrack/pkg/racklayout"
 )
 
+// rackFactoryOrder is the modules as the page was built with them.
+var rackFactoryOrder []string
+
 // readRackLayout loads the saved arrangement, or an empty one.
 func readRackLayout() racklayout.Layout {
 	v, ok := lsGet(racklayout.LayoutKey)
@@ -46,6 +49,7 @@ func restoreRackLayout() {
 	if r == nil {
 		return
 	}
+	rackFactoryOrder = rackOrder()
 	l := readRackLayout()
 	if len(l.Order) > 0 {
 		rackSetOrder(l.Order)

@@ -240,7 +240,9 @@ func (r *Rack) panel() *rackpic.Picture {
 	if r.stand.moved {
 		p.H, p.Ctls = r.stand.height, make(map[string][4]float64, len(r.pic.Ctls))
 		for id, b := range r.pic.Ctls {
-			p.Ctls[id] = r.stand.box(b)
+			if at, on := r.stand.box(b); on {
+				p.Ctls[id] = at
+			}
 		}
 	}
 	return &p

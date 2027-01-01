@@ -1454,6 +1454,7 @@ func buildRackAndRestore() {
 	// afterward gives a switch that says a module is in while it is out.
 	restoreRackLayout()
 	restoreRackBay()
+	rackEditorBoot()
 	// One row per model category, each with the rotary that selects within
 	// it. Before the first layout pass, so the rows are packed with
 	// everything else rather than appearing after it.
