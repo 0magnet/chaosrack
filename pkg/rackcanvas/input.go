@@ -3,6 +3,7 @@ package rackcanvas
 import (
 	"image"
 	"strings"
+	"time"
 
 	"github.com/0magnet/progterm/glterm"
 
@@ -27,6 +28,7 @@ type dragState struct {
 	scene    bool // the model is being turned
 	rack     bool // a module is carried by its header (rackhold.go)
 	moved    bool
+	pressed  time.Time
 	cell     int
 	control  int
 	from     float64 // the knob's turn at the press
@@ -53,6 +55,24 @@ type dragState struct {
 	last  [2]float64 // where the mouse on the cap was from the middle
 }
 
+// overPointer gives a pointer event to what is over the panel, a list or the rack's editor,
+// and opens the editor's menu. It reports whether the panel has no part in it.
+func (c *Canvas) overPointer(e glterm.MouseEvent) bool {
+	switch {
+	case c.list != nil:
+		c.listPointer(e)
+	case c.editor != nil:
+		c.pointerOver, c.hoverControl = false, -1
+		c.editorPointer(e)
+	case e.Button == glterm.ButtonRight && e.Action == glterm.Press && c.pointerAt.In(c.rack) && c.editorMenu(float64(e.X), float64(e.Y)):
+		c.editClose()
+		c.touched, c.held[int(e.Button)] = true, true
+	default:
+		return false
+	}
+	return true
+}
+
 // Pointer acts on a pointer event at device pixels of the image.
 func (c *Canvas) Pointer(e glterm.MouseEvent) {
 	// The tooltip follows the pointer at once, not at the next redraw.
@@ -63,8 +83,7 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 	at := c.toSurface(x, y)
 	c.pointerAt = image.Pt(int(x), int(y))
 	c.pointerOver = c.pointerAt.In(c.content)
-	if c.list != nil {
-		c.listPointer(e)
+	if c.overPointer(e) {
 		return
 	}
 	switch {
@@ -123,6 +142,7 @@ func (c *Canvas) Pointer(e glterm.MouseEvent) {
 			break
 		}
 		c.press(e, x, y, at)
+		c.drag.pressed = c.now()
 		c.touchPressNote()
 	case e.Action == glterm.Release:
 		delete(c.held, int(e.Button))
@@ -468,6 +488,10 @@ func (c *Canvas) zoomTo(z, x, y float64) {
 func (c *Canvas) Key(e glterm.KeyEvent) (stop bool) {
 	if c.list != nil {
 		c.listKey(e)
+		return false
+	}
+	if c.editor != nil {
+		c.editorKey(e)
 		return false
 	}
 	if c.edit != nil {

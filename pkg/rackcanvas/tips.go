@@ -37,7 +37,7 @@ func (c *Canvas) tipNow() Tip {
 		return t
 	}
 	switch {
-	case c.list != nil:
+	case c.list != nil || c.editor != nil:
 		return Tip{}
 	case c.edit != nil:
 		r := c.editRect()

@@ -79,6 +79,9 @@ type Rack struct {
 	pic   *rackpic.Picture
 	parts *partIndex // while calibrate runs
 	stand rackStand  // where the modules stand (rackstand.go)
+
+	setupsNamed attractor.RackSetups // those kept under a name
+	setupOpened attractor.RackSetup  // how the rack stood as its editor was opened
 	// reactions is the reaction strip's (reactions.go).
 	reactions reactions
 	ptrs      map[string]pointer // each dial's pointer, by control id

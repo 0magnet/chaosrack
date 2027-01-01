@@ -9,6 +9,7 @@ import (
 	"strings"
 	"syscall/js"
 
+	"github.com/0magnet/chaosrack/pkg/rackedit"
 	"github.com/0magnet/chaosrack/pkg/racklayout"
 )
 
@@ -38,23 +39,6 @@ func bayAwayShow(open js.Value, away bool) {
 			els.Index(i).Call("removeAttribute", name)
 		}
 	}
-}
-
-// rackEditorBay is a bay as the editor's page half lists it.
-type rackEditorBay struct {
-	Key     string   `json:"key"`
-	Number  int      `json:"n,omitempty"` // on the rack, none for one that is away
-	Title   string   `json:"title"`
-	Modules []string `json:"modules"`
-	Away    bool     `json:"away,omitempty"`
-}
-
-// rackEditorState is all the editor shows.
-type rackEditorState struct {
-	Bays     []rackEditorBay `json:"bays"`
-	Setups   []string        `json:"setups"`
-	Name     string          `json:"name,omitempty"` // of the setup the rack is in
-	Standard bool            `json:"standard"`
 }
 
 // rackSetupNow is how the rack stands.
@@ -94,21 +78,15 @@ func rackSetupsKept() RackSetups {
 }
 
 func rackEditorNow() string {
-	now := rackSetupNow()
-	st := rackEditorState{Setups: []string{}, Standard: now == RackSetup{}}
-	for _, s := range rackSetupsKept() {
-		st.Setups = append(st.Setups, s.Name)
-		if s.Bays == now.Bays && s.Modules == now.Modules {
-			st.Name = s.Name
-		}
-	}
+	var st rackedit.State
+	rackSetupNow().Stated(&st, rackSetupsKept())
 	n := 0
 	for i, open := range unitOpenings() {
 		if i >= len(bayOrderNow.Keys) {
 			break
 		}
 		key := bayOrderNow.Keys[i]
-		b := rackEditorBay{Key: key, Title: sectionTitleOf(baySection(key)), Away: bayOrderNow.Away[key]}
+		b := rackedit.Bay{Key: key, Title: BayKeyTitle(key), Away: bayOrderNow.Away[key]}
 		heads := open.Call("querySelectorAll", ":scope > .sect > .sect-hdr")
 		for h := range heads.Get("length").Int() {
 			if heads.Index(h).Get("offsetWidth").Float() > 0 {
@@ -133,33 +111,14 @@ func rackEditorNow() string {
 
 // rackEditorDo is what a hand does in the editor, and returns how the rack stands then.
 func rackEditorDo(what, key, to string) string {
-	e, s := bayOrderNow, rackSetupNow()
-	switch what {
-	case "put":
-		e.Put(key, to)
-		s.Bays = e.Record()
-	case "away", "back":
-		e.PutAway(key, what == "away")
-		s.Bays = e.Record()
-	case "standard":
-		s = RackSetup{}
-	case "load":
-		one, ok := rackSetupsKept().Named(key)
-		if !ok {
-			return rackEditorNow()
-		}
-		s = one
-	case "save":
-		s.Name = key
-		lsSet(RackSetupsKey, rackSetupsKept().With(s).Record())
-		return rackEditorNow()
-	case "forget":
-		lsSet(RackSetupsKey, rackSetupsKept().Without(key).Record())
-		return rackEditorNow()
-	default:
-		return rackEditorNow()
+	was, kept := rackSetupNow(), rackSetupsKept()
+	s, named := was.Edited(bayOrderNow, kept, what, key, to)
+	if record := named.Record(); record != kept.Record() {
+		lsSet(RackSetupsKey, record)
 	}
-	rackSetupPut(s)
+	if s != was {
+		rackSetupPut(s)
+	}
 	return rackEditorNow()
 }
 

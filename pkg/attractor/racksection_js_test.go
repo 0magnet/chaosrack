@@ -39,6 +39,9 @@ func TestEveryBayNamesAModuleThatExists(t *testing.T) {
 		// (buildCustomPanel) and the Mixer (mixModule).
 		"mod": true, "equation": true, "mixer": true,
 	}
+	for _, b := range LayerBays { // layerBaysMount
+		have[strings.ToLower(b.View)], have[strings.ToLower(b.Model)] = true, true
+	}
 	for _, k := range declaredModuleKeys(t) {
 		have[k] = true
 	}

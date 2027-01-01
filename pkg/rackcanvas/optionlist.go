@@ -512,5 +512,6 @@ func (c *Canvas) listStatus() string {
 // Moving reports whether the picture changes by itself for now: a thrown
 // list, or a turn about to be taken up.
 func (c *Canvas) Moving() bool {
-	return c.list != nil && !c.list.held && c.list.speed != 0 || c.fingerWaits() || !c.found.until.IsZero()
+	return c.list != nil && !c.list.held && c.list.speed != 0 || c.fingerWaits() || !c.found.until.IsZero() ||
+		c.editorWaits() || c.editorHolds()
 }

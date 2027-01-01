@@ -56,6 +56,9 @@ func arrangeBays(factory, saved []string) []string {
 // baySection is the section of the bay key names.
 func baySection(key string) string { return key[:max(strings.LastIndexByte(key, '#'), 0)] }
 
+// BayKeyTitle is what the bay key is called.
+func BayKeyTitle(key string) string { return sectionTitleOf(baySection(key)) }
+
 // bayOrderMark opens every order saved since the Video's bays went up to follow
 // the Console. It names no bay, so arrangeBays passes over it.
 const bayOrderMark = "order2"

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"slices"
 	"strings"
+
+	"github.com/0magnet/chaosrack/pkg/rackedit"
 )
 
 // A setup of the rack: in what order its bays stand and which of them are put away, as the
@@ -69,6 +71,45 @@ func (s RackSetups) Named(name string) (one RackSetup, ok bool) {
 		return RackSetup{}, false
 	}
 	return s[i], true
+}
+
+// Edited is what a hand doing what in the editor makes of the setup s, whose bays are e, and
+// of the named ones.
+func (s RackSetup) Edited(e BayEdit, named RackSetups, what, key, to string) (RackSetup, RackSetups) {
+	switch what {
+	case rackedit.Put:
+		e.Put(key, to)
+		s.Bays = e.Record()
+	case rackedit.Away, rackedit.Back:
+		if e.PutAway(key, what == rackedit.Away) {
+			s.Bays = e.Record()
+		}
+	case rackedit.Standard:
+		s = RackSetup{}
+	case rackedit.Load:
+		if one, ok := named.Named(key); ok {
+			s = one
+		}
+	case rackedit.Save:
+		one := s
+		one.Name = key
+		named = named.With(one)
+	case rackedit.Forget:
+		named = named.Without(key)
+	}
+	s.Name = ""
+	return s, named
+}
+
+// Stated has st say which of the named setups s is, and what they are called.
+func (s RackSetup) Stated(st *rackedit.State, named RackSetups) {
+	st.Setups, st.Standard = []string{}, s == RackSetup{}
+	for _, one := range named {
+		st.Setups = append(st.Setups, one.Name)
+		if one.Bays == s.Bays && one.Modules == s.Modules {
+			st.Name = one.Name
+		}
+	}
 }
 
 // BayEdit is the order of the bays as the editor has it.

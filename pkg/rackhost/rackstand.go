@@ -58,7 +58,8 @@ type rackStand struct {
 	modules []moduleStand
 	bayTops []float64 // of the plates in each bay, as many as there are
 	now     attractor.RackBays
-	bays    string // the record of the bays' order
+	made    attractor.RackBays // as the rack is made
+	bays    string             // the record of the bays' order
 	moved   bool
 	height  float64
 	locs    map[string]string // the addresses that differ, once asked for
@@ -80,6 +81,7 @@ func (r *Rack) standStart() {
 		}
 	}
 	s.now = attractor.RackArrange(r.cat.Modules, nil, "")
+	s.made = s.now
 	s.height = r.cat.Picture.H
 	for b, bay := range s.now.Bays {
 		slot := 0
@@ -411,6 +413,8 @@ func (r *Rack) rackBayKeep() { r.standKeep(attractor.RackBayKey, r.value(rackBay
 func (r *Rack) standRestore() {
 	order, _ := r.store.Load(racklayout.LayoutKey)
 	bays, _ := r.store.Load(attractor.BayOrderKey)
+	named, _ := r.store.Load(attractor.RackSetupsKey)
+	r.setupsNamed = attractor.RackSetupsRead(named)
 	if order != "" || bays != "" {
 		r.standSet(racklayout.Decode(order).Order, bays)
 	}

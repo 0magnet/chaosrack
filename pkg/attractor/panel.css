@@ -2083,7 +2083,7 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 .rack-menu{position:fixed;z-index:100009;display:flex;flex-direction:column;min-width:170px;padding:4px;background:#12171c;border:1px solid #3b4751;border-radius:4px;box-shadow:0 8px 26px rgba(0,0,0,.65);}
 .rack-menu button{padding:7px 12px;border:0;border-radius:2px;background:none;color:#dfe5ea;font:13px/1.2 'Chakra Petch',sans-serif;text-align:left;cursor:pointer;}
 .rack-menu button:is(:hover,:focus-visible){background:#1c3b5e;outline:none;}
-@media (pointer:coarse){.rack-menu button{padding:12px 14px;}}
+@media (pointer:coarse){.rack-menu>button{padding:12px 14px;}}
 /* The search for the panel's controls (panelsearch.js). */
 .rack-find{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:3px 4px;border-radius:3px;}
 .rack-find.on{background:rgba(255,255,255,.28);}

@@ -44,9 +44,10 @@ func TestTheCatalogIsAWholeRack(t *testing.T) {
 		t.Errorf("the Mixer and Mod take %d of their bay's %d slots", routing, c.SlotsPerRow)
 	}
 	for model, b := range c.Banks {
-		// The model selector and the measure and touch switches at the least;
-		// a terminal model leaves every cell of its bank dormant.
-		if len(b.Ctls) < 3 || len(b.Items) == 0 {
+		// The model selector and the measure switch at the least, as Video has: LAYER
+		// stands where the others have the touch switch. A terminal model leaves every
+		// cell of its bank dormant.
+		if len(b.Ctls) < 2 || len(b.Items) == 0 {
 			t.Errorf("%s: a bank of %d controls and %d items", model, len(b.Ctls), len(b.Items))
 		}
 	}
