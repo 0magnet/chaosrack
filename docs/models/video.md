@@ -31,7 +31,7 @@ BEHIND and SKIN put the same picture behind any other model and on a model's sur
 
 | Video Cube | moving |
 | --- | --- |
-| [![Video Cube](../img/model/videocube.jpg)](https://chaosrack.magnetosphere.net/#videocube) | [![Video Cube, moving](https://chaosrack.magnetosphere.net/docs/img/model/videocube.gif)](https://chaosrack.magnetosphere.net/#videocube) |
+| [![Video Cube](../img/model/videocube.jpg)](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&p.faces=1&p.edges=1&gc=8&rot=25,-35,0) | [![Video Cube, moving](https://chaosrack.magnetosphere.net/docs/img/model/videocube.gif)](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&p.faces=1&p.edges=1&gc=8&rot=25,-35,0) |
 
 Video Cube — a cube with the picture of the Video bay on its faces: a station, a video of your own, the camera or a model.
 With SOURCE on model, FACES picks what they show. same has the picture on each face. cameras has a camera behind each face, all six looking at the model in the middle, so each shows another side of it, and the bay's monitor shows the six side by side.
