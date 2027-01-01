@@ -55,6 +55,14 @@ func VideoCubeSound(open float64, turn Turn, focus, width float64) (out [VideoCu
 	return out
 }
 
+// VideoChannelSound is channel at alone, in the middle and whole.
+func VideoChannelSound(at int) (out [VideoCubeSides]FaceSound) {
+	if at >= 0 && at < len(out) {
+		out[at].Level = 1
+	}
+	return out
+}
+
 // VideoCubeHears reports whether the faces of model are heard each by itself.
 func VideoCubeHears(model string, knob func(id string) float64) bool {
 	return VideoCubeShows(model, true, knob) == VideoCubeChannels && knobInt(knob(VideoCubeHear)) == VideoCubeHearFaces

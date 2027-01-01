@@ -85,7 +85,7 @@ func (v View) modelRecord(p projector, vertices []float32, indices []uint16, g G
 		PanX: v.PanX, PanY: v.PanY, Down: true,
 	})
 	u.M = linedraw.Rotation(v.AngleX, v.AngleY, v.AngleZ)
-	u.Source, u.Colors, u.Reverse = g.Source, g.Colors, g.Reverse
+	u.Source, u.Colors, u.Reverse, u.BackNegative = g.Source, g.Colors, g.Reverse, g.BackNegative
 	if u.Source > SourceTrail || u.Source < 0 {
 		u.Source = 2 // colorAt's default: Z
 	}

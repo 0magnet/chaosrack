@@ -73,6 +73,11 @@ func TestAnotherChannelsPictureColorsTheModelInside(t *testing.T) {
 	if bytes.Equal(barred, insideDrawn(r)) {
 		t.Error("PERIOD does not size the picture on it")
 	}
+	behind := insideDrawn(r)
+	set(t, r, "gradient-source", "17")
+	if bytes.Equal(behind, insideDrawn(r)) {
+		t.Error("WRAP has the picture behind the globe")
+	}
 	if link := r.LinkNow(); !strings.Contains(link, "globe,TEST1") {
 		t.Errorf("the link %s does not say what is on the channels", link)
 	}

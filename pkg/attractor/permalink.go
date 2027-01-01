@@ -268,6 +268,7 @@ var panelCtls = []permaCtl{
 	{"ph", "phys-sw", true},
 	{"gr", "gradient-reverse", true},
 	{"ky", "color-key-sw", true},
+	{"bn", "back-negative-sw", true},
 	{"wt", "water-touch", true},
 	{"sk", "skin-visual", false},
 	{"fl", "spect-fill", true},

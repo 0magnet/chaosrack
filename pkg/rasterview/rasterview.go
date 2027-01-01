@@ -54,6 +54,8 @@ type Gradient struct {
 	// Drift is how far the palette has turned with time, in crossings
 	// (colormap.DriftStep): taken from every map's index but mono's.
 	Drift float32
+	// BackNegative has the half of the figure that is turned away in inverted colors.
+	BackNegative bool
 }
 
 // CameraFit is a picture over the front of a figure, fixed to it: how much of the picture
@@ -80,6 +82,12 @@ func (f *CameraFit) at(pic *image.RGBA, x, y float32, lo, hi [3]float32) [3]floa
 
 // behind is the color of pic behind x, y of a frame w by h.
 func (f *CameraFit) behind(pic *image.RGBA, x, y float64, w, h int) [3]float32 {
+	x, y = f.screenAt(x, y, w, h)
+	return cameraAt(pic, x, y, w, h)
+}
+
+// screenAt is where of the frame it has what is seen at x, y.
+func (f *CameraFit) screenAt(x, y float64, w, h int) (float64, float64) {
 	part := func(v float64, size, k int, middle float32) float64 {
 		p := (v/float64(size)-0.5)*float64(f.Scale[k]) + 0.5
 		if middle != 0.5 || p < 0 || p > 1 {
@@ -88,7 +96,7 @@ func (f *CameraFit) behind(pic *image.RGBA, x, y float64, w, h int) [3]float32 {
 		}
 		return p * float64(size)
 	}
-	return cameraAt(pic, part(x, w, 0, f.Middle[0]), part(y, h, 1, f.Middle[1]), w, h)
+	return part(x, w, 0, f.Middle[0]), part(y, h, 1, f.Middle[1])
 }
 
 // DefaultGradient is the look the attractor starts with on the web: a
@@ -242,6 +250,15 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 			c = colors[i]
 		} else {
 			c = g.colorAt(vertices[i*3], vertices[i*3+1], vertices[i*3+2], lo, hi, age)
+		}
+		away := g.BackNegative && z3 < 0
+		if g.Source == SourceMask {
+			c = [3]float32{1, 0, 0}
+			if away {
+				c = [3]float32{0, 1, 0}
+			}
+		} else if away {
+			c = [3]float32{1 - c[0], 1 - c[1], 1 - c[2]}
 		}
 		if z3 < 0 && v.BackDim > 0 {
 			dim := float32(1 - v.BackDim)
@@ -436,6 +453,13 @@ func clipSegment(x, y, dx, dy, xmin, ymin, xmax, ymax float64) (t0, t1 float64, 
 // cameraAt is pic's color at x, y of a pw by ph frame, pic cut to the
 // frame's shape and filling it, as BEHIND's camera is drawn.
 func cameraAt(pic *image.RGBA, x, y float64, pw, ph int) [3]float32 {
+	at := cameraPlace(pic, x, y, pw, ph)
+	c := pic.RGBAAt(at.X, at.Y)
+	return [3]float32{float32(c.R) / 255, float32(c.G) / 255, float32(c.B) / 255}
+}
+
+// cameraPlace is where in pic that is.
+func cameraPlace(pic *image.RGBA, x, y float64, pw, ph int) image.Point {
 	tw, th := pic.Rect.Dx(), pic.Rect.Dy()
 	fa, pa := float64(pw)/float64(ph), float64(tw)/float64(th)
 	sx, sy := 1.0, pa/fa
@@ -444,8 +468,7 @@ func cameraAt(pic *image.RGBA, x, y float64, pw, ph int) [3]float32 {
 	}
 	u := 0.5 + (x/float64(pw)-0.5)*sx
 	v := 0.5 + (y/float64(ph)-0.5)*sy
-	c := pic.RGBAAt(pic.Rect.Min.X+min(max(int(u*float64(tw)), 0), tw-1), pic.Rect.Min.Y+min(max(int(v*float64(th)), 0), th-1))
-	return [3]float32{float32(c.R) / 255, float32(c.G) / 255, float32(c.B) / 255}
+	return image.Pt(pic.Rect.Min.X+min(max(int(u*float64(tw)), 0), tw-1), pic.Rect.Min.Y+min(max(int(v*float64(th)), 0), th-1))
 }
 
 // light dims each vertex's color by the beam's light there and gives indices in

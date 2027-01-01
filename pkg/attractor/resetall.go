@@ -17,7 +17,7 @@ var resetSwitches = []ResetSwitch{
 	{"grid-lbl", true}, {"grid-log", false}, {"grid-lbl-rec", false}, {"grid-back", false},
 	{"persist-model", false}, {"persist-sweep", false},
 	{"use-points", false}, {"swarm-sw", false}, {"density-sw", false}, {"persist-trail", false}, {"gradient-reverse", false},
-	{"color-key-sw", false},
+	{"color-key-sw", false}, {"back-negative-sw", false},
 	{"water-touch", true},
 	{"cell-clear", false}, {MutateSheetID, false},
 	{"beam-rest", false}, {"scope-grat", true}, // the graticule is what makes the trace measurable

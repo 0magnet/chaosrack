@@ -83,6 +83,7 @@ func wireRowMonitors() {
 			})
 		}
 	}
+	wireMonitorHands()
 	tick := dom.FuncOf(func(js.Value, []js.Value) any {
 		if rackPowered() {
 			drawRowMonitors()

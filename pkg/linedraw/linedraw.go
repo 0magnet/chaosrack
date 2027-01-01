@@ -80,6 +80,9 @@ const CameraUnit = 3
 // (docs/camera.md): Uniforms.CameraMap says where each point reads it.
 const CameraSource = 14
 
+// MaskSource is the one that draws only where the lines are, for a picture to show there.
+const MaskSource = 18
+
 // OwnColorSource is the gradient source that has each vertex in its own color, given in
 // place of its trail: red, green and blue, 0 to 255 each, as one number of 24 bits.
 const OwnColorSource = 16
@@ -117,6 +120,8 @@ type Uniforms struct {
 	// the screen in pixels while CameraMap's z is 0, or the point's own x
 	// and y while it is 1.
 	CameraMap, CameraShift [3]float32
+	// BackNegative inverts the colors of the half that is turned away.
+	BackNegative bool
 }
 
 // UniformsDefault are the page's own at setup: a two-color gradient along
@@ -141,7 +146,7 @@ var uniformNames = []string{
 	"uGradientFreq", "uGradientPhase", "uPaletteShift", "uPaletteDrift", "uTrailHead",
 	"uDashDuty", "uDashCount", "uSplitZ", "uSplitSide",
 	"uPointSize", "uDepthCue", "uDepthExtent",
-	"uNow", "uLife", "uGain", "uPalette", "uCamera", "uCameraMap", "uCameraShift",
+	"uNow", "uLife", "uGain", "uPalette", "uCamera", "uCameraMap", "uCameraShift", "uBackNegative",
 }
 
 // Drawer draws lines with the page's shaders. Make one on the GL context
@@ -261,6 +266,7 @@ func (d *Drawer) UniformsSet(u *Uniforms) {
 	set1i("uCamera", CameraUnit)
 	set3f("uCameraMap", u.CameraMap)
 	set3f("uCameraShift", u.CameraShift)
+	set1i("uBackNegative", boolInt(u.BackNegative))
 }
 
 // paletteBind binds the colormap for gradientColors, building its texture

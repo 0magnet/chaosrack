@@ -270,6 +270,14 @@ func (r *videoChannelRack) linked(text string) {
 	r.fill(on)
 }
 
+// coloring is the place of the channel whose picture colors the model inside now, or -1.
+func (r *videoChannelRack) coloring() int {
+	if c := r.colors(); c != nil && insideColored() && SourcePictured(style.gradientSource) == gradientSourceCamera {
+		return slices.Index(r.kept[:], c)
+	}
+	return -1
+}
+
 // colors is the channel whose picture colors the model inside where SRC is on VIDEO, or nil.
 func (r *videoChannelRack) colors() *videoChannelKept {
 	at := VideoChannelNext(r.at, func(i int) bool { return r.kept[i] != nil && r.kept[i].media.Truthy() })
@@ -281,15 +289,23 @@ func (r *videoChannelRack) colors() *videoChannelKept {
 
 // traceFit gives the trace that picture: over the model, or behind it as the eye has it.
 func (r *videoChannelRack) traceFit() {
-	c, gl := r.colors(), glctx.GL
-	wide, high := 0, 0
-	if c != nil {
-		size := videoChannelSize(c.media)
-		wide, high = size.Index(0).Int(), size.Index(1).Int()
-	}
+	wide, high := r.colorBind()
 	if wide == 0 || high == 0 {
 		gpu.u.gradientSource.set1i(2)
 		return
+	}
+	tracePicture(wide, high, SourceWraps(style.gradientSource))
+}
+
+// colorBind binds that picture to camUnit and is its size, or 0 by 0 for none.
+func (r *videoChannelRack) colorBind() (wide, high int) {
+	c, gl := r.colors(), glctx.GL
+	if c == nil {
+		return 0, 0
+	}
+	size := videoChannelSize(c.media)
+	if wide, high = size.Index(0).Int(), size.Index(1).Int(); wide == 0 || high == 0 {
+		return 0, 0
 	}
 	gl.Call("activeTexture", glctx.Types.Texture0.Int()+camUnit)
 	canvasTextureBind(&r.color)
@@ -298,24 +314,26 @@ func (r *videoChannelRack) traceFit() {
 		webcamUpload(gl, c.media, true)
 	}
 	gl.Call("activeTexture", glctx.Types.Texture0)
-	tracePicture(wide, high, SourceWraps(style.gradientSource))
+	return wide, high
 }
 
-// tracePicture has the trace read a picture wide by high as large as PERIOD says: over the
-// model, or with it as a window on the picture, which fills the viewport at 1.
-func tracePicture(wide, high int, wraps bool) {
-	gl := glctx.GL
-	scale, middle := InsideVideo(wide, high, style.gradientFreq, gradientShift)
+// pictureMap is where the trace reads a picture wide by high, period of it going by: over
+// the model, or with it as a window on the picture, which fills the viewport at 1.
+func pictureMap(wide, high int, wraps bool, period, move float32) (at, shift [3]float32) {
+	scale, middle := InsideVideo(wide, high, period, move)
 	if wraps {
-		gl.Call("uniform3f", gpu.u.cameraMap, scale[0], scale[1], 2)
-		gl.Call("uniform3f", gpu.u.cameraShift, middle[0], middle[1], 0)
-		return
+		return [3]float32{scale[0], scale[1], 2}, [3]float32{middle[0], middle[1]}
 	}
 	w, h := float32(max(gpu.vpW, 1)), float32(max(gpu.vpH, 1))
 	sx, sy := videoin.CoverScale(float32(wide)/float32(high), w/h)
-	ax, ay := sx*style.gradientFreq/w, sy*style.gradientFreq/h
-	gl.Call("uniform3f", gpu.u.cameraMap, ax, ay, 3)
-	gl.Call("uniform3f", gpu.u.cameraShift, middle[0]-(float32(gpu.vpX)+w/2)*ax, middle[1]-(float32(gpu.vpY)+h/2)*ay, 0)
+	ax, ay := sx*period/w, sy*period/h
+	return [3]float32{ax, ay, 3}, [3]float32{middle[0] - (float32(gpu.vpX)+w/2)*ax, middle[1] - (float32(gpu.vpY)+h/2)*ay}
+}
+
+func tracePicture(wide, high int, wraps bool) {
+	at, shift := pictureMap(wide, high, wraps, style.gradientFreq, gradientShift)
+	glctx.GL.Call("uniform3f", gpu.u.cameraMap, at[0], at[1], at[2])
+	glctx.GL.Call("uniform3f", gpu.u.cameraShift, shift[0], shift[1], shift[2])
 }
 
 // videoChannelSize is how large a picture is now, 0 by 0 until it has come.

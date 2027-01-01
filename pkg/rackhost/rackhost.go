@@ -55,6 +55,7 @@ type Rack struct {
 	cat    *rackcatalog.Catalog
 	// sceneWide and sceneHigh are the pixels of the scene that is drawn.
 	sceneWide, sceneHigh int
+	screenHand           screenHand
 	// zoomCarry is what the wheel has moved the zoom that has not yet come
 	// to a step of it (zoomWheel).
 	zoomCarry float64
@@ -1267,6 +1268,11 @@ func (r *Rack) Act(_ int, x, y float64, kind string, delta float64) error {
 		}
 		return nil
 	}
+	if r.screenHand.takes(r, x, y, kind) {
+		r.mu.Unlock()
+		r.screenHand.act(r, x, y, kind)
+		return nil
+	}
 	if kind == "click" || kind == "wheel" {
 		// A cell's resets and its step knob (step.go).
 		if m := r.handAt(x, y); m != "" {
@@ -1390,6 +1396,7 @@ func (r *Rack) controlAt(x, y float64) string {
 
 // scene is the model behind the panel, drawn here.
 type scene struct {
+	porthole portholeKept
 	// mu guards the rest: the panel draws on its loop, and a drag turns the
 	// model from another goroutine. It is taken before r.mu, never under it:
 	// drawScene and SceneAct hold it and then take the rack's.
@@ -1671,8 +1678,8 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	look := r.look()
 	paused := r.value("pause-sw") == "1"
 	skin := r.value("skin-visual")
-	persist, ring := r.value("persist-trail") == "1", r.value("ring-sw") == "1"
-	pl := r.persistLook()
+	ring := r.value("ring-sw") == "1"
+	persist, pl, porthole := r.persistsNow(key)
 	swarmOn, densOn := r.value("swarm-sw") == "1", r.value("density-sw") == "1"
 	densConsts := r.constantsAt(key, "")
 	inOpening := r.opening.on()
@@ -1885,6 +1892,12 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.recordOne(key, fig, o, src, draw1, into)
 		return nil
 	}
+	porthole.cut, porthole.cells = cut.on, g.n
+	bd, persist = s.portholeThrough(porthole, persist, look, bd, func(g rasterview.Gradient) *image.RGBA {
+		f, o := look.dotted(fig, o, audio, game)
+		o.Gradient, o.Background = g, color.RGBA{A: 255}
+		return draw1(f, o)
+	})
 	r.waterStand(fore, cut, fig, o, s.framing.eye(zoom), g.n)
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL
@@ -2157,13 +2170,7 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 		s.dragging = true
 	case "move":
 		if s.dragging && w > 0 && h > 0 {
-			if s.persist.sweep {
-				// MODEL with the sweep on: a hand turns the view, the knobs the model.
-				s.persist.viewTurn(s.ball.step(float64(w), float64(h), shape, x, y))
-			} else {
-				s.angle = s.ball.move(float64(w), float64(h), shape, x, y, s.angle)
-			}
-			s.turned = true
+			s.handMoved(float64(w), float64(h), shape, x, y)
 		}
 	case "up":
 		s.dragging = false
@@ -2177,6 +2184,17 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 		return r.Set("camera-zoom", strconv.FormatFloat(z, 'f', -1, 64))
 	}
 	return nil
+}
+
+// handMoved turns the model with the drag that s.ball has, now at x, y. Called with s.mu held.
+func (s *scene) handMoved(w, h, shape, x, y float64) {
+	if s.persist.sweep {
+		// MODEL with the sweep on: a hand turns the view, the knobs the model.
+		s.persist.viewTurn(s.ball.step(w, h, shape, x, y))
+	} else {
+		s.angle = s.ball.move(w, h, shape, x, y, s.angle)
+	}
+	s.turned = true
 }
 
 // zoomStep is the zoom control's step, which the page's slider snaps to.

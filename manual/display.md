@@ -7,7 +7,7 @@ Layers · Colors — how the picture is made up and colored.
 BEHIND draws a second picture filling the canvas behind the model and SKIN paints one onto its surface;
 BG is the color behind it all.
 SRC is what the color follows, MAP how a value becomes a color, PERIOD and SHIFT the window on the map, and START, MID and END the gradient's own colors.
-The buttons: F (fill) and B (back) on BEHIND, I (invert) on MAP, H (held) on SRC.
+The buttons: F (fill) and B (back) on BEHIND, I (invert) on MAP, H (held) and N (negative back) on SRC.
 
 ### Backdrop
 
@@ -339,6 +339,7 @@ The module's switches are buttons on the P-units they concern.
 - <!-- key: trio.gradient-colors=0 --> I (MAP): invert — reverse the palette direction (start and end swapped)
 - <!-- key: trio.gradient-colors=1 --> K (MAP): key — the color key at the top left of the model: what the color follows, and what the bottom, middle and top of the ramp mean now; dark until pressed
 - <!-- key: trio.gradient-source=0 --> H (SRC): held — the color range stops refitting to the source
+- <!-- key: trio.gradient-source=1 --> N (SRC): negative — the half of the model that is turned away has its colors inverted
 
 ### Fill
 
@@ -361,6 +362,11 @@ Held — stop the color range refitting itself.
 Auto stretches the ramp to what is in view, which keeps a quiet passage visible and means the same color says different things a minute apart;
 held freezes it, so color is comparable between moments.
 No effect on sources already on a fixed scale (dB, corr, bal, pos, pitch).
+
+### Negative back
+
+<!-- key: back-negative-sw-cell -->
+Negative back — the half of the model that is turned away from you has its colors inverted, whatever SRC is on. It is SRC's N button.
 
 ### Back
 

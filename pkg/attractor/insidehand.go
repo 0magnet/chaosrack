@@ -43,25 +43,28 @@ type InsideHand struct {
 func (d *InsideHand) Begin(v InsideView, x, y, w, h float64) {
 	d.turn, d.place = TurnOf(v.radians()), v.Place
 	d.at, d.mid = [2]float64{x, y}, [2]float64{w / 2, h / 2}
-	r := min(w, h) / 2
-	d.roll = r > 0 && math.Hypot(x-d.mid[0], y-d.mid[1]) > 0.65*r
+	d.roll = insideRim(x, y, w, h)
 	d.theta = math.Atan2(y-d.mid[1], x-d.mid[0])
 }
 
 // Turned is the X, Y and Z the knobs have with the drag at x, y: about the screen's axes,
 // for the model inside that v shows of what is turned by outer.
 func (d *InsideHand) Turned(v InsideView, model string, outer Turn, x, y float64) (deg [3]float64) {
+	return d.turnedBy(v, model, outer, outer, x, y)
+}
+
+// turnedBy is that on a picture which has what v shows turned by sight.
+func (d *InsideHand) turnedBy(v InsideView, model string, outer, sight Turn, x, y float64) (deg [3]float64) {
 	by := [3]float64{(y - d.at[1]) * insidePerUnit, (x - d.at[0]) * insidePerUnit, 0}
 	theta := math.Atan2(y-d.mid[1], x-d.mid[0])
 	if d.roll {
 		by = [3]float64{0, 0, -math.Remainder(theta-d.theta, 2*math.Pi)}
 	}
 	d.at, d.theta = [2]float64{x, y}, theta
-	inc := TurnOf(by)
-	if !v.racked(model) {
-		inc = outer.Back().After(inc).After(outer)
+	if v.racked(model) {
+		sight = sight.After(outer.Back())
 	}
-	d.turn = inc.After(d.turn)
+	d.turn = sight.Back().After(TurnOf(by)).After(sight).After(d.turn)
 	for i, a := range d.turn.angles() {
 		deg[i] = controlhand.Circled(a*180/math.Pi, -180, 180)
 	}

@@ -8,7 +8,8 @@ import (
 	"github.com/0magnet/chaosrack/pkg/dom"
 )
 
-// A hand on the Video bay's monitor takes the magnet along, while there is one.
+// A hand on the Video bay's monitor takes the magnet along, while there is one, and else
+// turns the model that is on it (screenhand_js.go).
 
 // magnetPage is what the Magnet module does.
 func (p *pictureRack) magnetPage() modulePage {
@@ -41,28 +42,15 @@ func (p *pictureRack) magnetWire() {
 		}
 		return true
 	}
-	dom.On(face, "pointerdown", func(_ js.Value, a []js.Value) any {
-		if held = move(a[0]); held {
-			a[0].Call("preventDefault")
-			a[0].Call("stopPropagation")
-			face.Call("setPointerCapture", a[0].Get("pointerId"))
-		}
-		return nil
-	})
-	dom.On(face, "pointermove", func(_ js.Value, a []js.Value) any {
+	tv := tvHandRack{}
+	screenHandWire(face, func(e js.Value) bool {
+		held = move(e)
+		return held || tv.begin(face, e)
+	}, func(e js.Value) {
 		if held {
-			move(a[0])
+			move(e)
+		} else {
+			tv.move(face, e)
 		}
-		return nil
-	})
-	for _, name := range []string{"pointerup", "pointercancel"} {
-		dom.On(face, name, func(js.Value, []js.Value) any { held = false; return nil })
-	}
-	// A finger that takes the magnet along does not scroll the panel.
-	dom.On(face, "touchstart", func(_ js.Value, a []js.Value) any {
-		if held {
-			a[0].Call("preventDefault")
-		}
-		return nil
-	})
+	}, func() { held = false })
 }

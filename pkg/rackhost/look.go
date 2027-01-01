@@ -51,6 +51,7 @@ func (r *Rack) look() sceneLook {
 		}
 	}
 	g.Reverse = r.value("gradient-reverse") == "1"
+	g.BackNegative = r.backNegative() && !r.insideColored()
 	if f := r.number("rainbow-freq"); f > 0 {
 		g.Freq = float32(f)
 	}

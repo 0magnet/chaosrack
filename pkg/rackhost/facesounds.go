@@ -1,6 +1,10 @@
 package rackhost
 
-import "github.com/0magnet/chaosrack/pkg/attractor"
+import (
+	"slices"
+
+	"github.com/0magnet/chaosrack/pkg/attractor"
+)
 
 // The sound of the Video Cube's faces on this rack (attractor/videocubesound.go).
 
@@ -19,8 +23,11 @@ type faceSounds struct {
 // held, once a frame.
 func (r *Rack) faceSoundsFollow() {
 	s, v := r.sound, &r.videoChannels
-	on := r.powered() && attractor.VideoCubeHears(r.model(), r.number)
-	var want [attractor.VideoCubeSides]attractor.FaceSound
+	on, color := r.powered() && attractor.VideoCubeHears(r.model(), r.number), -1
+	if c := r.videoChannelsColoring(); !on && r.powered() && c != nil && r.insideColored() {
+		color = slices.Index(v.kept[:], c)
+	}
+	want := attractor.VideoChannelSound(color)
 	if on {
 		want = attractor.VideoCubeSound(r.number(attractor.VideoCubeOpen), attractor.Turn(poseOf(r.viewAngle)),
 			r.number(attractor.VideoCubeFocus), r.number(attractor.VideoCubeWidth))
@@ -28,7 +35,7 @@ func (r *Rack) faceSoundsFollow() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	f := &s.faces
-	f.on, f.live, f.want = on, v.at, want
+	f.on, f.live, f.want = on || color >= 0, v.at, want
 	for i, k := range v.kept {
 		if f.banks[i] = nil; k != nil {
 			f.banks[i] = []*songBank{&k.video, &k.tv}

@@ -173,7 +173,7 @@ func isSpectroSurface(mode string) bool { return mode == "spectrogram" } //nolin
 // — the spectrogram family and the recurrence plot. They share a camera: face
 // on, still, and framed to the quad, because a picture read as a picture is
 // unreadable edge-on and worse tumbling.
-func isTexturePlane(mode string) bool { return ModelOf(mode).Plane } //nolint:unused // only the js build draws, so the native one never calls it
+func isTexturePlane(mode string) bool { return ModelOf(mode).Plane }
 
 // isFlatScope: the plane figures, which come up face-on and still when
 // chosen and at boot rather than in a random pose or another model's

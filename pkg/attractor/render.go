@@ -265,6 +265,7 @@ func (r *renderer) setupShaders() {
 	glctx.GL.Call("uniform1i", r.u.palette, paletteUnit)
 	r.u.camera = at("uCamera")
 	r.u.cameraMap = at("uCameraMap")
+	r.u.backNegative.loc = at("uBackNegative")
 	r.u.cameraShift = at("uCameraShift")
 	glctx.GL.Call("uniform1i", r.u.camera, camUnit)
 	r.u.gradientColors.loc = at("uGradientColors")
@@ -718,7 +719,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		glctx.GL.Call("clear", glctx.Types.DepthBufferBit)
 		phos.drawPhosphorFade()
 		glctx.GL.Call("enable", glctx.Types.DepthTest)
-	} else if !style.persistTrail || bgOn {
+	} else if !persistsTrail() || bgOn {
 		// A background visualizer repaints the whole backdrop each frame, so
 		// the color buffer must be cleared first even if Persist is on (a
 		// persisted trail can't coexist with a live scrolling backdrop).
@@ -819,7 +820,9 @@ func renderLoop(this js.Value, args []js.Value) any {
 		drawAllInFront(run.selectedMode, bgOn)
 	default:
 		// One view or two, side by side. See views_js.go.
+		held := porthole.begin()
 		drawViewPasses(run.selectedMode)
+		held()
 		persistFrame(true) // PERSIST's M (modelpersist_js.go)
 	}
 	tpanel.budget.Model += modelMark.ms()
@@ -924,7 +927,10 @@ func renderLoop(this js.Value, args []js.Value) any {
 // the rainbow where it is.
 func setTraceUniforms(advance bool) {
 	gpu.u.gradientSource.set1i(SourcePictured(style.gradientSource))
-	if SourcePictured(style.gradientSource) == linedraw.CameraSource {
+	gpu.u.backNegative.set1i(backNegative.uniform())
+	if porthole.masking {
+		gpu.u.gradientSource.set1i(linedraw.MaskSource)
+	} else if SourcePictured(style.gradientSource) == linedraw.CameraSource {
 		cam.traceScreen()
 	}
 	// Only when it is being used: the fill runs a short FFT per table slot,

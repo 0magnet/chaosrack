@@ -149,7 +149,7 @@ A video or a station has one side only, and is the same on each.
 
 <!-- key: p.videocube-channel -->
 channel — which of the six channels of the Video bay SOURCE, KIND, TUNE and the bay's other controls are of. 1 is the front face, 2 the right, 3 the back, 4 the left, 5 the top and 6 the bottom.
-Put something on, turn to the next channel and put on something else: the first plays on. Only the channel you are at is heard, and has the picture's effects.
+Put something on, turn to the next channel and put on something else: the first plays on. Only the channel you are at is heard, and has the picture's effects. A channel whose picture colors the model inside, with SRC on VIDEO or WRAP, is heard with it.
 
 ### hear
 

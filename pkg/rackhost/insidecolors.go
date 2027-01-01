@@ -47,6 +47,7 @@ func (n *insideFeed) gradient(r *Rack) (g rasterview.Gradient, src int) {
 		g, src = p.Gradient(), p.Source
 		setSource(&g, src)
 	}
+	g.BackNegative = r.insideColored() && r.backNegative()
 	flow := 0.0
 	if r.value("pause-sw") != "1" && attractor.RainbowFlows(n.model, src) {
 		flow = attractor.RainbowFlow

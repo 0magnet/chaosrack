@@ -29,10 +29,14 @@ type insideRack struct {
 
 	insideScene
 
-	on    bool
-	model string
-	quiet bool // the module moves its own selector
-	path  int  // the place of its path (gridPaths.cells)
+	on bool
+	// drawing is that what is drawn now is the model inside.
+	drawing bool
+	// monitored is that a hand on a monitor of the scene has it (screenhand_js.go).
+	monitored bool
+	model     string
+	quiet     bool // the module moves its own selector
+	path      int  // the place of its path (gridPaths.cells)
 	// kept are where the model's own knobs stand while it is not the one at the knobs.
 	kept map[string]float32
 	// rates are how fast its angles turn by themselves, last at the frame turnedAt.
@@ -73,7 +77,8 @@ type insideScene struct {
 	turn        Turn
 	rainbow     float32
 	canvas, ctx js.Value
-	glow        insideCorner // the last picture, while the XY Scope's GLOW is up
+	glow        insideCorner // the last picture, while something keeps it
+	glowOf      insideGlow
 }
 
 var insides = insideRack{
@@ -249,6 +254,9 @@ func (n *insideRack) paint(wide, high int) {
 	n.draw(wide, high)
 	if n.glowKeep() > 0 {
 		n.glow.keep(wide, high)
+		if n.glowOf.mask {
+			n.portholeDraw(wide, high)
+		}
 	} else {
 		n.glow.wide = 0
 	}
@@ -368,12 +376,28 @@ func (n *insideRack) underBack(wide, high int) {
 	glctx.GL.Call("viewport", 0, 0, gpu.width, gpu.height)
 }
 
-// glowKeep is how much of the last picture is still lit: the XY Scope's GLOW.
-func (n *insideRack) glowKeep() float32 {
-	if n.model != "xy" || n.view.Knob == nil {
-		return 0
+// insideGlow is what the last picture was of: another is not drawn over it.
+type insideGlow struct {
+	mask  bool // the lines alone, for the video to show through
+	shows int
+}
+
+func (n *insideRack) glowNow() insideGlow {
+	of := insideGlow{shows: videoCubeShows()}
+	if insideColored() && PortholeOpen(style.gradientSource) {
+		wide, high := videoChannels.colorBind()
+		of.mask = wide > 0 && high > 0
 	}
-	return float32(linedraw.GlowKeep(n.view.Knob("xy-persist"), 1))
+	return of
+}
+
+// glowKeep is how much of the last picture is still lit: the XY Scope's GLOW, or TRAIL's
+// and PERSIST's keeping.
+func (n *insideRack) glowKeep() float32 {
+	if n.model == "xy" && n.view.Knob != nil {
+		return float32(linedraw.GlowKeep(n.view.Knob("xy-persist"), 1))
+	}
+	return persistKeep()
 }
 
 // viewNow is the view the knobs and their routes ask for.
@@ -423,6 +447,8 @@ var insideDrawing bool
 // draw draws the model in the corner, with nothing of the rack's own look on it.
 func (n *insideRack) draw(wide, high int) {
 	gl, t := glctx.GL, &glctx.Types
+	n.drawing = true
+	defer func() { n.drawing = false }()
 	if n.stage == nil {
 		n.stage = n.stages.stageMade()
 	}
@@ -481,13 +507,20 @@ func (n *insideRack) draw(wide, high int) {
 	gl.Call("clear", t.ColorDepthBufferBit)
 	gl.Call("clearColor", style.bgColor[0], style.bgColor[1], style.bgColor[2], 0)
 
-	if k := n.glowKeep(); k > 0 && n.glow.wide == wide && n.glow.high == high {
+	of := n.glowNow()
+	if k := n.glowKeep(); k > 0 && n.glow.wide == wide && n.glow.high == high && n.glowOf == of {
 		n.glow.draw()
-		phos.drawFadeQuad(k, k, k)
+		if k < 1 {
+			phos.drawFadeQuad(k, k, k)
+		}
 		gl.Call("useProgram", gpu.program)
 		gl.Call("enable", t.DepthTest)
 	}
 
+	n.glowOf = of
+	if of.mask && n.glowKeep() > 0 {
+		defer porthole.mask()()
+	}
 	n.stages.frameBegin()
 	n.stages.frame.Picture, n.stages.frame.Cells = InsideNoPicture, 1
 	n.stages.frame.Seconds = n.stages.secondsNow()

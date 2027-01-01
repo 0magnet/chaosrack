@@ -15,18 +15,7 @@ func (r *Rack) insideHanded(w, h int, x, y float64, kind string, delta float64) 
 	if w <= 0 || h <= 0 || !attractor.InsideHanded(r.model(), n.on, r.value(attractor.InsideLayer)) {
 		return false
 	}
-	knob := func(id string) float64 {
-		if _, ok := r.byID[id]; !ok {
-			return 0
-		}
-		return r.knob(id)
-	}
-	view, outer := attractor.InsideViewOf(knob, r.value(attractor.InsideFrame)), r.insideOuter()
-	turn := func(id string, v float64) {
-		if _, ok := r.byID[id]; ok {
-			_ = r.set(id, strconv.FormatFloat(v, 'f', -1, 64)) //nolint:errcheck // within its range
-		}
-	}
+	view, outer, turn := r.insideHandView(), r.insideOuter(), r.insideTurn
 	switch kind {
 	case "down", "pan-begin":
 		n.hand.Begin(view, x, y, float64(w), float64(h))
@@ -51,6 +40,24 @@ func (r *Rack) insideHanded(w, h int, x, y float64, kind string, delta float64) 
 		return false
 	}
 	return true
+}
+
+// insideHandView is the view as the knobs stand, with nothing a route adds. Called with
+// r.mu held.
+func (r *Rack) insideHandView() attractor.InsideView {
+	return attractor.InsideViewOf(func(id string) float64 {
+		if _, ok := r.byID[id]; !ok {
+			return 0
+		}
+		return r.knob(id)
+	}, r.value(attractor.InsideFrame))
+}
+
+// insideTurn turns knob id of the Inside module to v. Called with r.mu held.
+func (r *Rack) insideTurn(id string, v float64) {
+	if _, ok := r.byID[id]; ok {
+		_ = r.set(id, strconv.FormatFloat(v, 'f', -1, 64)) //nolint:errcheck // within its range
+	}
 }
 
 // insideOuter is how what shows the model inside is turned. Called with r.mu held.

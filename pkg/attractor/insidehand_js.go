@@ -20,7 +20,7 @@ func handAt(x, y float64) (sx, sy, w, h float64) {
 
 // handBegin starts a drag at x, y of the page, if the hand has the model inside.
 func (n *insideRack) handBegin(x, y float64) bool {
-	if !n.handed() {
+	if !n.monitored && !n.handed() {
 		return false
 	}
 	sx, sy, w, h := handAt(x, y)
@@ -30,7 +30,7 @@ func (n *insideRack) handBegin(x, y float64) bool {
 
 // handMove is the drag come to x, y, which turns the model or, with moving, moves it.
 func (n *insideRack) handMove(x, y float64, moving bool) bool {
-	if !n.handed() {
+	if !n.monitored && !n.handed() {
 		return false
 	}
 	sx, sy, _, h := handAt(x, y)

@@ -14,7 +14,8 @@ import (
 func (r *Rack) ScreenHeld(item int) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return item == r.magnetScreen() && r.number(attractor.MagnetStrength) != 0 && r.value(attractor.VideoMonitor) != "0" && r.camFrame() != nil
+	return item == r.magnetScreen() && r.number(attractor.MagnetStrength) != 0 && r.value(attractor.VideoMonitor) != "0" && r.camFrame() != nil ||
+		r.screenTurns(item) != attractor.ScreenTurnsNothing
 }
 
 // magnetScreen is the monitor's item, or -1. Called with r.mu held.

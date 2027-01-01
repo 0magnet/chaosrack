@@ -40,8 +40,12 @@ type insideFeed struct {
 	on    bool
 	model string
 	shown *videoin.Frame
-	made  uint64
-	asked bool // something has read shown since the last frame
+	// under is the last picture, and porthole the lines', for what is kept of them.
+	under    *image.RGBA
+	underOf  string
+	porthole portholeKept
+	made     uint64
+	asked    bool // something has read shown since the last frame
 
 	stage   int // the place of its colors, 0 for insideStage
 	stages  gridStages
@@ -274,6 +278,11 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	c.model, c.w, c.l, c.r = model, w, left, right
 	look := sceneLook{line: float64(n.thick)}
 	fig, o = look.dotted(fig, o, figureEachFrame(n.model), false)
+	keep, colors := r.insideKeep(since), o.Gradient
+	masked := keep > 0 && r.insideColored() && attractor.PortholeOpen(src) && colors.Camera != nil
+	if masked {
+		o.Gradient = rasterview.Gradient{Source: rasterview.SourceMask, BackNegative: colors.BackNegative}
+	}
 	paint := func(o attractor.DrawOptions) *image.RGBA {
 		m := heard{}.draw(fig, o)
 		if grat := n.run.Graticule(); len(grat.Edges) > 0 {
@@ -291,6 +300,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	if n.model == "xy" && n.shown != nil && len(n.shown.Pix) == len(m.Pix) {
 		insideLight(m.Pix, n.shown.Pix, glowKeep(knob("xy-persist"), since))
 	}
+	m = n.kept(m, &colors, masked, shows, keep)
 	return &videoin.Frame{W: m.Rect.Dx(), H: m.Rect.Dy(), Pix: m.Pix}
 }
 
@@ -298,8 +308,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 func insideCameras(o attractor.DrawOptions, turn attractor.Turn, paint func(attractor.DrawOptions) *image.RGBA) *image.RGBA {
 	all := image.NewRGBA(image.Rect(0, 0, o.Width, o.Height))
 	for face := range attractor.VideoCubeSides {
-		column, row := attractor.VideoCubeTile(face)
-		at := image.Rect(column*all.Rect.Max.X/3, row*all.Rect.Max.Y/2, (column+1)*all.Rect.Max.X/3, (row+1)*all.Rect.Max.Y/2)
+		at := insideTile(all.Rect, face)
 		angles := eulerOf(mat3(attractor.VideoCubeSight(face).After(turn)))
 		o.Width, o.Height = at.Dx(), at.Dy()
 		o.View.AngleX, o.View.AngleY, o.View.AngleZ = angles[0], angles[1], angles[2]

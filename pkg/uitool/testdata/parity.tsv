@@ -164,7 +164,7 @@ grid-ovl	3.0
 handles-on	14.0	switch thumb drop shadow
 inside-frame	3.7	
 inside-model	3.3	
-inside-layer	4.0	
+inside-layer	5.0	
 inside-pos-x	4.9	
 inside-pos-y	5.1	
 inside-rate-x	8.8	a small knob alone: its pointer and edge
@@ -349,8 +349,6 @@ modmx-shape	4.1
 mp-loop	3.9	
 mp-play	3.9	
 mp-rate	4.1	
-mutate-amount	5.0	
-mutate-sheet	6.7	switch thumb drop shadow, label typeface
 palette-drift	5.3	
 palette-shift	5.2	
 pan-x	3.3	

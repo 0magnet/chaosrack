@@ -21,12 +21,12 @@ const FragmentShader = `#version 300 es
 	uniform vec3 uBaseColor;
 	uniform vec3 uTopColor;
 	uniform vec3 uMidColor;
-	uniform float uMinZ;
-	uniform float uMaxZ;
-	uniform float uMinX;
-	uniform float uMaxX;
-	uniform float uMinY;
-	uniform float uMaxY;
+	uniform highp float uMinZ;
+	uniform highp float uMaxZ;
+	uniform highp float uMinX;
+	uniform highp float uMaxX;
+	uniform highp float uMinY;
+	uniform highp float uMaxY;
 	uniform int uGradientSource;
 	uniform int uGradientColors;
 	uniform int uGradientReverse;
@@ -63,7 +63,13 @@ const FragmentShader = `#version 300 es
 	in float vDwell;
 	in float vViewZ;
 	in vec3 vOwnColor;
+	// The half of the model that is turned away has its colors inverted while uBackNegative
+	// is 1. Source 18 (MaskSource) draws that half green and the other red.
+	uniform int uBackNegative;
+	in float vBack;
 	out vec4 fragColor;
+
+	vec3 backed(vec3 c) { return uBackNegative == 1 && vBack < 0.0 ? 1.0 - c : c; }
 
 	vec3 hsv2rgb(vec3 c) {
 		vec4 K = vec4(1.0, 2.0/3.0, 1.0/3.0, 3.0);
@@ -98,7 +104,12 @@ const FragmentShader = `#version 300 es
 		// uGradientColors picks the palette: 1=monochrome, 2=two-color,
 		// 3=three-color, 4=rainbow (HSV, animated via uGradientPhase).
 		if (uGradientSource == 16) {
-			fragColor = vec4(vOwnColor * vDwell, 1.0);
+			fragColor = vec4(backed(vOwnColor) * vDwell, 1.0);
+			return;
+		}
+		if (uGradientSource == 18) {
+			bool away = uBackNegative == 1 && vBack < 0.0;
+			fragColor = vec4(away ? vec2(0.0, 1.0) : vec2(1.0, 0.0), 0.0, 1.0);
 			return;
 		}
 		if (uGradientSource == 14) {
@@ -109,7 +120,7 @@ const FragmentShader = `#version 300 es
 			}
 			vec2 cuv = cp * uCameraMap.xy + uCameraShift.xy;
 			if (uCameraMap.z > 1.5) { cuv = fract(cuv); }
-			fragColor = vec4(texture(uCamera, cuv).rgb * vDwell, 1.0);
+			fragColor = vec4(backed(texture(uCamera, cuv).rgb) * vDwell, 1.0);
 			return;
 		}
 		float t;
@@ -161,7 +172,7 @@ const FragmentShader = `#version 300 es
 		// Beam-dwell exposure: a real CRT trace is bright where the beam
 		// lingers and dim where it sweeps fast. vDwell is 1.0 at the trail's
 		// mean speed (and for geometry, which disables the attribute).
-		fragColor = vec4(color * vDwell + max(vDwell - 2.0, 0.0) * 0.6, 1.0); // white past 2: LightDwell
+		fragColor = vec4(backed(color) * vDwell + max(vDwell - 2.0, 0.0) * 0.6, 1.0); // white past 2: LightDwell
 	}
 `
 
@@ -193,6 +204,13 @@ const VertexShader = `#version 300 es
 	// one lookup per vertex instead of one per fragment, and the varying
 	// interpolates between the stops for free.
 	uniform float uAudioLUT[32];
+	uniform float uMinX;
+	uniform float uMaxX;
+	uniform float uMinY;
+	uniform float uMaxY;
+	uniform float uMinZ;
+	uniform float uMaxZ;
+	out float vBack; // how far nearer than the model's middle
 	out vec3 vPosition;
 	out float vTrailT;
 	out float vDwell;
@@ -212,6 +230,7 @@ const VertexShader = `#version 300 es
 		// centered, so the figure's center is the model origin.
 		vec4 center = Vmatrix * Mmatrix * vec4(0.0, 0.0, 0.0, 1.0);
 		float nearness = clamp((viewPos.z - center.z) / max(uDepthExtent, 1e-6), -1.0, 1.0) * 0.5 + 0.5;
+		vBack = viewPos.z - (Vmatrix * Mmatrix * vec4(0.5 * (uMinX + uMaxX), 0.5 * (uMinY + uMaxY), 0.5 * (uMinZ + uMaxZ), 1.0)).z;
 		gl_PointSize = uPointSize * mix(1.0, 0.5 + nearness, uDepthCue);
 		vPosition = position;
 		vTrailT = aTrailT;

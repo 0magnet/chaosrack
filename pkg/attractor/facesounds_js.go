@@ -31,11 +31,18 @@ const faceSoundGlide = 0.02
 
 var faceSoundUnplug = videoJS("from, to", `try { from.disconnect(to); } catch (e) {}`)
 
-// players are the channels' players that have a sound the page may take.
+// players are the channels' players that have a sound the page may take: of every face, or
+// of the channel whose picture colors the model inside.
 func (f *faceSoundRack) players() (out [VideoCubeSides]*videoPlayer, heard bool) {
-	if !VideoCubeHears(run.selectedMode, videoCubeKnob) || !video.face.Truthy() ||
-		!checkedOn(videoSound) || !rackPowered() || radio.airing() {
+	faces, color := VideoCubeHears(run.selectedMode, videoCubeKnob), videoChannels.coloring()
+	if !faces && color < 0 || !video.face.Truthy() || !checkedOn(videoSound) || !rackPowered() || radio.airing() {
 		return out, false
+	}
+	if !faces {
+		if p := &videoChannels.kept[color].player; p.sounds() {
+			out[color], heard = p, true
+		}
+		return out, heard
 	}
 	for i, c := range videoChannels.kept {
 		p := (*videoPlayer)(nil)
@@ -45,12 +52,15 @@ func (f *faceSoundRack) players() (out [VideoCubeSides]*videoPlayer, heard bool)
 		case c != nil:
 			p = &c.player
 		}
-		if p != nil && p.el.Truthy() && p.readable && !p.still && !p.silent {
+		if p != nil && p.sounds() {
 			out[i], heard = p, true
 		}
 	}
 	return out, heard
 }
+
+// sounds reports whether the page may take its sound.
+func (p *videoPlayer) sounds() bool { return p.el.Truthy() && p.readable && !p.still && !p.silent }
 
 // follow has each channel be heard as its face is turned, once a frame.
 func (f *faceSoundRack) follow() {
@@ -75,7 +85,10 @@ func (f *faceSoundRack) follow() {
 		mixSpreadHearsRadio()
 	}
 	knob := videoCubeKnob
-	sounds := VideoCubeSound(knob(VideoCubeOpen), viewTurn(), knob(VideoCubeFocus), knob(VideoCubeWidth))
+	sounds := VideoChannelSound(videoChannels.coloring())
+	if VideoCubeHears(run.selectedMode, knob) {
+		sounds = VideoCubeSound(knob(VideoCubeOpen), viewTurn(), knob(VideoCubeFocus), knob(VideoCubeWidth))
+	}
 	now := ctx.Get("currentTime").Float()
 	for i, p := range players {
 		node := js.Undefined()

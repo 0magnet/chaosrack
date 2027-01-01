@@ -341,11 +341,9 @@ modmx-src
 mp-loop
 mp-play
 mp-rate
-mutate-amount
 mutate-back
 mutate-near
 mutate-random
-mutate-sheet
 mutate-take
 palette-drift
 palette-shift

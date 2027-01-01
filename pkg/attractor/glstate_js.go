@@ -167,6 +167,7 @@ type uniforms struct {
 	// camera and cameraMap are the trace's camera source (linedraw
 	// CameraSource): its sampler and how a point finds its place in it.
 	camera, cameraMap, cameraShift js.Value
+	backNegative                   uniformCached
 }
 
 // uniformCached is a uniform of the trace program and the value last written

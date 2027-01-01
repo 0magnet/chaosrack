@@ -142,11 +142,11 @@ func init() {
 	// SRC: H holds the color range where it is instead of refitting it to
 	// the source as it changes.
 	trioPrograms["gradient-source"] = trioProgram{
-		keys:     []string{"H", "", ""},
-		switches: []string{"color-lock-sw"},
-		help:     []string{doc("trio.gradient-source=0")},
-		press:    func(int) { toggle("color-lock-sw") },
-		lits:     func() []bool { return []bool{checkedOn("color-lock-sw"), false, false} },
-		drive:    []string{"color-lock-sw", "color-lock"},
+		keys:     []string{"H", "N", ""},
+		switches: []string{"color-lock-sw", backNegativeSwitch},
+		help:     []string{doc("trio.gradient-source=0"), doc("trio.gradient-source=1")},
+		press:    func(i int) { toggle([]string{"color-lock-sw", backNegativeSwitch}[i]) },
+		lits:     func() []bool { return []bool{checkedOn("color-lock-sw"), checkedOn(backNegativeSwitch), false} },
+		drive:    []string{"color-lock-sw", "color-lock", backNegativeSwitch},
 	}
 }
