@@ -40,6 +40,8 @@ With FACES on channels each face has a picture of its own: CHAN picks the channe
 HEAR has each face heard as it turns to you and fade as it turns away.
 OPEN unfolds the cube until its six faces lie flat, as a cross, and moves the faces of the others apart.
 FRAME has the model inside stand still in the rack while the solid turns round it, or turn with the solid.
+With FACES on models each face has a model of its own, and with SOLID on sphere and SIZE high enough there is room for all of them. TV has live stations on as many of the faces.
+Click a face to have what is on it at the Video bay's knobs, a station with its sound. A drag turns the solid.
 With nothing on it shows the test picture.
 
 On row, grid and ring there is no solid. The channels stand beside one another with nothing between them, and what is black in a picture is clear, so that models stand in one scene, each with its own knobs, and a station can stand among them. COUNT is how many.
