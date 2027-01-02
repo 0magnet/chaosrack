@@ -146,8 +146,11 @@ func videoCubeShows() int {
 	if run.selectedMode != modelVideoCube.Key {
 		return VideoCubeSame
 	}
-	return VideoCubeShows(modelVideoCube.Key, insides.on, func(string) float64 { return panelKnobValues(modelVideoCube.Key)[0] })
+	return VideoCubeShows(modelVideoCube.Key, insides.on, videoCubeFacesAt)
 }
+
+// videoCubeFacesAt is where its FACES stands.
+func videoCubeFacesAt(string) float64 { return panelKnobValues(modelVideoCube.Key)[0] }
 
 // record has the model draw its lines unseen, for what follows them: the camera
 // fitted to them, the Equation module and Model Out.

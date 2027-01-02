@@ -35,6 +35,7 @@ const (
 	VideoCubeCameras         // a camera behind each, all six on the model inside
 	VideoCubeWindow          // the model inside where it would be seen through them
 	VideoCubeChannels        // a channel of the Video bay on each
+	videoCubeHeld            // VideoCubeWindow as it was seen from where the knob was turned to it
 )
 
 // VideoChannels is how many the Video bay has: one for each face.
@@ -48,7 +49,7 @@ var modelVideoCube = Model{
 	Lines:   linesVideoCube,
 	Skinned: func(k []float64) geom.Skin { return VideoCubeSkin(k[1], VideoCubeSame, turnIdentity, 1) },
 	Knobs: []ModelKnob{
-		modelDial(VideoCubeFaces, "faces", VideoCubeCameras, []string{"same", "cameras", "window", "channels"}, []string{"same", "cams", "wind", "chan"}),
+		modelDial(VideoCubeFaces, "faces", VideoCubeCameras, []string{"same", "cameras", "window", "channels", "held"}, []string{"same", "cams", "wind", "chan", "held"}),
 		modelKnob(VideoCubeOpen, "open", 0, 0, 1, 0.01),
 		{ID: VideoCubeChannel, Label: "chan", Min: 1, Max: VideoChannels, Step: 1, Def: 1, Quiet: true, Unlinked: true, Unswept: true},
 		modelDial(VideoCubeHear, "hear", VideoCubeHearFaces, []string{"channel", "faces"}, []string{"chan", "face"}),
@@ -151,6 +152,9 @@ func VideoCubeShows(model string, inside bool, knob func(id string) float64) int
 	shows := knobInt(knob(VideoCubeFaces))
 	if !inside && shows != VideoCubeChannels {
 		return VideoCubeSame
+	}
+	if shows == videoCubeHeld {
+		return VideoCubeWindow
 	}
 	return shows
 }
