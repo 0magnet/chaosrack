@@ -95,7 +95,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 		id, ok := r.linkControl(byKey, model, k)
 		delete(defaults, id)
 		switch {
-		case k == attractor.LinkOpening, linkGridKey(k): // read above, and below once the grid is made
+		case k == attractor.LinkOpening, k == attractor.LinkInsideOpening, linkGridKey(k): // read above, and below once the grid is made
 		case k == "rot":
 			if deg, ok := linkPose(v); ok {
 				r.PoseSet(deg)

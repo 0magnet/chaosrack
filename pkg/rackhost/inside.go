@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/draw"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -37,9 +38,10 @@ type insideFeed struct {
 	hand attractor.InsideHand // on the scene (insidehand.go)
 	held bool
 
-	on    bool
-	model string
-	shown *videoin.Frame
+	on     bool
+	model  string
+	opened attractor.InsideOpened
+	shown  *videoin.Frame
 	// under is the last picture, and porthole the lines', for what is kept of them.
 	under    *image.RGBA
 	underOf  string
@@ -96,7 +98,32 @@ func (r *Rack) insideStart(model string) {
 	if r.insideModel() != model {
 		r.insideKnobsLeave()
 	}
-	*n = insideFeed{on: true, model: model, made: n.made, asked: true}
+	*n = insideFeed{on: true, model: model, made: n.made, asked: true, opened: n.opened}
+	if to, set := n.opened.Choose(model, nil); set {
+		r.insideAnglesSet(to)
+	}
+}
+
+// insideAnglesSet has the angles stand at deg. Called with r.mu held.
+func (r *Rack) insideAnglesSet(deg [3]float64) {
+	for i, id := range attractor.InsideAngles {
+		if at, ok := r.byID[id]; ok {
+			r.ctls[at].Value = strconv.FormatFloat(deg[i], 'f', -1, 64)
+			r.turn(&r.ctls[at])
+		}
+	}
+}
+
+// insideAnglesFollow has them go with a knob that makes the model flat, while nobody has
+// turned it. Called with r.mu held.
+func (r *Rack) insideAnglesFollow() {
+	n, now := &r.videoIn.inside, [3]float64{}
+	for i, id := range attractor.InsideAngles {
+		now[i] = r.number(id)
+	}
+	if to, set := n.opened.Follow(n.model, n.knob(r), now); set {
+		r.insideAnglesSet(to)
+	}
 }
 
 // insideStop takes it off.
@@ -147,6 +174,7 @@ func (r *Rack) insideSync() bool {
 		r.insideStop()
 		return false
 	}
+	r.insideAnglesFollow()
 	now := float64(r.sound.now().UnixNano()) / 1e9
 	// By the time gone by, not by the pictures drawn, which may be few.
 	if r.powered() && n.turnedAt != 0 {

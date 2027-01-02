@@ -237,6 +237,9 @@ func (pe *permalinkState) serializeState() string {
 	}
 
 	writeParams(&b)
+	if strings.Contains(b.String(), "&"+insideModelKey+"=") {
+		b.WriteString("&" + LinkInsideOpening + "=1")
+	}
 	insides.own.linkWrite(&b)
 	if s := videoChannels.linkText(); s != "" {
 		b.WriteString("&" + LinkVideoChannels + "=" + s)
@@ -786,7 +789,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			channelsVal = val
 		case key == "drag":
 			dragVal = val
-		case key == LinkOpening:
+		case key == LinkOpening, key == LinkInsideOpening:
 			// Read above.
 		case key == "q":
 			// Legacy quaternion pose (pre-euler links); ignored.

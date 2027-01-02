@@ -600,6 +600,7 @@ func resetAll() {
 		c.resetToDefault()
 	}
 	insides.own.reset()
+	insides.opened = InsideOpened{}
 
 	// Reset all parameters to defaults, and the Turtle's weight, which is no
 	// model's parameter (turtlePhysParams).

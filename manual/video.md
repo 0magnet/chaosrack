@@ -224,7 +224,7 @@ Reset — 0
 ### Inside turn
 
 <!-- key: inside-x -->
-X — turns the model inside about the line across, in degrees from where it opens. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at X of the View
+X — turns the model inside about the line across, in degrees: at 0 on all three it is square to the picture. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at X of the View
 
 <!-- key: rst-inside-x -->
 Reset — 0, and still
@@ -233,7 +233,7 @@ Reset — 0, and still
 X speed — how fast the model inside goes on turning about the line across. A hand on the angle stops it
 
 <!-- key: inside-y -->
-Y — turns the model inside about the upright, in degrees from where it opens. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at Y of the View
+Y — turns the model inside about the upright, in degrees: at 0 on all three it is square to the picture. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at Y of the View
 
 <!-- key: rst-inside-y -->
 Reset — 0, and still
@@ -242,7 +242,7 @@ Reset — 0, and still
 Y speed — how fast the model inside goes on turning about the upright. A hand on the angle stops it
 
 <!-- key: inside-z -->
-Z — turns the model inside about the line toward you, in degrees from where it opens. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at Z of the View
+Z — turns the model inside about the line toward you, in degrees: at 0 on all three it is square to the picture. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at Z of the View
 
 <!-- key: rst-inside-z -->
 Reset — 0, and still

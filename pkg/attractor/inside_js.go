@@ -23,9 +23,10 @@ import (
 
 // insideRack is the module.
 type insideRack struct {
-	knobs map[string]*float32
-	own   insideKnobSet // the model's own
-	frame string        // where FRAME stands
+	knobs  map[string]*float32
+	own    insideKnobSet // the model's own
+	frame  string        // where FRAME stands
+	opened InsideOpened  // whose angles those at the knobs were
 
 	insideScene
 
@@ -124,6 +125,7 @@ func (n *insideRack) picked(model string) {
 			video.stop()
 		}
 	case video.face.Truthy() && !(n.on && n.model == model):
+		n.open(model)
 		video.bandChoose(videodeck.BandModel)
 		at := func() int {
 			return slices.IndexFunc(video.clips(), func(c videoClip) bool { return c.url == model })
@@ -134,6 +136,34 @@ func (n *insideRack) picked(model string) {
 		}
 		video.play(at())
 		n.own.modelSet(model) // with no power on the rack it is not on yet
+	}
+}
+
+// open has the angles be those that model opens at, as it is chosen.
+func (n *insideRack) open(model string) {
+	if to, set := n.opened.Choose(model, nil); set {
+		n.anglesSet(to)
+	}
+}
+
+// anglesFollow has them go with a knob that makes the model flat, while nobody has turned it.
+func (n *insideRack) anglesFollow() {
+	knobs := n.knobsNow()
+	if knobs == nil {
+		return
+	}
+	now := [3]float64{}
+	for i, id := range InsideAngles {
+		now[i] = float64(*n.knobs[id])
+	}
+	if to, set := n.opened.Follow(n.model, func(id string) float64 { return float64(knobs[id]) }, now); set {
+		n.anglesSet(to)
+	}
+}
+
+func (n *insideRack) anglesSet(deg [3]float64) {
+	for i, id := range InsideAngles {
+		setParamSlider(id, deg[i])
 	}
 }
 
@@ -204,6 +234,7 @@ func (n *insideRack) show(b *videoBay, model string) {
 	n.canvasMake()
 	n.on, n.model, n.rainbow, n.wantedAt = true, model, 0, frameNowMs
 	n.glow.wide = 0
+	n.open(model)
 	n.own.modelSet(model)
 	b.faceShow(n.canvas)
 	cam.givePattern(n.canvas)
@@ -236,6 +267,7 @@ func (n *insideRack) advance() {
 		return
 	}
 	n.at = frameNowMs
+	n.anglesFollow()
 	n.anglesTurn()
 	n.turtleCycle()
 	wide, high := InsideWide, InsideHigh
@@ -284,6 +316,7 @@ func (n *insideRack) take(k *insideKept) {
 	for id, v := range k.view {
 		setParamSlider(id, float64(v))
 	}
+	n.opened = InsideOpened{k.model, InsideOpening(k.model, func(id string) float64 { return float64(k.own[id]) })}
 	setSelect(InsideFrame, k.frame)
 	for id, v := range k.own {
 		setParamSlider(InsideKnobPrefix+id, float64(v))

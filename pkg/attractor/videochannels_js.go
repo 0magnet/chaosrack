@@ -221,6 +221,9 @@ func videoChannelOf(source string) *videoChannelKept {
 			k.view[d.ID] = float32(d.Def)
 		}
 	}
+	for i, deg := range InsideOpening(source, nil) {
+		k.view[InsideAngles[i]] = float32(deg)
+	}
 	for _, own := range InsideKnobs(source) {
 		k.own[strings.TrimPrefix(own.ID, InsideKnobPrefix)] = own.Def
 	}

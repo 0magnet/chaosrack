@@ -251,6 +251,7 @@ func (r *Rack) ResetAll() error {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.videoIn.inside.opened = attractor.InsideOpened{}
 	dials := map[string]bool{r.selector: true, "gradient-source": true, "gradient-colors": true}
 	for _, i := range r.familyDials() {
 		dials[r.ctls[i].ID] = true

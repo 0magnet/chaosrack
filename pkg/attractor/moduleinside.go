@@ -228,14 +228,14 @@ func InsideContains(model string, filled bool, knob func(id string) float64) boo
 
 // InsideView is how the model inside is turned and how large it is.
 type InsideView struct {
-	Angles [3]float64 // X, Y and Z in degrees, from the pose it opens in
+	Angles [3]float64 // X, Y and Z in degrees
 	Size   float64    // in percent
 	Place  [2]float64 // right and up, in percent of half the picture's height
 	// ByRack has it stand still in the rack while what shows the picture turns.
 	ByRack bool
 	// Knob is where the knobs of the model stand, or nil where it has them at first.
 	Knob func(id string) float64
-	// Pose is the one the angles are from in place of the model's own, or nil (InsidePose).
+	// Pose is one that the angles are from, or nil (InsidePose).
 	Pose *Turn
 }
 
@@ -253,7 +253,7 @@ func InsideViewOf(number func(id string) float64, frame string) InsideView {
 // stands there, seen square to that plane. A flat analyzer is a picture and no thing in
 // the rack, and stands so whatever FRAME is on.
 func (v InsideView) Turn(model string, outer Turn) Turn {
-	t := v.own(model)
+	t := v.own()
 	if v.racked(model) {
 		t = outer.Back().After(t)
 	}
@@ -264,25 +264,14 @@ func (v InsideView) Turn(model string, outer Turn) Turn {
 func (v InsideView) racked(model string) bool { return v.ByRack && !insideSheeted(model) }
 
 // own is how the knobs turn model, in the rack or in the picture.
-func (v InsideView) own(model string) Turn {
-	knob := v.Knob
-	if knob == nil {
-		knob = InsideKnob(model)
-	}
-	opens, _ := OpeningPose(model, GridModelFlat(model, knob))
-	pose := TurnOf(opens)
+func (v InsideView) own() Turn {
 	if v.Pose != nil {
-		pose = *v.Pose
+		return TurnOf(v.radians()).After(*v.Pose)
 	}
-	return TurnOf(v.radians()).After(pose)
+	return TurnOf(v.radians())
 }
 
-func (v InsideView) radians() (out [3]float64) {
-	for i, deg := range v.Angles {
-		out[i] = deg * math.Pi / 180
-	}
-	return out
-}
+func (v InsideView) radians() [3]float64 { return radiansOf(v.Angles) }
 
 // Fit is model's fit at the view's size and place.
 func (v InsideView) Fit(model string, fit GridModelFit) GridModelFit {
@@ -294,7 +283,7 @@ func (v InsideView) Fit(model string, fit GridModelFit) GridModelFit {
 		return fit
 	}
 	by := fit.Span(insideAspect) / 100
-	for i, d := range v.own(model).Back().Of([3]float64{v.Place[0] * by, v.Place[1] * by, 0}) {
+	for i, d := range v.own().Back().Of([3]float64{v.Place[0] * by, v.Place[1] * by, 0}) {
 		fit.Mid[i] -= d
 	}
 	return fit

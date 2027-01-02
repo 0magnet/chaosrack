@@ -137,7 +137,7 @@ func LookModel(look string) string { model, _ := linkParts(look); return model }
 // that a link laid over the rack has to have it however it is.
 func lookWhole(key string) bool {
 	switch key {
-	case "rot", "eq", LinkGridCells, LinkGridFocus, LinkMutateSheet, LinkGridShared, LinkGridFocusOld:
+	case "rot", "eq", "ivx", "ivy", "ivz", LinkInsideOpening, LinkGridCells, LinkGridFocus, LinkMutateSheet, LinkGridShared, LinkGridFocusOld:
 		return true
 	}
 	return isCustomLinkKey(key)
@@ -152,8 +152,8 @@ var lookNothing = [2]string{"q", "0"}
 // of them. settled is that there is nothing to do. For the picture the rack has to have
 // the look's model already.
 func LookChange(now, look string, part LookPart) (link string, gone []string, settled bool) {
-	model, have := linkParts(now)
-	_, want := linkParts(look)
+	model, have := linkParts(insideLink(now))
+	_, want := linkParts(insideLink(look))
 	held := make(map[string]string, len(have))
 	for _, p := range have {
 		held[p[0]] = p[1]

@@ -39,6 +39,9 @@ func (r *Rack) LinkNow() string {
 			say(key, url.QueryEscape(v))
 		}
 	}
+	if r.value(attractor.InsideModel) != attractor.InsideOff && r.byID[attractor.InsideModel] > 0 {
+		say(attractor.LinkInsideOpening, "1")
+	}
 	r.insideKnobsSay(say)
 	if v := r.videoChannelsSay(); v != "" {
 		say(attractor.LinkVideoChannels, v)

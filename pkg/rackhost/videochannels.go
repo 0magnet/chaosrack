@@ -148,6 +148,11 @@ func (r *Rack) videoChannelOf(source string) *videoChannelKept {
 			k.insideOver[id] = v
 		}
 	}
+	for i, deg := range attractor.InsideOpening(source, nil) {
+		id := attractor.InsideAngles[i]
+		k.stood[id], k.insideOver[id] = strconv.FormatFloat(deg, 'f', -1, 64), deg
+	}
+	k.feed.inside.opened = attractor.InsideOpened{Model: source, At: attractor.InsideOpening(source, nil)}
 	for _, own := range attractor.InsideKnobs(source) {
 		k.insideOver[own.ID] = float64(own.Def)
 	}

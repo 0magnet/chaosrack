@@ -29,6 +29,8 @@ func TestTheViewHasTheLayerThatIsChosen(t *testing.T) {
 	was, pic := view(), bankLook(t, r).Ctls["pan-x"]
 
 	innerLayer(t, r)
+	set(t, r, attractor.InsideX, "0", attractor.InsideY, "0", attractor.InsideZ, "0")
+	bankLook(t, r)
 	if _, own := r.pic.Ctls["pan-x"]; own || r.pic.Ctls["pan-x"+layerFaceMark] != pic {
 		t.Fatal("the cell of pan-x is not of the layer inside")
 	}
