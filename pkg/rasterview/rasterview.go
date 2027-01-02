@@ -224,6 +224,7 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 	placed.depth = slices.Grow(placed.depth[:0], n)[:n]
 	px, py, cr := placed.x, placed.y, placed.color
 	camera := g.Source == SourceCamera && g.Camera != nil && !g.Camera.Rect.Empty()
+	reach := max(float64(max(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2])), 1e-3)
 	if len(colors) != n {
 		colors = nil // the gradient colors every vertex
 	}
@@ -253,9 +254,10 @@ func (v View) RenderColors(dst *image.RGBA, vertices []float32, indices []uint16
 		}
 		away := g.BackNegative && z3 < 0
 		if g.Source == SourceMask {
-			c = [3]float32{1, 0, 0}
+			near := float32(min(max(0.5+z3/reach, 0), 1))
+			c = [3]float32{1, 0, near}
 			if away {
-				c = [3]float32{0, 1, 0}
+				c = [3]float32{0, 1, near}
 			}
 		} else if away {
 			c = [3]float32{1 - c[0], 1 - c[1], 1 - c[2]}
