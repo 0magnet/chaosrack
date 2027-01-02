@@ -160,6 +160,17 @@ gray or a strong color would get brighter and darker more than three times in a 
 `videochain.Calm` does this on the page and in a native rack. A hand is followed as it
 turns, and a jump takes that sixth of a second.
 
+**Reveal.** The module Reveal, in the last bay as well, makes a picture of two of the video
+channels and of where the lines of a model are. The model is drawn as for the porthole,
+with how near it is beside its light, so drawing lines costs no more than it did. The rest
+is `pkg/reveal`, once as shaders and once for a rack without a GPU, with one clock for
+both. What the lines opened is kept and fades, and what is beside them (WIDTH, the iris,
+a beat) is worked out on a grid about 240 cells high.
+Depth keeps 24 pictures of 480 by 270, which take 12.4 MB while it is on. Glass closes the
+gaps between the lines on that grid first, and then bends the picture by the slope of what
+is there. A beat opens the lines at most three times a second.
+In links the knobs are `rve`, `rvf`, `rvt`, `rva`, `rvw` and `rvs`.
+
 **Broadcast.** The module Broadcast sends the picture as NTSC television and receives
 it again, before the effects of Picture. Its knobs are what goes wrong on the way:
 SNOW, GHOST and its DELAY, CUTOFF, H HOLD, V HOLD, TINT and COLOR, and DECODER is how

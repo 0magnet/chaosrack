@@ -140,6 +140,9 @@ func (e *effectsRack) knobValue(id string) *float32 {
 	if k := videoScopes.routed(id); k != nil {
 		return k
 	}
+	if k := reveals.knobs[id]; k != nil {
+		return k
+	}
 	if k := insides.knobs[id]; k != nil {
 		return k
 	}
@@ -188,6 +191,9 @@ func (r EffectRoutes) up() bool {
 	}
 	if r.pictureRests() {
 		return slices.ContainsFunc(r.Rests, func(d *ControlDesc) bool { return pictures.knobs[pictureKnob(d.ID)] != float32(d.Def) })
+	}
+	if r.reveals() {
+		return reveals.on()
 	}
 	if r.Rests != nil {
 		return broadcasts.on

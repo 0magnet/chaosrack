@@ -47,7 +47,7 @@ Then open http://127.0.0.1:8080/ in a browser.
 With `--audio` the rack hears what your machine is playing.
 Nobody has tested that part on Windows yet. On macOS it needs [another build](docs/install.md#--audio-on-windows-and-macos).
 
-**Flashing light:** some pictures flash or flicker, above all with Feedback, tuning snow, looks that change on the beat, and loud music. The Levels of the video never flash more than three times a second, whatever turns them. If you have photosensitive epilepsy, take care.
+**Flashing light:** some pictures flash or flicker, above all with Feedback, tuning snow, looks that change on the beat, and loud music. The Levels of the video never flash more than three times a second, whatever turns them, and neither does Reveal on a beat. If you have photosensitive epilepsy, take care.
 
 ## Four versions
 

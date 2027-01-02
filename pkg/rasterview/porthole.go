@@ -7,7 +7,8 @@ import (
 )
 
 // SourceMask is the source that colors a figure red where its front half is and, with
-// BackNegative, green where the other is: what a picture is to show through.
+// BackNegative, green where the other is, with how near it is in blue: what a picture is to
+// show through.
 const SourceMask = linedraw.MaskSource
 
 // PortholeDraw has dst show the camera's picture where mask, drawn with SourceMask, is lit:

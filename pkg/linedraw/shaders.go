@@ -64,7 +64,8 @@ const FragmentShader = `#version 300 es
 	in float vViewZ;
 	in vec3 vOwnColor;
 	// The half of the model that is turned away has its colors inverted while uBackNegative
-	// is 1. Source 18 (MaskSource) draws that half green and the other red.
+	// is 1. Source 18 (MaskSource) draws that half green and the other red,
+	// with how near it is in blue: 0.5 at the middle of the model and 1 half its size before it.
 	uniform int uBackNegative;
 	in float vBack;
 	out vec4 fragColor;
@@ -109,7 +110,8 @@ const FragmentShader = `#version 300 es
 		}
 		if (uGradientSource == 18) {
 			bool away = uBackNegative == 1 && vBack < 0.0;
-			fragColor = vec4(away ? vec2(0.0, 1.0) : vec2(1.0, 0.0), 0.0, 1.0);
+			float reach = max(uMaxX - uMinX, max(uMaxY - uMinY, uMaxZ - uMinZ));
+			fragColor = vec4(away ? vec2(0.0, 1.0) : vec2(1.0, 0.0), clamp(0.5 + vBack / max(reach, 0.001), 0.0, 1.0), 1.0);
 			return;
 		}
 		if (uGradientSource == 14) {

@@ -333,6 +333,7 @@ func (b *songBank) pass(now float64, n int) (got int) {
 // turns CAM off turns the video off. Called with r.mu held, once a frame.
 func (r *Rack) videoSync() {
 	r.videoChannelsFollow()
+	r.revealFollow()
 	r.colorsModelFollow()
 	r.videoChannelsAdvance()
 	r.faceSoundsFollow()

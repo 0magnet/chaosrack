@@ -370,6 +370,12 @@ rainbow-freq	3.2
 rec-gif-sw	10.3	switch thumb drop shadow
 rec-mon-on	19.5	Monitor label in a proportional face, not the monospace family; switch thumb drop shadow
 rec-region-sw	7.3	switch thumb drop shadow
+reveal-amount	4.0	
+reveal-effect	4.0	
+reveal-from	4.0	
+reveal-time	4.0	
+reveal-to	4.0	
+reveal-width	4.0	
 rhythm-lvl	4.6	
 ring-sw	5.2	switch thumb drop shadow
 room-cal	3.5	

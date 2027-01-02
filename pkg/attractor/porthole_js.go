@@ -63,7 +63,7 @@ func (b *backNegativeRack) uniform() int {
 func persistsInside() bool { return PersistsInside(run.selectedMode, insides.on) }
 
 // persistsTrail reports whether TRAIL's persist keeps what is on the screen.
-func persistsTrail() bool { return style.persistTrail && !persistsInside() }
+func persistsTrail() bool { return style.persistTrail && !persistsInside() && !reveals.ofScene() }
 
 // persistKeep is how much of the last frame a picture keeps now.
 func persistKeep() float32 {
@@ -138,6 +138,10 @@ func (n *insideRack) portholeDraw(wide, high int) {
 // begin has what is drawn until the returned function open the porthole of the model on
 // the screen, over what was there, with TRAIL on persist. Otherwise it does nothing.
 func (p *portholeRack) begin() func() {
+	if reveals.ofScene() {
+		p.of = ""
+		return reveals.begin()
+	}
 	if !style.persistTrail || !PortholeOpen(style.gradientSource) || phos.active() || len(viewRects()) != 1 ||
 		InsideContains(run.selectedMode, spect.fill, rutt.knob) || !cam.ready() {
 		p.of = ""

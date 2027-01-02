@@ -117,7 +117,7 @@ var effectsRoutes = func() []EffectRoutes {
 			}
 		}
 	}
-	return append(append(out, pictureRoutes()...), videoTestRouting, broadcastRouting, looksRouting, drawnSoundRouting, insideRouting, magnetRouting, levelsRouting)
+	return append(append(out, pictureRoutes()...), videoTestRouting, broadcastRouting, looksRouting, drawnSoundRouting, insideRouting, magnetRouting, levelsRouting, revealRouting)
 }()
 
 // EffectsKnob reports whether a route can turn control id of the bay.
