@@ -75,7 +75,7 @@ All four come from the same Go code. The program also [draws pictures and videos
 - [MIDI files and the drums](docs/midi.md), and [control over OSC](docs/osc.md).
 - <a name="recording"></a>[Recording and rendering](docs/recording.md), [live video out](docs/video-out.md) and [streaming to Twitch](docs/stream.md).
 - <a name="synesthesia-scenes"></a>[Shaders and Synesthesia scenes](docs/shaders.md), [your own scenes in Go](docs/scenes.md), and <a name="camera"></a>[the camera](docs/camera.md).
-- [A model on another model](docs/models-inside.md): a globe on the faces of a cube, seemingly inside it, or with a station in its lines. It says which knob turns what.
+- A globe on the faces of a cube: [one in the middle of each face](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=1&rot=335,35,0), [one that seems to be inside](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=2&rot=335,35,0), and [the same as paint on the faces](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=4&vce=-25,35,0&rot=335,75,0), which looks right from one side only. [How to set them up](docs/models-inside.md).
 - <a name="fvf--harmonic-wobbulator"></a>[The FVF Harmonic Wobbulator](docs/fvf.md), a machine from 1984, now an effect on the rack's own sound.
 
 **Run it and change it**

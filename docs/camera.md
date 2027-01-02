@@ -240,6 +240,22 @@ lost between two lines, as each has the loudest level in its part of the picture
 picture turned or sized, or with an effect or the magnet on, the lines are lifted by the
 brightness of the colors.
 
+### A model on the faces of a cube
+
+With Video Cube as the model and SOURCE on MODEL, FACES says how the model inside lies on
+the cube:
+
+- **cams** has [one in the middle of each face](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=1&rot=335,35,0),
+  each seen from its own side.
+- **wind** has [one that seems to be inside the cube](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=2&rot=335,35,0).
+  The faces are drawn again for wherever you look from.
+- **held** keeps that picture as it was when the knob came to it. Turn the cube, and it is
+  [paint on the faces](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=4&vce=-25,35,0&rot=335,75,0),
+  right from one side only. To hold it from another side, go to wind, turn the cube and
+  come back.
+
+LAYER on outer has the mouse turn the cube, and on inner the model on it.
+
 ## A video on an oscilloscope
 
 The model **Oscilloscope** is one beam on a tube with one phosphor (`pkg/oscilloscope`).
