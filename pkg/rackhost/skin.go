@@ -90,16 +90,25 @@ func (r *Rack) skinCamera(key string) *videoin.Frame {
 	if r.videoChannelsShown() {
 		return r.videoChannelsSheet(r.camFrame())
 	}
+	if attractor.VideoCubeShows(key, true, r.number) == attractor.VideoCubeModels {
+		return &faceModelsBack
+	}
 	return r.camPicture()
 }
 
-// videoCubeWorn is skin and the lines fig of model key turned by angles: the Video Solids
-// has the camera on, whatever SKIN has, and hides the edges behind it.
-func (r *Rack) videoCubeWorn(key, skin string, fig attractor.Figure, angles [3]float64) (string, attractor.Figure) {
+// faceModelsBack is what is behind the models on the faces: a screen that is on is not
+// quite black.
+var faceModelsBack = videoin.Frame{W: 1, H: 1, Pix: []byte{13, 11, 17, 255}, Still: true, Seq: 1}
+
+// videoCubeWorn is skin and the lines fig of model key turned by angles, since seconds after
+// the frame before: the Video Solids has the camera on, whatever SKIN has, hides the edges
+// behind it, and has its faces' own models.
+func (r *Rack) videoCubeWorn(key, skin string, fig attractor.Figure, angles [3]float64, since float64) (string, attractor.Figure) {
 	if key != attractor.VideoCubeModel {
 		return skin, fig
 	}
-	return "camera", attractor.VideoCubeSeen(fig, r.knobs(), attractor.Turn(poseOf(angles)))
+	turn := attractor.Turn(poseOf(angles))
+	return "camera", r.faceFigures.On(attractor.VideoCubeSeen(fig, r.knobs(), turn), r.knobs(), turn, since)
 }
 
 // skinWorn is what a frame's model wears, and how the model is drawn.

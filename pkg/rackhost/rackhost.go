@@ -192,6 +192,8 @@ type Rack struct {
 	// legendItem is each programmable switch's legend display (modelsw.go).
 	legendItem map[string]int
 	skinKept   skinMade // SKIN's mesh (skinmesh.go)
+	// faceFigures are the models on the Video Solids' faces, the picture loop's alone.
+	faceFigures attractor.FaceFigures
 	// custom is Custom's system, compiled and registered (custom.go).
 	custom *attractor.CustomSystem
 	// stl is the STL File model's wireframe (stl.go).
@@ -1889,7 +1891,11 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.mu.Unlock()
 	cut := fore.cutAt(key, s.framing.reach, rec.panelOver())
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
-	skin, fig = r.videoCubeWorn(key, skin, fig, drawn)
+	since := dt
+	if paused {
+		since = 0
+	}
+	skin, fig = r.videoCubeWorn(key, skin, fig, drawn, since)
 	worn := skinWorn{skin: skin, key: key, shader: shd, fig: fig, o: o, roll: s.roll, cut: cut}
 	skinTris, bd, skinErr := r.skinWear(worn, recording, bd)
 	if !inLat {

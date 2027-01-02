@@ -221,3 +221,31 @@ func TestTheChannelsWorkWithAnyModel(t *testing.T) {
 		t.Errorf("the link says %q and not %q", s, want)
 	}
 }
+
+// With FACES on models each face has one of its own, and its beam moves on. The ball has
+// as many faces as SIZE says.
+func TestTheFacesHaveModelsInTheWindow(t *testing.T) {
+	r := videoSolidRack(t, attractor.VideoCubeFaces, strconv.Itoa(attractor.VideoCubeModels))
+	before := videoSolidShow(t, r, "models-cube")
+	for _, pair := range [][]string{
+		{attractor.VideoCubeSolid, "3"},
+		{attractor.VideoCubeSolid, strconv.Itoa(attractor.VideoSolidSphere), attractor.VideoCubeSize, "60"},
+		{attractor.VideoCubeSize, "271"},
+	} {
+		set(t, r, pair...)
+		for range 2 {
+			videoSolidShow(t, r, "models-"+pair[1])
+		}
+		now := videoSolidShow(t, r, "models-"+pair[len(pair)-1])
+		if bytes.Equal(now.Px, before.Px) {
+			t.Errorf("%v looks as the one before", pair)
+		}
+		before = now
+	}
+	var lines attractor.FaceFigures
+	knob := r.knobs()
+	edges := attractor.Figure{Kind: attractor.FigureLines}
+	if f := lines.On(edges, knob, attractor.Turn(poseOf([3]float64{})), 0); len(f.Points) < 500 || len(f.Points) > 1<<16 || len(f.Colors) != len(f.Points) {
+		t.Errorf("%d points and %d colors on the faces", len(f.Points), len(f.Colors))
+	}
+}

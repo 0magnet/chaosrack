@@ -3,9 +3,7 @@
 package attractor
 
 import (
-	"cmp"
 	"math"
-	"slices"
 	"syscall/js"
 	"time"
 
@@ -38,10 +36,6 @@ const (
 	faceModelsPace  = 7 * time.Millisecond
 	faceModelsShare = 0.5
 	faceModelsMost  = 60 * time.Millisecond
-	// faceModelsLap is how many seconds a beam takes along its trail.
-	faceModelsLap = 9
-	// faceModelsRoom is how much of its face one fills.
-	faceModelsRoom = 0.94
 )
 
 const faceModelsVertex = `#version 300 es
@@ -179,18 +173,6 @@ func (r *faceModelsRack) more(wanted []int, gap float64) {
 	}
 }
 
-// facedFirst are the places of faces, those most turned to the eye first.
-func facedFirst(faces []videoFace, turn Turn) []int {
-	near := make([]int, len(faces))
-	for i := range near {
-		near[i] = i
-	}
-	slices.SortFunc(near, func(a, b int) int {
-		return cmp.Compare(turn.Of(faces[b].out)[2], turn.Of(faces[a].out)[2])
-	})
-	return near
-}
-
 // send gives the card the points of a model.
 func (r *faceModelsRack) send(model int, f FaceFigure) {
 	gl, t := glctx.GL, &glctx.Types
@@ -267,7 +249,7 @@ func (r *faceModelsRack) drawn() js.Value {
 				continue
 			}
 		}
-		says = append(says, float32(model), float32(x), float32(y), float32(half[0]), float32(half[1]), float32(math.Mod(float64(model)*0.6180339887, 1)), float32(fits*faceModelsRoom))
+		says = append(says, float32(model), float32(x), float32(y), float32(half[0]), float32(half[1]), float32(math.Mod(float64(model)*0.6180339887, 1)), float32(fits*faceFigureRoom))
 	}
 	var m []float32
 	for column := range 3 {
@@ -278,7 +260,7 @@ func (r *faceModelsRack) drawn() js.Value {
 	if films.Length() > 0 && !r.films.Truthy() {
 		r.films = compileProgram(faceFilmsVertex, faceFilmsFragment)
 	}
-	faceModelsPaint(glctx.GL, films, r.films, r.program, r.buffer, r.side, r.made, glctx.SliceToTypedArray(says), glctx.SliceToTypedArray(m), math.Mod(r.at/faceModelsLap, 1),
+	faceModelsPaint(glctx.GL, films, r.films, r.program, r.buffer, r.side, r.made, glctx.SliceToTypedArray(says), glctx.SliceToTypedArray(m), math.Mod(r.at/faceFigureLap, 1),
 		[]any{gpu.vpX, gpu.vpY, gpu.vpW, gpu.vpH}, []any{style.bgColor[0], style.bgColor[1], style.bgColor[2]})
 	return r.texture
 }
