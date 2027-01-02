@@ -81,11 +81,11 @@ func bankSays(r *Rack) string {
 }
 
 // The bank with Video on the screen has the TV's SOURCE first, then KIND and TUNE where
-// SOURCE has them. With it on MODEL a second MODEL cell is in KIND's place, and on that
+// SOURCE has them. With it on MODEL a second MODEL cell and LAYER are in their places, and on that
 // model's layer are its FRAME, under the first cell, and its knobs.
 func TestTheBankOfVideoHasTheSourceControls(t *testing.T) {
 	r := sourcedRack(t, "video", "lorenz")
-	head := []string{videoBand + bankFaceMark, bankInside}
+	head := []string{videoBand + bankFaceMark, bankInside, attractor.InsideLayer + bankFaceMark}
 	knobs := []string{"inside-lorenz-dt", "inside-lorenz-s", "inside-lorenz-r", "inside-lorenz-b", "inside-lorenz-intg"}
 	for layer, want := range map[string][]string{
 		attractor.InsideLayerOuter: append(slices.Clone(head), "-", "-"),

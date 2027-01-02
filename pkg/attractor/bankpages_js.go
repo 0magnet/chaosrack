@@ -134,13 +134,7 @@ func (b *bankPager) sync(model string) {
 	}
 	for i, spots := range pages.Runs {
 		for k, c := range homedCells[runs[i]] {
-			if sourced || c.Call("hasAttribute", "data-bank-spot").Bool() {
-				b.spotted(c, spots[k])
-			}
-			if !sourced {
-				c.Call("removeAttribute", "data-bank-spot")
-				c.Call("setAttribute", "data-bank-page", spots[k].Page)
-			}
+			b.spotted(c, spots[k])
 		}
 	}
 	spots := make([]any, 0, BankPagePositions+1)
@@ -152,7 +146,7 @@ func (b *bankPager) sync(model string) {
 		row, col := bankCell(BankHeadSpot)
 		spots = append(spots, row*100+col)
 	}
-	fastDOM().Call("bankPage", b.grid, b.page, spots, extra, sourced || b.count > 1,
+	fastDOM().Call("bankPage", b.grid, b.page, spots, extra, sourced || b.count > 1 || isSpectroSurface(model),
 		"Unassigned — "+modeLabel(model)+" has no control in this position.")
 	if b.name.Truthy() && b.ask == nil {
 		setDotText(b.name, BankPageName(b.page, b.count))
