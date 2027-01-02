@@ -99,9 +99,8 @@ func (c *canvasRecorder) stopRecording() {
 	c.audioDetach()
 }
 
-// audioAttach adds the rack's sound to stream: what the speakers play, from
-// the Mixer's speaker pair, which keeps its own path to them. The canvas's
-// stream has video only, so without this a take was silent.
+// audioAttach adds the rack's sound to stream: all that goes to the speakers, a station's
+// too, which does not go through the Mixer. The canvas's stream has video only.
 func (c *canvasRecorder) audioAttach(stream js.Value) {
 	c.audioDetach()
 	ctx := mixAcquire()
@@ -116,7 +115,7 @@ func (c *canvasRecorder) audioAttach(stream js.Value) {
 		return
 	}
 	c.audio = ctx.Call("createMediaStreamDestination")
-	mixOut.out.Call("connect", c.audio)
+	speakers.into(ctx).Call("connect", c.audio)
 	tracks := c.audio.Get("stream").Call("getAudioTracks")
 	for i := range tracks.Length() {
 		stream.Call("addTrack", tracks.Index(i))
@@ -128,7 +127,7 @@ func (c *canvasRecorder) audioDetach() {
 	if !c.audio.Truthy() {
 		return
 	}
-	mixOut.out.Call("disconnect", c.audio)
+	speakers.gain.Call("disconnect", c.audio)
 	c.audio = js.Undefined()
 	mixRelease()
 }

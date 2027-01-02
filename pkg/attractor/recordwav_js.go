@@ -37,7 +37,7 @@ func (w *wavRecorder) press() {
 	if !w.tap.Truthy() {
 		w.tap = observeObject().Call("another")
 	}
-	w.tap.Call("start", ctx, mixOut.out)
+	w.tap.Call("start", ctx, speakers.into(ctx))
 	recmod.noteTakeStart()
 	w.show(true)
 	if !w.ended.Truthy() {

@@ -75,6 +75,7 @@ var videoSolidKnobs = []ModelKnob{
 	unrouted(modelDial(VideoCubeEndless, "endless", 0, []string{"off", "on"}, nil)),
 	{ID: VideoCubeShatter, Label: "shatter", Max: 1, Step: 0.01, Unswept: true},
 	{ID: VideoCubeSize, Label: "size", Min: videoSphereLeast, Max: VideoSphereMost, Step: 1, Def: 271, Unswept: true},
+	{ID: VideoCubeStations, Label: "tv", Max: VideoSphereMost, Step: 1, Unswept: true, Unrouted: true},
 }
 
 // unrouted is k without a row in the Mod matrix.

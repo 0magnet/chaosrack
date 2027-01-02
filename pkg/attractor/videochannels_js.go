@@ -68,6 +68,7 @@ const videoCubeChannelKnob = 2
 // follow has the bay be of the channel asked for, by the Video Solids' CHAN or anything
 // else.
 func (r *videoChannelRack) follow() {
+	faceStations.rest()
 	if !video.face.Truthy() || !rackPowered() {
 		return
 	}

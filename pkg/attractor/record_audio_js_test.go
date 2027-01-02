@@ -33,19 +33,20 @@ class FakeContext {
 return {FakeNode, FakeStream, FakeContext};
 `
 
-// A take's stream carries the sound the speakers get, tapped from the
-// Mixer's speaker pair, whose path to the speakers stays as it was.
+// A take's stream carries the sound the speakers get, taken where all of
+// it goes to them, and their own way stays as it was.
 func TestTheRecordingStreamHasTheSpeakersAudio(t *testing.T) {
 	fakes := js.Global().Get("Function").New(fakeAudioJS).Invoke()
-	oldCtx, oldMixCtx, oldOut, oldUsers := sharedAudioCtx, mixOut.ctx, mixOut.out, mixOut.users
+	oldCtx, oldMixCtx, oldOut, oldUsers, oldGain := sharedAudioCtx, mixOut.ctx, mixOut.out, mixOut.users, speakers.gain
 	defer func() {
-		sharedAudioCtx, mixOut.ctx, mixOut.out, mixOut.users = oldCtx, oldMixCtx, oldOut, oldUsers
+		sharedAudioCtx, mixOut.ctx, mixOut.out, mixOut.users, speakers.gain = oldCtx, oldMixCtx, oldOut, oldUsers, oldGain
 		delete(audioCtxUsers, "mixer")
 	}()
 	ctx := fakes.Get("FakeContext").New()
 	sharedAudioCtx, mixOut.ctx = ctx, ctx
-	mixOut.out = fakes.Get("FakeNode").New()
-	mixOut.out.Call("connect", ctx.Get("destination"))
+	mixOut.out, speakers.gain = fakes.Get("FakeNode").New(), fakes.Get("FakeNode").New()
+	speakers.gain.Set("context", ctx)
+	speakers.gain.Call("connect", ctx.Get("destination"))
 	mixOut.users = 0
 
 	stream := fakes.Get("FakeStream").New(js.ValueOf([]any{map[string]any{"kind": "video"}}))
@@ -57,7 +58,7 @@ func TestTheRecordingStreamHasTheSpeakersAudio(t *testing.T) {
 	if n := stream.Call("getVideoTracks").Length(); n != 1 {
 		t.Fatalf("the recording stream has %d video tracks, want 1", n)
 	}
-	out := mixOut.out.Get("out")
+	out := speakers.gain.Get("out")
 	if out.Length() != 2 || !out.Index(0).Equal(ctx.Get("destination")) || !out.Index(1).Equal(c.audio) {
 		t.Fatal("the speaker pair does not feed both the speakers and the recording")
 	}
@@ -66,7 +67,7 @@ func TestTheRecordingStreamHasTheSpeakersAudio(t *testing.T) {
 	}
 
 	c.audioDetach()
-	out = mixOut.out.Get("out")
+	out = speakers.gain.Get("out")
 	if out.Length() != 1 || !out.Index(0).Equal(ctx.Get("destination")) {
 		t.Fatal("after the take the speaker pair is not left feeding only the speakers")
 	}

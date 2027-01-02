@@ -267,7 +267,7 @@ func observeTapNode(ctx js.Value) js.Value {
 		observeTapAt = p
 		aud.rackBus().RecordStart(p)
 	}
-	return mixOut.out
+	return speakers.into(ctx)
 }
 
 // observeTapUndo lets go of what hearing the point took, and asks for the

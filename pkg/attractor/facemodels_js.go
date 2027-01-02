@@ -22,6 +22,8 @@ type faceModelsRack struct {
 	made                     js.Value     // for each of FaceModels, once it is: {array, count, kind}
 	sent                     map[int]bool // those that are
 	side                     int          // the picture's
+	nearest                  []int        // the faces, those most turned to the eye first
+	films                    js.Value     // the program for those with a station
 	larger                   bool         // the picture is the large one
 	at, was                  float64      // what the beams have run, in seconds, and the frame of it
 }
@@ -64,9 +66,26 @@ in vec4 vColor;
 out vec4 color;
 void main() { color = vColor; }`
 
-// faceModelsPaint draws what says, seven numbers each: which, its tile, its hue and
+const faceFilmsVertex = `#version 300 es
+uniform vec4 uTile;
+uniform vec2 uPart;
+out vec2 vAt;
+void main() {
+	vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
+	vAt = 0.5 + 0.5 * p * uPart;
+	gl_Position = vec4(uTile.xy + uTile.zw * p, 0.0, 1.0);
+}`
+
+const faceFilmsFragment = `#version 300 es
+precision mediump float;
+uniform sampler2D uFilm;
+in vec2 vAt;
+out vec4 color;
+void main() { color = vec4(texture(uFilm, vAt).rgb, 1.0); }`
+
+// faceModelsPaint draws films, five values each: one, and its tile. Then it draws what says, seven numbers each: which, its tile, its hue and
 // how much of the tile it may fill. It leaves the card as it found it.
-var faceModelsPaint = videoJS("gl, program, buffer, side, made, says, turn, head, port, clear", `
+var faceModelsPaint = videoJS("gl, films, filmed, program, buffer, side, made, says, turn, head, port, clear", `
 const u = program.at || (program.at = Object.fromEntries(["uTurn", "uTile", "uHead", "uHue", "uDot", "uLight"].map(n => [n, gl.getUniformLocation(program, n)])));
 // Only what the browser knows by itself is asked for: the rest waits for the card.
 const was = [gl.FRAMEBUFFER_BINDING, gl.CURRENT_PROGRAM, gl.VERTEX_ARRAY_BINDING].map(k => gl.getParameter(k));
@@ -99,6 +118,21 @@ for (let i = 0; i < says.length; i += 7) {
 	gl.bindVertexArray(m.array);
 	gl.drawArrays(m.kind, 0, m.count);
 }
+if (films.length) {
+	const f = filmed.at || (filmed.at = ["uTile", "uPart"].map(n => gl.getUniformLocation(filmed, n)));
+	gl.disable(gl.BLEND);
+	gl.disable(gl.SCISSOR_TEST);
+	gl.useProgram(filmed);
+	gl.bindVertexArray(null);
+	for (let i = 0; i < films.length; i += 5) {
+		const e = films[i], k = e.high / e.wide;
+		gl.bindTexture(gl.TEXTURE_2D, e.texture);
+		gl.uniform4f(f[0], films[i + 1], films[i + 2], films[i + 3], films[i + 4]);
+		gl.uniform2f(f[1], Math.min(k, 1), Math.min(1 / k, 1)); // the middle of it, as far as the face goes
+		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+	}
+	gl.bindTexture(gl.TEXTURE_2D, null);
+}
 gl.bindFramebuffer(gl.FRAMEBUFFER, was[0]);
 gl.viewport(...port);
 gl.useProgram(was[1]);
@@ -128,11 +162,12 @@ func (r *faceModelsRack) start() {
 	gl.Call("bindFramebuffer", t.Framebuffer, was)
 }
 
-// more makes some of wanted that are still to be made, for a frame that took gap seconds.
+// more makes some of the models of the faces wanted that are still to be made, for a frame that took gap seconds.
 func (r *faceModelsRack) more(wanted []int, gap float64) {
 	pace := min(max(faceModelsPace, time.Duration(gap*faceModelsShare*float64(time.Second))), faceModelsMost)
 	from := time.Now()
-	for _, model := range wanted {
+	for _, face := range wanted {
+		model := face % len(FaceModels)
 		if r.sent[model] {
 			continue
 		}
@@ -144,7 +179,7 @@ func (r *faceModelsRack) more(wanted []int, gap float64) {
 	}
 }
 
-// facedFirst are the models of faces, those of the faces nearest the eye first.
+// facedFirst are the places of faces, those most turned to the eye first.
 func facedFirst(faces []videoFace, turn Turn) []int {
 	near := make([]int, len(faces))
 	for i := range near {
@@ -153,9 +188,6 @@ func facedFirst(faces []videoFace, turn Turn) []int {
 	slices.SortFunc(near, func(a, b int) int {
 		return cmp.Compare(turn.Of(faces[b].out)[2], turn.Of(faces[a].out)[2])
 	})
-	for i := range near {
-		near[i] %= len(FaceModels)
-	}
 	return near
 }
 
@@ -198,10 +230,28 @@ func (r *faceModelsRack) drawn() js.Value {
 		r.larger = larger
 		r.start()
 	}
+	r.nearest = facedFirst(faces, turn)
 	if len(r.sent) < min(len(faces), len(FaceModels)) {
-		r.more(facedFirst(faces, turn), gap)
+		r.more(r.nearest, gap)
 	}
 	var says []float32
+	shown := FacesShown(len(faces), int(videoCubeKnob(VideoCubeStations)+0.5))
+	stations := map[int]int{} // the station's place by its face, with one
+	var near []int
+	for _, i := range r.nearest {
+		if shown[i].TV && turn.Of(faces[i].out)[2] > videoFaceAway {
+			near = append(near, shown[i].Station)
+		}
+	}
+	for i := range shown {
+		if shown[i].TV {
+			stations[i] = shown[i].Station
+		}
+	}
+	films := js.Global().Get("Array").New()
+	if len(stations) > 0 {
+		faceStations.follow(near, len(stations))
+	}
 	for i := range faces {
 		f := &faces[i]
 		if s.Shatter <= 0 && s.Open <= 0 && turn.Of(f.out)[2] < videoFaceAway {
@@ -211,6 +261,12 @@ func (r *faceModelsRack) drawn() js.Value {
 		half, fits := [2]float64{1 / float64(sheet.Columns), 1 / float64(sheet.Rows)}, f.fits()
 		x := 2*(float64(i%sheet.Columns)+0.5)/float64(sheet.Columns) - 1
 		y := 1 - 2*(float64(i/sheet.Columns)+0.5)/float64(sheet.Rows)
+		if at, tv := stations[i]; tv {
+			if film := faceStations.on[at].picture(); film.Truthy() {
+				films.Call("push", film, x, y, half[0], half[1])
+				continue
+			}
+		}
 		says = append(says, float32(model), float32(x), float32(y), float32(half[0]), float32(half[1]), float32(math.Mod(float64(model)*0.6180339887, 1)), float32(fits*faceModelsRoom))
 	}
 	var m []float32
@@ -219,7 +275,10 @@ func (r *faceModelsRack) drawn() js.Value {
 			m = append(m, float32(turn[row][column]))
 		}
 	}
-	faceModelsPaint(glctx.GL, r.program, r.buffer, r.side, r.made, glctx.SliceToTypedArray(says), glctx.SliceToTypedArray(m), math.Mod(r.at/faceModelsLap, 1),
+	if films.Length() > 0 && !r.films.Truthy() {
+		r.films = compileProgram(faceFilmsVertex, faceFilmsFragment)
+	}
+	faceModelsPaint(glctx.GL, films, r.films, r.program, r.buffer, r.side, r.made, glctx.SliceToTypedArray(says), glctx.SliceToTypedArray(m), math.Mod(r.at/faceModelsLap, 1),
 		[]any{gpu.vpX, gpu.vpY, gpu.vpW, gpu.vpH}, []any{style.bgColor[0], style.bgColor[1], style.bgColor[2]})
 	return r.texture
 }

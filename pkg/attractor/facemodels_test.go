@@ -40,3 +40,32 @@ func TestTheSphereHasAsManyFlatFacesAsAsked(t *testing.T) {
 		t.Log(count, sides, largest/smallest, time.Since(from))
 	}
 }
+
+// As many faces have a station as asked, each one of its own, and they are spread evenly.
+func TestTheStationsAreSpreadOverTheFaces(t *testing.T) {
+	for _, c := range [][2]int{{271, 0}, {271, 1}, {271, 40}, {271, 271}, {12, 5}, {20, 500}} {
+		had, half := map[int]bool{}, 0
+		for i, f := range FacesShown(c[0], c[1]) {
+			if !f.TV {
+				continue
+			}
+			if had[f.Station] = true; i < c[0]/2 {
+				half++
+			}
+		}
+		want := min(c[1], c[0])
+		if len(had) != want || want > 0 && !had[want-1] {
+			t.Errorf("%d of %d faces have a station, want %d", len(had), c[0], want)
+		}
+		if d := 2*half - want; d > 2 || d < -2 {
+			t.Errorf("%d of %d stations are on the first half of %d faces", half, want, c[0])
+		}
+	}
+}
+
+func TestAStationIsOnTheFacesOnce(t *testing.T) {
+	got := faceStationsMixed([]videoStation{{"One 720p", "a"}, {"One 1080p", "b"}, {"Two", "c"}, {"Two", "c"}, {"HD p", "d"}})
+	if len(got) != 3 {
+		t.Errorf("there are %v, want One, Two and HD p once each", got)
+	}
+}
