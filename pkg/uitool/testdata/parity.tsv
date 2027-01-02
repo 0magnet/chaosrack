@@ -381,6 +381,7 @@ rec-region-sw	7.3	switch thumb drop shadow
 reveal-amount	4.0	
 reveal-effect	4.0	
 reveal-from	4.0	
+reveal-start	7.2	P-unit button letter
 reveal-time	4.0	
 reveal-to	4.0	
 reveal-width	4.0	
