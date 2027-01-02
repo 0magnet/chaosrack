@@ -1286,11 +1286,11 @@ body.panel-raised #dock-controls{z-index:var(--z-panel-raised);}
 }
 .rec-unit { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 /* The Monitor of bay 2: the screen and its switch take two of the bay's rows, and
-   LAYER the third. */
+   INPUT the third. */
 #monitor-module .recgrid { height: calc(2*var(--krow)); }
 #monitor-module .rec-screen-unit { flex: 1; gap: 0; }
 #monitor-module .rec-screen-unit > label { margin: auto 0; }
-#layer-bank { grid-template-rows: var(--krow); }
+#input-bank { grid-template-rows: var(--krow); }
 #mutate-bank[hidden] { display: none; }
 .mutate-btns { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; box-sizing: border-box; padding-left: calc(18px*var(--kscale,1)); gap: calc(12px*var(--kscale,1)); width: var(--kcol); height: var(--krow); }
 .mutate-dead { opacity: 0.45; }

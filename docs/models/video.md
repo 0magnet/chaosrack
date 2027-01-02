@@ -7,7 +7,7 @@
 The strip of knobs above a model is its bank. Click any picture to open the
 model running in the browser.
 
-[Video](#video) · [Video Cube](#video-cube) · [Rutt-Etra](#rutt-etra) · [Scanimate](#scanimate) · [Atari Video Music](#atari-video-music) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d) · [Slow-scan TV](#slow-scan-tv) · [Oscilloscope](#oscilloscope)
+[Video](#video) · [Video Solids](#video-solids) · [Rutt-Etra](#rutt-etra) · [Scanimate](#scanimate) · [Atari Video Music](#atari-video-music) · [Color Cloud](#color-cloud) · [Waveform 3-D](#waveform-3-d) · [Slow-scan TV](#slow-scan-tv) · [Oscilloscope](#oscilloscope)
 
 ## Video
 
@@ -27,20 +27,26 @@ BEHIND and SKIN put the same picture behind any other model and on a model's sur
 
 `#video` · geometry
 
-## Video Cube
+## Video Solids
 
-| Video Cube | moving |
+| Video Solids | moving |
 | --- | --- |
-| [![Video Cube](../img/model/videocube.jpg)](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&p.faces=1&p.edges=1&gc=8&rot=25,-35,0) | [![Video Cube, moving](https://chaosrack.magnetosphere.net/docs/img/model/videocube.gif)](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&p.faces=1&p.edges=1&gc=8&rot=25,-35,0) |
+| [![Video Solids](../img/model/videocube.jpg)](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&p.faces=1&p.edges=1&gc=8&rot=25,-35,0) | [![Video Solids, moving](https://chaosrack.magnetosphere.net/docs/img/model/videocube.gif)](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&p.faces=1&p.edges=1&gc=8&rot=25,-35,0) |
 
-Video Cube — a cube with the picture of the Video bay on its faces: a station, a video of your own, the camera or a model.
-With SOURCE on model, FACES picks what they show. same has the picture on each face. cameras has a camera behind each face, all six looking at the model in the middle, so each shows another side of it, and the bay's monitor shows the six side by side.
-window shows the model where you would see it through the faces, as if it stood in the cube. Turn the cube and look at it from the side.
-With FACES on channels each face has a picture of its own: CHAN picks the face, and SOURCE what is on it. Six models are on them to begin with.
+Video Solids — a solid with the picture of the Video bay on its faces: a station, a video of your own, the camera or a model. It is a cube until SOLID makes it another.
+With SOURCE on model, FACES picks what they show. same has the picture on each face. cameras has a camera behind each face, all looking at the model in the middle, so each shows another side of it, and the bay's monitor shows them side by side.
+window shows the model where you would see it through the faces, as if it stood in the solid. Turn the solid and look at it from the side.
+With FACES on channels each face has a picture of its own: CHAN picks the channel, and SOURCE what is on it. Models are on the first six to begin with.
 HEAR has each face heard as it turns to you and fade as it turns away.
-OPEN unfolds the cube until its six faces lie flat, as a cross.
-FRAME has the model inside stand still in the rack while the cube turns round it, or turn with the cube.
+OPEN unfolds the cube until its six faces lie flat, as a cross, and moves the faces of the others apart.
+FRAME has the model inside stand still in the rack while the solid turns round it, or turn with the solid.
 With nothing on it shows the test picture.
+
+On row, grid and ring there is no solid. The channels stand beside one another with nothing between them, and what is black in a picture is clear, so that models stand in one scene, each with its own knobs, and a station can stand among them. COUNT is how many.
+Press on one to have it at the bay's knobs. With LAYER on inner the drag then turns that model alone, and on outer it turns them all about the middle. FRAME on picture has each model turn with the scene, and on rack keep its own side to you.
+
+ENDLESS has a face take the next channel while it is turned away from you, so that turning the solid goes on through every channel that is on.
+SHATTER breaks the faces into pieces that fly apart as it is turned up. At the far end they are gone and the faces take the next channel, so that turning it out and back changes the picture.
 
 `#videocube` · geometry
 

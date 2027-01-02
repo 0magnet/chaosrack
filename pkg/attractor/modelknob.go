@@ -30,6 +30,7 @@ type ModelKnob struct {
 	Unswept  bool // the Grid's sweeps do not offer it (GridSweepParams)
 	Quiet    bool // turning it rebuilds nothing: it is read anew every frame
 	Unlinked bool // a link does not carry it
+	Unrouted bool // the Mod matrix has no row for it (ModelUnrouted)
 }
 
 // modelKnob is a parameter that is a quantity.

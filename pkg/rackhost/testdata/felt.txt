@@ -27,6 +27,13 @@ color-lock
 color-lock-sw
 counter-gatesel
 counter-trig
+cubecam-rate-x
+cubecam-rate-y
+cubecam-rate-z
+cubecam-screen
+cubecam-x
+cubecam-y
+cubecam-z
 custom-eq-0
 custom-eq-1
 custom-eq-2
@@ -174,6 +181,7 @@ grid-focus
 grid-log
 grid-ovl
 grid-page
+input-select
 inside-frame
 inside-model
 inside-pos-x
@@ -361,6 +369,12 @@ radio-power
 rainbow-freq
 rec-gif-sw
 rec-mon-on
+reveal-amount
+reveal-effect
+reveal-from
+reveal-time
+reveal-to
+reveal-width
 rhythm-lvl
 rhythm-preset
 ring-sw

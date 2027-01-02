@@ -7,7 +7,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
-// The native half of the camera at the Video Cube (attractor.CubeCamera).
+// The native half of the camera at the Video Solids (attractor.CubeCamera).
 
 // cubeCameraHand is a drag of it.
 type cubeCameraHand struct {
@@ -36,6 +36,17 @@ func (r *Rack) cubeCameraSeen() (angle [3]float64, seen bool) {
 		return angle, false
 	}
 	return eulerOf(mat3(t)), true
+}
+
+// cubeCameraShown is the angles that the scene is at and is drawn at, which are the
+// camera's where it is what it sees. Called with r.mu held.
+func (r *Rack) cubeCameraShown(angle, drawn [3]float64) (at, as [3]float64) {
+	seen, on := r.cubeCameraSeen()
+	if !on {
+		return angle, drawn
+	}
+	r.viewAngle = seen
+	return seen, seen
 }
 
 // cubeCameraHanded does kind at x, y of a scene w by h to the camera, where the scene is

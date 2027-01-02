@@ -248,7 +248,7 @@ func (r *Rack) Route(id, spec string) error {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.modRow(id) < 0 && !r.routeAnywhere(id) {
+	if _, found := r.modDestAt(id); !found && !r.routeAnywhere(id) {
 		return fmt.Errorf("the Mod matrix has no row %q for this model", id)
 	}
 	r.mod.routes[id] = m

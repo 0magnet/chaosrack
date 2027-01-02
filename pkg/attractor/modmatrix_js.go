@@ -123,7 +123,7 @@ func buildModMatrix(params []paramDef) {
 	registerControl(ControlDesc{ID: "modmx-dest", Label: "dest", IsSelect: true}, moduleOfControl("modmx-dest"))
 	registerControl(ControlDesc{ID: "modmx-depth", Label: "dpth", Min: -4, Max: 4, Step: 0.01}, moduleOfControl("modmx-depth"))
 	registerControl(ControlDesc{ID: "modmx-shape", Label: "shape", IsSelect: true, SelectDef: ModShapePush}, moduleOfControl("modmx-shape"))
-	modMx.params = params
+	modMx.params = slices.DeleteFunc(slices.Clone(params), func(p paramDef) bool { return ModelUnrouted(run.selectedMode, p.ID) })
 	modMxDestsFollow()
 }
 

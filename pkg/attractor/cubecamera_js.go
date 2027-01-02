@@ -2,7 +2,7 @@
 
 package attractor
 
-// The page's half of the camera at the Video Cube (cubecamera.go).
+// The page's half of the camera at the Video Solids (modulecubecamera.go).
 
 type cubeCameraRack struct {
 	CubeCamera

@@ -1760,9 +1760,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	angle := s.angle
 	r.mu.Lock()
 	r.showAngles(angle)
-	if seen, on := r.cubeCameraSeen(); on {
-		angle, drawn, r.viewAngle = seen, seen, seen
-	}
+	angle, drawn = r.cubeCameraShown(angle, drawn)
 	r.viewEye = s.framing.eyeAt(angle, zoom)
 	r.outlineLook()
 	r.chordsFollow()

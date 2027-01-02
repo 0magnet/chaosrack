@@ -234,7 +234,7 @@ func (r *Rack) modRetarget(model string) {
 			ps = append(ps, attractor.ModelParam{ID: "custom-" + name, Label: name})
 		}
 	} else {
-		ps = attractor.ModelParams(model)
+		ps = slices.DeleteFunc(attractor.ModelParams(model), func(p attractor.ModelParam) bool { return attractor.ModelUnrouted(model, p.ID) })
 	}
 	ps = append(slices.Clip(ps), r.effectsDests()...)
 	mv.dests = nil

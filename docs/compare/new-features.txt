@@ -391,3 +391,8 @@ Reveal
 link | https://chaosrack.magnetosphere.net/#lorenz&rve=films&rvs=4
 what | A model as a window on the video: it wipes from one video to another, has one film on its near half and another on its far one, shows older pictures in its depth, or paints with them
 like | [OBS Studio](https://obsproject.com/kb/track-matte-stinger-transitions) wipes from one scene to another by a mask that is a video made before. The [Khronos Projector](https://history.siggraph.org/experience/khronos-projector-by-cassinelli-and-ishikawa) shows older or later parts of a film where a hand presses a cloth screen.
+
+A camera at the cube
+link | https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=4&vce=-25,35,0&vcry=0.15&rot=335,35,0
+what | A model thrown on the faces of a solid so that it seems to be inside from one spot only. That spot is a camera that you move round it, and you can look through the camera too
+like | [Virtual Mapper](https://github.com/baku89/VirtualMapper): previews a picture on the surfaces of a scene made in another program, from that scene's own cameras.

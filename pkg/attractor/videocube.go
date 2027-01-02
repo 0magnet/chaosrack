@@ -70,11 +70,17 @@ var videoSolidKnobs = []ModelKnob{
 	modelDial(VideoCubeEdges, "edges", 0, []string{"front", "through"}, []string{"front", "thru"}),
 	modelKnob(VideoCubeHue, "hue", 200, 0, 360, 1),
 	modelKnob(VideoCubeLevel, "level", 70, 0, 100, 1),
-	modelDial(VideoCubeSolid, "solid", VideoSolidCube, videoSolidNames, videoSolidRing),
-	{ID: VideoCubeCount, Label: "count", Min: 1, Max: videoCountMost, Step: 1, Def: 3, Unswept: true},
-	modelDial(VideoCubeEndless, "endless", 0, []string{"off", "on"}, nil),
+	unrouted(modelDial(VideoCubeSolid, "solid", VideoSolidCube, videoSolidNames, videoSolidRing)),
+	{ID: VideoCubeCount, Label: "count", Min: 1, Max: videoCountMost, Step: 1, Def: 3, Unswept: true, Unrouted: true},
+	unrouted(modelDial(VideoCubeEndless, "endless", 0, []string{"off", "on"}, nil)),
 	{ID: VideoCubeShatter, Label: "shatter", Max: 1, Step: 0.01, Unswept: true},
 	{ID: VideoCubeSize, Label: "size", Min: videoSphereLeast, Max: VideoSphereMost, Step: 1, Def: 271, Unswept: true},
+}
+
+// unrouted is k without a row in the Mod matrix.
+func unrouted(k ModelKnob) ModelKnob {
+	k.Unrouted = true
+	return k
 }
 
 var modelVideoCube = Model{

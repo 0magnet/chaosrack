@@ -236,6 +236,11 @@ Video synthesis and cameras:
   a Rutt-Etra generator
 - [Theia](https://github.com/jayhill90/Theia) — a picture or a video on a cube or a
   ball, as the Video Solids have one on each face of theirs
+- [Projective texture mapping](https://en.wikipedia.org/wiki/Projective_texture_mapping) — a
+  picture cast on a scene as if by a slide projector. FACES on held throws the model inside
+  on the solid this way, from where the Camera module has its camera
+- [Virtual Mapper](https://github.com/baku89/VirtualMapper) — shows how a picture will look
+  on the surfaces of a scene made in another program, from any of that scene's cameras
 - [Rutt/Etra Video Synthesizer](https://en.wikipedia.org/wiki/Rutt/Etra_Video_Synthesizer)
   — scan lines displaced by brightness
 - [Digital bas-relief from 3D scenes](https://history.siggraph.org/?p=115341)
