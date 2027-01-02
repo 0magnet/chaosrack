@@ -372,6 +372,25 @@ func (s VideoSolid) Pressed(turn Turn, see measure.Project, x, y float64) (out V
 	return out, on
 }
 
+// FaceAt is the face at x, y of such a view, and whether one is there: of those turned to
+// the eye, the one whose middle is nearest.
+func (s VideoSolid) FaceAt(turn Turn, see measure.Project, x, y float64) (face int, on bool) {
+	least := math.Inf(1)
+	for i, f := range s.faces(turn) {
+		if turn.Of(f.out)[2] <= 0 {
+			continue
+		}
+		mx, my, ok := see(measure.P(f.mid))
+		ux, uy, seen := see(measure.P(f.at(0, f.half[1])))
+		ax, ay, across := see(measure.P(f.at(f.half[0], 0)))
+		size := max(math.Hypot(ux-mx, uy-my), math.Hypot(ax-mx, ay-my))
+		if away := math.Hypot(x-mx, y-my); ok && seen && across && away < least && away <= size {
+			face, on, least = i, true, away
+		}
+	}
+	return face, on
+}
+
 // VideoSheet is how the pictures of a solid's faces lie side by side in one: so many
 // columns and rows, each so many pixels wide and high.
 type VideoSheet struct{ Columns, Rows, Wide, High int }

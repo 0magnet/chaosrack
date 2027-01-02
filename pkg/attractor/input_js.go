@@ -106,6 +106,7 @@ func wireModelInput() {
 			return nil
 		}
 		gridPressBegin(e.Get("clientX").Float(), e.Get("clientY").Float()) // a click on a Grid cell (gridpoint_js.go)
+		facePress.begin(e.Get("clientX").Float(), e.Get("clientY").Float())
 		dragging = true
 		beginDrag(e.Get("clientX").Float(), e.Get("clientY").Float())
 		return nil
@@ -143,6 +144,7 @@ func wireModelInput() {
 	dom.On(js.Global(), "mouseup", func(this js.Value, args []js.Value) any {
 		e := args[0]
 		gridPressEnd(e.Get("clientX").Float(), e.Get("clientY").Float(), e.Get("shiftKey").Truthy(), e.Get("detail").Int())
+		facePress.end(e.Get("clientX").Float(), e.Get("clientY").Float())
 		dragging = false
 		pongPointer = false
 		shd.pointerRelease()
@@ -191,6 +193,7 @@ func wireModelInput() {
 		}
 		if touches.Get("length").Int() >= 2 {
 			dragging = false
+			facePress.down = false
 			pinching = true
 			pinchDist = touchDist(touches)
 			insides.handBegin(touchMiddle(touches))
@@ -205,6 +208,7 @@ func wireModelInput() {
 		if pressTakesFigure(t.Get("clientX").Float(), t.Get("clientY").Float()) {
 			return nil
 		}
+		facePress.begin(t.Get("clientX").Float(), t.Get("clientY").Float())
 		dragging = true
 		beginDrag(t.Get("clientX").Float(), t.Get("clientY").Float())
 		return nil
@@ -257,6 +261,9 @@ func wireModelInput() {
 		}
 		if len(fingers) < 2 {
 			pinching = false
+		}
+		if last := args[0].Get("changedTouches"); len(fingers) == 0 && last.Length() > 0 {
+			facePress.end(last.Index(0).Get("clientX").Float(), last.Index(0).Get("clientY").Float())
 		}
 		if len(fingers) == 0 {
 			grab.grabEnd() // last finger up: let go of the figure

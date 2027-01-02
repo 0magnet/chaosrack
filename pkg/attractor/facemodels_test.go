@@ -4,6 +4,8 @@ import (
 	"math"
 	"testing"
 	"time"
+
+	"github.com/0magnet/chaosrack/pkg/measure"
 )
 
 func TestEveryFaceModelHasAFigure(t *testing.T) {
@@ -67,5 +69,30 @@ func TestAStationIsOnTheFacesOnce(t *testing.T) {
 	got := faceStationsMixed([]videoStation{{"One 720p", "a"}, {"One 1080p", "b"}, {"Two", "c"}, {"Two", "c"}, {"HD p", "d"}})
 	if len(got) != 3 {
 		t.Errorf("there are %v, want One, Two and HD p once each", got)
+	}
+}
+
+// A press in the middle of a face that is turned to the eye is on that face, and one
+// beside the solid is on none.
+func TestAPressIsOnTheFaceThere(t *testing.T) {
+	see := func(p measure.P) (x, y float64, ok bool) { return 400 + 100*p[0], 300 - 100*p[1], true }
+	for _, kind := range []int{VideoSolidCube, VideoSolidSphere} {
+		s, pressed := VideoSolid{Kind: kind, Count: 271}, 0
+		for i, f := range s.faces(turnIdentity) {
+			if f.out[2] <= 0.1 {
+				continue
+			}
+			x, y, _ := see(measure.P(f.mid))
+			pressed++
+			if got, on := s.FaceAt(turnIdentity, see, x, y); !on || got != i {
+				t.Errorf("solid %d: a press on face %d is on %d, %v", kind, i, got, on)
+			}
+		}
+		if pressed == 0 {
+			t.Errorf("solid %d has no face to press", kind)
+		}
+		if _, on := s.FaceAt(turnIdentity, see, 790, 20); on {
+			t.Errorf("solid %d: a press beside it is on a face", kind)
+		}
 	}
 }

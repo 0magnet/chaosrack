@@ -144,6 +144,7 @@ Its rings and spokes are the torus's own grid, the rings polygons of as many sid
 faces — what the faces of the solid show, with a model as the SOURCE.
 same: the picture on each. cameras: one camera behind each face, all on the model in the middle. window: the model as it would be seen through the faces. channels: a channel of the Video bay on each, which CHAN picks.
 held: the picture of window, kept as it was from where you stood as you turned the knob to it. From there the model seems to be inside. Turn the cube, and it shows as a picture painted over the faces. The Camera module moves that place, and shows the cube as seen from there.
+models: a chaotic attractor or another line figure of its own on each. TV puts stations between them.
 A video or a station has one side only, and is the same on each.
 
 ### chan
@@ -193,6 +194,7 @@ open — unfolds the cube: 0 closed, 1 flat, its six faces a cross. The faces of
 <!-- key: p.videocube-solid -->
 solid — what the pictures are on. cube, tetrahedron, octahedron, dodecahedron, icosahedron and hexagonal prism have 6, 4, 8, 12, 20 and 8 faces, each with a channel of its own when FACES is on channels.
 row, grid and ring have no solid: COUNT channels stand free beside one another, with what is black of them clear. ring stands them round the middle, and turning the view brings each to the front.
+sphere is a ball of flat faces, as many as SIZE says. It is for FACES on models.
 
 ### count
 
@@ -210,6 +212,17 @@ A face never changes while you can see it. So it does nothing with the solid ope
 <!-- key: p.videocube-shatter -->
 shatter — breaks the faces into pieces, which fly out, turn and grow smaller as it goes up, and come together again as it goes back. 0 is whole, and at the far end nothing is left.
 There the faces take the next channel that is on, so that going out and back is a change of picture. With one picture on all the faces it is CHAN that goes on. A route of the Mod matrix can turn it.
+
+### size
+
+<!-- key: p.videocube-size -->
+size — how many flat faces the ball has with SOLID on sphere. Few are large and many are small.
+
+### tv
+
+<!-- key: p.videocube-tv -->
+tv — how many of the faces have a live station with FACES on models, spread evenly over the solid. At 0 all have models. The stations are those that COUNTRY, KIND, FIND and ALL of the Video bay let on.
+A face shows its model until its station has a picture. The faces nearest to you play, and the others keep the last picture they had. All are silent: click a face to have its station on the input at the knobs, with its sound.
 
 ### dimensions
 
