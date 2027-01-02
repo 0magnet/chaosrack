@@ -805,7 +805,7 @@ Rate — how fast the test pattern slides to the right, in pictures a second, or
 ## Camera
 
 <!-- key: cubecam -->
-Camera — the camera at the Video Cube. With FACES on held it films the model inside, and its picture is thrown on the faces from where it stands. So the model seems to be inside the cube from there, and is paint on the faces from anywhere else.
+Camera — the camera at the Video Solids. With FACES on held it films the model inside, and its picture is thrown on the faces from where it stands. So the model seems to be inside the cube from there, and is paint on the faces from anywhere else.
 It starts from where you look as FACES comes to held. X, Y and Z move it about the cube, and their speeds keep it moving, while the View turns the cube in the room. Whenever it comes past your own eye, the picture falls into place.
 The TV's monitor has what it films. SCREEN puts its view of the cube on the scene.
 With the Inside module's FRAME on rack it films the same side of the model wherever it goes. On picture the model stands fixed in the cube, and the camera goes round it.

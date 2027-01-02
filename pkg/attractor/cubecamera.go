@@ -36,7 +36,7 @@ var (
 var moduleCubeCamera = RackModule{
 	Title: "Camera", Section: secInside, Page: "play", ID: "cubecam-module", Doc: "cubecam", Standard: true,
 	Cells: []ControlDesc{
-		{ID: CubeCameraScreen, Label: "screen", IsSelect: true, SelectDef: cubeCameraRoom, PermaKey: "vcs", Options: []ControlOption{
+		{ID: CubeCameraScreen, Label: "screen", IsSelect: true, SelectDef: cubeCameraRoom, PermaKey: "vcv", Options: []ControlOption{
 			{Value: cubeCameraRoom, Text: "room"}, {Value: CubeCameraSeen, Text: "camera"},
 		}},
 		angleControl(CubeCameraX, "x", "", "vcrx"), // LinkCubeCamera has all three

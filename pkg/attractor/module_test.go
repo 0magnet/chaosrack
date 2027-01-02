@@ -53,7 +53,7 @@ func TestModulesAreWhole(t *testing.T) {
 		for d := range m.Controls {
 			once(d.ID)
 			told(d.ID, entry(d.Doc, d.ID))
-			if d.PermaKey == "" && !d.Unlinked && d.ID != EffectsTape { // its three switches' keys do
+			if d.PermaKey == "" && !d.Unlinked && d.ID != EffectsTape && !slices.Contains(CubeCameraAngles[:], d.ID) { // its three switches' keys do, and LinkCubeCamera
 				t.Errorf("no link carries %s", d.ID)
 			}
 			if d.IsSelect && !slices.ContainsFunc(d.Options, func(o ControlOption) bool { return o.Value == d.SelectDef }) {
