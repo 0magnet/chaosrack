@@ -266,7 +266,8 @@ func (r *Rack) linkChannelsSet(said, defaults map[string]string) (applied []stri
 	}
 	delete(defaults, attractor.InputSelect)
 	at := attractor.InputAt(said[attractor.LinkInput])
-	if r.inputFollow(at); at >= 0 {
+	r.inputFollow(at)
+	if at >= 0 {
 		applied = append(applied, attractor.LinkInput+"="+attractor.InputText(at))
 	}
 	return applied
