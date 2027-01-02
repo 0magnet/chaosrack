@@ -22,7 +22,8 @@ func (r *Rack) insideHanded(w, h int, x, y float64, kind string, delta float64) 
 	view, outer, turn := r.insideHandView(), r.insideOuter(), r.insideTurn
 	switch kind {
 	case "down", "pan-begin":
-		if n.hand.Begin(view, x, y, float64(w), float64(h)); on {
+		n.hand.Begin(view, x, y, float64(w), float64(h))
+		if on {
 			n.hand.Onto(press)
 		}
 		n.held = true

@@ -30,7 +30,9 @@ type videoChannelKept struct {
 // videoChannelRack is the channels. The rack's lock guards it, and the sound's what
 // the kept have to play.
 type videoChannelRack struct {
-	at int // the one at the knobs, from 0
+	at    int // the one at the knobs, from 0
+	asked int // the one that is to be, which waits for a picture on its way
+	knob  int // where CHAN was last seen, from 1, or 0
 	// started is that they had something put on, or that a link said what.
 	started bool
 	kept    [attractor.VideoChannels]*videoChannelKept
@@ -57,12 +59,17 @@ var videoChannelKnobs = []string{
 	attractor.InsidePosX, attractor.InsidePosY,
 }
 
-// videoChannelsFollow has the bay be of the channel that the Video Solids' knob stands
-// at. Called with r.mu held, once a frame.
+// videoChannelsFollow has the bay be of the channel asked for, by the Video Solids' CHAN
+// or anything else. Called with r.mu held, once a frame.
 func (r *Rack) videoChannelsFollow() {
 	v := &r.videoChannels
-	if _, ok := r.byID[attractor.VideoCubeChannel]; !ok || r.model() != attractor.VideoCubeModel || !r.powered() {
+	if !r.powered() {
 		return
+	}
+	if _, ok := r.byID[attractor.VideoCubeChannel]; ok {
+		if now := int(r.knob(attractor.VideoCubeChannel) + 0.5); now != v.knob && now >= 1 && now <= len(v.kept) {
+			v.knob, v.asked = now, now-1
+		}
 	}
 	if !v.started && r.videoChannelsShown() {
 		v.started = true
@@ -71,13 +78,15 @@ func (r *Rack) videoChannelsFollow() {
 		}
 		r.videoChannelsFill(attractor.VideoChannelsStart)
 	}
-	r.videoChannelChoose()
+	r.videoChannelTurn()
+	if r.model() != attractor.VideoCubeModel {
+		return
+	}
 	on := r.videoChannelsOn()
 	through := r.cam.keyed()
 	if v.faces.Follow(attractor.VideoSolidOf(r.number), r.number(attractor.VideoCubeEndless) >= 0.5, through, r.videoChannelsShown(), attractor.Turn(poseOf(r.viewAngle)), on) {
 		if next := attractor.VideoChannelNext(v.at, on); next >= 0 {
-			r.insideTurn(attractor.VideoCubeChannel, float64(next+1))
-			r.videoChannelChoose()
+			r.videoChannelChoose(next)
 		}
 	}
 }
@@ -106,16 +115,35 @@ func (r *Rack) videoChannelPressed(w, h int, x, y float64) (press attractor.Vide
 	if !on || press.Face >= len(v.faces.Channels) {
 		return press, false
 	}
-	r.insideTurn(attractor.VideoCubeChannel, float64(v.faces.Channels[press.Face]+1))
-	r.videoChannelChoose()
+	r.videoChannelChoose(v.faces.Channels[press.Face])
 	return press, true
 }
 
-// videoChannelChoose has the bay be of the channel at CHAN. Called with r.mu held.
-func (r *Rack) videoChannelChoose() {
+// videoChannelChoose has the bay be of channel at, from 0, with any model on the screen,
+// and CHAN say so. Called with r.mu held.
+func (r *Rack) videoChannelChoose(at int) {
+	if at < 0 || at >= len(r.videoChannels.kept) {
+		return
+	}
+	r.videoChannels.asked = at
+	r.videoChannelKnobSet(at)
+	r.videoChannelTurn()
+}
+
+// videoChannelKnobSet has CHAN stand at channel at.
+func (r *Rack) videoChannelKnobSet(at int) {
+	if i, ok := r.byID[attractor.VideoCubeChannel]; ok {
+		r.ctls[i].Value = strconv.Itoa(at + 1)
+		r.turn(&r.ctls[i])
+		r.videoChannels.knob = int(r.knob(attractor.VideoCubeChannel) + 0.5)
+	}
+}
+
+// videoChannelTurn goes on to the channel asked for, if it can yet.
+func (r *Rack) videoChannelTurn() {
 	v := &r.videoChannels
-	at := int(r.knob(attractor.VideoCubeChannel)+0.5) - 1
-	if at == v.at || at < 0 || at >= len(v.kept) {
+	at := v.asked
+	if at == v.at {
 		return
 	}
 	s, c := r.sound, &r.cam
@@ -204,26 +232,30 @@ func (r *Rack) videoChannelOf(source string) *videoChannelKept {
 	return k
 }
 
-// linkChannelsSet is videoChannelsLinked for a link that may say nothing of them.
-func (r *Rack) linkChannelsSet(text string) bool {
-	if text == "" {
-		return false
-	}
+// linkChannelsSet has the channels be as a link's said by key has them, leaves CHAN out of
+// defaults where it is at one, and is what it took of them.
+func (r *Rack) linkChannelsSet(said, defaults map[string]string) (applied []string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.videoChannelsLinked(text)
+	if n, err := strconv.Atoi(said[attractor.LinkVideoPassed]); err == nil {
+		r.videoChannels.faces = attractor.VideoFacesAt(n)
+		applied = append(applied, attractor.LinkVideoPassed+"="+said[attractor.LinkVideoPassed])
+	}
+	if text := said[attractor.LinkVideoChannels]; r.videoChannelsLinked(text) {
+		applied = append(applied, attractor.LinkVideoChannels+"="+text)
+		delete(defaults, attractor.VideoCubeChannel)
+	}
+	return applied
 }
 
 // videoChannelsLinked puts on what a link says. Called with r.mu held.
 func (r *Rack) videoChannelsLinked(text string) bool {
 	at, on, ok := attractor.VideoChannelsRead(text)
-	i, has := r.byID[attractor.VideoCubeChannel]
-	if !ok || !has {
+	if !ok {
 		return false
 	}
-	r.ctls[i].Value = strconv.Itoa(at + 1)
-	r.turn(&r.ctls[i])
-	r.videoChannels.at, r.videoChannels.started = at, true
+	r.videoChannelKnobSet(at)
+	r.videoChannels.at, r.videoChannels.asked, r.videoChannels.started = at, at, true
 	if p, test := attractor.VideoChannelPattern(on[at]); test {
 		_ = r.set(videoBand, videodeck.BandTest)     //nolint:errcheck // one of its positions
 		_ = r.set(videoTune, strconv.Itoa(int(p)+1)) //nolint:errcheck // as above
@@ -240,12 +272,13 @@ func (r *Rack) videoChannelsPassed() string {
 	return ""
 }
 
-// videoChannelsSay is what a link says of them, or "" where that is what they start with.
+// videoChannelsSay is what a link says of them, or "" where that is what they start with
+// or only the one at the knobs has something.
 func (r *Rack) videoChannelsSay() string {
-	if !r.videoChannelsShown() && r.videoChannelsColoring() == nil {
+	v, on, shown := &r.videoChannels, attractor.VideoChannelSources{}, r.videoChannelsShown()
+	if !shown && !slices.ContainsFunc(v.kept[:], func(k *videoChannelKept) bool { return k != nil }) {
 		return ""
 	}
-	v, on := &r.videoChannels, attractor.VideoChannelSources{}
 	of := func(f *videoFeed) string {
 		switch {
 		case f.inside.on:
@@ -262,7 +295,7 @@ func (r *Rack) videoChannelsSay() string {
 			on[i] = of(&k.feed)
 		}
 	}
-	if v.at == 0 && on == attractor.VideoChannelsStart {
+	if shown && v.at == 0 && on == attractor.VideoChannelsStart {
 		return ""
 	}
 	return attractor.VideoChannelsText(v.at, on)

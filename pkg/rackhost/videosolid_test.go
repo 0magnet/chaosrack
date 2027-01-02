@@ -193,3 +193,31 @@ func TestTheVideoSolidsKnobsAreTheRacks(t *testing.T) {
 		t.Errorf("after Reset All it is %+v", s)
 	}
 }
+
+// The channels are kept and changed by their number with any model on the screen, and a
+// link has them there too.
+func TestTheChannelsWorkWithAnyModel(t *testing.T) {
+	r := newRack(t)
+	set(t, r, r.selector, "globe")
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	now := func() string { return r.videoIn.inside.model }
+	r.videoChannelsFollow()
+	if s := r.videoChannelsSay(); s != "" {
+		t.Errorf("with nothing on the link says %q", s)
+	}
+	r.videoChannelsFill(attractor.VideoChannelSources{2: "torus", 9: "lorenz"})
+	for _, c := range []struct {
+		at    int
+		model string
+	}{{2, "torus"}, {9, "lorenz"}, {0, ""}, {2, "torus"}} {
+		r.videoChannelChoose(c.at)
+		r.videoChannelsFollow()
+		if r.videoChannels.at != c.at || now() != c.model {
+			t.Errorf("channel %d is asked for, and %d is there with %q", c.at+1, r.videoChannels.at+1, now())
+		}
+	}
+	if s, want := r.videoChannelsSay(), "3.,,torus,,,,,,,lorenz"; s != want {
+		t.Errorf("the link says %q and not %q", s, want)
+	}
+}

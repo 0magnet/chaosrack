@@ -93,7 +93,8 @@ func (s *screenHand) takes(r *Rack, x, y float64, kind string) bool {
 		}
 		press, on := r.videoChannelPressed(size.X, size.Y, sx, sy)
 		if turns == attractor.ScreenTurnsInside {
-			if s.inside.Begin(r.insideHandView(), sx, sy, float64(size.X), float64(size.Y)); on {
+			s.inside.Begin(r.insideHandView(), sx, sy, float64(size.X), float64(size.Y))
+			if on {
 				s.inside.Onto(press)
 			}
 		}

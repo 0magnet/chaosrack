@@ -39,6 +39,8 @@ type insideKept struct {
 
 type videoChannelRack struct {
 	at      int  // the one at the knobs, from 0
+	asked   int  // the one that is to be, which waits for a picture on its way
+	knob    int  // where CHAN was last seen, from 1, or 0
 	started bool // they had something put on, or a link said what
 	kept    [VideoChannels]*videoChannelKept
 	faces   VideoFaces // which of them each face has
@@ -63,20 +65,26 @@ var videoChannels videoChannelRack
 // videoCubeChannelKnob is the place of VideoCubeChannel among the model's knobs.
 const videoCubeChannelKnob = 2
 
-// follow has the bay be of the channel that the Video Solids' CHAN stands at.
+// follow has the bay be of the channel asked for, by the Video Solids' CHAN or anything
+// else.
 func (r *videoChannelRack) follow() {
-	if run.selectedMode != modelVideoCube.Key || !video.face.Truthy() || !rackPowered() {
+	if !video.face.Truthy() || !rackPowered() {
 		return
+	}
+	if now := r.knobNow(); now != r.knob && now >= 1 && now <= VideoChannels {
+		r.knob, r.asked = now, now-1
 	}
 	shows := videoCubeShows()
 	if !r.started && VideoChannelled(shows) {
 		r.start()
 	}
-	r.choose()
+	r.turn()
+	if run.selectedMode != modelVideoCube.Key {
+		return
+	}
 	if r.faces.Follow(videoSolidNow(), videoCubeKnob(VideoCubeEndless) >= 0.5, pictures.keyed(), VideoChannelled(shows), viewTurn(), r.on) {
 		if next := VideoChannelNext(r.at, r.on); next >= 0 {
-			setParamSlider(VideoCubeChannel, float64(next+1))
-			r.choose()
+			r.choose(next)
 		}
 	}
 }
@@ -103,15 +111,37 @@ func (r *videoChannelRack) pressed(x, y float64) (press VideoPressed, on bool) {
 	if !on || press.Face >= len(r.faces.Channels) {
 		return press, false
 	}
-	setParamSlider(VideoCubeChannel, float64(r.faces.Channels[press.Face]+1))
-	r.choose()
+	r.choose(r.faces.Channels[press.Face])
 	return press, true
 }
 
-// choose has the bay be of the channel at CHAN.
-func (r *videoChannelRack) choose() {
-	at := int(panelKnobValues(modelVideoCube.Key)[videoCubeChannelKnob]+0.5) - 1
-	if at == r.at || at < 0 || at >= VideoChannels || video.player.coming() {
+// choose has the bay be of channel at, from 0, with any model on the screen, and CHAN say
+// so.
+func (r *videoChannelRack) choose(at int) {
+	if at < 0 || at >= VideoChannels {
+		return
+	}
+	r.asked = at
+	r.knobSet(at)
+	r.turn()
+}
+
+// knobNow is where CHAN stands, from 1.
+func (r *videoChannelRack) knobNow() int {
+	return int(panelKnobValues(modelVideoCube.Key)[videoCubeChannelKnob] + 0.5)
+}
+
+// knobSet has CHAN stand at channel at, on the panel too if its model is there.
+func (r *videoChannelRack) knobSet(at int) {
+	*attractorParams[modelVideoCube.Key][videoCubeChannelKnob].Value = float32(at + 1)
+	setParamSlider(VideoCubeChannel, float64(at+1))
+	r.knob = r.knobNow()
+}
+
+// turn goes on to the channel asked for, if it can yet.
+func (r *videoChannelRack) turn() {
+	at := r.asked
+	if at == r.at || video.player.coming() {
 		return // one that is on its way has no picture to keep yet
 	}
 	r.kept[r.at] = r.leave()
@@ -227,7 +257,7 @@ func (r *videoChannelRack) forget() {
 		}
 		r.kept[i] = nil
 	}
-	r.at, r.started, r.faces = 0, false, VideoFaces{}
+	r.at, r.asked, r.knob, r.started, r.faces = 0, 0, 0, false, VideoFaces{}
 }
 
 // start puts something on each channel, with nothing on any.
@@ -280,9 +310,11 @@ func videoChannelOf(source string) *videoChannelKept {
 	return c
 }
 
-// linkText is what a link says of them, or "" where that is what they start with.
+// linkText is what a link says of them, or "" where that is what they start with or only
+// the one at the knobs has something.
 func (r *videoChannelRack) linkText() string {
-	if !VideoChannelled(videoCubeShows()) && !(r.colors() != nil && SourcePictured(style.gradientSource) == gradientSourceCamera) {
+	shown := VideoChannelled(videoCubeShows())
+	if !shown && !slices.ContainsFunc(r.kept[:], func(c *videoChannelKept) bool { return c != nil }) {
 		return ""
 	}
 	on := VideoChannelSources{}
@@ -299,7 +331,7 @@ func (r *videoChannelRack) linkText() string {
 			on[i] = VideoChannelPatternText(testpattern.Pattern(c.playing.at)) //nolint:gosec // one of a few
 		}
 	}
-	if r.at == 0 && on == VideoChannelsStart {
+	if shown && r.at == 0 && on == VideoChannelsStart {
 		return ""
 	}
 	return VideoChannelsText(r.at, on)
@@ -319,8 +351,8 @@ func (r *videoChannelRack) linked(text string) {
 	if !ok {
 		return
 	}
-	r.at, r.started = at, true
-	setParamSlider(VideoCubeChannel, float64(at+1))
+	r.at, r.asked, r.started = at, at, true
+	r.knobSet(at)
 	if p, test := VideoChannelPattern(on[at]); test {
 		video.bandChoose(videodeck.BandTest)
 		video.play(int(p))

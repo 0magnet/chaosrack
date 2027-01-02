@@ -211,7 +211,8 @@ func TestShatterGivesTheNextChannel(t *testing.T) {
 	if !slices.Equal(linked.Channels, f.Channels) {
 		t.Errorf("a link has %v for %v", linked.Channels, f.Channels)
 	}
-	if f.Follow(VideoSolid{}, false, false, false, turnIdentity, on); !f.Follow(VideoSolid{Shatter: 1}, false, false, false, turnIdentity, on) || f.Passed != 2 {
+	f.Follow(VideoSolid{}, false, false, false, turnIdentity, on)
+	if !f.Follow(VideoSolid{Shatter: 1}, false, false, false, turnIdentity, on) || f.Passed != 2 {
 		t.Error("with one channel on all the faces it is not that one that changes")
 	}
 }

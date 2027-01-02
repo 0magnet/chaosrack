@@ -74,7 +74,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 			r.mu.Unlock()
 		}()
 	}
-	channels := ""
+	video := map[string]string{}
 	for _, p := range parts {
 		if p == "" {
 			continue
@@ -103,15 +103,8 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 				continue
 			}
 			skipped = append(skipped, p+" (not X,Y,Z)")
-		case k == attractor.LinkVideoChannels:
-			channels = v
-		case k == attractor.LinkVideoPassed:
-			if n, nerr := strconv.Atoi(v); nerr == nil {
-				r.mu.Lock()
-				r.videoChannels.faces = attractor.VideoFacesAt(n)
-				r.mu.Unlock()
-				applied = append(applied, p)
-			}
+		case k == attractor.LinkVideoChannels, k == attractor.LinkVideoPassed:
+			video[k] = v
 		case k == attractor.LinkMixer:
 			r.linkMixerSet(v)
 			applied = append(applied, p)
@@ -174,10 +167,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 		return applied, skipped, nil, nil
 	}
 	applied = append(applied, r.linkCubeEyeSet(parts)...)
-	if r.linkChannelsSet(channels) {
-		applied = append(applied, attractor.LinkVideoChannels+"="+channels)
-		delete(defaults, attractor.VideoCubeChannel)
-	}
+	applied = append(applied, r.linkChannelsSet(video, defaults)...)
 	r.linkCustomSet(custom)
 	applied = append(applied, r.linkCellsSet(link, parts, merge)...)
 	if attractor.LinkPoseStill(link) {

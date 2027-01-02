@@ -37,18 +37,21 @@ const (
 	VideoCubeShatter = "videocube-shatter"
 )
 
-// The positions of VideoCubeFaces, and what the channels that stand free are.
+// The positions of VideoCubeFaces.
 const (
 	VideoCubeSame     = iota // the picture on each face
 	VideoCubeCameras         // a camera behind each, all of them on the model inside
 	VideoCubeWindow          // the model inside where it would be seen through them
 	VideoCubeChannels        // a channel of the Video bay on each
 	videoCubeHeld            // VideoCubeWindow as it was seen from where the knob was turned to it
-	VideoCubeFree            // the channels with no solid, whatever VideoCubeFaces is at
 )
 
+// VideoCubeFree is what VideoCubeShows has for the channels with no solid, whatever
+// VideoCubeFaces is at. It is no position of it.
+const VideoCubeFree = 16
+
 // VideoChannelled reports whether shows is of a channel for each face.
-func VideoChannelled(shows int) bool { return shows >= VideoCubeChannels }
+func VideoChannelled(shows int) bool { return shows == VideoCubeChannels || shows == VideoCubeFree }
 
 // VideoChannels is how many the Video bay has: one for each face of the solid with the most.
 const VideoChannels = 20

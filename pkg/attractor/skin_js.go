@@ -86,8 +86,11 @@ func skinMeshInputs(mode string) skinMeshKey {
 	switch {
 	case mode == modelVideoCube.Key:
 		k.solid = videoSolidNow()
-		if k.shows = videoCubeShows(); k.shows == VideoCubeWindow || k.shows == VideoCubeFree {
+		switch k.shows = videoCubeShows(); k.shows {
+		case VideoCubeWindow:
 			k.turn = insides.outer()
+		case VideoCubeFree:
+			k.turn = viewTurn()
 		}
 		k.aspect = 1
 		if w, h := cam.size(); h > 0 {
