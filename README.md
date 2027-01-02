@@ -75,6 +75,7 @@ All four come from the same Go code. The program also [draws pictures and videos
 - [MIDI files and the drums](docs/midi.md), and [control over OSC](docs/osc.md).
 - <a name="recording"></a>[Recording and rendering](docs/recording.md), [live video out](docs/video-out.md) and [streaming to Twitch](docs/stream.md).
 - <a name="synesthesia-scenes"></a>[Shaders and Synesthesia scenes](docs/shaders.md), [your own scenes in Go](docs/scenes.md), and <a name="camera"></a>[the camera](docs/camera.md).
+- [A model on another model](docs/models-inside.md): a globe on the faces of a cube, seemingly inside it, or with a station in its lines. It says which knob turns what.
 - <a name="fvf--harmonic-wobbulator"></a>[The FVF Harmonic Wobbulator](docs/fvf.md), a machine from 1984, now an effect on the rack's own sound.
 
 **Run it and change it**

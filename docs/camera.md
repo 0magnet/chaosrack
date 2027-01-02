@@ -180,6 +180,8 @@ Firefox does not. On an https page only https stations are there.
 
 ## A model as the picture
 
+[A model on another model](models-inside.md) says step by step how to set one up.
+
 MODEL on the Inside module, beside Measure, puts a second model where a station
 or a video would be. It is drawn out of sight, 640 by 480, and all that takes the
 picture takes it: the monitor, the Video model's plane, the Rutt-Etra, KEY and the
