@@ -213,7 +213,7 @@ func TurnOf(angles [3]float64) Turn {
 }
 
 // InsideContains reports whether model shows the bay's picture on something that turns:
-// the Video plane unless it fills the screen, the Video Cube, and the Rutt-Etra scanning it.
+// the Video plane unless it fills the screen, the Video Solids, and the Rutt-Etra scanning it.
 func InsideContains(model string, filled bool, knob func(id string) float64) bool {
 	switch model {
 	case modelVideo.Key:

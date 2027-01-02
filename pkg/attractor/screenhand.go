@@ -83,14 +83,14 @@ func insideRim(x, y, w, h float64) bool {
 // TVHand is a drag on the Video bay's screen, which has the model inside.
 type TVHand struct {
 	hand InsideHand
-	face int        // whose camera it is on, with the Video Cube's six there
+	face int        // whose camera it is on, with those of the Video Solids there
 	box  [4]float64 // that one's part of the screen, or the whole picture
 	from [2]float64
 }
 
 // Begin starts one at x, y of a screen wide by high, and reports whether the picture is
-// there. shows is what the Video Cube has on its faces.
-func (t *TVHand) Begin(v InsideView, shows int, x, y, wide, high float64) bool {
+// there. shows is what the Video Solids have on the faces, which are s's.
+func (t *TVHand) Begin(v InsideView, shows int, s VideoSolid, x, y, wide, high float64) bool {
 	k := min(wide/InsideWide, high/InsideHigh)
 	w, h := k*InsideWide, k*InsideHigh
 	t.box = [4]float64{(wide - w) / 2, (high - h) / 2, w, h}
@@ -99,9 +99,13 @@ func (t *TVHand) Begin(v InsideView, shows int, x, y, wide, high float64) bool {
 		return false
 	}
 	if shows == VideoCubeCameras {
-		column, row := int(u/w*3), int(n/h*2)
-		t.face = row*3 + column
-		t.box = [4]float64{t.box[0] + float64(column)*w/3, t.box[1] + float64(row)*h/2, w / 3, h / 2}
+		sheet := s.Sheet()
+		across, down := float64(sheet.Columns), float64(sheet.Rows)
+		column, row := math.Floor(u/w*across), math.Floor(n/h*down)
+		if t.face = int(row)*sheet.Columns + int(column); t.face >= s.Faces() {
+			return false
+		}
+		t.box = [4]float64{t.box[0] + column*w/across, t.box[1] + row*h/down, w / across, h / down}
 	}
 	t.from = [2]float64{x - t.box[0], y - t.box[1]}
 	t.hand.Begin(v, t.from[0], t.from[1], t.box[2], t.box[3])
@@ -109,21 +113,23 @@ func (t *TVHand) Begin(v InsideView, shows int, x, y, wide, high float64) bool {
 }
 
 // Turned is the X, Y and Z that the Inside module's knobs have with it at x, y.
-func (t *TVHand) Turned(v InsideView, model string, outer Turn, shows int, x, y float64) [3]float64 {
+func (t *TVHand) Turned(v InsideView, model string, outer Turn, shows int, s VideoSolid, x, y float64) [3]float64 {
 	x, y = x-t.box[0], y-t.box[1]
 	if !t.hand.roll {
 		x, y = t.from[0]+(x-t.from[0])*screenHandGain, t.from[1]+(y-t.from[1])*screenHandGain
 	}
-	return t.hand.turnedBy(v, model, outer, tvSight(shows, t.face, outer), x, y)
+	return t.hand.turnedBy(v, model, outer, tvSight(shows, s, t.face, outer), x, y)
 }
 
 // tvSight is how the picture has what is in it turned.
-func tvSight(shows, face int, outer Turn) Turn {
+func tvSight(shows int, s VideoSolid, face int, outer Turn) Turn {
 	switch shows {
-	case VideoCubeWindow:
+	case VideoCubeWindow, VideoCubeFree:
 		return outer
 	case VideoCubeCameras:
-		return VideoCubeSight(face)
+		if face < s.Faces() {
+			return s.Sight(face)
+		}
 	}
 	return TurnOf([3]float64{})
 }

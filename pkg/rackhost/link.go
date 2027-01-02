@@ -105,6 +105,13 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 			skipped = append(skipped, p+" (not X,Y,Z)")
 		case k == attractor.LinkVideoChannels:
 			channels = v
+		case k == attractor.LinkVideoPassed:
+			if n, nerr := strconv.Atoi(v); nerr == nil {
+				r.mu.Lock()
+				r.videoChannels.faces = attractor.VideoFacesAt(n)
+				r.mu.Unlock()
+				applied = append(applied, p)
+			}
 		case k == attractor.LinkMixer:
 			r.linkMixerSet(v)
 			applied = append(applied, p)

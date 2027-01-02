@@ -38,10 +38,10 @@ func TestTheVideoCubeInTheWindow(t *testing.T) {
 		f := r.videoIn.inside.shown
 		r.mu.Unlock()
 		for face := range attractor.VideoCubeSides {
-			column, row := attractor.VideoCubeTile(face)
+			part := attractor.VideoSolid{}.Sheet().Tile(face, f.W, f.H)
 			lit := 0
-			for y := row * f.H / 2; y < (row+1)*f.H/2; y++ {
-				for x := column * f.W / 3; x < (column+1)*f.W/3; x++ {
+			for y := part.Min.Y; y < part.Max.Y; y++ {
+				for x := part.Min.X; x < part.Max.X; x++ {
 					if i := 4 * (y*f.W + x); max(f.Pix[i], f.Pix[i+1], f.Pix[i+2]) > 60 {
 						lit++
 					}

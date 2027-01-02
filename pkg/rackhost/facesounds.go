@@ -6,16 +6,16 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
-// The sound of the Video Cube's faces on this rack (attractor/videocubesound.go).
+// The sound of the Video Solids' faces on this rack (attractor/videocubesound.go).
 
 // faceSounds is every channel of the Video bay by its face. The sound's lock guards it.
 type faceSounds struct {
 	on   bool
-	live int // the channel at the knobs
-	want [attractor.VideoCubeSides]attractor.FaceSound
-	at   [attractor.VideoCubeSides]attractor.FaceSound // as of the last sample
+	live int                                          // the channel at the knobs
+	want [attractor.VideoChannels]attractor.FaceSound // by channel
+	at   [attractor.VideoChannels]attractor.FaceSound // as of the last sample
 	// banks are the kept channels', two each, or nil.
-	banks [attractor.VideoCubeSides][]*songBank
+	banks [attractor.VideoChannels][]*songBank
 	bus   songBank // all of them together, which is on the air
 }
 
@@ -29,8 +29,8 @@ func (r *Rack) faceSoundsFollow() {
 	}
 	want := attractor.VideoChannelSound(color)
 	if on {
-		want = attractor.VideoCubeSound(r.number(attractor.VideoCubeOpen), attractor.Turn(poseOf(r.viewAngle)),
-			r.number(attractor.VideoCubeFocus), r.number(attractor.VideoCubeWidth))
+		want = v.faces.Heard(attractor.VideoSolidOf(r.number).Sound(attractor.Turn(poseOf(r.viewAngle)),
+			r.number(attractor.VideoCubeFocus), r.number(attractor.VideoCubeWidth)))
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()

@@ -27,7 +27,7 @@ func TestTheChannelsAreHeardByTheirFaces(t *testing.T) {
 	f.on = true
 	f.banks[1] = []*songBank{&other}
 	air := func(front, right attractor.FaceSound) (l, rt float64) {
-		f.want = [attractor.VideoCubeSides]attractor.FaceSound{front, right}
+		f.want = [attractor.VideoChannels]attractor.FaceSound{front, right}
 		const n = 480
 		for range 2 { // the first glides there
 			if !s.airTake(n) || s.air != &f.bus {

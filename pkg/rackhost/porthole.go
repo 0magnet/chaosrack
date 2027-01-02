@@ -93,8 +93,8 @@ func (r *Rack) backNegative() bool { return r.value("back-negative-sw") == "1" }
 
 // kept is m, the model inside just drawn, with what is left of its lines before. masked is
 // that m is where they are, for g's video to be seen there. Called with r.mu held.
-func (n *insideFeed) kept(m *image.RGBA, g *rasterview.Gradient, masked bool, shows int, keep float64) *image.RGBA {
-	of := fmt.Sprint(n.model, shows)
+func (n *insideFeed) kept(m *image.RGBA, g *rasterview.Gradient, masked bool, shows int, s attractor.VideoSolid, keep float64) *image.RGBA {
+	of := fmt.Sprint(n.model, shows, s.Kind)
 	if !masked {
 		if u := n.under; u != nil && n.underOf == of && u.Rect == m.Rect && keep > 0 {
 			for i := 0; i < len(m.Pix); i += 4 {
@@ -118,14 +118,8 @@ func (n *insideFeed) kept(m *image.RGBA, g *rasterview.Gradient, masked bool, sh
 		g.PortholeDraw(out, m, m.Rect)
 		return out
 	}
-	for face := range attractor.VideoCubeSides {
-		g.PortholeDraw(out, m, insideTile(m.Rect, face))
+	for face := range s.Faces() {
+		g.PortholeDraw(out, m, s.Sheet().Tile(face, m.Rect.Dx(), m.Rect.Dy()))
 	}
 	return out
-}
-
-// insideTile is the part of a picture that the Video Cube's camera face has.
-func insideTile(all image.Rectangle, face int) image.Rectangle {
-	column, row := attractor.VideoCubeTile(face)
-	return image.Rect(column*all.Max.X/3, row*all.Max.Y/2, (column+1)*all.Max.X/3, (row+1)*all.Max.Y/2)
 }

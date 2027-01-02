@@ -13,12 +13,13 @@ type VideoCubeEye struct {
 	turn Turn
 }
 
-// Turn is how the cube is seen from there. now is how it is seen.
+// Turn is how the solid is seen from there. now is how it is seen, as the channels that
+// stand free always are.
 func (e *VideoCubeEye) Turn(model string, knob func(id string) float64, now Turn) Turn {
 	if model != VideoCubeModel {
 		return now
 	}
-	if knobInt(knob(VideoCubeFaces)) != videoCubeHeld {
+	if knobInt(knob(VideoCubeFaces)) != videoCubeHeld || knobInt(knob(VideoCubeSolid)) >= VideoSolidRow {
 		e.held = false
 		return now
 	}

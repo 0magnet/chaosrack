@@ -241,11 +241,14 @@ func (pe *permalinkState) serializeState() string {
 		b.WriteString("&" + LinkInsideOpening + "=1")
 	}
 	insides.own.linkWrite(&b)
-	if s := insides.eye.LinkText(videoCubeFacesAt); s != "" && run.selectedMode == VideoCubeModel {
+	if s := insides.eye.LinkText(videoCubeKnob); s != "" && run.selectedMode == VideoCubeModel {
 		b.WriteString("&" + LinkCubeEye + "=" + s)
 	}
 	if s := videoChannels.linkText(); s != "" {
 		b.WriteString("&" + LinkVideoChannels + "=" + s)
+	}
+	if s := videoChannels.linkPassed(); s != "" {
+		b.WriteString("&" + LinkVideoPassed + "=" + s)
 	}
 
 	if run.selectedMode == "bifurcation" {
@@ -792,6 +795,9 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			eyeVal = val
 		case key == LinkVideoChannels:
 			channelsVal = val
+		case key == LinkVideoPassed:
+			n, _ := strconv.Atoi(val) //nolint:errcheck // 0 where it is no number
+			videoChannels.faces = VideoFacesAt(n)
 		case key == "drag":
 			dragVal = val
 		case key == LinkOpening, key == LinkInsideOpening:

@@ -154,11 +154,11 @@ It moves only as the model itself does, as these knobs and their routes on the M
 The bay's SOURCE on MODEL has the same models on TUNE, and KIND picks their category.
 The Spectrogram, the Recurrence Plot, the RTA and the Transfer Function are there as flat pictures of the rack's sound, seen straight on: at SIZE 100 the first fills the picture to its edges, time across and pitch up.
 The Colors module colors the model inside, as it would by itself, while the Video model shows it, and while the Rutt-Etra does with its COLOR on model. SRC and MAP then follow that model until they are turned.
-SRC on VIDEO colors it by the picture of the next of the six channels that has one on, and that channel is heard.
+SRC on VIDEO colors it by the picture of the next of the twenty channels that has one on, and that channel is heard.
 Put the globe on channel 1, turn CHAN to 2, put a station or a test picture on, and turn CHAN back to 1.
 The picture stands still behind the model, whose lines are what it is seen through. On WRAP it is over the model's front, turns with it and is on all the faces the same.
 With TRAIL's + or PERSIST's M on the lines are kept, and as the model turns they open a porthole on the video, which plays on all over it.
-PERIOD is then the size of the picture: below 1 it is larger, above 1 smaller and repeated. SHIFT moves it sideways. The edges of the Video Cube keep a color of their own.
+PERIOD is then the size of the picture: below 1 it is larger, above 1 smaller and repeated. SHIFT moves it sideways. The edges of the Video Solids keep a color of their own.
 With nothing on the other channels the model has the colors it opens with. It has those too with any other model on the screen, with COLOR on lines, and in a grid of several views. What is behind it is always black.
 MAP colors the flat pictures by level, with FREQ, SHIFT and REV, and what is on them already too. SRC does not change them. The spectrogram opens on heat, and the others are in one color until MAP is on a colormap.
 The Rutt-Etra lifts its lines by the level itself, so the relief is the same on every MAP. Each point has the loudest level in its part of the picture, and on the spectrogram it keeps its height all the way across.

@@ -77,7 +77,7 @@ func (s *screenHand) takes(r *Rack, x, y float64, kind string) bool {
 		}
 		*s = screenHand{item: i, turns: turns, tv: c.kind == canvasModule}
 		if s.tv {
-			s.held = s.tvHand.Begin(r.insideHandView(), r.insideShows(), x-it.X, y-it.Y, it.W, it.H)
+			s.held = s.tvHand.Begin(r.insideHandView(), r.insideShows(), attractor.VideoSolidOf(r.number), x-it.X, y-it.Y, it.W, it.H)
 			return s.held
 		}
 		size := image.Pt(r.sceneWide, r.sceneHigh)
@@ -88,11 +88,17 @@ func (s *screenHand) takes(r *Rack, x, y float64, kind string) bool {
 		p := rec.part(size)
 		part := [4]float64{float64(p.Min.X), float64(p.Min.Y), float64(p.Dx()), float64(p.Dy())}
 		sx, sy, ok := s.monitor.Begin(x-it.X, y-it.Y, it.W, it.H, part, [2]float64{float64(size.X), float64(size.Y)})
-		if ok && turns == attractor.ScreenTurnsInside {
-			s.inside.Begin(r.insideHandView(), sx, sy, float64(size.X), float64(size.Y))
+		if !ok {
+			return false
 		}
-		s.held = ok
-		return ok
+		press, on := r.videoChannelPressed(size.X, size.Y, sx, sy)
+		if turns == attractor.ScreenTurnsInside {
+			if s.inside.Begin(r.insideHandView(), sx, sy, float64(size.X), float64(size.Y)); on {
+				s.inside.Onto(press)
+			}
+		}
+		s.held = true
+		return true
 	}
 	return false
 }
@@ -112,7 +118,7 @@ func (s *screenHand) act(r *Rack, x, y float64, kind string) {
 	it, view, outer := r.pic.Items[s.item], r.insideHandView(), r.insideOuter()
 	var deg [3]float64
 	if s.tv {
-		deg = s.tvHand.Turned(view, n.model, outer, r.insideShows(), x-it.X, y-it.Y)
+		deg = s.tvHand.Turned(view, n.model, outer, r.insideShows(), attractor.VideoSolidOf(r.number), x-it.X, y-it.Y)
 	} else {
 		sx, sy := s.monitor.Moved(x-it.X, y-it.Y)
 		deg = s.inside.Turned(view, n.model, outer, sx, sy)
@@ -140,7 +146,7 @@ func (s *screenHand) modelAct(r *Rack, x, y float64, kind string) {
 	}
 }
 
-// insideShows is what the Video Cube has on its faces. Called with r.mu held.
+// insideShows is what the Video Solids have on the faces. Called with r.mu held.
 func (r *Rack) insideShows() int {
 	return attractor.VideoCubeShows(r.model(), r.videoIn.inside.on, r.number)
 }

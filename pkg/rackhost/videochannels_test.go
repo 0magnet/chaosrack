@@ -41,10 +41,10 @@ func TestTheVideoChannels(t *testing.T) {
 	sheet := r.videoChannels.sheet
 	r.mu.Unlock()
 	for face := range on {
-		column, row := attractor.VideoCubeTile(face)
+		part := attractor.VideoSolid{}.Sheet().Tile(face, sheet.W, sheet.H)
 		lit := 0
-		for y := row * videoChannelSide; y < (row+1)*videoChannelSide; y++ {
-			for x := column * videoChannelSide; x < (column+1)*videoChannelSide; x++ {
+		for y := part.Min.Y; y < part.Max.Y; y++ {
+			for x := part.Min.X; x < part.Max.X; x++ {
 				if i := 4 * (y*sheet.W + x); max(sheet.Pix[i], sheet.Pix[i+1], sheet.Pix[i+2]) > 60 {
 					lit++
 				}

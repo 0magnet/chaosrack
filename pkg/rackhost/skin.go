@@ -79,7 +79,7 @@ func (r *Rack) shaderSkin(key string, shd *sceneframe.Shader, recording bool, fi
 	return nil, bd, err
 }
 
-// skinCamera is the frame SKIN's camera has for model key. The Video Cube has the test
+// skinCamera is the frame SKIN's camera has for model key. The Video Solids have the test
 // picture where there is none.
 func (r *Rack) skinCamera(key string) *videoin.Frame {
 	if key != attractor.VideoCubeModel {
@@ -93,7 +93,7 @@ func (r *Rack) skinCamera(key string) *videoin.Frame {
 	return r.camPicture()
 }
 
-// videoCubeWorn is skin and the lines fig of model key turned by angles: the Video Cube
+// videoCubeWorn is skin and the lines fig of model key turned by angles: the Video Solids
 // has the camera on, whatever SKIN has, and hides the edges behind it.
 func (r *Rack) videoCubeWorn(key, skin string, fig attractor.Figure, angles [3]float64) (string, attractor.Figure) {
 	if key != attractor.VideoCubeModel {

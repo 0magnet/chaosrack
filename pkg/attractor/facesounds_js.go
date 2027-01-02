@@ -4,18 +4,19 @@ package attractor
 
 import (
 	"math"
+	"slices"
 	"syscall/js"
 )
 
-// The sound of the Video Cube's faces on the page (videocubesound.go): every channel goes
+// The sound of the Video Solids' faces on the page (videocubesound.go): every channel goes
 // through a level and a place of its own to one node, which is on the air as the video at
 // the knobs is without it.
 
 type faceSoundRack struct {
 	on    bool
 	bus   js.Value
-	ways  [VideoCubeSides]faceSoundWay
-	nodes [VideoCubeSides]js.Value // what plays into each
+	ways  [VideoChannels]faceSoundWay // by channel, made as they are first heard
+	nodes [VideoChannels]js.Value     // what plays into each
 }
 
 // faceSoundWay is a face's level and place, and where they were last put.
@@ -33,7 +34,7 @@ var faceSoundUnplug = videoJS("from, to", `try { from.disconnect(to); } catch (e
 
 // players are the channels' players that have a sound the page may take: of every face, or
 // of the channel whose picture colors the model inside.
-func (f *faceSoundRack) players() (out [VideoCubeSides]*videoPlayer, heard bool) {
+func (f *faceSoundRack) players() (out [VideoChannels]*videoPlayer, heard bool) {
 	faces, color := VideoCubeHears(run.selectedMode, videoCubeKnob), videoChannels.coloring()
 	if !faces && color < 0 || !video.face.Truthy() || !checkedOn(videoSound) || !rackPowered() || radio.airing() {
 		return out, false
@@ -52,7 +53,7 @@ func (f *faceSoundRack) players() (out [VideoCubeSides]*videoPlayer, heard bool)
 		case c != nil:
 			p = &c.player
 		}
-		if p != nil && p.sounds() {
+		if p != nil && p.sounds() && videoChannels.faces.Shown(i) {
 			out[i], heard = p, true
 		}
 	}
@@ -74,7 +75,7 @@ func (f *faceSoundRack) follow() {
 		return
 	}
 	if !f.bus.Truthy() {
-		f.make(ctx)
+		f.bus = ctx.Call("createGain")
 	}
 	if !f.on || !aud.video { // the last one closes what was on, so it is first
 		if !aud.video {
@@ -87,7 +88,7 @@ func (f *faceSoundRack) follow() {
 	knob := videoCubeKnob
 	sounds := VideoChannelSound(videoChannels.coloring())
 	if VideoCubeHears(run.selectedMode, knob) {
-		sounds = VideoCubeSound(knob(VideoCubeOpen), viewTurn(), knob(VideoCubeFocus), knob(VideoCubeWidth))
+		sounds = videoChannels.faces.Heard(videoSolidNow().Sound(viewTurn(), knob(VideoCubeFocus), knob(VideoCubeWidth)))
 	}
 	now := ctx.Get("currentTime").Float()
 	for i, p := range players {
@@ -97,6 +98,12 @@ func (f *faceSoundRack) follow() {
 			node = p.node
 		}
 		w := &f.ways[i]
+		if !w.level.Truthy() {
+			if p == nil {
+				continue
+			}
+			w.make(ctx, f.bus)
+		}
 		if !node.Equal(f.nodes[i]) {
 			if f.nodes[i].Truthy() {
 				faceSoundUnplug(f.nodes[i], w.level)
@@ -117,15 +124,11 @@ func (f *faceSoundRack) follow() {
 	}
 }
 
-func (f *faceSoundRack) make(ctx js.Value) {
-	f.bus = ctx.Call("createGain")
-	for i := range f.ways {
-		w := &f.ways[i]
-		w.level, w.pan = ctx.Call("createGain"), ctx.Call("createStereoPanner")
-		w.level.Get("gain").Set("value", 0)
-		w.level.Call("connect", w.pan)
-		w.pan.Call("connect", f.bus)
-	}
+func (w *faceSoundWay) make(ctx, bus js.Value) {
+	w.level, w.pan = ctx.Call("createGain"), ctx.Call("createStereoPanner")
+	w.level.Get("gain").Set("value", 0)
+	w.level.Call("connect", w.pan)
+	w.pan.Call("connect", bus)
 }
 
 func (f *faceSoundRack) unplug() {
@@ -153,12 +156,31 @@ func (f *faceSoundRack) leave() {
 	video.soundSync()
 }
 
-// videoCubeKnob is where knob id of the Video Cube stands now, routes and all.
+// videoCubeKnob is where knob id of the Video Solids stands now, routes and all.
 func videoCubeKnob(id string) float64 {
-	for i, p := range attractorParams[modelVideoCube.Key] {
+	for i, p := range videoSolidKnobs {
 		if p.ID == id {
-			return panelKnobValues(modelVideoCube.Key)[i]
+			return videoSolidRoutes.values()[i]
 		}
 	}
 	return 0
+}
+
+// videoSolidRouted is where the model's knobs stand with what the Mod matrix adds, which
+// the knobs themselves have only while the edges are drawn.
+type videoSolidRouted struct {
+	knobs, routed []float64
+	at            float64 // the frame it is of
+}
+
+var videoSolidRoutes videoSolidRouted
+
+func (v *videoSolidRouted) values() []float64 {
+	now := panelKnobValues(modelVideoCube.Key)
+	if v.at != frameNowMs || !slices.Equal(now, v.knobs) && !slices.Equal(now, v.routed) {
+		saved := pmod.collectAudioModulation(modelVideoCube.Key)
+		v.knobs, v.routed, v.at = now, panelKnobValues(modelVideoCube.Key), frameNowMs
+		restoreAudioModulation(saved)
+	}
+	return v.routed
 }

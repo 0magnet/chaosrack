@@ -4,6 +4,7 @@ package attractor
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"syscall/js"
 
@@ -40,14 +41,21 @@ type videoChannelRack struct {
 	at      int  // the one at the knobs, from 0
 	started bool // they had something put on, or a link said what
 	kept    [VideoChannels]*videoChannelKept
-	canvas  js.Value // the six side by side, and its context
+	faces   VideoFaces // which of them each face has
+	canvas  js.Value   // the faces' pictures side by side as sheet has them, and its context
 	ctx     js.Value
+	sheet   VideoSheet
 	texture js.Value
-	unseen  js.Value // has the elements of the kept, which pause outside the page
+	shots   [VideoChannels]videoChannelShot // what picture gave out
+	unseen  js.Value                        // has the elements of the kept, which pause outside the page
 	madeAt  float64
-	// color is the picture that colors the model inside, of the frame colorAt.
-	color   js.Value
-	colorAt float64
+}
+
+// videoChannelShot is a channel's picture as a texture, of the frame at, and when it was
+// last asked for.
+type videoChannelShot struct {
+	texture    js.Value
+	at, wanted float64
 }
 
 var videoChannels videoChannelRack
@@ -55,14 +63,53 @@ var videoChannels videoChannelRack
 // videoCubeChannelKnob is the place of VideoCubeChannel among the model's knobs.
 const videoCubeChannelKnob = 2
 
-// follow has the bay be of the channel that the Video Cube's knob stands at.
+// follow has the bay be of the channel that the Video Solids' CHAN stands at.
 func (r *videoChannelRack) follow() {
 	if run.selectedMode != modelVideoCube.Key || !video.face.Truthy() || !rackPowered() {
 		return
 	}
-	if !r.started && videoCubeShows() == VideoCubeChannels {
+	shows := videoCubeShows()
+	if !r.started && VideoChannelled(shows) {
 		r.start()
 	}
+	r.choose()
+	if r.faces.Follow(videoSolidNow(), videoCubeKnob(VideoCubeEndless) >= 0.5, pictures.keyed(), VideoChannelled(shows), viewTurn(), r.on) {
+		if next := VideoChannelNext(r.at, r.on); next >= 0 {
+			setParamSlider(VideoCubeChannel, float64(next+1))
+			r.choose()
+		}
+	}
+}
+
+// on reports whether channel at has something on.
+func (r *videoChannelRack) on(at int) bool {
+	return r.kept[at] != nil || at == r.at && video.playing.band != ""
+}
+
+// videoSolidNow is the solid as the model's knobs have it, routes and all.
+func videoSolidNow() VideoSolid { return videoSolidAt(videoSolidRoutes.values()) }
+
+// pressed has the channel that stands free at a page's x, y be the one at the knobs, and
+// is where it was pressed, if there is one.
+func (r *videoChannelRack) pressed(x, y float64) (press VideoPressed, on bool) {
+	if run.selectedMode != modelVideoCube.Key || videoCubeShows() != VideoCubeFree || !rackPowered() {
+		return press, false
+	}
+	cx, cy, w, h, ok := canvasPoint(x, y)
+	if !ok {
+		return press, false
+	}
+	press, on = videoSolidNow().Pressed(viewTurn(), measureProject(float64(w), float64(h)), float64(cx), float64(cy))
+	if !on || press.Face >= len(r.faces.Channels) {
+		return press, false
+	}
+	setParamSlider(VideoCubeChannel, float64(r.faces.Channels[press.Face]+1))
+	r.choose()
+	return press, true
+}
+
+// choose has the bay be of the channel at CHAN.
+func (r *videoChannelRack) choose() {
 	at := int(panelKnobValues(modelVideoCube.Key)[videoCubeChannelKnob]+0.5) - 1
 	if at == r.at || at < 0 || at >= VideoChannels || video.player.coming() {
 		return // one that is on its way has no picture to keep yet
@@ -180,7 +227,7 @@ func (r *videoChannelRack) forget() {
 		}
 		r.kept[i] = nil
 	}
-	r.at, r.started = 0, false
+	r.at, r.started, r.faces = 0, false, VideoFaces{}
 }
 
 // start puts something on each channel, with nothing on any.
@@ -235,7 +282,7 @@ func videoChannelOf(source string) *videoChannelKept {
 
 // linkText is what a link says of them, or "" where that is what they start with.
 func (r *videoChannelRack) linkText() string {
-	if videoCubeShows() != VideoCubeChannels && !(r.colors() != nil && SourcePictured(style.gradientSource) == gradientSourceCamera) {
+	if !VideoChannelled(videoCubeShows()) && !(r.colors() != nil && SourcePictured(style.gradientSource) == gradientSourceCamera) {
 		return ""
 	}
 	on := VideoChannelSources{}
@@ -256,6 +303,14 @@ func (r *videoChannelRack) linkText() string {
 		return ""
 	}
 	return VideoChannelsText(r.at, on)
+}
+
+// linkPassed is what a link says of their faces, or "" with each at its own.
+func (r *videoChannelRack) linkPassed() string {
+	if n := r.faces.Linked(r.on); n > 0 && VideoChannelled(videoCubeShows()) {
+		return strconv.Itoa(n)
+	}
+	return ""
 }
 
 // linked puts on what a link says.
@@ -306,16 +361,8 @@ func (r *videoChannelRack) colorBind() (wide, high int) {
 	if c == nil {
 		return 0, 0
 	}
-	size := videoChannelSize(c.media)
-	if wide, high = size.Index(0).Int(), size.Index(1).Int(); wide == 0 || high == 0 {
-		return 0, 0
-	}
 	gl.Call("activeTexture", glctx.Types.Texture0.Int()+camUnit)
-	canvasTextureBind(&r.color)
-	if r.colorAt != frameNowMs {
-		r.colorAt = frameNowMs
-		webcamUpload(gl, c.media, true)
-	}
+	_, wide, high = r.picture(slices.Index(r.kept[:], c))
 	gl.Call("activeTexture", glctx.Types.Texture0)
 	return wide, high
 }
@@ -342,7 +389,41 @@ func tracePicture(wide, high int, wraps bool) {
 // videoChannelSize is how large a picture is now, 0 by 0 until it has come.
 var videoChannelSize = videoJS("media", "return [media.videoWidth || media.naturalWidth || (media.tagName === 'VIDEO' ? 0 : media.width) || 0, media.videoHeight || media.naturalHeight || (media.tagName === 'VIDEO' ? 0 : media.height) || 0]")
 
-// drawn is the six pictures side by side as a texture, each on its face's part.
+// media is the picture of channel at now, whatever is at the knobs, or undefined.
+func (r *videoChannelRack) media(at int) js.Value {
+	switch {
+	case at < 0 || at >= VideoChannels:
+	case at == r.at && cam.ready():
+		insides.wantedAt = frameNowMs
+		return pictures.of(&cam)
+	case r.kept[at] != nil:
+		return r.kept[at].media
+	}
+	return js.Undefined()
+}
+
+// picture is that as a texture, bound to the active unit, with its size, or 0 by 0 for a
+// channel with none yet. What is asked for is drawn on for as long as it is.
+func (r *videoChannelRack) picture(at int) (texture js.Value, wide, high int) {
+	media := r.media(at)
+	if !media.Truthy() {
+		return js.Undefined(), 0, 0
+	}
+	shot := &r.shots[at]
+	shot.wanted = frameNowMs
+	size := videoChannelSize(media)
+	if wide, high = size.Index(0).Int(), size.Index(1).Int(); wide == 0 || high == 0 {
+		return js.Undefined(), 0, 0
+	}
+	canvasTextureBind(&shot.texture)
+	if shot.at != frameNowMs {
+		shot.at = frameNowMs
+		webcamUpload(glctx.GL, media, true)
+	}
+	return shot.texture, wide, high
+}
+
+// drawn is the faces' pictures side by side as a texture, each on its part.
 func (r *videoChannelRack) drawn() js.Value {
 	if r.madeAt == frameNowMs && r.texture.Truthy() {
 		glctx.GL.Call("bindTexture", glctx.Types.Texture2D, r.texture)
@@ -351,23 +432,21 @@ func (r *videoChannelRack) drawn() js.Value {
 	r.madeAt = frameNowMs
 	if !r.canvas.Truthy() {
 		r.canvas = dom.Doc.Call("createElement", "canvas")
-		r.canvas.Set("width", videoChannelSide*3)
-		r.canvas.Set("height", videoChannelSide*2)
 		r.ctx = r.canvas.Call("getContext", "2d", map[string]any{"alpha": false})
 	}
-	r.ctx.Call("fillRect", 0, 0, videoChannelSide*3, videoChannelSide*2)
-	for i, c := range r.kept {
-		media := js.Undefined()
-		switch {
-		case i == r.at && cam.ready():
-			media = pictures.of(&cam)
-			insides.wantedAt = frameNowMs
-		case c != nil:
-			media = c.media
-		}
-		if media.Truthy() {
-			column, row := VideoCubeTile(i)
-			videoChannelPaint(r.ctx, media, column*videoChannelSide, row*videoChannelSide, videoChannelSide)
+	s := videoSolidNow()
+	sheet := s.Sheet()
+	wide, high := sheet.Columns*sheet.Wide, sheet.Rows*sheet.High
+	if r.sheet != sheet {
+		r.sheet = sheet
+		r.canvas.Set("width", wide)
+		r.canvas.Set("height", high)
+	}
+	r.ctx.Call("fillRect", 0, 0, wide, high)
+	for face := range min(s.Faces(), len(r.faces.Channels)) {
+		if media := r.media(r.faces.Channels[face]); media.Truthy() {
+			at := sheet.Tile(face, wide, high)
+			videoChannelPaint(r.ctx, media, at.Min.X, at.Min.Y, sheet.Wide, sheet.High, s.Free())
 		}
 	}
 	canvasTextureBind(&r.texture)
@@ -375,28 +454,33 @@ func (r *videoChannelRack) drawn() js.Value {
 	return r.texture
 }
 
-// videoChannelSide is how many pixels across a face's part is.
-const videoChannelSide = 512
-
-// videoChannelPaint draws the middle of media in a square of the canvas: a face is one.
-var videoChannelPaint = videoJS("ctx, media, x, y, side", `
+// videoChannelPaint draws the middle of media over a part of the canvas, or with whole set
+// all of it within.
+var videoChannelPaint = videoJS("ctx, media, x, y, wide, high, whole", `
 const w = media.videoWidth || media.naturalWidth || media.width, h = media.videoHeight || media.naturalHeight || media.height;
 if (!w || !h) return;
-const s = Math.min(w, h);
-try { ctx.drawImage(media, (w - s) / 2, (h - s) / 2, s, s, x, y, side, side); } catch (e) {}`)
+try {
+	if (whole) {
+		const k = Math.min(wide / w, high / h);
+		ctx.drawImage(media, x + (wide - w * k) / 2, y + (high - h * k) / 2, w * k, h * k);
+		return;
+	}
+	const k = Math.min(w / wide, h / high);
+	ctx.drawImage(media, (w - wide * k) / 2, (h - high * k) / 2, wide * k, high * k, x, y, wide, high);
+} catch (e) {}`)
 
 // advance draws the models inside of the channels that are not at the knobs, for as long
-// as their pictures are on the faces.
+// as their pictures are on a face or asked for.
 func (r *videoChannelRack) advance() {
 	if !gpu.ready {
 		return
 	}
-	faces, color := videoCubeShows() == VideoCubeChannels, (*videoChannelKept)(nil)
+	faces, color := VideoChannelled(videoCubeShows()), (*videoChannelKept)(nil)
 	if SourcePictured(style.gradientSource) == gradientSourceCamera && insideColored() {
 		color = r.colors()
 	}
 	for i, c := range r.kept {
-		if c != nil && c.inside != nil && (faces || c == color) {
+		if c != nil && c.inside != nil && (faces && r.faces.Shown(i) || c == color || r.shots[i].at > 0 && frameNowMs-r.shots[i].wanted < insideWantedMS) {
 			insides.keptDraw(c.inside, GridMax+1+i)
 		}
 	}
