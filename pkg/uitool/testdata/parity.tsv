@@ -32,6 +32,13 @@ color-key-sw	8.0	switch thumb drop shadow
 color-lock-sw	7.7	switch thumb drop shadow
 counter-gatesel	3.1	
 counter-trig	3.4	
+cubecam-rate-x	9.0	a small knob alone: its pointer and edge
+cubecam-rate-y	9.0	a small knob alone: its pointer and edge
+cubecam-rate-z	9.0	a small knob alone: its pointer and edge
+cubecam-screen	4.0	
+cubecam-x	4.0	
+cubecam-y	4.0	
+cubecam-z	4.0	
 dash-duty	4.7	
 desk-contain	9.6	switch thumb drop shadow
 drawn-floor	4.8	
@@ -163,6 +170,7 @@ grid-lbl-rec	8.5	P-unit button letter
 grid-log	8.4	P-unit button letter
 grid-ovl	3.0	
 handles-on	14.0	switch thumb drop shadow
+input-select	4.0	
 inside-frame	3.7	
 inside-layer	5.0	
 inside-model	3.3	

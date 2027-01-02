@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// The camera at the Video Cube. With FACES on held it films the model inside, and what
+// The camera at the Video Solids. With FACES on held it films the model inside, and what
 // it sees is thrown on the faces from where it stands, so that the picture is right from
 // there alone. It goes round with the cube, and X, Y and Z move it about it.
 

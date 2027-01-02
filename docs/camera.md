@@ -242,7 +242,7 @@ brightness of the colors.
 
 ### A model on the faces of a cube
 
-With Video Cube as the model and SOURCE on MODEL, FACES says how the model inside lies on
+With Video Solids as the model and SOURCE on MODEL, FACES says how the model inside lies on
 the cube:
 
 - **cams** has [one in the middle of each face](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=1&rot=335,35,0),
@@ -251,10 +251,12 @@ the cube:
   The faces are drawn again for wherever you look from.
 - **held** keeps that picture as it was when the knob came to it. Turn the cube, and it is
   [paint on the faces](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=4&vce=-25,35,0&rot=335,75,0),
-  right from one side only. To hold it from another side, go to wind, turn the cube and
-  come back.
+  right from one side only. The Camera module moves the spot it is right from, and shows
+  the cube as seen from there.
 
 LAYER on outer has the mouse turn the cube, and on inner the model on it.
+[A model on another model](models-inside.md) has all of it step by step, with the other
+solids, the camera and the rack's twenty inputs.
 
 ## A video on an oscilloscope
 

@@ -199,7 +199,7 @@ Reset — rack
 
 <!-- key: inside-layer -->
 Layer — which model the knobs and the mouse have while the one on the screen shows a model inside it.
-It stands in bay 1 too, in TUNE's place, with SOURCE on MODEL: only then is there a model inside, and only the Video, the Video Cube and the Rutt-Etra show one.
+It stands in bay 1 too, in TUNE's place, with SOURCE on MODEL: only then is there a model inside, and only the Video, the Video Solids and the Rutt-Etra show one.
 It turns the View, the model's knobs in bay 1 and the hand in the scene over together. It changes nothing in the picture.
 The right button on the model, or a finger that rests on it, has the same two to choose from
 
@@ -644,8 +644,8 @@ Color — how strong the colors are. At 1 they are as they came, at 0 the pictur
 
 <!-- key: reveal -->
 Reveal — what the lines of a model open on the pictures of the Video bay's channels: a wipe from one to another, a film on each half of the model, older pictures in its depth, paint that dries.
-It works on a model by itself, as the globe or the Lorenz, and on the model inside where Inside's picture is on the Video model or the Video Cube. SRC of the Colors module does not matter to it: with an effect on, the lines are a window on the picture and have no colors of their own.
-FROM and TO are two of the six channels, which the Video Cube's CHAN has one after another at the Video bay's knobs. With nothing on any of them yet each gets a model, as on the Video Cube.
+It works on a model by itself, as the globe or the Lorenz, and on the model inside where Inside's picture is on the Video model or the Video Solids. SRC of the Colors module does not matter to it: with an effect on, the lines are a window on the picture and have no colors of their own.
+FROM and TO are two of the twenty channels, which INPUT has one after another at the knobs. With nothing on any of them yet each gets a model, as on the Video Solids.
 What the lines open stays for TIME. TRAIL's persist keeps it for good, and PERSIST's M for as long as its knob says where that is longer.
 SRC's N has the far half of the model in negative here too.
 It needs the one view with no Grid, Fore at either end and no CRT glow. Otherwise the model is as it is without it.

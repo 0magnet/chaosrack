@@ -7,7 +7,7 @@ import (
 	"github.com/0magnet/chaosrack/pkg/attractor"
 )
 
-// The native half of the camera at the Video Cube (attractor.CubeCamera).
+// The native half of the camera at the Video Solids (attractor.CubeCamera).
 
 // cubeCameraHand is a drag of it.
 type cubeCameraHand struct {
