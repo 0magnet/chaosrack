@@ -145,6 +145,9 @@ func (r *Rack) insideStep(by int) {
 // insideSet is the module's selector turned. Called with r.mu and the sound's lock held.
 func (r *Rack) insideSet(id string) (more [][2]string) {
 	n := &r.videoIn.inside
+	if id == attractor.InsideLayer && r.value(id) == attractor.InsideLayerOuter {
+		r.inputFollow(-1)
+	}
 	switch model := r.value(id); {
 	case r.videoIn.showing || id != attractor.InsideModel:
 	case model == attractor.InsideOff && n.on:

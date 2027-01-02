@@ -41,6 +41,13 @@ func (r *Rack) PanelSearchShow(id string) (address string) {
 		return ""
 	}
 	inner, turned := r.insideModel(), false
+	if _, own := b.Ctls[id]; own && id != r.selector && r.inputAlone(r.paging.model) && !slices.Contains(r.paging.insideOf[id], inner) {
+		if err := r.set(attractor.InputSelect, attractor.InputScene); err != nil {
+			return ""
+		}
+		r.bankFollow()
+		turned = true
+	}
 	plan, _ := r.bankPlan(r.paging.model, b)
 	if _, own := b.Ctls[id]; plan.InsideLive && id != r.selector {
 		layer := attractor.InsideLayerOuter
@@ -49,7 +56,8 @@ func (r *Rack) PanelSearchShow(id string) (address string) {
 		} else if !own {
 			return ""
 		}
-		if turned = r.value(attractor.InsideLayer) != layer; turned {
+		if r.value(attractor.InsideLayer) != layer {
+			turned = true
 			if err := r.set(attractor.InsideLayer, layer); err != nil {
 				return ""
 			}

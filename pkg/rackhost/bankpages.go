@@ -243,7 +243,8 @@ func bankSourceUses(source, id string) bool {
 // bankPlan is what model has on its pages now, and its bank with the runs that the
 // catalog has no cells of there.
 func (r *Rack) bankPlan(model string, b *rackcatalog.Bank) (p attractor.BankPlan, run []string) {
-	p.Sourced = attractor.BankSourced(model)
+	alone := r.inputAlone(model)
+	p.Sourced = attractor.BankSourced(model) || alone
 	if _, ok := r.byID[attractor.InsideModel]; !ok || !p.Sourced {
 		return attractor.BankPlan{}, nil
 	}
@@ -251,7 +252,7 @@ func (r *Rack) bankPlan(model string, b *rackcatalog.Bank) (p attractor.BankPlan
 	p.InsideLayer = r.value(attractor.InsideLayer) == attractor.InsideLayerInner
 	p.Posed = attractor.BankPosed(model)
 	for at := range attractor.BankPagePositions {
-		if box, ok := r.bankSpot(at); ok && bankOwn(b, box) {
+		if box, ok := r.bankSpot(at); ok && !alone && bankOwn(b, box) {
 			p.Own = at + 1
 		}
 	}
@@ -669,9 +670,9 @@ func (r *Rack) bankTurn() {
 // when that is another.
 func (r *Rack) bankWanted(model string) string {
 	want := model + "|" + strconv.Itoa(r.paging.page)
-	if attractor.BankSourced(model) {
+	if alone := r.inputAlone(model); alone || attractor.BankSourced(model) {
 		_, tuned := r.outsideBox[videoTune] // made once the rack is given a player
-		want += "|" + r.value(videoBand) + "|" + r.insideModel() + "|" + strconv.FormatBool(tuned) + "|" + strconv.FormatBool(r.layerInner())
+		want += "|" + r.value(videoBand) + "|" + r.insideModel() + "|" + strconv.FormatBool(tuned) + "|" + strconv.FormatBool(r.layerInner()) + "|" + strconv.FormatBool(alone)
 	}
 	return want
 }

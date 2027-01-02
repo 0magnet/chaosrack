@@ -71,6 +71,9 @@ func (r *Rack) videoChannelsFollow() {
 			v.knob, v.asked = now, now-1
 		}
 	}
+	if r.inputAt() >= 0 {
+		r.inputFollow(v.asked)
+	}
 	if !v.started && r.videoChannelsShown() {
 		r.videoChannelsStart()
 	}
@@ -261,6 +264,11 @@ func (r *Rack) linkChannelsSet(said, defaults map[string]string) (applied []stri
 		applied = append(applied, attractor.LinkVideoChannels+"="+text)
 		delete(defaults, attractor.VideoCubeChannel)
 	}
+	delete(defaults, attractor.InputSelect)
+	at := attractor.InputAt(said[attractor.LinkInput])
+	if r.inputFollow(at); at >= 0 {
+		applied = append(applied, attractor.LinkInput+"="+attractor.InputText(at))
+	}
 	return applied
 }
 
@@ -292,7 +300,7 @@ func (r *Rack) videoChannelsPassed() string {
 // or only the one at the knobs has something.
 func (r *Rack) videoChannelsSay() string {
 	v, on, shown := &r.videoChannels, attractor.VideoChannelSources{}, r.videoChannelsShown()
-	if !shown && !slices.ContainsFunc(v.kept[:], func(k *videoChannelKept) bool { return k != nil }) {
+	if !shown && v.at == 0 && !slices.ContainsFunc(v.kept[:], func(k *videoChannelKept) bool { return k != nil }) {
 		return ""
 	}
 	of := func(f *videoFeed) string {

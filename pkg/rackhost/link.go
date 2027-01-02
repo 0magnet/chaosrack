@@ -103,7 +103,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 				continue
 			}
 			skipped = append(skipped, p+" (not X,Y,Z)")
-		case k == attractor.LinkVideoChannels, k == attractor.LinkVideoPassed:
+		case k == attractor.LinkVideoChannels, k == attractor.LinkVideoPassed, k == attractor.LinkInput:
 			video[k] = v
 		case k == attractor.LinkMixer:
 			r.linkMixerSet(v)

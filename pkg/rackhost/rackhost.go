@@ -750,6 +750,8 @@ func (r *Rack) setFollow(id, v string) (over bool, err error) {
 		r.modSet(id)
 	case attractor.MeasureControl:
 		r.measured.Turned()
+	case attractor.InputSelect:
+		r.videoChannelChoose(r.inputAt())
 	case presetSaved:
 		if err := r.set(presetName, v); err != nil {
 			return true, err

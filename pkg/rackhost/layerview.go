@@ -72,7 +72,7 @@ func (r *Rack) layerControls() {
 
 // layerInner reports whether the knobs have the model inside. Called with r.mu held.
 func (r *Rack) layerInner() bool {
-	return attractor.InsideHanded(r.model(), r.videoIn.inside.on, r.value(attractor.InsideLayer))
+	return attractor.InnerKnobs(r.model(), r.videoIn.inside.on, r.value(attractor.InsideLayer), r.inputAt())
 }
 
 // layerBoxes has the View's cells be of the layer that is chosen. Called as the bank is

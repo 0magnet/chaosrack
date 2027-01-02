@@ -126,6 +126,10 @@ func (r *Rack) Canvases(_ int, want []rackpic.CanvasWant) (map[int]*rackpic.Imag
 		case canvasMonitor:
 			m = r.monitorFrame(w.W, w.H, r.value("bay-visual-0-mon-on") != "0", nil)
 		case canvasView:
+			if r.inputAt() >= 0 {
+				m = r.inputFrame(w.W, w.H)
+				break
+			}
 			m = r.monitorFrame(w.W, w.H, r.value("view-mon-on") != "0", nil)
 		default:
 			// The Record module's: what a take has in it, dark at the switch beside it.

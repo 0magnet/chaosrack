@@ -52,6 +52,9 @@ func (r *Rack) screenTurns(item int) attractor.ScreenTurns {
 	if r.value(power) == "0" {
 		return attractor.ScreenTurnsNothing
 	}
+	if c.kind == canvasView && r.inputAt() >= 0 {
+		return attractor.TVTurns(inside)
+	}
 	return attractor.MonitorTurns(r.model(), inside, r.value(attractor.InsideLayer))
 }
 
@@ -75,7 +78,7 @@ func (s *screenHand) takes(r *Rack, x, y float64, kind string) bool {
 		if turns == attractor.ScreenTurnsNothing {
 			continue
 		}
-		*s = screenHand{item: i, turns: turns, tv: c.kind == canvasModule}
+		*s = screenHand{item: i, turns: turns, tv: c.kind == canvasModule || c.kind == canvasView && r.inputAt() >= 0}
 		if s.tv {
 			s.held = s.tvHand.Begin(r.insideHandView(), r.insideShows(), attractor.VideoSolidOf(r.number), x-it.X, y-it.Y, it.W, it.H)
 			return s.held

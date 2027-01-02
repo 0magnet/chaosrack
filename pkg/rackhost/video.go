@@ -560,9 +560,18 @@ func (r *Rack) videoDial(band string, listed, stood int) (count, i int, tune str
 // videoFrame is the bay's monitor w by h: the camera's newest frame, whole, or dark
 // with MONITOR off. Called with r.mu held.
 func (r *Rack) videoFrame(w, h int) *image.RGBA {
+	return r.videoScreenFrame(w, h, r.value(attractor.VideoMonitor) != "0")
+}
+
+// inputFrame is the same of bay 2's Monitor, which has a switch of its own.
+func (r *Rack) inputFrame(w, h int) *image.RGBA {
+	return r.videoScreenFrame(w, h, r.value("view-mon-on") != "0")
+}
+
+func (r *Rack) videoScreenFrame(w, h int, on bool) *image.RGBA {
 	m := image.NewRGBA(image.Rect(0, 0, w, h))
 	draw.Draw(m, m.Rect, image.NewUniform(color.RGBA{5, 7, 10, 255}), image.Point{}, draw.Src)
-	if r.value(attractor.VideoMonitor) == "0" {
+	if !on {
 		return m
 	}
 	f := r.camFrame()

@@ -222,6 +222,7 @@ var moduleSounds = []struct {
 	{attractor.SlowScanSounds, (*Rack).slowScanSet},
 	{attractor.DrawnSoundControl, (*Rack).drawnSoundSet},
 	{attractor.InsideControl, (*Rack).insideSet},
+	{attractor.InputControl, (*Rack).inputSet},
 }
 
 // soundSet puts a control's new value into the sound, if the sound uses it,
