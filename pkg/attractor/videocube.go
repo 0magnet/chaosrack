@@ -44,6 +44,7 @@ const (
 	VideoCubeWindow          // the model inside where it would be seen through them
 	VideoCubeChannels        // a channel of the Video bay on each
 	videoCubeHeld            // VideoCubeWindow as it was seen from where the knob was turned to it
+	VideoCubeModels          // a model of its own on each (facemodels.go)
 )
 
 // VideoCubeFree is what VideoCubeShows has for the channels with no solid, whatever
@@ -60,7 +61,7 @@ const VideoChannels = 20
 const VideoCubeModel = "videocube"
 
 var videoSolidKnobs = []ModelKnob{
-	modelDial(VideoCubeFaces, "faces", VideoCubeCameras, []string{"same", "cameras", "window", "channels", "held"}, []string{"same", "cams", "wind", "chan", "held"}),
+	modelDial(VideoCubeFaces, "faces", VideoCubeCameras, []string{"same", "cameras", "window", "channels", "held", "models"}, []string{"same", "cams", "wind", "chan", "held", "mods"}),
 	modelKnob(VideoCubeOpen, "open", 0, 0, 1, 0.01),
 	{ID: VideoCubeChannel, Label: "chan", Min: 1, Max: VideoChannels, Step: 1, Def: 1, Quiet: true, Unlinked: true, Unswept: true},
 	modelDial(VideoCubeHear, "hear", VideoCubeHearFaces, []string{"channel", "faces"}, []string{"chan", "face"}),
@@ -73,6 +74,7 @@ var videoSolidKnobs = []ModelKnob{
 	{ID: VideoCubeCount, Label: "count", Min: 1, Max: videoCountMost, Step: 1, Def: 3, Unswept: true},
 	modelDial(VideoCubeEndless, "endless", 0, []string{"off", "on"}, nil),
 	{ID: VideoCubeShatter, Label: "shatter", Max: 1, Step: 0.01, Unswept: true},
+	{ID: VideoCubeSize, Label: "size", Min: videoSphereLeast, Max: VideoSphereMost, Step: 1, Def: 271, Unswept: true},
 }
 
 var modelVideoCube = Model{
@@ -154,11 +156,11 @@ func VideoCubeShows(model string, inside bool, knob func(id string) float64) int
 	if model != modelVideoCube.Key {
 		return VideoCubeSame
 	}
-	if knobInt(knob(VideoCubeSolid)) >= VideoSolidRow {
+	if videoSolidFree(knobInt(knob(VideoCubeSolid))) {
 		return VideoCubeFree
 	}
 	shows := knobInt(knob(VideoCubeFaces))
-	if !inside && shows != VideoCubeChannels {
+	if !inside && shows != VideoCubeChannels && shows != VideoCubeModels {
 		return VideoCubeSame
 	}
 	if shows == videoCubeHeld {
@@ -179,7 +181,7 @@ func VideoCubeLine(model string, shows int) int {
 // VideoCubeEdgeColor is the color of the solid's edges, and whether any are drawn.
 func VideoCubeEdgeColor(knob func(id string) float64) ([3]float32, bool) {
 	level := knob(VideoCubeLevel)
-	return KnobColor(knob(VideoCubeHue), level), level > 0 && knobInt(knob(VideoCubeSolid)) < VideoSolidRow
+	return KnobColor(knob(VideoCubeHue), level), level > 0 && !videoSolidFree(knobInt(knob(VideoCubeSolid)))
 }
 
 // VideoCubeSeen is the edges fig of the solid in its color, without those behind it but

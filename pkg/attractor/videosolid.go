@@ -14,7 +14,8 @@ import (
 // What the Video Solids model has the Video bay's pictures on: the cube of videocube.go,
 // another solid with flat faces, or nothing, each channel standing free beside the others.
 
-// The positions of VideoCubeSolid. From VideoSolidRow on the channels stand free.
+// The positions of VideoCubeSolid. From VideoSolidRow to VideoSolidRing the channels
+// stand free.
 const (
 	VideoSolidCube = iota
 	VideoSolidTetrahedron
@@ -25,16 +26,17 @@ const (
 	VideoSolidRow
 	VideoSolidGrid
 	VideoSolidRing
+	VideoSolidSphere // closed again, of as many faces as asked for (videosphere.go)
 )
 
 var (
-	videoSolidNames = []string{"cube", "tetrahedron", "octahedron", "dodecahedron", "icosahedron", "hexagonal prism", "row", "grid", "ring"}
-	videoSolidRing  = []string{"cube", "tetra", "octa", "dodec", "icosa", "prism", "row", "grid", "ring"}
+	videoSolidNames = []string{"cube", "tetrahedron", "octahedron", "dodecahedron", "icosahedron", "hexagonal prism", "row", "grid", "ring", "sphere"}
+	videoSolidRing  = []string{"cube", "tetra", "octa", "dodec", "icosa", "prism", "row", "grid", "ring", "ball"}
 )
 
 // VideoSolid is the solid as the model's knobs have it.
 type VideoSolid struct {
-	Kind, Count int // Count is of those that stand free, and 0 otherwise
+	Kind, Count int // Count is of those that stand free or are a sphere's, and 0 otherwise
 	// Open is how far it is opened, and Shatter how far its pieces have flown, 1 being
 	// where they are gone.
 	Open, Shatter float64
@@ -45,6 +47,9 @@ func VideoSolidOf(knob func(id string) float64) VideoSolid {
 	s := VideoSolid{Kind: knobInt(knob(VideoCubeSolid)), Open: knob(VideoCubeOpen), Shatter: min(knob(VideoCubeShatter)/videoShatterFar, 1)}
 	if s.Free() {
 		s.Count = min(max(knobInt(knob(VideoCubeCount)), 1), videoCountMost)
+	}
+	if s.Kind == VideoSolidSphere {
+		s.Count = min(max(knobInt(knob(VideoCubeSize)), videoSphereLeast), VideoSphereMost)
 	}
 	return s
 }
@@ -62,7 +67,17 @@ func videoSolidAt(values []float64) VideoSolid {
 }
 
 // Free reports whether the channels stand free, with no solid.
-func (s VideoSolid) Free() bool { return s.Kind >= VideoSolidRow }
+func (s VideoSolid) Free() bool { return videoSolidFree(s.Kind) }
+
+func videoSolidFree(kind int) bool { return kind >= VideoSolidRow && kind <= VideoSolidRing }
+
+// shape is the faces of a solid other than the cube, closed.
+func (s VideoSolid) shape() []videoFace {
+	if s.Kind == VideoSolidSphere {
+		return videoSphereFaces(s.Count)
+	}
+	return videoSolidShapes()[s.Kind]
+}
 
 // Faces is how many pictures it has.
 func (s VideoSolid) Faces() int {
@@ -72,7 +87,7 @@ func (s VideoSolid) Faces() int {
 	case s.Kind <= VideoSolidCube:
 		return VideoCubeSides
 	}
-	return len(videoSolidShapes()[s.Kind])
+	return len(s.shape())
 }
 
 // videoFace is one of them: the point a across and b up is at mid+a*across+b*up.
@@ -104,7 +119,7 @@ func (s VideoSolid) faces(turn Turn) []videoFace {
 	case s.Kind <= VideoSolidCube:
 		return videoCubeOpened(s.Open).faces()
 	}
-	out := slices.Clone(videoSolidShapes()[s.Kind])
+	out := slices.Clone(s.shape())
 	far, apart := 0., s.Open*videoSolidApart
 	for i := range out {
 		for k := range 3 {
@@ -318,7 +333,7 @@ func (s VideoSolid) inside() float64 {
 		return 1
 	}
 	least := math.Inf(1)
-	for _, f := range videoSolidShapes()[s.Kind] {
+	for _, f := range s.shape() {
 		least = min(least, vecDot(f.mid, f.out))
 	}
 	return least
@@ -326,7 +341,7 @@ func (s VideoSolid) inside() float64 {
 
 // Sight is how the camera behind a face has what is in the solid turned.
 func (s VideoSolid) Sight(face int) Turn {
-	f := VideoSolid{Kind: s.Kind}.faces(turnIdentity)[face]
+	f := VideoSolid{Kind: s.Kind, Count: s.Count}.faces(turnIdentity)[face]
 	return Turn{f.across, f.up, f.out}
 }
 

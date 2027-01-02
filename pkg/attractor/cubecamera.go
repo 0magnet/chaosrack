@@ -51,7 +51,7 @@ type CubeCamera struct{ stands bool }
 // cubeCameraFilms reports whether the faces of model have its picture. The channels that
 // stand free always face the viewer.
 func cubeCameraFilms(model string, knob func(id string) float64) bool {
-	return model == VideoCubeModel && knobInt(knob(VideoCubeFaces)) == videoCubeHeld && knobInt(knob(VideoCubeSolid)) < VideoSolidRow
+	return model == VideoCubeModel && knobInt(knob(VideoCubeFaces)) == videoCubeHeld && !videoSolidFree(knobInt(knob(VideoCubeSolid)))
 }
 
 // Turn is how the cube is seen from where the picture on its faces is right, which is

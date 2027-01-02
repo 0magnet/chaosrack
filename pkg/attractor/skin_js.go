@@ -200,6 +200,9 @@ func (s *skinSurface) texture(mode string, nowMs float64) (js.Value, float32, bo
 		if mode == modelVideoCube.Key && VideoChannelled(videoCubeShows()) {
 			return videoChannels.drawn(), 0, true
 		}
+		if mode == modelVideoCube.Key && videoCubeShows() == VideoCubeModels {
+			return faceModels.drawn(), 0, true
+		}
 		t, ok := cam.texture()
 		if !ok {
 			if mode == modelVideoCube.Key {
