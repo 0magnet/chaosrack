@@ -43,8 +43,8 @@ func (r *Rack) LinkNow() string {
 		say(attractor.LinkInsideOpening, "1")
 	}
 	r.insideKnobsSay(say)
-	if v := r.videoIn.inside.eye.LinkText(r.number); v != "" && model == attractor.VideoCubeModel {
-		say(attractor.LinkCubeEye, v)
+	if v := r.cubeCamera.LinkText(model, r.knob); v != "" {
+		say(attractor.LinkCubeCamera, v)
 	}
 	if v := r.videoChannelsSay(); v != "" {
 		say(attractor.LinkVideoChannels, v)

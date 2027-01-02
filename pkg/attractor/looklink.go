@@ -137,7 +137,7 @@ func LookModel(look string) string { model, _ := linkParts(look); return model }
 // that a link laid over the rack has to have it however it is.
 func lookWhole(key string) bool {
 	switch key {
-	case "rot", "eq", LinkCubeEye, "ivx", "ivy", "ivz", LinkInsideOpening, LinkGridCells, LinkGridFocus, LinkMutateSheet, LinkGridShared, LinkGridFocusOld:
+	case "rot", "eq", LinkCubeCamera, "ivx", "ivy", "ivz", LinkInsideOpening, LinkGridCells, LinkGridFocus, LinkMutateSheet, LinkGridShared, LinkGridFocusOld:
 		return true
 	}
 	return isCustomLinkKey(key)

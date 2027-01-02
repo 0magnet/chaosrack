@@ -241,8 +241,8 @@ func (pe *permalinkState) serializeState() string {
 		b.WriteString("&" + LinkInsideOpening + "=1")
 	}
 	insides.own.linkWrite(&b)
-	if s := insides.eye.LinkText(videoCubeFacesAt); s != "" && run.selectedMode == VideoCubeModel {
-		b.WriteString("&" + LinkCubeEye + "=" + s)
+	if s := cubeCamera.LinkText(run.selectedMode, cubeCamera.knob); s != "" {
+		b.WriteString("&" + LinkCubeCamera + "=" + s)
 	}
 	if s := videoChannels.linkText(); s != "" {
 		b.WriteString("&" + LinkVideoChannels + "=" + s)
@@ -774,7 +774,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		return
 	}
 
-	var poseVal, eqVal, dragVal, channelsVal, eyeVal string
+	var poseVal, eqVal, dragVal, channelsVal, cameraVal string
 	haveCustom, haveFlavor, haveRK4 := false, false, false
 	for _, part := range parts[1:] {
 		kv := strings.SplitN(part, "=", 2)
@@ -788,8 +788,8 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		switch {
 		case key == "rot":
 			poseVal = val
-		case key == LinkCubeEye:
-			eyeVal = val
+		case key == LinkCubeCamera:
+			cameraVal = val
 		case key == LinkVideoChannels:
 			channelsVal = val
 		case key == "drag":
@@ -846,7 +846,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		}
 	}
 	grid.cellsLinked(h)
-	insides.eye.LinkSet(eyeVal)
+	cubeCamera.LinkSet(cameraVal, cubeCamera.set)
 	if channelsVal != "" {
 		videoChannels.linked(channelsVal)
 	}

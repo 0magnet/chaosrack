@@ -5,7 +5,6 @@ import (
 	"image"
 	"image/draw"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -41,7 +40,6 @@ type insideFeed struct {
 	on     bool
 	model  string
 	opened attractor.InsideOpened
-	eye    attractor.VideoCubeEye
 	shown  *videoin.Frame
 	// under is the last picture, and porthole the lines', for what is kept of them.
 	under    *image.RGBA
@@ -107,12 +105,7 @@ func (r *Rack) insideStart(model string) {
 
 // insideAnglesSet has the angles stand at deg. Called with r.mu held.
 func (r *Rack) insideAnglesSet(deg [3]float64) {
-	for i, id := range attractor.InsideAngles {
-		if at, ok := r.byID[id]; ok {
-			r.ctls[at].Value = strconv.FormatFloat(deg[i], 'f', -1, 64)
-			r.turn(&r.ctls[at])
-		}
-	}
+	r.anglesSet(attractor.InsideAngles, deg)
 }
 
 // insideAnglesFollow has them go with a knob that makes the model flat, while nobody has

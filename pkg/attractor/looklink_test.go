@@ -11,7 +11,7 @@ import (
 // lookPictureKeys are the keys that are the picture's for want of anything that places
 // them: a new key that is not one of these has to be put with the sound or the rack.
 const lookPictureKeys = `ar bd bfd bfs bk bn cb cg ck cm ct dn drag eq fl fm fo gc gd gh gp gr gs ivo ky la lo lr lw pd pf ph
-	pm po ps pt pts pw px py rb rf rot rx ry rz sg sk sp sw tb tn tr tx vce vd vo vq vr vt vw w2 wh wl wp wt z zb`
+	pm po ps pt pts pw px py rb rf rot rx ry rz sg sk sp sw tb tn tr tx vce vcrx vcry vcrz vcs vd vo vq vr vt vw w2 wh wl wp wt z zb`
 
 func TestEveryLinkKeyHasItsPartOfALook(t *testing.T) {
 	placed := strings.Fields(lookPictureKeys)

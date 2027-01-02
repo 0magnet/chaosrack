@@ -24,6 +24,9 @@ func (c *camera) rebuildModelMatrix() {
 	euler = euler.Mul4(mgl32.HomogRotate3DY(c.angleY))
 	euler = euler.Mul4(mgl32.HomogRotate3DZ(c.angleZ))
 	c.modelMat = c.ball.orient.Mul4(euler)
+	if t, seen := cubeCamera.seen(); seen {
+		c.modelMat = modelMatOf(t)
+	}
 	if m := c.middle; m != (mgl32.Vec3{}) {
 		c.modelMat = c.modelMat.Mul4(mgl32.Translate3D(-m[0], -m[1], -m[2]))
 	}
@@ -54,7 +57,7 @@ func (c *camera) setDragQuat(x, y, z, w float32) {
 // beginDrag starts a trackball drag at screen (cx,cy): it records the
 // canvas center and decides z-roll (grab near the rim) vs x/y-tilt.
 func beginDrag(cx, cy float64) {
-	if insides.handBegin(cx, cy) {
+	if insides.handBegin(cx, cy) || cubeCamera.handBegin(cx, cy) {
 		return
 	}
 	if x, y, w, h, ok := stageBox(); ok {
@@ -79,7 +82,7 @@ func beginDrag(cx, cy float64) {
 // camera Y (horizontal) and X (vertical) axes. Camera-relative, so it's
 // pre-multiplied onto view.ball.orient. moving is that Shift is held.
 func dragMove(cx, cy float64, moving bool) {
-	if insides.handMove(cx, cy, moving) {
+	if insides.handMove(cx, cy, moving) || cubeCamera.handMove(cx, cy) {
 		return
 	}
 	// Spinning the figure rather than rolling the view: same swept angle, aimed

@@ -2,12 +2,13 @@ package attractor
 
 import (
 	"math"
+	"slices"
 	"strconv"
 
 	"github.com/0magnet/chaosrack/pkg/controlhand"
 )
 
-// An angle of the model inside, with its speed in one cell as the View module's have:
+// An angle of the model inside, or of the camera at the cube, with its speed in one cell as the View module's have:
 // the knob turns the angle, and its cap and the small knob the speed.
 
 // The speeds of the Inside module's X, Y and Z, in the units of the View module's.
@@ -23,24 +24,21 @@ var (
 	InsideRates  = [3]string{InsideRateX, InsideRateY, InsideRateZ}
 )
 
-// AngleRate is the speed of the angle id, or "" where id is no such angle.
-func AngleRate(id string) string {
-	for i, angle := range InsideAngles {
-		if angle == id {
-			return InsideRates[i]
-		}
+// angleRates are the speeds of all such angles, by their ids.
+var angleRates = func() map[string]string {
+	out := map[string]string{}
+	for i := range 3 {
+		out[InsideAngles[i]], out[CubeCameraAngles[i]] = InsideRates[i], CubeCameraRates[i]
 	}
-	return ""
-}
+	return out
+}()
+
+// AngleRate is the speed of the angle id, or "" where id is no such angle.
+func AngleRate(id string) string { return angleRates[id] }
 
 // AngleRated reports whether id is such a speed.
 func AngleRated(id string) bool {
-	for _, rate := range InsideRates {
-		if rate == id {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(InsideRates[:], id) || slices.Contains(CubeCameraRates[:], id)
 }
 
 // AngleTurned is the angle deg after seconds at rate, over -180 to 180.
@@ -61,8 +59,8 @@ func AngleText(deg float64) string {
 // angleRing is the ring round such a knob, which lights where it points.
 var angleRing = turnSpec{kind: turnWrap, lo: 0, hi: 360}
 
-// insideAngle is the Inside module's angle id about axis label, with its speed.
-func insideAngle(id, label, key, rateKey string) ControlDesc {
+// angleControl is the angle id about axis label, with its speed.
+func angleControl(id, label, key, rateKey string) ControlDesc {
 	return ControlDesc{ID: id, Label: label, Min: -180, Max: 180, Step: 1, PermaKey: key,
 		SliderToVal: AngleRead, LEDMin: 0, LEDMax: 359, LEDStep: 10,
 		ValToSlider: func(v float64) float64 { return controlhand.Circled(v, -180, 180) },

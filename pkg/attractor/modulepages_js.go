@@ -38,6 +38,7 @@ func modulePages() map[string]modulePage {
 		moduleMagnet.ID:     pictures.magnetPage(),
 		moduleLevels.ID:     pictures.knobsPage(&moduleLevels),
 		moduleReveal.ID:     reveals.page(),
+		moduleCubeCamera.ID: cubeCamera.page(),
 	}
 }
 

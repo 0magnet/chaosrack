@@ -109,7 +109,7 @@ func (r *Rack) angleRateFaceAt(x, y float64) string {
 		if it == nil || x < it.X || x > it.X+it.W || y < it.Y || y > it.Y+it.H {
 			continue
 		}
-		for _, id := range attractor.InsideRates {
+		for _, id := range slices.Concat(attractor.InsideRates[:], attractor.CubeCameraRates[:]) {
 			if ro, ok := r.reads[id]; ok && ro.item == mi.of {
 				return id
 			}
@@ -124,9 +124,17 @@ func (r *Rack) insideAnglesTurn(seconds float64) {
 	if r.value("pause-sw") == "1" {
 		return
 	}
-	for i, rate := range attractor.InsideRates {
+	r.anglesAdvance(attractor.InsideAngles, attractor.InsideRates, seconds)
+	if r.cubeCamera.LinkText(r.model(), r.knob) != "" { // it films
+		r.anglesAdvance(attractor.CubeCameraAngles, attractor.CubeCameraRates, seconds)
+	}
+}
+
+// anglesAdvance turns the angles ids on by seconds at rates.
+func (r *Rack) anglesAdvance(ids, rates [3]string, seconds float64) {
+	for i, rate := range rates {
 		speed := r.number(rate)
-		at, ok := r.byID[attractor.InsideAngles[i]]
+		at, ok := r.byID[ids[i]]
 		if speed == 0 || !ok {
 			continue
 		}

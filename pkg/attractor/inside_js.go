@@ -27,7 +27,6 @@ type insideRack struct {
 	own    insideKnobSet // the model's own
 	frame  string        // where FRAME stands
 	opened InsideOpened  // whose angles those at the knobs were
-	eye    VideoCubeEye
 
 	insideScene
 
@@ -462,7 +461,7 @@ func (n *insideRack) outer() Turn {
 	case run.stopped:
 		return turnIdentity
 	case InsideContains(run.selectedMode, spect.fill, rutt.knob):
-		return n.eye.Turn(run.selectedMode, videoCubeFacesAt, viewTurn())
+		return cubeCamera.outer()
 	case ruttBehindNow() && InsideContains(bgVisual, false, rutt.knob):
 		pose, _ := OpeningPose(bgVisual, false)
 		return TurnOf(pose)
@@ -597,14 +596,19 @@ func (n *insideRack) camerasDraw(pass gridStagePass, wide, high int) {
 
 // turnedBy has what is drawn next in the picture be turned by t.
 func (n *insideRack) turnedBy(t Turn) {
-	view.modelMat = mgl32.Ident4()
-	for i := range 3 {
-		for j := range 3 {
-			view.modelMat.Set(i, j, float32(t[i][j]))
-		}
-	}
+	view.modelMat = modelMatOf(t)
 	view.updateViewMatrix()
 	view.updateModelMatrix()
+}
+
+func modelMatOf(t Turn) mgl32.Mat4 {
+	m := mgl32.Ident4()
+	for i := range 3 {
+		for j := range 3 {
+			m.Set(i, j, float32(t[i][j]))
+		}
+	}
+	return m
 }
 
 // listen runs}

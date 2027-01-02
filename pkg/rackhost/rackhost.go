@@ -257,6 +257,8 @@ type Rack struct {
 	// videoChannels are what its other channels have on (videochannels.go).
 	videoChannels videoChannelRack
 	reveal        revealRack
+	cubeCamera    attractor.CubeCamera
+	cubeHand      cubeCameraHand
 	tuner         radioTuner       // the Radio's stations (tuner.go)
 	television    television       // the Video bay's (television.go)
 	loader        loader           // LOAD (load.go)
@@ -1743,6 +1745,9 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	angle := s.angle
 	r.mu.Lock()
 	r.showAngles(angle)
+	if seen, on := r.cubeCameraSeen(); on {
+		angle, drawn, r.viewAngle = seen, seen, seen
+	}
 	r.viewEye = s.framing.eyeAt(angle, zoom)
 	r.outlineLook()
 	r.chordsFollow()
@@ -2112,7 +2117,7 @@ func (r *Rack) SceneAct(w, h int, shape float64, x, y float64, kind string, delt
 		return nil
 	}
 	s := &r.scene
-	if r.insideHanded(w, h, x, y, kind, delta) {
+	if r.insideHanded(w, h, x, y, kind, delta) || r.cubeCameraHanded(w, h, x, y, kind) {
 		return nil
 	}
 	switch kind {

@@ -801,3 +801,52 @@ Level — how bright the test pattern is, in percent. It turns nothing else down
 
 <!-- key: vsc-rate -->
 Rate — how fast the test pattern slides to the right, in pictures a second, or to the left below 0. At 0 it stands where it was drawn. The orbit's disk goes round all the same, and RATE has it go faster or the other way. It does nothing for a video
+
+## Camera
+
+<!-- key: cubecam -->
+Camera — the camera at the Video Cube. With FACES on held it films the model inside, and its picture is thrown on the faces from where it stands. So the model seems to be inside the cube from there, and is paint on the faces from anywhere else.
+It starts from where you look as FACES comes to held. X, Y and Z move it about the cube, and their speeds keep it moving, while the View turns the cube in the room. Whenever it comes past your own eye, the picture falls into place.
+The TV's monitor has what it films. SCREEN puts its view of the cube on the scene.
+With the Inside module's FRAME on rack it films the same side of the model wherever it goes. On picture the model stands fixed in the cube, and the camera goes round it.
+With any other FACES it does nothing.
+
+### Screen
+
+<!-- key: cubecam-screen -->
+Screen — whose view the scene has, yours or the camera's
+
+- <!-- key: cubecam-screen=room --> room — yours: the cube as it turns in the room
+- <!-- key: cubecam-screen=camera --> camera — the camera's: the cube goes round before it, and the picture on it is always right. A drag on the scene moves the camera
+
+<!-- key: rst-cubecam-screen -->
+Reset — room
+
+### Camera turn
+
+<!-- key: cubecam-x -->
+X — moves the camera over and under the cube, in degrees. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at X of the View
+
+<!-- key: rst-cubecam-x -->
+Reset — 0, and still
+
+<!-- key: cubecam-rate-x -->
+X speed — how fast the camera goes on over the cube. A hand on the angle stops it
+
+<!-- key: cubecam-y -->
+Y — moves the camera around the cube, in degrees. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at Y of the View
+
+<!-- key: rst-cubecam-y -->
+Reset — 0, and still
+
+<!-- key: cubecam-rate-y -->
+Y speed — how fast the camera goes on around the cube. A hand on the angle stops it
+
+<!-- key: cubecam-z -->
+Z — tips the camera to its side, in degrees. The knob goes round and round, and the cap in its middle and the small knob are the speed, as at Z of the View
+
+<!-- key: rst-cubecam-z -->
+Reset — 0, and still
+
+<!-- key: cubecam-rate-z -->
+Z speed — how fast the camera goes on tipping. A hand on the angle stops it

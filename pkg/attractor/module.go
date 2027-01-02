@@ -225,6 +225,7 @@ var rackModules = []RackModule{
 	moduleMagnet,
 	moduleLevels,
 	moduleReveal,
+	moduleCubeCamera,
 
 	// The bays of the layers, which the rack editor puts on it.
 	{Title: LayerBays[0].View, Section: secLayerOuter, Page: "play"},

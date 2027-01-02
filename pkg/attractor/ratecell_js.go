@@ -140,17 +140,23 @@ func (n *insideRack) anglesTurn() {
 	if run.paused {
 		return
 	}
-	for i, rate := range n.rates {
+	anglesAdvance(InsideAngles, n.rates, since, func(id string, v float64) { *n.knobs[id] = float32(v) })
+	cubeCamera.turn(since)
+}
+
+// anglesAdvance turns the angles ids on by seconds at rates, and has put take each.
+func anglesAdvance(ids [3]string, rates [3]float64, seconds float64, put func(id string, v float64)) {
+	for i, rate := range rates {
 		if rate == 0 {
 			continue
 		}
-		id := InsideAngles[i]
+		id := ids[i]
 		slider := dom.Doc.Call("getElementById", id)
 		if !slider.Truthy() {
 			continue
 		}
-		v := AngleTurned(dom.Num(slider), rate, since)
-		*n.knobs[id] = float32(v)
+		v := AngleTurned(dom.Num(slider), rate, seconds)
+		put(id, v)
 		// With no event: nothing but what shows it has to know of every frame.
 		slider.Set("value", strconv.FormatFloat(v, 'f', 3, 64))
 		text := AngleText(v)
