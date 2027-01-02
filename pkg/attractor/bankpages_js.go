@@ -29,8 +29,9 @@ type bankPager struct {
 	source, pose []js.Value
 	// ask is the layer whose cells the bay of it asks for, and nil for the one chosen.
 	ask *struct{ inner bool }
-	// inner is the second MODEL cell, in KIND's place.
+	// inner is the second MODEL cell, in KIND's place, and layer that of LAYER, in TUNE's.
 	inner innerModelCell
+	layer js.Value
 }
 
 // bankPagerRun is a homed module's run (homedmods_js.go).
@@ -67,6 +68,9 @@ func (b *bankPager) plan(model string) (p BankPlan, runs []string) {
 	for _, r := range b.runs {
 		if m := homedModuleOf(r.key); m != nil && slices.Contains(r.served, model) {
 			p.Runs = append(p.Runs, BankRun{At: r.at, Size: len(homedCells[r.key]), InPlay: m.applies(run.selectedMode)})
+			if r.key == "spectro" && isSpectroSurface(model) { // they are all it has
+				p.Runs[len(p.Runs)-1].At = p.Own
+			}
 			runs = append(runs, r.key)
 		}
 	}
@@ -101,14 +105,14 @@ func (b *bankPager) sync(model string) {
 		}
 		for i, s := range pages.Source {
 			b.spotted(b.source[i], s)
-			if BankSourceControls[i] == BankKind {
-				b.spotted(b.inner.cell, s)
+			cell := b.source[i]
+			if other, ok := map[string]js.Value{BankKind: b.inner.cell, BankTune: b.layer}[BankSourceControls[i]]; ok {
+				b.spotted(other, s)
+				if plan.InsideLive {
+					cell = other
+				}
 			}
-			if !plan.InsideLive || BankSourceControls[i] == BankSource {
-				extra.Call("push", b.source[i])
-			} else if BankSourceControls[i] == BankKind {
-				extra.Call("push", b.inner.cell)
-			}
+			extra.Call("push", cell)
 			b.source[i].Get("classList").Call("toggle", "dormant", !BankSourceUses(video.band, BankSourceControls[i]))
 		}
 		for i, s := range pages.Pose {
@@ -280,6 +284,8 @@ func (b *bankPager) build() {
 			b.source = append(b.source, b.selectorFace(sel, label, name))
 		}
 		b.inner.build(b.grid)
+		layer := dom.Doc.Call("getElementById", InsideLayer)
+		b.layer = b.selectorFace(layer, "layer", optioned(layer))
 		for _, id := range BankPoseControls {
 			d := moduleInside.control(id)
 			if d == nil {

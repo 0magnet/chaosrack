@@ -476,6 +476,8 @@ func (r *Rack) bankPaged(model string, b *rackcatalog.Bank) *rackcatalog.Bank {
 		case !s.On(pg.page):
 		case id == attractor.BankKind && plan.InsideLive:
 			r.bankInsideCell(m, s.At)
+		case id == attractor.BankTune && plan.InsideLive:
+			face(attractor.InsideLayer, s.At)
 		case bankSourceUses(source, id):
 			face(id, s.At)
 		}

@@ -99,7 +99,7 @@ const (
 const BankInside = "bank-inside-cat"
 
 // BankSourceControls stand in this order. While SOURCE is on MODEL, InsideModel is in
-// KIND's place and nothing in TUNE's. BankPoseControls are the Inside module's FRAME, as the
+// KIND's place and InsideLayer in TUNE's. BankPoseControls are the Inside module's FRAME, as the
 // View has the turn, the place and the zoom of the model inside, and the Rutt-Etra's COLOR,
 // which no other model has.
 var (
@@ -166,12 +166,7 @@ func (p BankPlan) Pages() (out BankPages) {
 	out.Count = 1
 	out.Own = outer(0, p.Own)
 	posed := outer(p.Own, p.Posed)
-	sources := len(BankSourceControls)
-	if p.InsideLive { // nothing stands in TUNE's place
-		sources--
-	}
-	out.Source = keep(p.Own+p.Posed, sources)
-	out.Source = append(out.Source, off(p.Own+p.Posed+sources, len(BankSourceControls)-sources)...)
+	out.Source = keep(p.Own+p.Posed, len(BankSourceControls))
 	if !inner {
 		out.Pose = append(off(0, 1), posed...)
 		out.Inside = off(0, p.Inside)

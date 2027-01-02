@@ -198,7 +198,9 @@ Reset — rack
 ### Layer
 
 <!-- key: inside-layer -->
-Layer — which model the knobs and the mouse have while the one on the screen shows a model inside it. It stands under the Monitor, beside the View, and turns the View, the model's knobs in bay 1 and the hand in the scene over together. It changes nothing in the picture.
+Layer — which model the knobs and the mouse have while the one on the screen shows a model inside it.
+It stands in bay 1 too, in TUNE's place, with SOURCE on MODEL: only then is there a model inside, and only the Video, the Video Cube and the Rutt-Etra show one.
+It turns the View, the model's knobs in bay 1 and the hand in the scene over together. It changes nothing in the picture.
 The right button on the model, or a finger that rests on it, has the same two to choose from
 
 - <!-- key: inside-layer=outer --> 1 outer — the model on the screen, the plane, the cube or the relief

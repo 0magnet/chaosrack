@@ -35,8 +35,8 @@ func TestBankPagesHaveTheKnobsOfTheLayer(t *testing.T) {
 	plan.InsideLayer = true
 	inner := plan.Pages()
 	for name, p := range map[string]BankPages{"outer": outer, "inner": inner} {
-		if p.Source[0] != kept(8) || p.Source[1] != kept(9) || p.Source[2].Page != BankNoPage {
-			t.Errorf("%s: SOURCE, MODEL and TUNE at %v", name, p.Source)
+		if p.Source[0] != kept(8) || p.Source[1] != kept(9) || p.Source[2] != kept(10) {
+			t.Errorf("%s: SOURCE, MODEL and LAYER at %v", name, p.Source)
 		}
 	}
 	if outer.Own[6] != kept(6) || outer.Pose[1] != kept(7) || outer.Pose[0].Page != BankNoPage || outer.Inside[0].Page != BankNoPage || outer.Count != 1 {
@@ -46,7 +46,7 @@ func TestBankPagesHaveTheKnobsOfTheLayer(t *testing.T) {
 		t.Errorf("inner: FRAME at %v", inner.Pose[0])
 	}
 	if inner.Own[0].Page != BankNoPage || inner.Pose[1].Page != BankNoPage || inner.Inside[0] != (BankSpot{0, BankHeadSpot}) ||
-		inner.Inside[8] != (BankSpot{0, 10}) || inner.Inside[17] != (BankSpot{0, 19}) || inner.Count != 1 {
+		inner.Inside[8] != (BankSpot{0, 11}) || inner.Inside[17] != (BankSpot{0, 20}) || inner.Count != 1 {
 		t.Errorf("inner: %+v", inner)
 	}
 }
@@ -58,7 +58,7 @@ func TestBankPagesAreNoMoreThanAreNeeded(t *testing.T) {
 		for inside := range 40 {
 			for _, layer := range []bool{false, true} {
 				p := BankPlan{Own: own, Posed: min(own, 1), Sourced: true, Inside: inside, InsideLive: true, InsideLayer: layer, Runs: []BankRun{{At: 18, Size: 7}}}.Pages()
-				room, want := BankPagePositions+1-2-1, 1
+				room, want := BankPagePositions+1-3-1, 1
 				if layer {
 					want = max((inside+room-1)/room, 1)
 				}
@@ -102,7 +102,7 @@ func TestBankPagesKeepTheirPlacesAsTheSourceChanges(t *testing.T) {
 		}
 		p.InsideLayer, p.InsideLive = false, true
 		live := p.Pages()
-		if dark.Count != 1 || !slices.Equal(dark.Own, live.Own) || !slices.Equal(dark.Pose, live.Pose) || !slices.Equal(dark.Source[:2], live.Source[:2]) {
+		if dark.Count != 1 || !slices.Equal(dark.Own, live.Own) || !slices.Equal(dark.Pose, live.Pose) || !slices.Equal(dark.Source, live.Source) {
 			t.Errorf("%+v: dark %+v, live %+v", p, dark, live)
 		}
 		bankSpotsApart(t, slices.Concat(dark.Own, dark.Source, dark.Pose, dark.Inside))
@@ -118,7 +118,7 @@ func TestBankPagesPutARunWhereItIsFree(t *testing.T) {
 		t.Errorf("beside 12 knobs: %+v", p)
 	}
 	p = BankPlan{Sourced: true, Inside: 2, InsideLive: true, InsideLayer: true, Runs: runs}.Pages()
-	if p.Runs[1][0] != (BankSpot{0, 4}) || p.Runs[0][0] != (BankSpot{0, 12}) || p.Count != 1 {
+	if p.Runs[1][0] != (BankSpot{0, 5}) || p.Runs[0][0] != (BankSpot{0, 13}) || p.Count != 1 {
 		t.Errorf("after a model inside with 2 knobs: %+v", p)
 	}
 }
