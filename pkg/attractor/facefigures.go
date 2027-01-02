@@ -64,8 +64,9 @@ func (r *FaceFigures) On(fig Figure, knob func(id string) float64, turn Turn, si
 			seen = seen[:away]
 		}
 	}
-	points, edges := slices.Clone(fig.Points), slices.Clone(fig.Edges)
-	colors := slices.Clone(fig.Colors)
+	points := append(make([][3]float64, 0, faceFiguresMost+2), fig.Points...)
+	edges := append(make([]uint16, 0, 2*faceFiguresMost+len(fig.Edges)), fig.Edges...)
+	colors := append(make([][3]float32, 0, faceFiguresMost+2), fig.Colors...)
 	for len(colors) < len(points) {
 		colors = append(colors, [3]float32{})
 	}
@@ -129,14 +130,34 @@ func (r *FaceFigures) On(fig Figure, knob func(id string) float64, turn Turn, si
 	return fig
 }
 
-// faceFigureColor is the color at hue, behind the beam's head by so much of the trail.
+// faceFigureSteps is how finely the color circle and the trail are divided.
+const faceFigureSteps = 1024
+
+// faceFigureHues are the colors round the circle, and faceFigureBeam how white and how
+// bright the trail is behind the beam's head.
+var faceFigureHues, faceFigureBeam = func() (hues [faceFigureSteps][3]float32, beam [faceFigureSteps][2]float64) {
+	for i := range hues {
+		at := float64(i) / faceFigureSteps
+		for k, third := range [3]float64{0, 0.33, 0.67} {
+			hues[i][k] = float32(0.5 + 0.5*math.Cos(2*math.Pi*(at+third)))
+		}
+		beam[i] = [2]float64{0.7 * math.Exp(-60*at), 1.4 + 2*math.Exp(-12*at)}
+	}
+	return hues, beam
+}()
+
+// faceFigureStep is at, of which only the part after the point counts, as a place in them.
+func faceFigureStep(at float64) int {
+	return int(math.Floor(at*faceFigureSteps)) & (faceFigureSteps - 1)
+}
+
+// faceFigureColor is the color at hue, behind the beam's head by so much of the trail. It
+// is brighter than the page's, whose lines add to those under them.
 func faceFigureColor(hue, behind, near, light float64) (out [3]float32) {
-	behind -= math.Floor(behind)
-	white := 0.7 * math.Exp(-60*behind)
-	lit := min(light*(1.4+2*math.Exp(-12*behind)), 1) * near // a line here does not add to the one under it
-	for k, at := range [3]float64{0, 0.33, 0.67} {
-		c := 0.5 + 0.5*math.Cos(2*math.Pi*(hue+at))
-		out[k] = float32((c + (1-c)*white) * lit)
+	beam := &faceFigureBeam[faceFigureStep(behind)]
+	w, l := float32(beam[0]), float32(min(light*beam[1], 1)*near)
+	for k, c := range &faceFigureHues[faceFigureStep(hue)] {
+		out[k] = (c + (1-c)*w) * l
 	}
 	return out
 }
