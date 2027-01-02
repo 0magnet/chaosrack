@@ -30,10 +30,17 @@ func (p *portholeKept) take(m *image.RGBA, of string, keep float64) {
 
 // over is the picture that g has through it, on a copy of back if there is one.
 func (p *portholeKept) over(g *rasterview.Gradient, back *image.RGBA) *image.RGBA {
+	out := p.sheet(p.mask.Rect, back)
+	g.PortholeDraw(out, p.mask, out.Rect)
+	return out
+}
+
+// sheet is a picture over at to draw on: a copy of back, or with none the scene's own back.
+func (p *portholeKept) sheet(at image.Rectangle, back *image.RGBA) *image.RGBA {
 	p.turn = (p.turn + 1) % len(p.drawn)
 	out := p.drawn[p.turn]
-	if out == nil || out.Rect != p.mask.Rect {
-		out = image.NewRGBA(p.mask.Rect)
+	if out == nil || out.Rect != at {
+		out = image.NewRGBA(at)
 		p.drawn[p.turn] = out
 	}
 	if back != nil && back.Rect == out.Rect {
@@ -43,7 +50,6 @@ func (p *portholeKept) over(g *rasterview.Gradient, back *image.RGBA) *image.RGB
 			out.Pix[i], out.Pix[i+1], out.Pix[i+2], out.Pix[i+3] = sceneBack.R, sceneBack.G, sceneBack.B, 255
 		}
 	}
-	g.PortholeDraw(out, p.mask, out.Rect)
 	return out
 }
 
@@ -62,6 +68,7 @@ type portholeWanted struct {
 	open, cut bool // cut is that the Fore knob divides the model, which has none then
 	of        string
 	cells     int // of the Grid, more than one of which have none
+	reveal    *revealWanted
 }
 
 // persistsNow is how the lines of model key are kept: by TRAIL's persist, by PERSIST, or by
@@ -80,6 +87,10 @@ func (r *Rack) persistsNow(key string) (trail bool, model persistLook, porthole 
 // draw with the gradient that it is given, and whether the lines are still to persist.
 // Called with s.mu held.
 func (s *scene) portholeThrough(want portholeWanted, persist bool, look sceneLook, back *image.RGBA, draw func(rasterview.Gradient) *image.RGBA) (*image.RGBA, bool) {
+	if want.revealed() {
+		return s.revealThrough(want.reveal, back, draw), false
+	}
+	s.reveal = revealRaster{}
 	if !want.open || want.cut || want.cells > 1 || look.gradient.Camera == nil {
 		s.porthole.mask = nil
 		return back, persist

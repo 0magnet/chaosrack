@@ -63,15 +63,28 @@ func (r *Rack) videoChannelsFollow() {
 		return
 	}
 	if !v.started && r.videoChannelsShown() {
-		v.started = true
-		if !r.videoChannelOn() {
-			_ = r.set(attractor.InsideModel, attractor.VideoChannelsStart[v.at]) //nolint:errcheck // one of its positions
-		}
-		r.videoChannelsFill(attractor.VideoChannelsStart)
+		r.videoChannelsStart()
 	}
-	at := int(r.knob(attractor.VideoCubeChannel)+0.5) - 1
+	r.videoChannelTurnTo(int(r.knob(attractor.VideoCubeChannel)+0.5) - 1)
+}
+
+// videoChannelsStart puts something on each channel, with nothing on any. Called with r.mu
+// held.
+func (r *Rack) videoChannelsStart() {
+	v := &r.videoChannels
+	v.started = true
+	if !r.videoChannelOn() {
+		_ = r.set(attractor.InsideModel, attractor.VideoChannelsStart[v.at]) //nolint:errcheck // one of its positions
+	}
+	r.videoChannelsFill(attractor.VideoChannelsStart)
+}
+
+// videoChannelTurnTo has channel at be the one at the knobs, and reports whether it is.
+// Called with r.mu held.
+func (r *Rack) videoChannelTurnTo(at int) bool {
+	v := &r.videoChannels
 	if at == v.at || at < 0 || at >= len(v.kept) {
-		return
+		return at == v.at
 	}
 	s, c := r.sound, &r.cam
 	s.mu.Lock()
@@ -79,7 +92,7 @@ func (r *Rack) videoChannelsFollow() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if k := v.kept[at]; r.videoIn.opening() || k != nil && k.feed.opening() {
-		return // until it knows whose it is
+		return false // until it knows whose it is
 	}
 	v.kept[v.at] = r.videoChannelLeave()
 	v.at = at
@@ -88,6 +101,24 @@ func (r *Rack) videoChannelsFollow() {
 		r.videoChannelTake(k)
 	}
 	r.videoChannelsHeard()
+	return true
+}
+
+// videoChannelPicture is the picture of channel at now, whether or not it is the one at the
+// knobs, or nil. Called with r.mu held.
+func (r *Rack) videoChannelPicture(at int) *videoin.Frame {
+	v := &r.videoChannels
+	if at == v.at {
+		return r.camFrame()
+	}
+	if at < 0 || at >= len(v.kept) || v.kept[at] == nil {
+		return nil
+	}
+	r.sound.mu.Lock()
+	defer r.sound.mu.Unlock()
+	r.cam.mu.Lock()
+	defer r.cam.mu.Unlock()
+	return v.kept[at].frame()
 }
 
 // videoChannelsHeard has the sound know what is kept. Called with its lock held.
@@ -184,7 +215,7 @@ func (r *Rack) videoChannelsLinked(text string) bool {
 
 // videoChannelsSay is what a link says of them, or "" where that is what they start with.
 func (r *Rack) videoChannelsSay() string {
-	if !r.videoChannelsShown() && r.videoChannelsColoring() == nil {
+	if !r.videoChannelsShown() && r.videoChannelsColoring() == nil && !r.reveal.on() {
 		return ""
 	}
 	v, on := &r.videoChannels, attractor.VideoChannelSources{}
@@ -317,7 +348,7 @@ func (r *Rack) videoChannelsAdvance() {
 	}
 	faces, color := r.videoChannelsShown(), r.videoChannelsColoring()
 	for i, k := range r.videoChannels.kept {
-		if k == nil || !faces && k != color {
+		if k == nil || !faces && k != color && !(r.reveal.on() && (i == r.reveal.first || i == r.reveal.second)) {
 			continue
 		}
 		if t := &k.feed.test; t.on && t.shown == nil {
@@ -393,12 +424,21 @@ func (k *videoChannelKept) frame() *videoin.Frame {
 	return nil
 }
 
+// videoChannelsColored reports whether a channel's picture is on the model inside: by SRC,
+// or by the Reveal module, which says itself of which. Called with r.mu held.
+func (r *Rack) videoChannelsColored() bool {
+	return attractor.SourcePictured(int(r.number("gradient-source"))) == rasterview.SourceCamera || r.reveal.on()
+}
+
 // videoChannelsColoring is the channel whose picture colors the model inside where SRC is
 // on VIDEO, or nil. Called with r.mu held.
 func (r *Rack) videoChannelsColoring() *videoChannelKept {
 	v := &r.videoChannels
 	at := attractor.VideoChannelNext(v.at, func(i int) bool { return v.kept[i] != nil })
-	if at < 0 || !r.videoIn.inside.on || attractor.SourcePictured(int(r.number("gradient-source"))) != rasterview.SourceCamera {
+	if r.revealInside() {
+		at = r.reveal.first
+	}
+	if at < 0 || !r.videoIn.inside.on || !r.videoChannelsColored() {
 		return nil
 	}
 	return v.kept[at]

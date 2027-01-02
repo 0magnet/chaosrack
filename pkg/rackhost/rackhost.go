@@ -256,6 +256,7 @@ type Rack struct {
 	videoIn     videoFeed       // the Video bay's picture (video.go)
 	// videoChannels are what its other channels have on (videochannels.go).
 	videoChannels videoChannelRack
+	reveal        revealRack
 	tuner         radioTuner       // the Radio's stations (tuner.go)
 	television    television       // the Video bay's (television.go)
 	loader        loader           // LOAD (load.go)
@@ -1397,6 +1398,7 @@ func (r *Rack) controlAt(x, y float64) string {
 // scene is the model behind the panel, drawn here.
 type scene struct {
 	porthole portholeKept
+	reveal   revealRaster
 	// mu guards the rest: the panel draws on its loop, and a drag turns the
 	// model from another goroutine. It is taken before r.mu, never under it:
 	// drawScene and SceneAct hold it and then take the rack's.
@@ -1705,6 +1707,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	plans := r.planCells(key, g)
 	sheet := r.sheetOf(key, g, inLat)
 	src := r.gradientSource(g)
+	revealed := r.revealScene(key, g.n, w, h)
 	bd := r.backdrop(key, w, h)
 	shd, shdErr := r.shaderFrame(key, true)
 	bd = r.shaderBehind(bd, key, shd, rec, w, h)
@@ -1892,12 +1895,14 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 		r.recordOne(key, fig, o, src, draw1, into)
 		return nil
 	}
-	porthole.cut, porthole.cells = cut.on, g.n
-	bd, persist = s.portholeThrough(porthole, persist, look, bd, func(g rasterview.Gradient) *image.RGBA {
+	masked := func(g rasterview.Gradient) *image.RGBA {
 		f, o := look.dotted(fig, o, audio, game)
 		o.Gradient, o.Background = g, color.RGBA{A: 255}
 		return draw1(f, o)
-	})
+	}
+	porthole.cut, porthole.cells, porthole.reveal = cut.on, g.n, revealed
+	draw, pl = porthole.revealLines(draw, w, h), pl.unless(porthole.revealed())
+	bd, persist = s.portholeThrough(porthole, persist, look, bd, masked)
 	r.waterStand(fore, cut, fig, o, s.framing.eye(zoom), g.n)
 	if recording {
 		// The GPU draws in the page's own pixels, and the page asks WebGL

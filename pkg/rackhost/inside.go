@@ -279,8 +279,9 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	look := sceneLook{line: float64(n.thick)}
 	fig, o = look.dotted(fig, o, figureEachFrame(n.model), false)
 	keep, colors := r.insideKeep(since), o.Gradient
-	masked := keep > 0 && r.insideColored() && attractor.PortholeOpen(src) && colors.Camera != nil
-	if masked {
+	revealed := n.stage == 0 && r.revealInside()
+	masked := !revealed && keep > 0 && r.insideColored() && attractor.PortholeOpen(src) && colors.Camera != nil
+	if masked || revealed {
 		o.Gradient = rasterview.Gradient{Source: rasterview.SourceMask, BackNegative: colors.BackNegative}
 	}
 	paint := func(o attractor.DrawOptions) *image.RGBA {
@@ -297,10 +298,14 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	} else {
 		m = paint(o)
 	}
-	if n.model == "xy" && n.shown != nil && len(n.shown.Pix) == len(m.Pix) {
+	if !revealed && n.model == "xy" && n.shown != nil && len(n.shown.Pix) == len(m.Pix) {
 		insideLight(m.Pix, n.shown.Pix, glowKeep(knob("xy-persist"), since))
 	}
-	m = n.kept(m, &colors, masked, shows, keep)
+	if revealed {
+		m = n.revealed(r, m, shows, since)
+	} else {
+		m = n.kept(m, &colors, masked, shows, keep)
+	}
 	return &videoin.Frame{W: m.Rect.Dx(), H: m.Rect.Dy(), Pix: m.Pix}
 }
 
