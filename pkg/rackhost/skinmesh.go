@@ -39,7 +39,11 @@ func (r *Rack) skinMesh(key string, roll float64) ([]float32, []uint16, bool) {
 	}
 	if key == attractor.VideoCubeModel {
 		f := r.camPicture()
-		s := attractor.VideoCubeSkin(knob(attractor.VideoCubeOpen), attractor.VideoCubeShows(key, r.videoIn.inside.on, knob), r.insideOuter(), float64(f.W)/float64(max(f.H, 1)))
+		shows, turn := attractor.VideoCubeShows(key, r.videoIn.inside.on, knob), attractor.Turn(poseOf(r.viewAngle))
+		if shows == attractor.VideoCubeWindow {
+			turn = r.insideOuter()
+		}
+		s := attractor.VideoSolidOf(knob).Skin(shows, turn, float64(f.W)/float64(max(f.H, 1)))
 		return s.Vertices, s.Triangles, true
 	}
 	from := fmt.Sprint(key, roll)

@@ -11,7 +11,7 @@ func TestALinkSaysWhatTheChannelsHave(t *testing.T) {
 	if _, back, ok := VideoChannelsRead("1.nosuch,TEST999,globe,,,,,,"); !ok || back != (VideoChannelSources{"", "", "globe"}) {
 		t.Errorf("read as %q", back)
 	}
-	for _, bad := range []string{"", "0.globe", "7.globe", "globe"} {
+	for _, bad := range []string{"", "0.globe", "21.globe", "globe"} {
 		if _, _, ok := VideoChannelsRead(bad); ok {
 			t.Errorf("%q was read", bad)
 		}

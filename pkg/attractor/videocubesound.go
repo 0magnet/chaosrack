@@ -2,7 +2,7 @@ package attractor
 
 import "math"
 
-// The sound of the Video Cube's faces: each channel is as loud as its face is turned to
+// The sound of the faces of the Video Solids: each channel is as loud as its face is turned to
 // the viewer, and stands where that face is.
 
 // The positions of VideoCubeHear.
@@ -15,48 +15,53 @@ const (
 // from -1 at the left to 1 at the right.
 type FaceSound struct{ Level, Pan float64 }
 
-// VideoCubeSound is how each face is heard with the cube opened by open and seen at turn.
-// focus narrows it to the face most turned to the viewer, 0 having all in sight alike,
-// and width is how far apart they stand.
-func VideoCubeSound(open float64, turn Turn, focus, width float64) (out [VideoCubeSides]FaceSound) {
-	cube := videoCubeOpened(open)
-	shut := (1 - open) * cube.wider // the opened sheet is no wider than its faces are far
+// Sound is how each face is heard with the solid seen at turn. focus narrows it to the
+// face most turned to the viewer, 0 having all in sight alike, and width is how far apart
+// they stand.
+func (s VideoSolid) Sound(turn Turn, focus, width float64) []FaceSound {
+	out := make([]FaceSound, s.Faces())
 	seen, total := 0., 0.
-	for face := range out {
-		mid := cube.place(face, 0, 0)
-		var across, up [3]float64
-		a, b := cube.place(face, 1, 0), cube.place(face, 0, 1)
-		for i := range mid {
-			across[i], up[i] = (a[i]-mid[i])*cube.wider, (b[i]-mid[i])*cube.wider
+	for i, f := range s.faces(turn) {
+		facing, pan := turn.Of(f.out)[2], turn.Of(f.out)[0]
+		switch {
+		case s.Free(): // each faces the viewer, and the nearer ones are louder
+			at := turn.Of(f.mid)
+			facing, pan = (1+at[2]/videoStandWide)/2, at[0]/videoStandWide
+		case s.Kind <= VideoSolidCube:
+			wider := videoCubeOpened(s.Open).wider
+			pan = turn.Of(f.mid)[0] * max((1-s.Open)*wider, 1) // the opened sheet is no wider than its faces are far
 		}
-		facing := turn.Of([3]float64{
-			across[1]*up[2] - across[2]*up[1],
-			across[2]*up[0] - across[0]*up[2],
-			across[0]*up[1] - across[1]*up[0],
-		})[2]
 		if facing <= 1e-6 {
 			continue
 		}
-		s := &out[face]
-		s.Level = math.Pow(facing, focus)
-		s.Pan = min(max(turn.Of(mid)[0]*max(shut, 1)*width, -1), 1)
+		out[i].Level = math.Pow(facing, focus)
+		out[i].Pan = min(max(pan*width, -1), 1)
 		seen += facing * facing
-		total += s.Level * s.Level
+		total += out[i].Level * out[i].Level
 	}
 	if total == 0 {
 		return out
 	}
 	// The cosines of a cube's faces have the squares 1 between them: it is as loud
 	// however it is turned, and only a flat sheet seen from its edge fades.
+	if seen *= VideoCubeSides / float64(len(out)); s.Free() {
+		seen = 1
+	}
 	k := math.Sqrt(min(seen, 1) / total)
-	for face := range out {
-		out[face].Level *= k
+	for i := range out {
+		out[i].Level *= k
 	}
 	return out
 }
 
+// with is s and t heard together, which are of one channel.
+func (s FaceSound) with(t FaceSound) FaceSound {
+	a, b := s.Level*s.Level, t.Level*t.Level
+	return FaceSound{Level: math.Sqrt(a + b), Pan: (s.Pan*a + t.Pan*b) / max(a+b, 1e-12)}
+}
+
 // VideoChannelSound is channel at alone, in the middle and whole.
-func VideoChannelSound(at int) (out [VideoCubeSides]FaceSound) {
+func VideoChannelSound(at int) (out [VideoChannels]FaceSound) {
 	if at >= 0 && at < len(out) {
 		out[at].Level = 1
 	}
@@ -65,7 +70,7 @@ func VideoChannelSound(at int) (out [VideoCubeSides]FaceSound) {
 
 // VideoCubeHears reports whether the faces of model are heard each by itself.
 func VideoCubeHears(model string, knob func(id string) float64) bool {
-	return VideoCubeShows(model, true, knob) == VideoCubeChannels && knobInt(knob(VideoCubeHear)) == VideoCubeHearFaces
+	return VideoChannelled(VideoCubeShows(model, true, knob)) && knobInt(knob(VideoCubeHear)) == VideoCubeHearFaces
 }
 
 // PanStereo is l and r standing at pan, by the StereoPannerNode of Web Audio.

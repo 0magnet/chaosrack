@@ -11,6 +11,10 @@ import (
 func (r *Rack) insideHanded(w, h int, x, y float64, kind string, delta float64) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	press, on := attractor.VideoPressed{}, false
+	if kind == "down" {
+		press, on = r.videoChannelPressed(w, h, x, y)
+	}
 	n := &r.videoIn.inside
 	if w <= 0 || h <= 0 || !attractor.InsideHanded(r.model(), n.on, r.value(attractor.InsideLayer)) {
 		return false
@@ -19,6 +23,9 @@ func (r *Rack) insideHanded(w, h int, x, y float64, kind string, delta float64) 
 	switch kind {
 	case "down", "pan-begin":
 		n.hand.Begin(view, x, y, float64(w), float64(h))
+		if on {
+			n.hand.Onto(press)
+		}
 		n.held = true
 	case "move":
 		if n.held {

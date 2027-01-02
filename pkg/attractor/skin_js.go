@@ -58,9 +58,12 @@ func (s *skinSurface) renderSkinnedMode(mode string, nowMs float64) {
 		s.buildSkinMesh(mode)
 		s.dirty, s.built = false, want
 	}
-	texp.holesDraw(s.worn(mode) == "camera" && pictures.keyed(), func() {
-		texp.drawTexturedMesh(s.mesh, s.idxCount, tex, offset)
-	})
+	draw := func() { texp.drawTexturedMesh(s.mesh, s.idxCount, tex, offset) }
+	if mode == modelVideoCube.Key && videoCubeShows() == VideoCubeFree {
+		texp.clearDraw(draw)
+		return
+	}
+	texp.holesDraw(s.worn(mode) == "camera" && pictures.keyed(), draw)
 }
 
 // skinMeshKey is a skinned model and the knobs its mesh is built from.
@@ -68,8 +71,9 @@ type skinMeshKey struct {
 	mode  string
 	knobs [6]float32
 	shape string // the Custom model's (ShapeKey)
-	shows int    // what is on the Video Cube's faces, and the turn that depends on
+	shows int    // what is on the faces of the Video Solids, and the turn that depends on
 	turn  Turn
+	solid VideoSolid
 	// aspect is the shape of the picture there.
 	aspect float64
 }
@@ -81,9 +85,12 @@ func skinMeshInputs(mode string) skinMeshKey {
 	k := skinMeshKey{mode: mode}
 	switch {
 	case mode == modelVideoCube.Key:
-		k.knobs[1] = float32(panelKnobValues(mode)[1])
-		if k.shows = videoCubeShows(); k.shows == VideoCubeWindow {
+		k.solid = videoSolidNow()
+		switch k.shows = videoCubeShows(); k.shows {
+		case VideoCubeWindow:
 			k.turn = insides.outer()
+		case VideoCubeFree:
+			k.turn = viewTurn()
 		}
 		k.aspect = 1
 		if w, h := cam.size(); h > 0 {
@@ -111,7 +118,7 @@ func skinnable(mode string) bool {
 // skinned reports whether SKIN paints model mode now.
 func (s *skinSurface) skinned(mode string) bool { return s.worn(mode) != "" && skinnable(mode) }
 
-// worn is what is painted on model mode: the camera on the Video Cube, whatever SKIN has.
+// worn is what is painted on model mode: the camera on the Video Solids, whatever SKIN has.
 func (s *skinSurface) worn(mode string) string {
 	if mode == modelVideoCube.Key {
 		return "camera"
@@ -119,7 +126,7 @@ func (s *skinSurface) worn(mode string) string {
 	return s.source
 }
 
-// videoCubeEdgesBegin has the edges of the Video Cube drawn in their color until done, and
+// videoCubeEdgesBegin has the edges of the Video Solids drawn in their color until done, and
 // reports whether any are.
 func videoCubeEdgesBegin() (done func(), drawn bool) {
 	color, drawn := VideoCubeEdgeColor(videoCubeKnob)
@@ -146,11 +153,8 @@ func videoCubeShows() int {
 	if run.selectedMode != modelVideoCube.Key {
 		return VideoCubeSame
 	}
-	return VideoCubeShows(modelVideoCube.Key, insides.on, videoCubeFacesAt)
+	return VideoCubeShows(modelVideoCube.Key, insides.on, videoCubeKnob)
 }
-
-// videoCubeFacesAt is where its FACES stands.
-func videoCubeFacesAt(string) float64 { return panelKnobValues(modelVideoCube.Key)[0] }
 
 // record has the model draw its lines unseen, for what follows them: the camera
 // fitted to them, the Equation module and Model Out.
@@ -193,13 +197,13 @@ func (s *skinSurface) texture(mode string, nowMs float64) (js.Value, float32, bo
 		t, ok := deskModelCanvas()
 		return t, 0, ok
 	case "camera":
-		if mode == modelVideoCube.Key && videoCubeShows() == VideoCubeChannels {
+		if mode == modelVideoCube.Key && VideoChannelled(videoCubeShows()) {
 			return videoChannels.drawn(), 0, true
 		}
 		t, ok := cam.texture()
 		if !ok {
 			if mode == modelVideoCube.Key {
-				cam.offSay("Video Cube")
+				cam.offSay("Video Solids")
 				return cam.testTexture(), 0, true
 			}
 			cam.offSay("SKIN")
@@ -227,7 +231,7 @@ func (s *skinSurface) buildSkinMesh(mode string) {
 	switch m := ModelOf(mode); {
 	case mode == modelVideoCube.Key:
 		k := skinMeshInputs(mode)
-		mesh := VideoCubeSkin(float64(k.knobs[1]), k.shows, k.turn, k.aspect)
+		mesh := k.solid.Skin(k.shows, k.turn, k.aspect)
 		verts, idx = mesh.Vertices, mesh.Triangles
 	case mode == modelTorus.Key:
 		verts, idx = torusSkinMesh(torus.major, torus.minor, int(torus.stacksF), int(torus.slicesF), float64(torus.rollPhi))

@@ -234,6 +234,8 @@ Video synthesis and cameras:
   — a live-coded video synth in the browser, with camera input
 - [ImWeb](https://github.com/imweb-project/ImWeb) — a browser video synth with
   a Rutt-Etra generator
+- [Theia](https://github.com/jayhill90/Theia) — a picture or a video on a cube or a
+  ball, as the Video Solids have one on each face of theirs
 - [Rutt/Etra Video Synthesizer](https://en.wikipedia.org/wiki/Rutt/Etra_Video_Synthesizer)
   — scan lines displaced by brightness
 - [Digital bas-relief from 3D scenes](https://history.siggraph.org/?p=115341)

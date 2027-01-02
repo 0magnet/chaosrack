@@ -21,7 +21,13 @@ var VideoChannelsStart = VideoChannelSources{"globe", "lorenz", "torus", "halvor
 
 // VideoChannelsText is channel at, from 0, at the knobs and what is on them, for a link.
 func VideoChannelsText(at int, on VideoChannelSources) string {
-	return strconv.Itoa(at+1) + "." + strings.Join(on[:], ",")
+	most := VideoCubeSides // as many as links have always had
+	for i, source := range on {
+		if source != "" {
+			most = max(most, i+1)
+		}
+	}
+	return strconv.Itoa(at+1) + "." + strings.Join(on[:most], ",")
 }
 
 // VideoChannelsRead is VideoChannelsText back. What it does not know is "".

@@ -44,6 +44,7 @@ const texFragShaderSrc = `#version 300 es
 	uniform float uLUTOn;
 	uniform float uAverageW;
 	uniform float uHole;
+	uniform float uClear;
 	void main(void) {
 		// uOffset scrolls the time axis so the newest column sits at the
 		// right edge (u=1); wrap keeps the ring-buffer texture seamless.
@@ -69,6 +70,8 @@ const texFragShaderSrc = `#version 300 es
 			float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 			c = vec4(texture(uLUT, vec2(l, 0.5)).rgb, c.a);
 		}
+		// What is black is clear, and what is dark nearly so.
+		if (uClear > 0.5) c.a = min(2.0 * max(c.r, max(c.g, c.b)), 1.0);
 		if (c.a < uHole) discard;
 		fragColor = c;
 	}
@@ -87,6 +90,7 @@ type texturedPipe struct {
 	uLUTOnLoc   js.Value
 	uAverageLoc js.Value
 	uHoleLoc    js.Value
+	uClearLoc   js.Value
 	pmatLoc     js.Value
 	vmatLoc     js.Value
 	mmatLoc     js.Value
@@ -160,6 +164,7 @@ func (t *texturedPipe) setupTexShaders() {
 	t.uLUTOnLoc = glctx.GL.Call("getUniformLocation", t.program, "uLUTOn")
 	t.uAverageLoc = glctx.GL.Call("getUniformLocation", t.program, "uAverageW")
 	t.uHoleLoc = glctx.GL.Call("getUniformLocation", t.program, "uHole")
+	t.uClearLoc = glctx.GL.Call("getUniformLocation", t.program, "uClear")
 	t.pmatLoc = glctx.GL.Call("getUniformLocation", t.program, "Pmatrix")
 	t.vmatLoc = glctx.GL.Call("getUniformLocation", t.program, "Vmatrix")
 	t.mmatLoc = glctx.GL.Call("getUniformLocation", t.program, "Mmatrix")
@@ -379,6 +384,15 @@ func (t *texturedPipe) holesDraw(holes bool, draw func()) {
 	t.holeSet(rasterview.HoleAlpha / 255.0)
 	holesBlend(true, draw)
 	t.holeSet(0)
+}
+
+// clearDraw has draw draw pictures whose black is clear.
+func (t *texturedPipe) clearDraw(draw func()) {
+	t.holeSet(1. / 255)
+	glctx.GL.Call("uniform1f", t.uClearLoc, 1)
+	holesBlend(true, draw)
+	t.holeSet(0)
+	glctx.GL.Call("uniform1f", t.uClearLoc, 0)
 }
 
 // holeSet leaves out of what is drawn next all that is less opaque than least, so

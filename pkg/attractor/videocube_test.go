@@ -10,7 +10,7 @@ import (
 func TestTheVideoCubeFoldsAndOpens(t *testing.T) {
 	closed, flat := videoCubeOpened(0), videoCubeOpened(1)
 	for face := range VideoCubeSides {
-		sight := VideoCubeSight(face)
+		sight := VideoSolid{}.Sight(face)
 		if back := sight.After(sight.Back()); math.Abs(back[0][0]-1)+math.Abs(back[1][1]-1)+math.Abs(back[2][2]-1) > 1e-9 {
 			t.Errorf("face %d's camera is not upright: %v", face, sight)
 		}
@@ -30,7 +30,7 @@ func TestTheVideoCubeFoldsAndOpens(t *testing.T) {
 		}
 	}
 	for open := 0.; open <= 1; open += 0.05 {
-		for _, p := range linesFigure(linesVideoCube([]float64{0, open}, false)).Points {
+		for _, p := range linesFigure(VideoSolid{Open: open}.lines()).Points {
 			if far := math.Hypot(math.Hypot(p[0], p[1]), p[2]); far > 1.76 {
 				t.Errorf("opened by %.2f it reaches %.2f from its middle", open, far)
 			}
@@ -52,7 +52,7 @@ func TestTheVideoCubeFoldsAndOpens(t *testing.T) {
 // it goes through, whichever way the cube is turned.
 func TestTheVideoCubeAsAWindow(t *testing.T) {
 	turn := TurnOf([3]float64{-0.4, 0.6, 0.1})
-	skin := VideoCubeSkin(0, VideoCubeWindow, turn, 1)
+	skin := VideoSolid{}.Skin(VideoCubeWindow, turn, 1)
 	eye := InsideEye * videoCubeSpan
 	for i := 0; i+4 < len(skin.Vertices); i += 5 {
 		v := skin.Vertices[i : i+5]
@@ -71,7 +71,7 @@ func TestTheVideoCubeAsAWindow(t *testing.T) {
 
 // Three faces at most of a closed cube are seen, and all of an open one.
 func TestTheVideoCubeHidesItsBack(t *testing.T) {
-	fig := linesFigure(linesVideoCube([]float64{0, 0}, false))
+	fig := linesFigure(VideoSolid{}.lines())
 	if n := len(VideoCubeSeen(fig, videoCubeKnobs(0, 0), TurnOf([3]float64{-0.4, 0.6, 0})).Edges); n != 24 {
 		t.Errorf("%d ends of edges on three faces", n)
 	}
@@ -82,6 +82,8 @@ func TestTheVideoCubeHidesItsBack(t *testing.T) {
 		t.Errorf("%d ends of edges opened", n)
 	}
 }
+
+const videoCubeEnds = 8 // of the edges of a face
 
 // videoCubeKnobs has the cube opened by open and EDGES at edges.
 func videoCubeKnobs(open, edges float64) func(id string) float64 {

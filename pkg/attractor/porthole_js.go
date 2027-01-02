@@ -114,7 +114,7 @@ func (p *portholeRack) draw(mask js.Value, wide, high int, period, move float32)
 	gl.Call("useProgram", gpu.program)
 }
 
-// portholeDraw draws the one of the model inside, each of the Video Cube's cameras with
+// portholeDraw draws the one of the model inside, each of the Video Solids' cameras with
 // the whole video.
 func (n *insideRack) portholeDraw(wide, high int) {
 	w, h := videoChannels.colorBind()
@@ -125,10 +125,9 @@ func (n *insideRack) portholeDraw(wide, high int) {
 		setViewport([4]int{0, 0, wide, high})
 		porthole.draw(n.glow.texture, w, h, style.gradientFreq, gradientShift)
 	} else {
-		for face := range VideoCubeSides {
-			column, row := VideoCubeTile(face)
-			x, y := column*wide/3, (1-row)*high/2
-			setViewport([4]int{x, y, (column+1)*wide/3 - x, (2-row)*high/2 - y})
+		for face := range videoSolidNow().Faces() {
+			at := videoSolidNow().Sheet().Tile(face, wide, high)
+			setViewport([4]int{at.Min.X, high - at.Max.Y, at.Dx(), at.Dy()})
 			porthole.draw(n.glow.texture, w, h, style.gradientFreq, gradientShift)
 		}
 	}

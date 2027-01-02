@@ -24,14 +24,16 @@ func TestAHandOnTheTVTurnsTheModelAsShown(t *testing.T) {
 					x, y = box[0]+box[2]/2, box[1]+5
 				}
 				var hand TVHand
-				if !hand.Begin(v, shows, x, y, wide, high) {
+				if !hand.Begin(v, shows, VideoSolid{}, x, y, wide, high) {
 					t.Fatal("the picture is not there")
 				}
 				face := 0
 				if shows == VideoCubeCameras {
 					face = 1
 				}
-				seen := func(v InsideView) Turn { return tvSight(shows, face, outer).After(v.Turn("globe", outer)) }
+				seen := func(v InsideView) Turn {
+					return tvSight(shows, VideoSolid{}, face, outer).After(v.Turn("globe", outer))
+				}
 				was := seen(v)
 				toX, toY := x+15, y
 				if rim {
@@ -39,7 +41,7 @@ func TestAHandOnTheTVTurnsTheModelAsShown(t *testing.T) {
 					toX, toY = x+r*math.Sin(0.3), box[1]+box[3]/2-r*math.Cos(0.3)
 					want = TurnOf([3]float64{0, 0, -0.3})
 				}
-				v.Angles = hand.Turned(v, "globe", outer, shows, toX, toY)
+				v.Angles = hand.Turned(v, "globe", outer, shows, VideoSolid{}, toX, toY)
 				p := [3]float64{0.1, 0.6, -0.2}
 				if got, want := seen(v).Of(p), want.Of(was.Of(p)); !insideNear(got, want) {
 					t.Errorf("by the rack %v, faces %d, rim %v: it is at %v, want %v", racked, shows, rim, got, want)
@@ -48,7 +50,7 @@ func TestAHandOnTheTVTurnsTheModelAsShown(t *testing.T) {
 		}
 	}
 	var hand TVHand
-	if hand.Begin(InsideView{}, VideoCubeSame, InsideWide/2, 5, InsideWide, InsideHigh+20) {
+	if hand.Begin(InsideView{}, VideoCubeSame, VideoSolid{}, InsideWide/2, 5, InsideWide, InsideHigh+20) {
 		t.Error("the dark above the picture takes the hand")
 	}
 }

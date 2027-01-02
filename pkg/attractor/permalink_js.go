@@ -247,6 +247,9 @@ func (pe *permalinkState) serializeState() string {
 	if s := videoChannels.linkText(); s != "" {
 		b.WriteString("&" + LinkVideoChannels + "=" + s)
 	}
+	if s := videoChannels.linkPassed(); s != "" {
+		b.WriteString("&" + LinkVideoPassed + "=" + s)
+	}
 
 	if run.selectedMode == "bifurcation" {
 		bif.linkSweepWrite(&b)
@@ -792,6 +795,9 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			cameraVal = val
 		case key == LinkVideoChannels:
 			channelsVal = val
+		case key == LinkVideoPassed:
+			n, _ := strconv.Atoi(val) //nolint:errcheck // 0 where it is no number
+			videoChannels.faces = VideoFacesAt(n)
 		case key == "drag":
 			dragVal = val
 		case key == LinkOpening, key == LinkInsideOpening:

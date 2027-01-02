@@ -20,11 +20,15 @@ func handAt(x, y float64) (sx, sy, w, h float64) {
 
 // handBegin starts a drag at x, y of the page, if the hand has the model inside.
 func (n *insideRack) handBegin(x, y float64) bool {
+	press, on := videoChannels.pressed(x, y)
 	if !n.monitored && !n.handed() {
 		return false
 	}
 	sx, sy, w, h := handAt(x, y)
 	n.hand.Begin(n.handView(), sx, sy, w, h)
+	if on {
+		n.hand.Onto(press)
+	}
 	return true
 }
 

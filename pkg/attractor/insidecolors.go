@@ -1,7 +1,7 @@
 package attractor
 
 // The Colors module and the model inside (moduleinside.go). It colors that model as it
-// would by itself while the Video plane or the Video Cube shows it, or the Rutt-Etra with COLOR on model,
+// would by itself while the Video plane or the Video Solids shows it, or the Rutt-Etra with COLOR on model,
 // whose lines then have the picture's colors.
 
 // RuttColorNames label RuttColor's positions: what the Colors module colors with a model

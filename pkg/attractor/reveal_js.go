@@ -145,7 +145,7 @@ func (r *revealRack) frame() {
 }
 
 func (r *revealRack) between() (first, second int) {
-	return RevealBetween(r.from, r.to, videoChannels.at, insideColored(), func(i int) bool { return videoChannels.picture(i).Truthy() })
+	return RevealBetween(r.from, r.to, videoChannels.at, insideColored(), func(i int) bool { return videoChannels.media(i).Truthy() })
 }
 
 // wiped has the second channel be the one that is on.
@@ -200,15 +200,14 @@ func (r *revealRack) begin() func() {
 }
 
 // insideDraw has the corner show the effect in place of the lines in it, each of the Video
-// Cube's cameras with the whole picture.
+// Solids' cameras with the whole picture.
 func (r *revealRack) insideDraw(wide, high int) {
 	parts := [][4]int{{0, 0, wide, high}}
 	if videoCubeShows() == VideoCubeCameras {
 		parts = parts[:0]
-		for face := range VideoCubeSides {
-			column, row := VideoCubeTile(face)
-			x, y := column*wide/3, (1-row)*high/2
-			parts = append(parts, [4]int{x, y, (column+1)*wide/3 - x, (2-row)*high/2 - y})
+		for face := range videoSolidNow().Faces() {
+			at := videoSolidNow().Sheet().Tile(face, wide, high)
+			parts = append(parts, [4]int{at.Min.X, high - at.Max.Y, at.Dx(), at.Dy()})
 		}
 	}
 	r.draw(wide, high, parts, func() {
@@ -273,7 +272,7 @@ func (r *revealRack) draw(wide, high int, parts [][4]int, back func()) {
 		if channel < 0 {
 			channel = r.first
 		}
-		media := videoChannels.picture(channel)
+		media := videoChannels.media(channel)
 		size := videoChannelSize(media)
 		w, h := size.Index(0).Int(), size.Index(1).Int()
 		if w > 0 && h > 0 {

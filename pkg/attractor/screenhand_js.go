@@ -65,7 +65,7 @@ func (t *tvHandRack) begin(face, e js.Value) bool {
 		return false
 	}
 	x, y, w, h := handOn(face, e)
-	return t.hand.Begin(insides.handView(), videoCubeShows(), x, y, w, h)
+	return t.hand.Begin(insides.handView(), videoCubeShows(), videoSolidNow(), x, y, w, h)
 }
 
 func (t *tvHandRack) move(face, e js.Value) {
@@ -73,7 +73,7 @@ func (t *tvHandRack) move(face, e js.Value) {
 		return
 	}
 	x, y, _, _ := handOn(face, e)
-	for i, deg := range t.hand.Turned(insides.handView(), insides.model, insides.outer(), videoCubeShows(), x, y) {
+	for i, deg := range t.hand.Turned(insides.handView(), insides.model, insides.outer(), videoCubeShows(), videoSolidNow(), x, y) {
 		setParamSlider(InsideAngles[i], deg)
 	}
 }

@@ -48,9 +48,10 @@ var moduleCubeCamera = RackModule{
 // CubeCamera is whether it stands somewhere, and not yet where the cube is seen from.
 type CubeCamera struct{ stands bool }
 
-// cubeCameraFilms reports whether the faces of model have its picture.
+// cubeCameraFilms reports whether the faces of model have its picture. The channels that
+// stand free always face the viewer.
 func cubeCameraFilms(model string, knob func(id string) float64) bool {
-	return model == VideoCubeModel && knobInt(knob(VideoCubeFaces)) == videoCubeHeld
+	return model == VideoCubeModel && knobInt(knob(VideoCubeFaces)) == videoCubeHeld && knobInt(knob(VideoCubeSolid)) < VideoSolidRow
 }
 
 // Turn is how the cube is seen from where the picture on its faces is right, which is

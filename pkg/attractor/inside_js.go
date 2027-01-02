@@ -496,7 +496,7 @@ func (n *insideRack) draw(wide, high int) {
 	outer := n.outer()
 	n.turn = n.view.Turn(n.model, outer)
 	shows := videoCubeShows()
-	if shows == VideoCubeWindow {
+	if shows == VideoCubeWindow || shows == VideoCubeFree {
 		n.turn = outer.After(n.turn)
 	}
 
@@ -573,21 +573,21 @@ func (n *insideRack) draw(wide, high int) {
 		n.camerasDraw(pass, wide, high)
 		return
 	case VideoCubeWindow:
-		pass.sized = func(fit GridModelFit) GridModelFit { return n.view.Fit(n.model, VideoCubeFit(fit)) }
+		pass.sized = func(fit GridModelFit) GridModelFit { return n.view.Fit(n.model, videoSolidNow().WindowFit(fit)) }
 	}
 	n.stage.draw(pass)
 }
 
-// camerasDraw draws the model as the six cameras of the Video Cube have it, side by side.
+// camerasDraw draws the model as the cameras of the Video Solids have it, side by side.
 func (n *insideRack) camerasDraw(pass gridStagePass, wide, high int) {
 	pass.aspect = 1
 	paused, frame := run.paused, n.stages.frame
 	defer func() { run.paused, n.stages.frame = paused, frame }()
-	for face := range VideoCubeSides {
-		column, row := VideoCubeTile(face)
-		x, y := column*wide/3, (1-row)*high/2
-		setViewport([4]int{x, y, (column+1)*wide/3 - x, (2-row)*high/2 - y})
-		n.turnedBy(VideoCubeSight(face).After(n.turn))
+	s := videoSolidNow()
+	for face := range s.Faces() {
+		at := s.Sheet().Tile(face, wide, high)
+		setViewport([4]int{at.Min.X, high - at.Max.Y, at.Dx(), at.Dy()})
+		n.turnedBy(s.Sight(face).After(n.turn))
 		n.stage.draw(pass)
 		// The others see it as the first did.
 		run.paused, pass.again, n.stages.frame.Seconds, n.stages.frame.Fresh = true, true, 0, [4][]float32{}

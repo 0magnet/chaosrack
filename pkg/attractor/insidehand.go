@@ -47,6 +47,14 @@ func (d *InsideHand) Begin(v InsideView, x, y, w, h float64) {
 	d.theta = math.Atan2(y-d.mid[1], x-d.mid[0])
 }
 
+// Onto has the drag that has begun be on the one model of several that p is on, which
+// rolls about its own middle.
+func (d *InsideHand) Onto(p VideoPressed) {
+	d.mid = [2]float64{d.at[0] + p.Away[0], d.at[1] + p.Away[1]}
+	d.roll = insideRim(-p.Away[0]+p.Size, -p.Away[1]+p.Size, 2*p.Size, 2*p.Size)
+	d.theta = math.Atan2(-p.Away[1], -p.Away[0])
+}
+
 // Turned is the X, Y and Z the knobs have with the drag at x, y: about the screen's axes,
 // for the model inside that v shows of what is turned by outer.
 func (d *InsideHand) Turned(v InsideView, model string, outer Turn, x, y float64) (deg [3]float64) {

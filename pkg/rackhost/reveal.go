@@ -193,8 +193,9 @@ func (n *insideFeed) revealed(r *Rack, mask *image.RGBA, shows int, since float6
 	parts := []image.Rectangle{mask.Rect}
 	if shows == attractor.VideoCubeCameras {
 		parts = parts[:0]
-		for face := range attractor.VideoCubeSides {
-			parts = append(parts, insideTile(mask.Rect, face))
+		s := attractor.VideoSolidOf(r.number)
+		for face := range s.Faces() {
+			parts = append(parts, s.Sheet().Tile(face, mask.Rect.Dx(), mask.Rect.Dy()))
 		}
 	}
 	r.reveal.raster.Draw(out, mask, parts, want.first, want.second, want.step)

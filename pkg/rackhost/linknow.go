@@ -49,6 +49,9 @@ func (r *Rack) LinkNow() string {
 	if v := r.videoChannelsSay(); v != "" {
 		say(attractor.LinkVideoChannels, v)
 	}
+	if v := r.videoChannelsPassed(); v != "" {
+		say(attractor.LinkVideoPassed, v)
+	}
 	for _, s := range r.effectPanel.Link() {
 		say(s.ID, s.Value)
 	}

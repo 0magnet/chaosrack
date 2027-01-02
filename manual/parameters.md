@@ -141,7 +141,7 @@ Its rings and spokes are the torus's own grid, the rings polygons of as many sid
 ### faces
 
 <!-- key: p.videocube-faces -->
-faces — what the faces of the cube show, with a model as the SOURCE.
+faces — what the faces of the solid show, with a model as the SOURCE.
 same: the picture on each. cameras: one camera behind each face, all on the model in the middle. window: the model as it would be seen through the faces. channels: a channel of the Video bay on each, which CHAN picks.
 held: the picture of window, kept as it was from where you stood as you turned the knob to it. From there the model seems to be inside. Turn the cube, and it shows as a picture painted over the faces. To hold it from another side, go to window, turn the cube and come back.
 A video or a station has one side only, and is the same on each.
@@ -149,7 +149,7 @@ A video or a station has one side only, and is the same on each.
 ### chan
 
 <!-- key: p.videocube-channel -->
-channel — which of the six channels of the Video bay SOURCE, KIND, TUNE and the bay's other controls are of. 1 is the front face, 2 the right, 3 the back, 4 the left, 5 the top and 6 the bottom.
+channel — which of the twenty channels of the Video bay SOURCE, KIND, TUNE and the bay's other controls are of. On the cube 1 is the front face, 2 the right, 3 the back, 4 the left, 5 the top and 6 the bottom. The other solids count round from the front to the right, and the top and the bottom come last.
 Put something on, turn to the next channel and put on something else: the first plays on. Only the channel you are at is heard, and has the picture's effects. A channel whose picture colors the model inside, with SRC on VIDEO or WRAP, is heard with it.
 
 ### hear
@@ -161,7 +161,7 @@ hear — what is heard with a channel on each face. faces: every channel, each a
 
 <!-- key: p.videocube-focus -->
 focus — how narrowly the faces are heard. At 0 all in sight are as loud, at 1 each by how far it is turned to you, and higher up almost only the one that is turned to you most.
-The whole stays as loud however the cube is turned.
+The whole stays about as loud however the solid is turned.
 
 ### width
 
@@ -171,22 +171,45 @@ width — how far apart the faces are heard. At 0 all are in the middle, and at 
 ### edges
 
 <!-- key: p.videocube-edges -->
-edges — which edges of the cube are seen. front: those of the faces turned to you. through: the ones behind them too, drawn on the faces where you would see them if the cube were of glass.
+edges — which edges of the solid are seen. front: those of the faces turned to you. through: the ones behind them too, drawn on the faces where you would see them if it were of glass. Channels that stand free have none.
 
 ### hue
 
 <!-- key: p.videocube-hue -->
-hue — the color of the cube's edges, in degrees round the color circle. The Colors module colors the model on the faces.
+hue — the color of the edges, in degrees round the color circle. The Colors module colors the model on the faces.
 
 ### level
 
 <!-- key: p.videocube-level -->
-level — how bright the cube's edges are: 0 has none, 50 is the pure color and 100 is white.
+level — how bright the edges are: 0 has none, 50 is the pure color and 100 is white.
 
 ### open
 
 <!-- key: p.videocube-open -->
-open — unfolds the cube: 0 closed, 1 flat, its six faces a cross.
+open — unfolds the cube: 0 closed, 1 flat, its six faces a cross. The faces of the other solids move straight out, and channels that stand free get more room between them.
+
+### solid
+
+<!-- key: p.videocube-solid -->
+solid — what the pictures are on. cube, tetrahedron, octahedron, dodecahedron, icosahedron and hexagonal prism have 6, 4, 8, 12, 20 and 8 faces, each with a channel of its own when FACES is on channels.
+row, grid and ring have no solid: COUNT channels stand free beside one another, with what is black of them clear. ring stands them round the middle, and turning the view brings each to the front.
+
+### count
+
+<!-- key: p.videocube-count -->
+count — how many channels stand free with SOLID on row, grid or ring, from the first on. The solids have one for each face.
+
+### endless
+
+<!-- key: p.videocube-endless -->
+endless — on, a face that has turned away from you takes the next channel that is on, so that turning the solid goes on through all of them without end. off: each face keeps the channel of its own number.
+A face never changes while you can see it. So it does nothing with the solid opened or in pieces, with a picture that has holes, or with channels that stand free. It needs FACES on channels.
+
+### shatter
+
+<!-- key: p.videocube-shatter -->
+shatter — breaks the faces into pieces, which fly out, turn and grow smaller as it goes up, and come together again as it goes back. 0 is whole, and at the far end nothing is left.
+There the faces take the next channel that is on, so that going out and back is a change of picture. With one picture on all the faces it is CHAN that goes on. A route of the Mod matrix can turn it.
 
 ### dimensions
 

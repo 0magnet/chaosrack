@@ -332,6 +332,11 @@ link | https://chaosrack.magnetosphere.net/#ruttetra&gc=8&lw=2&rot=-40,0,0&p.rut
 what | A second model drawn out of sight is the video: the video effects, the plane, the scopes and the Rutt-Etra all take it, and the Rutt-Etra can be a true relief of it, as the face on a coin is. The rack's own spectrogram can be the picture too, a landscape of the sound
 like | [TouchDesigner](https://docs.derivative.ca/Depth_TOP): draws a scene to a picture and reads how deep it is, from which the same can be built. Not in a browser.
 
+Video on solids
+link | https://chaosrack.magnetosphere.net/#videocube&p.faces=3&p.solid=4
+what | Up to twenty stations, videos and live models at once, each on a face of its own, on solids of four to twenty faces that go on to the next ones as they turn, open and break into pieces. Or without the solid, side by side in one scene
+like | [Theia](https://github.com/jayhill90/Theia): puts a picture or a video on a cube or a ball.
+
 Scanimate
 link | https://chaosrack.magnetosphere.net/#scanimate&tx=SCAN+IMATE&p.scanimate-sect=2&p.scanimate-rate=0.35
 what | A text or a video bent by three oscillators, as the logos of 1970s television were, or by sound, as on Nam June Paik's Wobbulator

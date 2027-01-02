@@ -30,12 +30,12 @@ func (c *cubeCameraRack) page() modulePage {
 	return out
 }
 
-// knob is where a knob of the module's stands, or the cube's FACES.
+// knob is where a knob of the module's stands, or one of the Video Solids'.
 func (c *cubeCameraRack) knob(id string) float64 {
 	if at := c.at[id]; at != nil {
 		return *at
 	}
-	return videoCubeFacesAt(id)
+	return videoCubeKnob(id)
 }
 
 func (c *cubeCameraRack) set(deg [3]float64) {

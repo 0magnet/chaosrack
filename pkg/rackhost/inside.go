@@ -251,7 +251,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	outer := r.insideOuter()
 	turn := view.Turn(n.model, outer)
 	shows := attractor.VideoCubeShows(r.model(), true, r.number)
-	if shows == attractor.VideoCubeWindow {
+	if shows == attractor.VideoCubeWindow || shows == attractor.VideoCubeFree {
 		turn = outer.After(turn)
 	}
 	angles := eulerOf(mat3(turn))
@@ -260,7 +260,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 		return nil
 	}
 	if shows == attractor.VideoCubeWindow {
-		fit = attractor.VideoCubeFit(fit)
+		fit = attractor.VideoSolidOf(r.number).WindowFit(fit)
 	}
 	fit = view.Fit(n.model, fit)
 	sight := attractor.InsideSightOf(turn, fit, 0)
@@ -316,7 +316,7 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	var m *image.RGBA
 	if shows == attractor.VideoCubeCameras {
 		o.View.Scale = fit.Reach / fit.Span(1)
-		m = insideCameras(o, turn, paint)
+		m = insideCameras(attractor.VideoSolidOf(r.number), o, turn, paint)
 	} else {
 		m = paint(o)
 	}
@@ -326,17 +326,17 @@ func (n *insideFeed) draw(r *Rack, since float64) *videoin.Frame {
 	if revealed {
 		m = n.revealed(r, m, shows, since)
 	} else {
-		m = n.kept(m, &colors, masked, shows, keep)
+		m = n.kept(m, &colors, masked, shows, attractor.VideoSolidOf(r.number), keep)
 	}
 	return &videoin.Frame{W: m.Rect.Dx(), H: m.Rect.Dy(), Pix: m.Pix}
 }
 
-// insideCameras is the model as the six cameras of the Video Cube have it, side by side.
-func insideCameras(o attractor.DrawOptions, turn attractor.Turn, paint func(attractor.DrawOptions) *image.RGBA) *image.RGBA {
+// insideCameras is the model as the cameras of the Video Solids have it, side by side.
+func insideCameras(s attractor.VideoSolid, o attractor.DrawOptions, turn attractor.Turn, paint func(attractor.DrawOptions) *image.RGBA) *image.RGBA {
 	all := image.NewRGBA(image.Rect(0, 0, o.Width, o.Height))
-	for face := range attractor.VideoCubeSides {
-		at := insideTile(all.Rect, face)
-		angles := eulerOf(mat3(attractor.VideoCubeSight(face).After(turn)))
+	for face := range s.Faces() {
+		at := s.Sheet().Tile(face, all.Rect.Dx(), all.Rect.Dy())
+		angles := eulerOf(mat3(s.Sight(face).After(turn)))
 		o.Width, o.Height = at.Dx(), at.Dy()
 		o.View.AngleX, o.View.AngleY, o.View.AngleZ = angles[0], angles[1], angles[2]
 		o.View.PixelAspect = float64(at.Dy()) / float64(at.Dx())
