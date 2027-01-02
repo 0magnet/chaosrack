@@ -3,6 +3,7 @@ package rackhost
 import (
 	"context"
 	"maps"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -56,7 +57,10 @@ func TestEveryButtonIsTaken(t *testing.T) {
 		}
 	}
 	try("", r.pic.Items[:r.outside])
-	for _, model := range slices.Sorted(maps.Keys(r.cat.Banks)) {
+	for i, model := range slices.Sorted(maps.Keys(r.cat.Banks)) {
+		if i%32 == 0 {
+			runtime.GC() // under js/wasm nothing else would, and it ran out of memory once
+		}
 		if slices.ContainsFunc(r.cat.Banks[model].Items, func(it *rackpic.Item) bool { return buttonLike(it) && !seen[it.Title] }) {
 			r.useBank(model)
 			try(model, r.pic.Items[r.outside:])
