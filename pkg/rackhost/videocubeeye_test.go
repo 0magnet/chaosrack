@@ -39,3 +39,14 @@ func TestTheFacesHoldThePictureFromWhereTheyWereSeen(t *testing.T) {
 		t.Errorf("the link is %s", link)
 	}
 }
+
+func TestALinkHoldsTheFaces(t *testing.T) {
+	r := insideRack(t, "globe", "auto-rotate", "0")
+	link := attractor.VideoCubeModel + "&ivm=globe&ar=0&p.faces=4&" + attractor.LinkCubeEye + "=-25,35,0&rot=335,80,0"
+	if _, skipped, _, err := r.LinkLoad(link, false); err != nil || len(skipped) > 0 {
+		t.Fatal(skipped, err)
+	}
+	if now := r.LinkNow(); !strings.Contains(now, attractor.LinkCubeEye+"=-25,35,0") {
+		t.Errorf("the link is %s", now)
+	}
+}

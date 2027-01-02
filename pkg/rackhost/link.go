@@ -74,7 +74,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 			r.mu.Unlock()
 		}()
 	}
-	channels, eye := "", ""
+	channels := ""
 	for _, p := range parts {
 		if p == "" {
 			continue
@@ -95,7 +95,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 		id, ok := r.linkControl(byKey, model, k)
 		delete(defaults, id)
 		switch {
-		case k == attractor.LinkOpening, k == attractor.LinkInsideOpening, linkGridKey(k): // read above, and below once the grid is made
+		case k == attractor.LinkOpening, k == attractor.LinkInsideOpening, k == attractor.LinkCubeEye, linkGridKey(k): // read above, and below once the grid is made
 		case k == "rot":
 			if deg, ok := linkPose(v); ok {
 				r.PoseSet(deg)
@@ -103,9 +103,6 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 				continue
 			}
 			skipped = append(skipped, p+" (not X,Y,Z)")
-		case k == attractor.LinkCubeEye:
-			eye = v
-			applied = append(applied, p)
 		case k == attractor.LinkVideoChannels:
 			channels = v
 		case k == attractor.LinkMixer:
@@ -169,9 +166,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 	if part == attractor.LookPartSound {
 		return applied, skipped, nil, nil
 	}
-	r.mu.Lock()
-	r.videoIn.inside.eye.LinkSet(eye)
-	r.mu.Unlock()
+	applied = append(applied, r.linkCubeEyeSet(parts)...)
 	if r.linkChannelsSet(channels) {
 		applied = append(applied, attractor.LinkVideoChannels+"="+channels)
 		delete(defaults, attractor.VideoCubeChannel)
@@ -477,4 +472,19 @@ func linkUnescaped(v string) string {
 		return u
 	}
 	return v
+}
+
+// linkCubeEyeSet takes where the Video Cube's faces are held as seen from out of a
+// link's parts.
+func (r *Rack) linkCubeEyeSet(parts []string) (applied []string) {
+	eye := ""
+	for _, p := range parts {
+		if v, ok := strings.CutPrefix(p, attractor.LinkCubeEye+"="); ok {
+			eye, applied = v, []string{p}
+		}
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.videoIn.inside.eye.LinkSet(eye)
+	return applied
 }
