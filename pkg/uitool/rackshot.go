@@ -34,7 +34,7 @@ const rackShotSetJS = `(function(){
 // rackShotBayJS scrolls bay i of the rack into view and says where it is, on the
 // screen and in the rack, or nothing past the last.
 const rackShotBayJS = `new Promise(function(ok){
-  var f=document.querySelector('.rack-frame'),bays=f.querySelectorAll(':scope > .runit'),b=bays[%d];
+  var f=document.querySelector('.rack-frame'),bays=f.querySelectorAll(':scope > .runit:not(.bay-away)'),b=bays[%d];
   if(!b){ok('');return}
   b.scrollIntoView({block:'center'});
   setTimeout(function(){var r=b.getBoundingClientRect(),q=f.getBoundingClientRect(),l=bays[bays.length-1].getBoundingClientRect(),x0=1e9,x1=0;

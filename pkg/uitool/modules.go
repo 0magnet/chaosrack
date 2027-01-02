@@ -230,7 +230,7 @@ func listModules(c *cdp.Client) []panelModule {
 	  var out = [];
 	  [].forEach.call(document.querySelectorAll('.sect'), function(s, i){
 	    var hdr = s.querySelector('.sect-hdr');
-	    if (!hdr) return;
+	    if (!hdr || s.closest('.bay-away')) return;
 	    var label = (hdr.textContent||'').trim();
 	    var stamp = 'm' + i;
 	    s.setAttribute('data-uitool', stamp);

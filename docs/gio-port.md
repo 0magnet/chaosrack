@@ -59,6 +59,7 @@ Left to close, most noticed first:
 | Smoothness of a recorded video | up to 60 pictures a second, as many as the screen shows | up to 30 | the native windows draw the model 30 times a second at most, and a take has what they draw | small |
 | The recorder's lamps | RECORD is lit and a lamp blinks during a take, and the MEDIA bar fills as a GIF does | neither: the monitor says REC, and a GIF's pictures are counted at its foot | not made | small |
 | The terminal's size | Ctrl with the wheel, + or − makes its letters larger | nothing | those keys zoom the panel natively | small |
+| The Monitors of a model with a picture on it | show the faces of the Video Solids and a model with Reveal as the scene does | show the lines alone: a solid's edges, and nothing of channels that stand free or of a model with Reveal | the window's monitors draw the lines and not the textures | small |
 
 Meant:
 

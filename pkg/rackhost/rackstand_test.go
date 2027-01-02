@@ -233,7 +233,7 @@ func TestAScrewMovesItsBay(t *testing.T) {
 		t.Errorf("the Looper is in bay %d, want %d", looper.bayNow, bay-1)
 	}
 	// What the page kept for the same screw.
-	const record = "order2,cat:visual#0,display#0,looks#0,console#0,video#0,video#1,video#2,effects#0,effects#1,gen#0,gen#1,gen#2,gen#3,gen#5,gen#4,gen#6,mod#0,room#0"
+	const record = "order2,cat:visual#0,display#0,looks#0,console#0,video#0,video#1,video#2,effects#0,effects#1,gen#0,gen#1,gen#2,gen#3,gen#5,gen#4,gen#6,mod#0,room#0,inside#0"
 	if kept[attractor.BayOrderKey] != record {
 		t.Errorf("kept %q", kept[attractor.BayOrderKey])
 	}

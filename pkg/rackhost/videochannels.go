@@ -268,6 +268,8 @@ func (r *Rack) linkChannelsSet(said, defaults map[string]string) (applied []stri
 	at := attractor.InputAt(said[attractor.LinkInput])
 	r.inputFollow(at)
 	if at >= 0 {
+		_ = r.set(attractor.InsideLayer, attractor.InsideLayerInner) //nolint:errcheck // one of its positions
+		delete(defaults, attractor.InsideLayer)
 		applied = append(applied, attractor.LinkInput+"="+attractor.InputText(at))
 	}
 	return applied
@@ -284,6 +286,8 @@ func (r *Rack) videoChannelsLinked(text string) bool {
 	if p, test := attractor.VideoChannelPattern(on[at]); test {
 		_ = r.set(videoBand, videodeck.BandTest)     //nolint:errcheck // one of its positions
 		_ = r.set(videoTune, strconv.Itoa(int(p)+1)) //nolint:errcheck // as above
+	} else if in := &r.videoIn.inside; on[at] != "" && (!in.on || in.model != on[at]) {
+		_ = r.set(attractor.InsideModel, on[at]) //nolint:errcheck // a link made by hand may name no model
 	}
 	r.videoChannelsFill(on)
 	return true

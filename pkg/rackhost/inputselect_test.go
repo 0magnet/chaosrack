@@ -87,3 +87,22 @@ func TestAnInputHasTheKnobsWithAnyModelOnTheScene(t *testing.T) {
 		t.Errorf("searching for a knob of the globe's shows %q", at)
 	}
 }
+
+// A link made by hand may say only which inputs there are, and which one is at the knobs.
+func TestALinkWithTheInputsAloneHasTheirModels(t *testing.T) {
+	r := inputBench(t)
+	if _, skipped, _, err := r.LinkLoad("#globe&ar=0&vc=3.lorenz,TEST5,torus&inp=3", false); err != nil || len(skipped) > 0 {
+		t.Fatal(skipped, err)
+	}
+	for range 2 {
+		if _, err := r.SceneFrame(64, 48); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r.mu.Lock()
+	at, model, layer, shown := r.value(attractor.InputSelect), r.value(attractor.InsideModel), r.value(attractor.InsideLayer), r.videoIn.inside.on
+	r.mu.Unlock()
+	if at != "3" || model != "torus" || layer != attractor.InsideLayerInner || !shown {
+		t.Errorf("input %s has %s with LAYER on %s, on: %v", at, model, layer, shown)
+	}
+}

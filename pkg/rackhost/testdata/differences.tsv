@@ -20,3 +20,4 @@ desk-pass desk-contain	Desk	the panel is a desk's window over the browser tab	no
 xy-lag oscilloscope-lag	Lag of a second axis	makes a figure of a source with one channel	nothing	a native capture always has two channels	meant	-
 persist-model persist-sweep persist-fade	Lines kept in the model's space	kept	kept in the window; X11, a terminal and chaosrack render draw the live trace	only a GPU keeps them	meant	-
 -	Two MCP tools	latency_probe times the displays against the sound	render_passage and compare_passages render sound off the clock	each measures or does what only its own side has	meant	-
+-	The Monitors of a model with a picture on it	show the faces of the Video Solids and a model with Reveal as the scene does	show the lines alone: a solid's edges, and nothing of channels that stand free or of a model with Reveal	the window's monitors draw the lines and not the textures	left	small

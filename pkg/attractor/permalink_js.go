@@ -861,7 +861,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 	if channelsVal != "" {
 		videoChannels.linked(channelsVal)
 	}
-	inputs.follow(InputAt(inputVal))
+	inputs.linked(InputAt(inputVal))
 	// The routes are in; modulation runs if any of them needs it.
 	syncAudioMod()
 	applyLinkedCustom(eqVal, haveCustom, haveFlavor, haveRK4)

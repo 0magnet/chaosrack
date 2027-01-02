@@ -56,6 +56,14 @@ func (r *inputRack) follow(at int) {
 	setSelect(InputSelect, InputText(at))
 }
 
+// linked is what a link says of it: at an input the knobs are its model's.
+func (r *inputRack) linked(at int) {
+	r.follow(at)
+	if at >= 0 {
+		setSelect(InsideLayer, InsideLayerInner)
+	}
+}
+
 // channelAsked is the bay going to channel at, which the knob goes to as well.
 func (r *inputRack) channelAsked(at int) {
 	if r.at >= 0 {

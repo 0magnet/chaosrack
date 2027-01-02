@@ -366,6 +366,8 @@ func (r *videoChannelRack) linked(text string) {
 	if p, test := VideoChannelPattern(on[at]); test {
 		video.bandChoose(videodeck.BandTest)
 		video.play(int(p))
+	} else if on[at] != "" && (!insides.on || insides.model != on[at]) {
+		_ = inPageRack{}.Set(InsideModel, on[at]) //nolint:errcheck // a link made by hand may name no model
 	}
 	r.fill(on)
 }
