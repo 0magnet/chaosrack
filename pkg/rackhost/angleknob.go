@@ -35,7 +35,7 @@ func (r *Rack) AngleGrab(id string) error {
 		return nil
 	}
 	if id == rotationKnobs[1] {
-		if err := r.Set("auto-rotate", "0"); err != nil {
+		if err := r.setPlain("auto-rotate", "0"); err != nil {
 			return err
 		}
 	}

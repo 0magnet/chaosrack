@@ -3,7 +3,9 @@
 package attractor
 
 import (
+	"cmp"
 	"math"
+	"slices"
 	"syscall/js"
 	"time"
 
@@ -17,11 +19,11 @@ import (
 
 type faceModelsRack struct {
 	program, buffer, texture js.Value
-	made                     js.Value // for each of FaceModels, once it is: {array, count, kind}
-	next                     int      // the first that is not
-	side                     int      // the picture's
-	larger                   bool     // the picture is the large one
-	at, was                  float64  // what the beams have run, in seconds, and the frame of it
+	made                     js.Value     // for each of FaceModels, once it is: {array, count, kind}
+	sent                     map[int]bool // those that are
+	side                     int          // the picture's
+	larger                   bool         // the picture is the large one
+	at, was                  float64      // what the beams have run, in seconds, and the frame of it
 }
 
 var faceModels faceModelsRack
@@ -29,8 +31,11 @@ var faceModels faceModelsRack
 const (
 	// faceModelsSide is the picture's, or twice that while the faces are seen larger.
 	faceModelsSide = 2048
-	// faceModelsPace is how long a frame is spent on those still to be made.
-	faceModelsPace = 7 * time.Millisecond
+	// faceModelsPace is how long a frame is spent on those still to be made, or
+	// faceModelsShare of the last frame if that is longer: a slow page fills as soon.
+	faceModelsPace  = 7 * time.Millisecond
+	faceModelsShare = 0.5
+	faceModelsMost  = 60 * time.Millisecond
 	// faceModelsLap is how many seconds a beam takes along its trail.
 	faceModelsLap = 9
 	// faceModelsRoom is how much of its face one fills.
@@ -107,6 +112,7 @@ func (r *faceModelsRack) start() {
 	gl, t := glctx.GL, &glctx.Types
 	if !r.program.Truthy() {
 		r.program, r.buffer, r.made = compileProgram(faceModelsVertex, faceModelsFragment), gl.Call("createFramebuffer"), js.Global().Get("Array").New()
+		r.sent = map[int]bool{}
 	}
 	if r.texture.Truthy() {
 		gl.Call("deleteTexture", r.texture)
@@ -122,15 +128,39 @@ func (r *faceModelsRack) start() {
 	gl.Call("bindFramebuffer", t.Framebuffer, was)
 }
 
-// more makes some of those that are still to be made, of the first count.
-func (r *faceModelsRack) more(count int) {
-	for from := time.Now(); r.next < count && time.Since(from) < faceModelsPace; r.next++ {
-		r.send(FaceFigureOf(FaceModels[r.next]))
+// more makes some of wanted that are still to be made, for a frame that took gap seconds.
+func (r *faceModelsRack) more(wanted []int, gap float64) {
+	pace := min(max(faceModelsPace, time.Duration(gap*faceModelsShare*float64(time.Second))), faceModelsMost)
+	from := time.Now()
+	for _, model := range wanted {
+		if r.sent[model] {
+			continue
+		}
+		if time.Since(from) >= pace {
+			return
+		}
+		r.send(model, FaceFigureOf(FaceModels[model]))
+		r.sent[model] = true
 	}
 }
 
-// send gives the card a model's points.
-func (r *faceModelsRack) send(f FaceFigure) {
+// facedFirst are the models of faces, those of the faces nearest the eye first.
+func facedFirst(faces []videoFace, turn Turn) []int {
+	near := make([]int, len(faces))
+	for i := range near {
+		near[i] = i
+	}
+	slices.SortFunc(near, func(a, b int) int {
+		return cmp.Compare(turn.Of(faces[b].out)[2], turn.Of(faces[a].out)[2])
+	})
+	for i := range near {
+		near[i] %= len(FaceModels)
+	}
+	return near
+}
+
+// send gives the card the points of a model.
+func (r *faceModelsRack) send(model int, f FaceFigure) {
 	gl, t := glctx.GL, &glctx.Types
 	kind := map[FigureKind]string{FigurePath: "LINE_STRIP", FigureLines: "LINES"}[f.Kind]
 	if kind == "" {
@@ -148,7 +178,7 @@ func (r *faceModelsRack) send(f FaceFigure) {
 		gl.Call("enableVertexAttribArray", at)
 		gl.Call("vertexAttribPointer", at, 4, t.Float, false, 0, 0)
 	}
-	r.made.Call("push", map[string]any{"array": array, "count": len(f.Points), "kind": gl.Get(kind), "light": f.Light})
+	r.made.SetIndex(model, map[string]any{"array": array, "count": len(f.Points), "kind": gl.Get(kind), "light": f.Light})
 }
 
 // drawn is the picture of them all for this frame.
@@ -156,7 +186,8 @@ func (r *faceModelsRack) drawn() js.Value {
 	if r.was == frameNowMs && r.texture.Truthy() {
 		return r.texture
 	}
-	if gap := (frameNowMs - r.was) / 1000; !run.paused && gap < 1 {
+	gap := (frameNowMs - r.was) / 1000
+	if !run.paused && gap < 1 {
 		r.at += gap
 	}
 	r.was = frameNowMs
@@ -167,7 +198,9 @@ func (r *faceModelsRack) drawn() js.Value {
 		r.larger = larger
 		r.start()
 	}
-	r.more(min(len(faces), len(FaceModels)))
+	if len(r.sent) < min(len(faces), len(FaceModels)) {
+		r.more(facedFirst(faces, turn), gap)
+	}
 	var says []float32
 	for i := range faces {
 		f := &faces[i]

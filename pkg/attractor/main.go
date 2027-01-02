@@ -1158,9 +1158,13 @@ func wirePanelSwitches() {
 		return nil
 	})
 
-	// Event: auto-rotate switch — fold the auto-spin into the Y rate knob.
+	// Event: auto-rotate switch — off, the model stands still.
 	dom.On(dom.Doc.Call("getElementById", "auto-rotate"), "change", func(this js.Value, args []js.Value) any {
-		setAutoRotate(dom.Doc.Call("getElementById", "auto-rotate").Get("checked").Bool())
+		on := dom.Doc.Call("getElementById", "auto-rotate").Get("checked").Bool()
+		setAutoRotate(on)
+		if !on { // off by hand, it stands still, whatever the rate knobs turned it by
+			zeroRotationSliders()
+		}
 		return nil
 	})
 

@@ -31,15 +31,21 @@ const gridPathOrbit = 4000
 
 // GridPathBoxOf is the box of model's figure at its constants now.
 func GridPathBoxOf(model string) GridPathBox {
+	box, _ := gridPathBoxRun(model)
+	return box
+}
+
+// gridPathBoxRun is GridPathBoxOf with the run that it was measured on.
+func gridPathBoxRun(model string) (GridPathBox, [][3]float64) {
 	if m, ok := dynamics.MapFor(model); ok {
 		run := gridMapRun(model, m)
 		if len(run) < 2 {
-			return GridPathBox{}
+			return GridPathBox{}, run
 		}
 		f := NewOpeningFrame(run) // without its strays
 		box := gridPathBoxBetween(f.Low, f.High)
 		box.Far = box.Size
-		return box
+		return box, run
 	}
 	o := dynamics.DefaultTrajectoryFor(model)
 	o.Free = true // held on a loop, it keeps the size of the flow
@@ -48,23 +54,23 @@ func GridPathBoxOf(model string) GridPathBox {
 	}
 	run := dynamics.Trajectory(model, o)
 	if len(run) < 2 {
-		return GridPathBox{}
+		return GridPathBox{}, run
 	}
 	box, end := gridPathBoxAround(run), gridPathBoxAround(run[len(run)*3/4:])
 	// Coming to its point ever more slowly, as at the edge of settling at all.
 	settling := end.Size < gridPathSettling*gridPathBoxAround(run[:len(run)/4+1]).Size
 	if end.Size > gridPathSettled*box.Size && box.Size > 0 && !settling {
-		return box
+		return box, run
 	}
 	// Near its end it hardly moves: does it come from farther off?
 	o.Transient, o.Duration, o.MaxPoints = 0, o.Transient+o.Duration, gridPathWayMost
 	way := dynamics.Trajectory(model, o)
 	if len(way) < 2 {
-		return box
+		return box, run
 	}
 	whole := gridPathBoxAround(way)
 	if end.Size > gridPathSettled*whole.Size && !(settling && end.Size < gridPathSettling/8*whole.Size) {
-		return box
+		return box, run
 	}
 	for i := len(way) - 1; i > 0; i-- {
 		if gridPathApart(way[i], end.Mid) > gridPathSettled/4*whole.Size {
@@ -74,7 +80,7 @@ func GridPathBoxOf(model string) GridPathBox {
 	}
 	whole = gridPathBoxAround(way)
 	whole.Way = way
-	return whole
+	return whole, run
 }
 
 const (

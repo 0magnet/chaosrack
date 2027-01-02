@@ -47,17 +47,15 @@ func FaceFigureOf(model string) (out FaceFigure) {
 	switch {
 	case dynamics.IsMap(model):
 		out.Kind = FigurePoints
-		m, _ := dynamics.MapFor(model)
-		pts, fit = gridMapRun(model, m), GridPathAlone(GridPathBoxOf(model))
+		var box GridPathBox
+		box, pts = gridPathBoxRun(model)
+		fit = GridPathAlone(box)
 	case GridPathed(model):
 		out.Kind = FigurePath
-		box := GridPathBoxOf(model)
-		fit = GridPathAlone(box)
-		if pts = box.Way; pts == nil {
-			o := dynamics.DefaultTrajectoryFor(model)
-			o.Duration *= faceModelPoints / float64(o.MaxPoints)
-			o.MaxPoints = faceModelPoints
-			pts = dynamics.Trajectory(model, o)
+		box, run := gridPathBoxRun(model)
+		fit, pts = GridPathAlone(box), run
+		if box.Way != nil {
+			pts = box.Way
 		}
 	default:
 		g := NewGridModel(model)

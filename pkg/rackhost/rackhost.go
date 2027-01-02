@@ -541,12 +541,25 @@ func (r *Rack) Set(id, value string) error {
 	r.effectPanel.Asked(id)
 	r.mu.Unlock()
 	err := r.setPlain(id, value)
+	if id == "auto-rotate" && value == "0" && err == nil { // it stands still, as on the page
+		err = r.rotationStop()
+	}
 	if id == rackBaySwitch && err == nil {
 		r.mu.Lock()
 		r.rackBayKeep()
 		r.mu.Unlock()
 	}
 	return err
+}
+
+// rotationStop has the rate knobs turn the model no longer.
+func (r *Rack) rotationStop() error {
+	for _, id := range rotationKnobs {
+		if err := r.setPlain(id, "0"); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // setPlain is Set for what does not ask for that control in so many words.

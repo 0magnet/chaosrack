@@ -99,7 +99,7 @@ This switch is the page's alone. A native window already stands on your own desk
 Motion — whether the model is moving, and what is moving it: the Y spin, a freeze, and Jam, which plays the rack by itself.
 
 <!-- key: auto-rotate-cell -->
-Continuously spin the model about the vertical (Y) axis — it folds into the Y spin rate (ω, View)
+Continuously spin the model about the vertical (Y) axis — it adds to the Y spin rate (ω, View). Off, the model stands still: the X, Y and Z rates go to 0
 
 <!-- key: pause-sw-cell -->
 Pause / freeze the animation
