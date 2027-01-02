@@ -103,9 +103,12 @@ var faceModelsBack = videoin.Frame{W: 1, H: 1, Pix: []byte{13, 11, 17, 255}, Sti
 // videoCubeWorn is skin and the lines fig of model key turned by angles, since seconds after
 // the frame before: the Video Solids has the camera on, whatever SKIN has, hides the edges
 // behind it, and has its faces' own models.
-func (r *Rack) videoCubeWorn(key, skin string, fig attractor.Figure, angles [3]float64, since float64) (string, attractor.Figure) {
+func (r *Rack) videoCubeWorn(key, skin string, fig attractor.Figure, angles [3]float64, since float64, paused bool) (string, attractor.Figure) {
 	if key != attractor.VideoCubeModel {
 		return skin, fig
+	}
+	if paused {
+		since = 0
 	}
 	turn := attractor.Turn(poseOf(angles))
 	return "camera", r.faceFigures.On(attractor.VideoCubeSeen(fig, r.knobs(), turn), r.knobs(), turn, since)

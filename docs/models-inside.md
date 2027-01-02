@@ -48,6 +48,7 @@ FACES is the cube's knob at 1.3.3, with LAYER on outer.
 | wind | One globe that seems to float inside the cube. The faces are windows, and are drawn again for wherever you look from. | [wind](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=2&rot=335,35,0) |
 | chan | A different picture on each face, from the inputs | [chan](https://chaosrack.magnetosphere.net/#videocube&ar=0&p.faces=3&rot=335,35,0) |
 | held | The picture of wind, right from where a camera stands and not from where you do | [held](https://chaosrack.magnetosphere.net/#videocube&ivm=globe&ar=0&p.faces=4&vce=-25,35,0&rot=335,35,0) |
+| mods | A chaotic attractor or another line figure of its own on each, and live stations between them | [mods](https://chaosrack.magnetosphere.net/#videocube&ar=0&p.faces=5&rot=335,35,0) |
 
 ### Breaking the illusion
 
@@ -140,6 +141,21 @@ or a hexagonal prism. Everything above works on each of them.
   Try [six in a ring](https://chaosrack.magnetosphere.net/#videocube&ar=0&p.solid=8&p.count=6&rot=345,10,0&vc=1.globe,TEST1,lorenz,torus,TEST3,rossler).
 - **ENDLESS** has each face take the next input while it is out of sight.
 - **SHATTER** breaks the faces into flying pieces, and puts them together as the next input.
+
+## All of them at once: the ball
+
+With SOLID on sphere the solid is a ball of flat faces, and SIZE is how many it has, from 12 to 512.
+With FACES on mods each face has a model of its own. There are 371 of them, the chaotic attractors first.
+
+- [A ball with 271 attractors](https://chaosrack.magnetosphere.net/#videocube&ar=0&rot=20,0,0&p.faces=5&p.solid=9&p.size=271)
+- [A ball with 92 faces, half of them live TV](https://chaosrack.magnetosphere.net/#videocube&ar=0&rot=20,0,0&p.faces=5&p.solid=9&p.size=92&p.tv=46)
+
+TV is how many of the faces have a live station. Which stations those are is for COUNTRY, KIND, FIND and ALL of the Video bay to say.
+A face shows its model until its station has a picture, which can take half a minute. The 48 nearest to you play, and the others keep the last picture they had until you turn them to you.
+
+Click a face to have what is on it at the Video bay's knobs: a station comes on there with its sound, and a model with its own knobs. A drag turns the ball.
+
+The desktop window has the models on the faces, and not yet the stations.
 
 ## Every control that moves a camera or a model
 

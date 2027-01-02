@@ -1891,11 +1891,7 @@ func (r *Rack) drawScene(w, h int, shape float64, rec *sceneRecord) (*rackpic.Im
 	r.mu.Unlock()
 	cut := fore.cutAt(key, s.framing.reach, rec.panelOver())
 	// SKIN's camera or shader, on the surface under the wireframe (skin.go).
-	since := dt
-	if paused {
-		since = 0
-	}
-	skin, fig = r.videoCubeWorn(key, skin, fig, drawn, since)
+	skin, fig = r.videoCubeWorn(key, skin, fig, drawn, dt, paused)
 	worn := skinWorn{skin: skin, key: key, shader: shd, fig: fig, o: o, roll: s.roll, cut: cut}
 	skinTris, bd, skinErr := r.skinWear(worn, recording, bd)
 	if !inLat {
