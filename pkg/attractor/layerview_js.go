@@ -31,7 +31,7 @@ func layerFollow() { bankPaging.follow() }
 
 // layerViewShow shows the knobs of the layer that is chosen.
 func layerViewShow() {
-	inner := insides.handed()
+	inner := insides.innerKnobs()
 	if inner && !layerView.built {
 		layerViewBuild()
 	}
@@ -55,12 +55,12 @@ func layerPickMount() {
 		drive: []string{InsideLayer},
 		sets:  [][]string{{InsideLayer + "=outer"}, {InsideLayer + "=" + InsideLayerInner}},
 		lit: func() int {
-			if insides.handed() {
+			if insides.innerKnobs() {
 				return 1
 			}
 			return 0
 		},
-		idle: func(i int) bool { return i == 1 && !(insides.on && BankSourced(run.selectedMode)) },
+		idle: func(i int) bool { return i == 1 && !(insides.on && (BankSourced(run.selectedMode) || inputs.at >= 0)) },
 	}
 	trioDrivenBy = nil
 	at := moduleEl("span", "layer-pick", "")

@@ -49,6 +49,7 @@ func buildInstruments() {
 	if matrix.Truthy() {
 		modulesBuild("matrix", "", matrix.Get("parentNode"), matrix.Get("nextSibling"))
 		modulesBuild("console", "record", matrix.Get("parentNode"), matrix.Get("nextSibling"))
+		inputs.mount()
 		layerPickMount()
 	}
 }

@@ -61,7 +61,7 @@ func handOn(el, e js.Value) (x, y, w, h float64) {
 type tvHandRack struct{ hand TVHand }
 
 func (t *tvHandRack) begin(face, e js.Value) bool {
-	if !insides.on || TVTurns(insides.model) == ScreenTurnsNothing || !video.monitorOn() {
+	if !insides.on || TVTurns(insides.model) == ScreenTurnsNothing {
 		return false
 	}
 	x, y, w, h := handOn(face, e)
@@ -100,8 +100,11 @@ func wireMonitorHand(id, power string, part func(canvas js.Value) (x, y, w, h fl
 		return
 	}
 	el.Set("screenHanded", true)
-	hand := MonitorHand{}
+	hand, input, onInput := MonitorHand{}, tvHandRack{}, false
 	screenHandWire(el, func(e js.Value) bool {
+		if onInput = id == "view-preview" && inputs.at >= 0; onInput {
+			return checkedOn(power) && input.begin(el, e)
+		}
 		inside := ""
 		if insides.on {
 			inside = insides.model
@@ -124,6 +127,10 @@ func wireMonitorHand(id, power string, part func(canvas js.Value) (x, y, w, h fl
 		beginDrag(sx+left, sy+top)
 		return true
 	}, func(e js.Value) {
+		if onInput {
+			input.move(el, e)
+			return
+		}
 		left, top, _, _, ok := stageBox()
 		if !ok {
 			return

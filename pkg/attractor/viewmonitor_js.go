@@ -37,7 +37,8 @@ func wireViewMonitor() {
 	js.Global().Call("setInterval", tick, 1000/recPreviewFPS)
 }
 
-// drawViewMonitor copies the picture onto the screen, fitted and centered.
+// drawViewMonitor copies the picture onto the screen, fitted and centered, or the one of
+// the input at the knobs.
 func drawViewMonitor() {
 	cv, ctx := viewMonitor.cv, viewMonitor.ctx
 	if !ctx.Truthy() {
@@ -54,6 +55,9 @@ func drawViewMonitor() {
 	}
 	ctx.Set("fillStyle", "#05070a")
 	ctx.Call("fillRect", 0, 0, pw, ph)
+	if inputs.drawOn(ctx, pw, ph) {
+		return
+	}
 	canvas := modelCanvas()
 	if !canvas.Truthy() {
 		return

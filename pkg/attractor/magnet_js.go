@@ -45,7 +45,7 @@ func (p *pictureRack) magnetWire() {
 	tv := tvHandRack{}
 	screenHandWire(face, func(e js.Value) bool {
 		held = move(e)
-		return held || tv.begin(face, e)
+		return held || video.monitorOn() && tv.begin(face, e)
 	}, func(e js.Value) {
 		if held {
 			move(e)

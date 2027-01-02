@@ -850,3 +850,15 @@ Reset — 0, and still
 
 <!-- key: cubecam-rate-z -->
 Z speed — how fast the camera goes on tipping. A hand on the angle stops it
+
+## Input
+
+<!-- key: input-select -->
+Input — what the knobs have: the scene, or one of the rack's twenty inputs by itself. An input is a channel of the Video bay, with its own SOURCE: a station, a file, a camera, a test picture or a model.
+On an input the Monitor above shows it alone, bay 1 has its SOURCE, KIND and TUNE and the knobs of the model on it, and the View turns that model. The model on the scene stays as it is.
+So several streams are opened one after the other, each on an input. The Video Solids put them on their faces, in a row or in a ring, the Reveal module goes from one to another, and SRC on VIDEO colors a model with one.
+
+- <!-- key: input-select=scene --> scene — the model on the screen, with everything on it. LAYER goes to outer
+
+<!-- key: rst-input-select -->
+Reset — the scene

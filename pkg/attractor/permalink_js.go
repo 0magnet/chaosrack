@@ -244,6 +244,9 @@ func (pe *permalinkState) serializeState() string {
 	if s := cubeCamera.LinkText(run.selectedMode, cubeCamera.knob); s != "" {
 		b.WriteString("&" + LinkCubeCamera + "=" + s)
 	}
+	if inputs.at >= 0 {
+		b.WriteString("&" + LinkInput + "=" + InputText(inputs.at))
+	}
 	if s := videoChannels.linkText(); s != "" {
 		b.WriteString("&" + LinkVideoChannels + "=" + s)
 	}
@@ -777,7 +780,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 		return
 	}
 
-	var poseVal, eqVal, dragVal, channelsVal, cameraVal string
+	var poseVal, eqVal, dragVal, channelsVal, cameraVal, inputVal string
 	haveCustom, haveFlavor, haveRK4 := false, false, false
 	for _, part := range parts[1:] {
 		kv := strings.SplitN(part, "=", 2)
@@ -793,6 +796,8 @@ func (pe *permalinkState) applyStateFrom(h string) {
 			poseVal = val
 		case key == LinkCubeCamera:
 			cameraVal = val
+		case key == LinkInput:
+			inputVal = val
 		case key == LinkVideoChannels:
 			channelsVal = val
 		case key == LinkVideoPassed:
@@ -856,6 +861,7 @@ func (pe *permalinkState) applyStateFrom(h string) {
 	if channelsVal != "" {
 		videoChannels.linked(channelsVal)
 	}
+	inputs.follow(InputAt(inputVal))
 	// The routes are in; modulation runs if any of them needs it.
 	syncAudioMod()
 	applyLinkedCustom(eqVal, haveCustom, haveFlavor, haveRK4)

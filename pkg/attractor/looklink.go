@@ -24,7 +24,7 @@ const (
 // The keys that no descriptor places, a space between two. The rest are the picture's.
 const (
 	lookSoundKeys = "ov ol mb mc rp gso rhl yol ysp mx station radio midi loop rlp rsh ms mr tml mv mdc mac msw"
-	lookRackKeys  = "ivh hb rm vm in me mta cq ctg dc dh dp ld lft wfn wr ww mt"
+	lookRackKeys  = "ivh inp hb rm vm in me mta cq ctg dc dh dp ld lft wfn wr ww mt"
 	// What plays goes on under a look that says nothing of it.
 	lookKeptKeys = "station radio midi loop"
 )

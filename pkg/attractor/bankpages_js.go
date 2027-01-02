@@ -24,6 +24,7 @@ type bankPager struct {
 	model       string
 	page, count int
 	built       bool // the TV's cells are there
+	alone       bool // the bank is an input's (InputAlone)
 	arena       []js.Func
 	// source are the cells of SOURCE, KIND and TUNE, and pose the Inside module's.
 	source, pose []js.Value
@@ -45,6 +46,9 @@ var bankPaging = bankPager{own: map[string]int{}, count: 1}
 
 // spotted puts cell at position s of the bank, and says on it which page it is of.
 func (b *bankPager) spotted(cell js.Value, s BankSpot) {
+	if b.alone && s.Page >= 0 {
+		s.Page += InputPageShift
+	}
 	place := strconv.Itoa(s.Page) + "." + strconv.Itoa(s.At)
 	if cell.Call("getAttribute", "data-bank-spot").String() == place {
 		return
@@ -57,8 +61,14 @@ func (b *bankPager) spotted(cell js.Value, s BankSpot) {
 
 // plan is what model has on its pages now.
 func (b *bankPager) plan(model string) (p BankPlan, runs []string) {
+	if b.alone {
+		model = modelVideo.Key
+	}
 	posed := BankPosed(model)
 	p = BankPlan{Own: max(b.own[model]-posed, 0), Posed: posed, Sourced: BankSourced(model), InsideLive: video.band == videodeck.BandModel, InsideLayer: insides.layer == InsideLayerInner}
+	if b.alone {
+		p.Own = 0
+	}
 	if b.ask != nil {
 		p.InsideLayer = b.ask.inner
 	}
@@ -83,12 +93,13 @@ func (b *bankPager) sync(model string) {
 		return
 	}
 	layerViewShow()
-	sourced := BankSourced(model)
+	alone := InputAlone(model, inputs.at) && b.ask == nil
+	sourced := BankSourced(model) || alone
 	if sourced && !b.built && video.face.Truthy() {
 		b.build()
 	}
-	if model != b.model {
-		b.model, b.page = model, 0
+	if model != b.model || alone != b.alone {
+		b.model, b.alone, b.page = model, alone, 0
 	}
 	plan, runs := b.plan(model)
 	pages := plan.Pages()
@@ -146,7 +157,11 @@ func (b *bankPager) sync(model string) {
 		row, col := bankCell(BankHeadSpot)
 		spots = append(spots, row*100+col)
 	}
-	fastDOM().Call("bankPage", b.grid, b.page, spots, extra, sourced || b.count > 1 || isSpectroSurface(model),
+	page := b.page
+	if alone {
+		page += InputPageShift
+	}
+	fastDOM().Call("bankPage", b.grid, page, spots, extra, sourced || b.count > 1 || isSpectroSurface(model),
 		"Unassigned — "+modeLabel(model)+" has no control in this position.")
 	if b.name.Truthy() && b.ask == nil {
 		setDotText(b.name, BankPageName(b.page, b.count))
@@ -171,7 +186,7 @@ func (b *bankPager) ownCell(model, id string) js.Value {
 
 // follow shows the bank again after something that says what is on its pages has changed.
 func (b *bankPager) follow() {
-	if b.grid.Truthy() && (BankSourced(b.model) || b.count > 1) {
+	if b.grid.Truthy() && (BankSourced(b.model) || b.alone || b.count > 1) {
 		syncBankCells()
 	}
 }
@@ -204,13 +219,21 @@ func (b *bankPager) show(id string) (address string) {
 			return ""
 		}
 		layer := InsideLayerInner
-		if insides.handed() {
+		if insides.innerKnobs() {
 			layer = InsideLayerOuter
 		}
 		setSelect(InsideLayer, layer)
 		address = b.addressOf(el)
 	}
 	page, err := strconv.Atoi(cell.Call("getAttribute", "data-bank-page").String())
+	switch {
+	case !b.alone || page < 0:
+	case page >= InputPageShift:
+		page -= InputPageShift
+	default: // the scene's
+		setSelect(InputSelect, InputScene)
+		address = b.addressOf(el)
+	}
 	if err != nil || page == b.page || page < 0 || page >= b.count {
 		return address
 	}

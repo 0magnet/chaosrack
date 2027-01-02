@@ -105,7 +105,7 @@ func (n *insideRack) page() modulePage {
 	out := modulePage{turned: map[string]func(float64){}, picked: map[string]func(string){
 		InsideModel: n.picked,
 		InsideFrame: func(v string) { n.frame = v },
-		InsideLayer: func(v string) { n.layer = v; layerFollow() },
+		InsideLayer: func(v string) { n.layer = v; inputs.layerPicked(v); layerFollow() },
 	}}
 	for id, at := range n.knobs {
 		out.turned[id] = func(v float64) { *at = float32(v) }

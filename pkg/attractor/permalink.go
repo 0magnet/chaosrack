@@ -289,6 +289,7 @@ const (
 	LinkVideoChannels = "vc"    // the Video bay's channels (videochannels.go)
 	LinkCubeCamera    = "vce"   // where the camera at the Video Solids stands (cubecamera.go)
 	LinkVideoPassed   = "vcp"   // how often their faces took the next one (videofaces.go)
+	LinkInput         = "inp"   // the input at the knobs, from 1 (inputselect.go)
 	LinkLoop          = "loop"  // the Looper's layers (pkg/looper Encode), in base64
 
 )

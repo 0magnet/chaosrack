@@ -74,6 +74,7 @@ func (r *videoChannelRack) follow() {
 	if now := r.knobNow(); now != r.knob && now >= 1 && now <= VideoChannels {
 		r.knob, r.asked = now, now-1
 	}
+	inputs.channelAsked(r.asked)
 	shows := videoCubeShows()
 	if !r.started && VideoChannelled(shows) {
 		r.start()
@@ -323,7 +324,7 @@ func videoChannelOf(source string) *videoChannelKept {
 // the one at the knobs has something.
 func (r *videoChannelRack) linkText() string {
 	shown := VideoChannelled(videoCubeShows())
-	if !shown && !slices.ContainsFunc(r.kept[:], func(c *videoChannelKept) bool { return c != nil }) {
+	if !shown && r.at == 0 && !slices.ContainsFunc(r.kept[:], func(c *videoChannelKept) bool { return c != nil }) {
 		return ""
 	}
 	on := VideoChannelSources{}

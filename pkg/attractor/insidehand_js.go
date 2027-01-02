@@ -9,6 +9,9 @@ import (
 // handed reports whether the hand on the scene has the model inside (insidehand.go).
 func (n *insideRack) handed() bool { return InsideHanded(run.selectedMode, n.on, n.layer) }
 
+// innerKnobs reports whether the View and the bank have it.
+func (n *insideRack) innerKnobs() bool { return InnerKnobs(run.selectedMode, n.on, n.layer, inputs.at) }
+
 // handAt is where a page's x, y is on the scene, and the scene's size.
 func handAt(x, y float64) (sx, sy, w, h float64) {
 	left, top, w, h, ok := stageBox()
