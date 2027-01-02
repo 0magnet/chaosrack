@@ -64,7 +64,7 @@ func (r *Rack) insideTurn(id string, v float64) {
 func (r *Rack) insideOuter() attractor.Turn {
 	switch {
 	case attractor.InsideContains(r.model(), r.value("spect-fill") == "1", r.number):
-		return attractor.Turn(poseOf(r.viewAngle))
+		return r.videoIn.inside.eye.Turn(r.model(), r.number, attractor.Turn(poseOf(r.viewAngle)))
 	case r.ruttBehindNow() && attractor.InsideContains("ruttetra", false, r.number):
 		pose, _ := attractor.OpeningPose("ruttetra", false)
 		return attractor.TurnOf(pose)

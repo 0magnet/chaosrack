@@ -27,6 +27,7 @@ type insideRack struct {
 	own    insideKnobSet // the model's own
 	frame  string        // where FRAME stands
 	opened InsideOpened  // whose angles those at the knobs were
+	eye    VideoCubeEye
 
 	insideScene
 
@@ -454,13 +455,12 @@ func (n *insideRack) outer() Turn {
 	case run.stopped:
 		return turnIdentity
 	case InsideContains(run.selectedMode, spect.fill, rutt.knob):
+		return n.eye.Turn(run.selectedMode, videoCubeFacesAt, viewTurn())
 	case ruttBehindNow() && InsideContains(bgVisual, false, rutt.knob):
 		pose, _ := OpeningPose(bgVisual, false)
 		return TurnOf(pose)
-	default:
-		return turnIdentity
 	}
-	return viewTurn()
+	return turnIdentity
 }
 
 // viewTurn is how the model is seen.

@@ -74,7 +74,7 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 			r.mu.Unlock()
 		}()
 	}
-	channels := ""
+	channels, eye := "", ""
 	for _, p := range parts {
 		if p == "" {
 			continue
@@ -103,6 +103,9 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 				continue
 			}
 			skipped = append(skipped, p+" (not X,Y,Z)")
+		case k == attractor.LinkCubeEye:
+			eye = v
+			applied = append(applied, p)
 		case k == attractor.LinkVideoChannels:
 			channels = v
 		case k == attractor.LinkMixer:
@@ -166,6 +169,9 @@ func (r *Rack) linkLoad(link string, merge bool, part attractor.LookPart) (appli
 	if part == attractor.LookPartSound {
 		return applied, skipped, nil, nil
 	}
+	r.mu.Lock()
+	r.videoIn.inside.eye.LinkSet(eye)
+	r.mu.Unlock()
 	if r.linkChannelsSet(channels) {
 		applied = append(applied, attractor.LinkVideoChannels+"="+channels)
 		delete(defaults, attractor.VideoCubeChannel)

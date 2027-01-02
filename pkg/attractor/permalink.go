@@ -287,6 +287,7 @@ const (
 	LinkRadio         = "radio" // the address on air (radioaddress_js.go)
 	LinkMIDI          = "midi"  // the Player's tune, a small MIDI file in base64
 	LinkVideoChannels = "vc"    // the Video bay's channels (videochannels.go)
+	LinkCubeEye       = "vce"   // where the Video Cube's faces are held as seen from (videocubeeye.go)
 	LinkLoop          = "loop"  // the Looper's layers (pkg/looper Encode), in base64
 
 )

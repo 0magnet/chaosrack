@@ -41,6 +41,7 @@ type insideFeed struct {
 	on     bool
 	model  string
 	opened attractor.InsideOpened
+	eye    attractor.VideoCubeEye
 	shown  *videoin.Frame
 	// under is the last picture, and porthole the lines', for what is kept of them.
 	under    *image.RGBA
