@@ -744,6 +744,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 	defer drawMeasureOverlay()
 
 	if run.paused {
+		held := reveals.begin()
 		// Redraw current geometry without advancing trail / auto-rotate.
 		// Attractors use drawArrays with the line-strip buffer
 		// (pausedCount = last frame's step count). Polyhedra +
@@ -765,6 +766,7 @@ func renderLoop(this js.Value, args []js.Value) any {
 		default:
 			generateForMode(run.selectedMode)
 		}
+		held()
 		persistFrame(false)
 		// Still allow camera interaction while paused (zoom read
 		// from the Go-side cache instead of parseFloat per frame).

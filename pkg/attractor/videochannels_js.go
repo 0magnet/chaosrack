@@ -63,9 +63,13 @@ func (r *videoChannelRack) follow() {
 	if !r.started && videoCubeShows() == VideoCubeChannels {
 		r.start()
 	}
-	at := int(panelKnobValues(modelVideoCube.Key)[videoCubeChannelKnob]+0.5) - 1
+	r.turnTo(int(panelKnobValues(modelVideoCube.Key)[videoCubeChannelKnob]+0.5) - 1)
+}
+
+// turnTo has channel at be the one at the knobs, and reports whether it is.
+func (r *videoChannelRack) turnTo(at int) bool {
 	if at == r.at || at < 0 || at >= VideoChannels || video.player.coming() {
-		return // one that is on its way has no picture to keep yet
+		return at == r.at // one that is on its way has no picture to keep yet
 	}
 	r.kept[r.at] = r.leave()
 	r.at = at
@@ -73,6 +77,20 @@ func (r *videoChannelRack) follow() {
 		r.kept[at] = nil
 		r.take(c)
 	}
+	return true
+}
+
+// picture is the picture of channel at, whether or not it is the one at the knobs, or
+// undefined for none.
+func (r *videoChannelRack) picture(at int) js.Value {
+	switch {
+	case at == r.at && cam.ready():
+		insides.wantedAt = frameNowMs
+		return pictures.of(&cam)
+	case at != r.at && at >= 0 && at < VideoChannels && r.kept[at] != nil:
+		return r.kept[at].media
+	}
+	return js.Undefined()
 }
 
 // leave takes what is on away from the knobs, and is it, or nil with nothing on.
@@ -232,7 +250,7 @@ func videoChannelOf(source string) *videoChannelKept {
 
 // linkText is what a link says of them, or "" where that is what they start with.
 func (r *videoChannelRack) linkText() string {
-	if videoCubeShows() != VideoCubeChannels && !(r.colors() != nil && SourcePictured(style.gradientSource) == gradientSourceCamera) {
+	if videoCubeShows() != VideoCubeChannels && !(r.colors() != nil && r.colored()) && !reveals.on() {
 		return ""
 	}
 	on := VideoChannelSources{}
@@ -270,9 +288,15 @@ func (r *videoChannelRack) linked(text string) {
 	r.fill(on)
 }
 
+// colored reports whether a channel's picture is on the model inside: by SRC, or by the
+// Reveal module, which says itself of which.
+func (r *videoChannelRack) colored() bool {
+	return SourcePictured(style.gradientSource) == gradientSourceCamera || reveals.on()
+}
+
 // coloring is the place of the channel whose picture colors the model inside now, or -1.
 func (r *videoChannelRack) coloring() int {
-	if c := r.colors(); c != nil && insideColored() && SourcePictured(style.gradientSource) == gradientSourceCamera {
+	if c := r.colors(); c != nil && insideColored() && r.colored() {
 		return slices.Index(r.kept[:], c)
 	}
 	return -1
@@ -281,6 +305,9 @@ func (r *videoChannelRack) coloring() int {
 // colors is the channel whose picture colors the model inside where SRC is on VIDEO, or nil.
 func (r *videoChannelRack) colors() *videoChannelKept {
 	at := VideoChannelNext(r.at, func(i int) bool { return r.kept[i] != nil && r.kept[i].media.Truthy() })
+	if reveals.ofInside() {
+		at = reveals.first
+	}
 	if at < 0 || !insides.on {
 		return nil
 	}
@@ -389,11 +416,11 @@ func (r *videoChannelRack) advance() {
 		return
 	}
 	faces, color := videoCubeShows() == VideoCubeChannels, (*videoChannelKept)(nil)
-	if SourcePictured(style.gradientSource) == gradientSourceCamera && insideColored() {
+	if r.colored() && insideColored() {
 		color = r.colors()
 	}
 	for i, c := range r.kept {
-		if c != nil && c.inside != nil && (faces || c == color) {
+		if c != nil && c.inside != nil && (faces || c == color || reveals.on() && (i == reveals.first || i == reveals.second)) {
 			insides.keptDraw(c.inside, GridMax+1+i)
 		}
 	}

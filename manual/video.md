@@ -638,6 +638,74 @@ Steps — how many shades are left of each of red, green and blue. With few of t
 <!-- key: vfx-lev-col -->
 Color — how strong the colors are. At 1 they are as they came, at 0 the picture is black and white, and above 1 they are stronger than they were.
 
+## Reveal
+
+<!-- key: reveal -->
+Reveal — what the lines of a model open on the pictures of the Video bay's channels: a wipe from one to another, a film on each half of the model, older pictures in its depth, paint that dries.
+It works on a model by itself, as the globe or the Lorenz, and on the model inside where Inside's picture is on the Video model or the Video Cube. SRC of the Colors module does not matter to it: with an effect on, the lines are a window on the picture and have no colors of their own.
+FROM and TO are two of the six channels, which the Video Cube's CHAN has one after another at the Video bay's knobs. With nothing on any of them yet each gets a model, as on the Video Cube.
+What the lines open stays for TIME. TRAIL's persist keeps it for good, and PERSIST's M for as long as its knob says where that is longer.
+SRC's N has the far half of the model in negative here too.
+It needs the one view with no Grid, Fore at either end and no CRT glow. Otherwise the model is as it is without it.
+With an effect on, its knobs are on the Mod matrix, by rev.
+
+### Reveal effect
+
+<!-- key: reveal-effect -->
+Effect — what the lines do
+
+- <!-- key: reveal-effect=off --> off — nothing, and it takes no time
+- <!-- key: reveal-effect=iris --> iris — the picture of FROM fills the screen and the lines are not seen. S beside TIME has the model wipe it away: the picture of TO shows where the lines have been, the hole grows over TIME until it is all there is, and then that channel is the one that is on. AMOUNT is how softly it comes
+- <!-- key: reveal-effect=films --> films — the near part of the model shows the picture of FROM and the far part that of TO. AMOUNT is how much of it is near: at 50 it is the front half
+- <!-- key: reveal-effect=depth --> depth — the farther a part of the model is, the older the picture on it. The nearest has it as it is now and the farthest as it was TIME ago. AMOUNT is how softly one of the 24 pictures that it keeps goes over to the next
+- <!-- key: reveal-effect=burn --> burn — the lines open only where the picture is bright as they pass. AMOUNT is how bright it has to be: at 0 they open everywhere
+- <!-- key: reveal-effect=sound --> sound — the louder the rack is, the longer what the lines open stays, up to TIME, and on a beat the hole jumps open. In silence the lines are as thin as ever. AMOUNT is how well it hears
+- <!-- key: reveal-effect=glass --> glass — the model is made of glass, and its surface bends the picture behind it. A globe is a ball that turns the picture upside down with AMOUNT up, and a plate or a film bends it by its waves. AMOUNT is how much it bends
+- <!-- key: reveal-effect=brush --> brush — the lines paint. What they paint stays as the picture was at that moment, and dries away over TIME. AMOUNT is how long it stays wet before it fades
+
+<!-- key: rst-reveal-effect -->
+Reset — off
+
+### Reveal channels
+
+<!-- key: reveal-from -->
+From — the channel of the first picture
+
+- <!-- key: reveal-from=video --> video — the one at the Video bay's knobs, or for a model inside, which is that one itself, the next that has a picture
+
+<!-- key: rst-reveal-from -->
+Reset — video
+
+<!-- key: reveal-to -->
+To — the channel of the second picture, which iris and films have
+
+- <!-- key: reveal-to=next --> next — the next after FROM that has a picture, so that one iris after another goes through all of them. With a channel's number, TO goes to where the iris came from, and the next goes back
+
+<!-- key: rst-reveal-to -->
+Reset — next
+
+- <!-- key: reveal-channel=N --> {number} — channel {number}, where it has a picture
+
+### Reveal amount
+
+<!-- key: reveal-amount -->
+Amount — how strong the effect is. What it is, EFFECT says at each position
+
+### Reveal width
+
+<!-- key: reveal-width -->
+Width — how far beside itself each line opens, or how wide the brush is. At 0 the lines are as wide as LINE has them
+
+### Reveal time
+
+<!-- key: reveal-time -->
+Time — in seconds: how long the iris takes, how long what the lines opened stays, how old the picture is in the farthest depth, and how long paint takes to dry
+
+- <!-- key: trio.reveal-time=0 --> S — start: the iris opens, from FROM to TO. Pressed again it goes back to where it began
+
+<!-- key: reveal-start -->
+Start — the iris opens, as with S beside TIME. It is off again when the iris is open
+
 ## Video scopes
 
 <!-- key: video-scopes -->

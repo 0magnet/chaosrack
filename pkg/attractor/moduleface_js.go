@@ -33,6 +33,8 @@ type modulePage struct {
 	face func(p modulePage, m *RackModule, mod js.Value)
 	// frame runs every frame, before the meters and the instruments.
 	frame func()
+	// trios are the buttons of a cell that are not its kind's.
+	trios map[string]trioProgram
 	// built runs once the module is whole.
 	built func()
 }
@@ -264,6 +266,8 @@ func (p modulePage) standardCell(grid js.Value, d *ControlDesc) (cell js.Value) 
 	}
 	if EffectLead(d.ID) {
 		trioPrograms[d.ID] = effectTrio(d)
+	} else if own, ok := p.trios[d.ID]; ok {
+		trioPrograms[d.ID] = own
 	} else if d.IsSelect {
 		trioPrograms[d.ID] = selectorTrio(d.ID, "trio.effect-list")
 	} else {

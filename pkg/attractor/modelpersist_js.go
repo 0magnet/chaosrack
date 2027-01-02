@@ -112,7 +112,7 @@ func persistMesh() (*linedraw.Mesh, bool) {
 // one view just drawn. push is false when nothing moved (a paused frame).
 func persistFrame(push bool) {
 	p := &mpersist
-	if !p.model || !gpu.ready || len(viewRects()) != 1 || persistsInside() {
+	if !p.model || !gpu.ready || len(viewRects()) != 1 || persistsInside() || reveals.ofScene() {
 		if p.on {
 			p.ring.Clear()
 			p.on = false

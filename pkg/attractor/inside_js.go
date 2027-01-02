@@ -252,7 +252,10 @@ func (n *insideRack) advance() {
 // paint draws the model in the corner and copies that to its canvas.
 func (n *insideRack) paint(wide, high int) {
 	n.draw(wide, high)
-	if n.glowKeep() > 0 {
+	if reveals.ofInside() {
+		n.glow.wide = 0
+		reveals.insideDraw(wide, high)
+	} else if n.glowKeep() > 0 {
 		n.glow.keep(wide, high)
 		if n.glowOf.mask {
 			n.portholeDraw(wide, high)
@@ -384,6 +387,10 @@ type insideGlow struct {
 
 func (n *insideRack) glowNow() insideGlow {
 	of := insideGlow{shows: videoCubeShows()}
+	if reveals.ofInside() {
+		of.mask = true
+		return of
+	}
 	if insideColored() && PortholeOpen(style.gradientSource) {
 		wide, high := videoChannels.colorBind()
 		of.mask = wide > 0 && high > 0
@@ -518,7 +525,7 @@ func (n *insideRack) draw(wide, high int) {
 	}
 
 	n.glowOf = of
-	if of.mask && n.glowKeep() > 0 {
+	if of.mask && (n.glowKeep() > 0 || reveals.ofInside()) {
 		defer porthole.mask()()
 	}
 	n.stages.frameBegin()
