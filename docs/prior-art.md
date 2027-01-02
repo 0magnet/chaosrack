@@ -217,6 +217,14 @@ Analog oscillographics and scan processors:
 
 Video synthesis and cameras:
 
+- Golan Levin, [An Informal Catalogue of Slit-Scan Video Artworks](http://www.flong.com/archive/texts/lists/slit_scan/index.html)
+  — works that lay time across a picture. Among them is the
+  [Khronos Projector](https://history.siggraph.org/experience/khronos-projector-by-cassinelli-and-ishikawa)
+  of Alvaro Cassinelli and Masatoshi Ishikawa, a cloth screen that moves the film in time where
+  it is pressed. DEPTH of the Reveal module has the depth of a model do that
+- [Track matte transitions](https://obsproject.com/kb/track-matte-stinger-transitions) of OBS
+  Studio — from one scene to another by a mask that is itself a video. IRIS of the Reveal
+  module has the model that is playing for the mask
 - James Crutchfield, [Space-time dynamics in video feedback](https://csc.ucdavis.edu/~cmg/papers/Crutchfield.PhysicaD1984)
   (Physica D 10, 1984) — a camera at its own monitor as a system in space and time, with
   the stripes, mazes, pinwheels and spirals it grows. FOCUS and NEGATIVE of the Feedback

@@ -115,6 +115,10 @@ What the rack can do, how it does it, and where the methods come from.
 - **Levels**: the video's negative, brightness, contrast, gamma, shades and strength of
   color, before the other effects, for the Rutt-Etra as well. No route of the Mod matrix
   can make them flash more than three times a second.
+- **Reveal**: what the lines of a model open on the video channels: a wipe from one to
+  another that the model makes, another film on its far half than on its near one, older
+  pictures in its depth, holes only where the video is bright or while it is loud, a model
+  of bent glass, and a brush whose paint dries ([how](camera.md#the-video-bay)).
 - **Inside**: any other model drawn out of sight as the Video bay's picture, for all that
   takes a video, turned and sized by knobs of its own. The Rutt-Etra can lift its lines by
   that model's true depth, as the face on a coin is raised, or by the rack's own spectrogram

@@ -381,3 +381,8 @@ Drawn sound
 link | https://chaosrack.magnetosphere.net/#spectrogram&dsp=scan&dsr=hertz&mx=rl.fx,rr.fx
 what | A picture or a video played as sound: left to right is time, low to high is pitch, bright is loud. The Spectrogram shows the picture again
 like | [Virtual ANS](https://warmplace.ru/soft/ans/) plays and draws such pictures, and turns sounds into them, with an editor to draw in. Its page names pictures and sounds, and no video.
+
+Reveal
+link | https://chaosrack.magnetosphere.net/#lorenz&rve=films&rvs=4
+what | A model as a window on the video: it wipes from one video to another, has one film on its near half and another on its far one, shows older pictures in its depth, or paints with them
+like | [OBS Studio](https://obsproject.com/kb/track-matte-stinger-transitions) wipes from one scene to another by a mask that is a video made before. The [Khronos Projector](https://history.siggraph.org/experience/khronos-projector-by-cassinelli-and-ishikawa) shows older or later parts of a film where a hand presses a cloth screen.
